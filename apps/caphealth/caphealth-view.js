@@ -10,6 +10,8 @@
  * ========================================================= */
 'use strict';
 import { esc } from '../../config/esc-face.js';
+/* [接线] 跨仓三段的措辞由内核给（读不出 / 偏低 两件事处置相反，不能各写一遍）。 */
+import { noticeExplainOf } from './caphealth-core.js';
 import { CAP_STATE_TEXT } from '../../config/capability-health.js';
 /* 状态 → 样式后缀（**不是**第二份文案表：文案唯一实现在内核，这里只挑类名）。
  *   缺省后缀取未验证 —— 认不出的状态不得被渲染成「可用」。 */
@@ -82,11 +84,10 @@ export class CaphealthView {
         if (vm.notice && vm.notice.stale) {
             h += '<div class="cph-why">版本读不出与版本偏低是两件事（处置相反）：读不出 -> 确认装没装；偏低 -> 升级</div>';
         }
-        if (vm.notice && (vm.notice.missing || []).length) {
-            h += '<div class="cph-why">' + esc('读不出的上游：' + vm.notice.missing.join('、')) + '</div>';
-        }
-        if (vm.notice && (vm.notice.outdated || []).length) {
-            h += '<div class="cph-why">' + esc('版本偏低的上游：' + vm.notice.outdated.join('、')) + '</div>';
+        /* ★ 哪几个上游读不出 / 哪几个偏低，措辞与分档由 noticeExplainOf 一处决定：
+         *   这里自己再拼一遍，就会在下次改词时与内核漂移（本仓治过的那一类）。 */
+        for (const line of noticeExplainOf(vm.notice).lines) {
+            h += '<div class="cph-why">' + esc(line) + '</div>';
         }
         return h + '</div>';
     }

@@ -25,24 +25,28 @@ import {
   findAffair, createAffair, transitionAffairStage,
   appendAffairAction, appendAffairDecision, resolveAffairDecision,
   addAffairParticipants, attachAffairRef,
-  activeAffairs, affairSummaryLine, affairMaterial,
+  activeAffairs, affairMaterial,
   affairSelfCheck, readAffairs, writeAffairs,
 } from '../../config/affair-state.js';
+/* [内核化] 读数句 / 本月读数 / 两块生成侧文本的**判定与措辞**搬进 affairs-core.js。
+ *   本 App 只剩 IO 三件：读存储 -> 交内核 -> 需要时写回；不再重判任何一格。 */
+import {
+  buildMonthFaceOf, unreadableMonthFace, buildErrandPromptBlockOf,
+  buildAffairPromptBlockOf, affairLineOf, normalizePageTab,
+} from './affairs-core.js';
 import { AffairsView } from './affairs-view.js';
 /* [v4.114.0 · R13-X7] 「这个月要处理的」清单。
  *   判定全在内核（状态机 / 四个动作 / 存储口），本层只做三件事：
  *   取剧情当下、把时间推进后的结果写回、把读数交给视图。
  *   ★ 一格不重判：「到没到期」「能不能办」全在内核，这里只转发。 */
-import {
-  advanceErrands, normalizeErrands, dateKeyOf as errandDateKeyOf
-} from '../../config/errand-lifecycle.js';
+import { normalizeErrands } from '../../config/errand-lifecycle.js';
 import {
   markErrandDone, waiveErrand as waiveErrandCore, ackConsequence, createErrand as createErrandCore
 } from '../../config/errand-actions.js';
-import { monthRows, readErrands, writeErrands } from '../../config/errand-store.js';
-import { ERRAND_STATES, ERRAND_KEY } from '../../config/errand-terms.js';
-/* 页签归一（与 freehome / stickerdesk 同款：单页 App 只认兜底页 board） */
-function toStr(v) { return String(v == null ? '' : v).trim(); }
+import { readErrands, writeErrands } from '../../config/errand-store.js';
+/* ERRAND_STATES 已随判定进内核（app 只做 IO），这里只留存储键。 */
+import { ERRAND_KEY } from '../../config/errand-terms.js';
+/* 页签归一搬进内核（normalizePageTab）：单页 App 只认兜底页 board。 */
 export class AffairsApp {
     constructor(phoneShell, storage) {
         this.phoneShell = phoneShell;
@@ -115,44 +119,23 @@ export class AffairsApp {
      *   推进不是一个后台计时器：本层没有定时任何东西，读一次就推一次，
      *   界面关了它就不跑——与本仓「手机关掉不该还在跑」同规。
      *   ★ 读不出就如实报：不把异常吞掉当「这个月没事」（两件事处置相反）。
+     *   ★ 判定与措辞全在 affairs-core.js：这里只做「读存储 -> 交内核 -> 需要时写回」。
      */
     monthFace() {
-        const out = { rows: [], line: '', warn: '', state: '', nowMs: 0 };
         let raw = [];
-        /* ★ 措意不走 `readErrands` 的「吞异常返回 []」：那一层是给视图兜底用的，
-         *   ��里需要分辨「读不到（键不存在）」与「读不出来（存储抛了）」——
-         *   两者的处置相反（前者是没事，后者是别当成没事）。 */
         try {
             const got = this.storage && typeof this.storage.get === 'function'
                 ? this.storage.get(ERRAND_KEY, false) : null;
             raw = got ? normalizeErrands(typeof got === 'string' ? JSON.parse(got) : got) : [];
         } catch (_e) {
-            out.state = 'unreadable';
-            out.line = '读不出来（不等于这个月没事）';
-            out.warn = '清单读不出来：这不等于「这个月没事」';
-            return out;
+            /* 读不出来 != 这个月没事：交内核的 unreadable 面，一句话都不自己编。 */
+            return unreadableMonthFace();
         }
-        const nowMs = this._storyMs();
-        out.nowMs = nowMs;
-        const adv = advanceErrands(raw, nowMs);
-        /* 推进真的改了状态就当场写回；没变化不写（避免每次渲染都刷一次盘）。 */
-        if (adv.expired.length) writeErrands(this.storage, adv.list);
-        const monthKey = errandDateKeyOf(nowMs).slice(0, 7);
-        out.rows = monthRows(adv.list, monthKey);
-        out.state = 'ok';
-        const pending = out.rows.filter((e) => e.state === ERRAND_STATES.pending).length;
-        const expired = out.rows.filter((e) => e.state === ERRAND_STATES.expired).length;
-        const done = out.rows.filter((e) => e.state === ERRAND_STATES.done).length;
-        out.line = !nowMs
-            ? '时间读不出来，到没到期判不了（' + out.rows.length + ' 条在清单上）'
-            : ('待办 ' + pending + ' · 过期 ' + expired + ' · 已办 ' + done);
-        if (adv.skipped.length) {
-            out.warn = '有 ' + adv.skipped.length + ' 条到期日读不出，判不了到没到期（'
-                + adv.skipped.map((s) => s.id).join('、') + '）—— 这不等于它们没过期';
-        }
-        return out;
+        const built = buildMonthFaceOf(raw, this._storyMs());
+        /* 内核回 listToPersist 非 null 才写盘 —— 没有真变化就不刷盘。 */
+        if (built.listToPersist) writeErrands(this.storage, built.listToPersist);
+        return built.face;
     }
-
     /** 办掉（回执写进条目，不只在界面上说一句）。 */
     doErrand(id, note) {
         const res = markErrandDone(readErrands(this.storage), id, this._storyMs(), note);
@@ -188,46 +171,32 @@ export class AffairsApp {
 
     /** 清单整体读数（给诊断与生成侧；没有不产生空块）。 */
     errandPromptBlock() {
-        try {
-            const rows = this.monthFace().rows.filter((e) => e.state === ERRAND_STATES.pending);
-            if (!rows.length) return '';
-            const lines = rows.slice(0, 5).map((e) => '- ' + e.title + '（' + e.dueAt + '）');
-            return '【这个月还欠着的事（手机事务台）】\n' + lines.join('\n');
-        } catch (_e) { return ''; }
+        try { return buildErrandPromptBlockOf(this.monthFace().rows); } catch (_e) { return ''; }
     }
-
     /** 内核归一原样转发（判据与诊断面用，不重写）。 */
     normalizeErrands(list) { return normalizeErrands(list); }
 
     /* ========== 投影（给视图/生成侧/其他 App 消费） ========== */
     /** 一件事的读数句（阶段/参与者/待决/最近动作各说各的）。 */
-    summaryOf(id) {
-        const aff = this.find(id);
-        return aff ? affairSummaryLine(aff) : '没有这件事务（或形态读不出）';
-    }
+    summaryOf(id) { return affairLineOf(this.find(id)); }
     /** 本幕材料：给 R6-O2 连续通信与记忆桥消费（引用不复制正文）。 */
     materialOf(id) {
         const aff = this.find(id);
         return aff ? affairMaterial(aff) : null;
     }
-    /** 生成侧一致性块：进行中事务的读数（无内容返回 ''，不产生空块）。 */
+    /** 生成侧一致性块：进行中事务 + 欠着的事（两块各自成段；都空才返回空串）。 */
     promptBlock() {
         try {
-            const list = this.activeList();
-            if (!list.length) return '';
-            const lines = list.slice(0, 5).map((a) => affairSummaryLine(a));
-            const head = '【进行中的事务（手机事务台）】\n' + lines.map((l) => '- ' + l).join('\n');
-            /* [v4.114.0 · R13-X7] 「这个月还欠着的事」一并交给生成侧：
-             *   它与进行中的事务是两层（一个是「进行到哪」，一个是「欠着什么」），
-             *   压成一块会让角色把「缴费」读成「筹备已推进」。故各自成段、各自带标题。 */
-            const errands = this.errandPromptBlock();
-            return errands ? (head + '\n' + errands) : head;
+            /* ★ 两块互不为前提：「手里没有进行中的事」不等于「什么都不欠」。
+             *   修前这一支写成「没有进行中事务就直接返回空串」，于是没建过事务的人
+             *   永远收不到缴费提醒；而两块压成一块又会让角色把缴费读成筹备已推进。 */
+            return buildAffairPromptBlockOf(this.activeList(), this.errandPromptBlock());
         } catch (_e) { return ''; }
     }
     /** 自检（内核十项原样转发，本层不重判）。 */
     selfCheck() { return affairSelfCheck(); }
     /* ========== 页签（单页 App：只接受兜底页，投别的串等价于兜底 —— 与 tab-source 的 single 口径一致） ========== */
-    setTab(tab) { this._tab = toStr(tab) || 'board'; }
+    setTab(tab) { this._tab = normalizePageTab(tab); }
     _win() {
         try { return (typeof window !== 'undefined') ? window : globalThis; } catch (_e) { return globalThis; }
     }

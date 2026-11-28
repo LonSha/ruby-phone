@@ -29,7 +29,11 @@ const REPO_JS = (() => {
       if (ent.name === 'node_modules' || ent.name.startsWith('.')) continue;
       const rel = dir ? dir + '/' + ent.name : ent.name;
       if (ent.isDirectory()) { walk(rel); continue; }
-      if (ent.name.endsWith('.js')) out.push(rel);
+      /* ★ 跳过 `.__neg__.js`：那是别的判据套件临时落盘的「故意弄坏的真源码副本」
+       *   （本仓负控制的既定约定）。它们读完就删，本文件若在采样时恰好看到、
+       *   执行时又已被删，读文件就是 ENOENT —— 实测多文件并行时会把 A3 打红，
+       *   而 A3 报的是「某 key 没有构造点」这种极误导的话。 */
+      if (ent.name.endsWith('.js') && !ent.name.includes('.__neg__.')) out.push(rel);
     }
   };
   for (const top of ['apps', 'config', 'phone']) walk(top);
@@ -68,7 +72,7 @@ test('A3 每个 key 都能映射到真实单例构造点（防拼写错误静默
    *   旧写法只在 index.js 里找 `new module.` 或查懒加载表，于是它被判成「无构造点」——
    *   不是它没被构造，是判据只认一种写法。修法是把构造点面扫到全仓（仍要求「真有 new」，
    *   不放宽成「名字出现过就算」）。 */
-  const skin = REPO_JS.map((p) => read(p)).join('\n');
+  const skin = REPO_JS.map((p) => { try { return read(p); } catch (_e) { return ''; } }).join('\n');
   const miss = KEYS.filter((k) => {
     if (new RegExp('VirtualPhone\\.' + k + '\\s*=\\s*new\\s+module\\.').test(idx)) return false;
     if (new RegExp('VirtualPhone\\.' + k + '\\s*=\\s*new\\s+[A-Za-z_$]').test(skin)) return false;

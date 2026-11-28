@@ -12,7 +12,10 @@
  *   · **不缓存读数**：读数现取现画（缓存即第二个真源）。
  * ========================================================= */
 'use strict';
-import { CAPABILITY_IDS, capHealthSelfCheck, capSummaryLine } from '../../config/capability-health.js';
+import { capHealthSelfCheck } from '../../config/capability-health.js';
+/* [v4.217.0] 「读数 -> 界面模型」的映射搬进纯内核：那段是纯计算，长在类上就只能靠假 shell 读 innerHTML 验，
+ * 于是 hostVersionText / hostVersionLine 的键名错位一直没被发现（界面永远显示「还没取到」，不报错）。 */
+import { buildCaphealthVm, flashOfNoEntry, flashOfFailure, flashOfCopied } from './caphealth-core.js';
 import { CaphealthView } from './caphealth-view.js';
 
 export class CaphealthApp {
@@ -40,8 +43,9 @@ export class CaphealthApp {
         const name = String(action || '');
         const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
         if (!vp || typeof vp.applyCaphealthAction !== 'function') {
-            this._flash = '能力体检入口不在位（咽喉未就绪）';
-            this._flashBad = true;
+            const f0 = flashOfNoEntry();
+            this._flash = f0.flash;
+            this._flashBad = f0.flashBad;
             this.render();
             return { ok: false, note: this._flash };
         }
@@ -51,8 +55,9 @@ export class CaphealthApp {
         try { r = await vp.applyCaphealthAction({ action: name, token: token }); }
         catch (e) { r = { ok: false, note: '执行失败：' + String(e.message || e) }; }
         if (!r || r.ok !== true) {
-            this._flash = String((r && r.note) || '动作没有成功');
-            this._flashBad = true;
+            const f1 = flashOfFailure(r && r.note);
+            this._flash = f1.flash;
+            this._flashBad = f1.flashBad;
             this.render();
             return r;
         }
@@ -64,10 +69,9 @@ export class CaphealthApp {
                 copied = true;
             }
         } catch (_e) { copied = false; }
-        this._flash = copied
-            ? ('诊断报告已复制（' + String(r.note || '') + '）')
-            : ('剪贴板不可用：报告已显示在下方，可手动选中复制（' + String(r.note || '') + '）');
-        this._flashBad = false;
+        const f2 = flashOfCopied(copied, r.note);
+        this._flash = f2.flash;
+        this._flashBad = f2.flashBad;
         this.render();
         return Object.assign({}, r, { copied: copied });
     }
@@ -78,28 +82,13 @@ export class CaphealthApp {
     _vm() {
         const host = this.host();
         this._displayedFace = host;
-        const self = capHealthSelfCheck();
-        const summary = (host && host.summary) ? host.summary : null;
-        const notice = (host && host.notice) ? host.notice : null;
-        return {
-            ids: CAPABILITY_IDS,
-            summary: summary,
-            summaryLine: summary ? summary.line : capSummaryLine(null, 0),
-            rows: summary ? summary.rows.slice() : [],
-            faceReadable: !!(host && host.readable),
-            faceWhy: host ? String(host.why || '') : '能力面取数口不在位（咽喉未就绪）',
-            hostVersion: host ? String(host.hostVersion || '') : '',
-            /* 键名与咽喉缓存逐字对齐（`hostVersionText`）：本版实测抓到过一处错位 ——
-             *   这里曾读 `hostVersionLine`，而咽喉写的是 `hostVersionText` ⇒
-             *   宿主版本明明取到了，界面永远显示「还没取到」（不报错、只错读数）。 */
-            hostVersionLine: (host && host.hostVersionText) ? String(host.hostVersionText) : '宿主版本还没取到',
-            notice: notice,
-            noticeLine: notice ? notice.line : '跨仓读数还没取到',
-            report: this._report,
-            selfCheck: self,
-            zeroWrite: (host && host.writes === 0) ? true : false,
-            flash: this._flash, flashBad: this._flashBad,
-        };
+        return buildCaphealthVm({
+            host: host,
+            selfCheck: capHealthSelfCheck(),
+            flash: this._flash,
+            flashBad: this._flashBad,
+            report: this._report
+        });
     }
     selfCheck() { return capHealthSelfCheck(); }
     onChatChanged() {

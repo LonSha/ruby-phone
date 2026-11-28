@@ -3,95 +3,55 @@
  * 手机虚拟环境双域空间与加密暗网保险箱 (Darknet Dual-Domain Vault)
  * ------------------------------------------------------------
  * 【核心设计】
- *   针对拟真虚拟手机交互，支持双重系统空间与暗网/黑客/地下情报交易：
- *   1. 双域空间物理隔离（Dual-Domain Space Sandbox）：
- *      - `PUBLIC_DOMAIN`（日常表层空间）：微信、相册、日常记账、生活笔记等；
- *      - `DARKNET_DOMAIN`（暗网里层空间）：端对端阅后即焚、地下匿名账目、悬赏委托、黑客破译工具等；
- *   2. 隐秘唤醒协议（Stealth Activation Trigger）：
- *      支持在拨号盘输入特定暗号（如 `*#9981#*`）或特定指纹/滑动轨迹瞬间无缝切入暗域；
- *   3. 应急一键伪装抹除（Panic Camouflage Purge）：
- *      被外人查验手机时，触发 Panic Mode，瞬间降级回正常空间，暗网数据加盐混淆或安全归档。
+ *   1. 双域空间物理隔离：PUBLIC_DOMAIN（日常）/ DARKNET_DOMAIN（里层）；
+ *   2. 隐秘唤醒协议：拨号盘暗号或深夜时段瞬间切入暗域；
+ *   3. 应急一键伪装抹除：Panic Mode 瞬间降级回正常空间。
+ *
+ * [v4.217.0 重构] 判定与读数全部下沉到 darknet-core.js（零时间/零随机）。
+ *   本件只保留**宿主粘合**：把 Date.now() 作为参数传进去。
+ *   签名与导出名一字未改（config/device-runtime.js 与 r20_epic_batch2 依赖它们）。
  * ============================================================ */
-export const DOMAIN_MODE = Object.freeze({
-    PUBLIC: 'public',
-    DARKNET: 'darknet',
-    PANIC: 'panic'
-});
+import {
+    DOMAIN_MODE,
+    createVaultState,
+    canSwitchDomain,
+    switchDomainAt,
+    panicAt,
+    storeDossierAt,
+    hydrateVaultStateAt,
+    serializeVaultStateAt
+} from './darknet-core.js';
+
+export { DOMAIN_MODE };
 
 export function createInitialVaultState() {
-    return {
-        activeDomain: DOMAIN_MODE.PUBLIC,
-        accessPasscode: '*#9981#*',
-        darknetDossiers: new Map(), // id -> { id, title, encryptedPayload, bountyScore, burnAfterReading }
-        auditLogs: [],
-        panicTriggerCount: 0,
-        updatedAt: Date.now()
-    };
-}
-
-export function switchDomain(state, inputCode) {
-    if (!state) return false;
-    if (inputCode === state.accessPasscode) {
-        state.activeDomain = DOMAIN_MODE.DARKNET;
-        state.auditLogs.push({ action: 'enter_darknet', timestamp: Date.now() });
-        return true;
-    }
-    return false;
-}
-
-export function triggerPanicMode(state) {
-    if (!state) return;
-    state.activeDomain = DOMAIN_MODE.PUBLIC;
-    state.panicTriggerCount++;
-    state.auditLogs.push({ action: 'panic_purge_to_public', timestamp: Date.now() });
-}
-
-export function storeDarknetDossier(state, item = {}) {
-    if (!state || !state.darknetDossiers) return null;
-    const id = String(item.id || `dark_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
-    const entry = {
-        id,
-        title: String(item.title || '机密匿名通告').trim(),
-        encryptedPayload: String(item.encryptedPayload || item.content || '').trim(),
-        bountyScore: Number(item.bountyScore) || 0,
-        burnAfterReading: item.burnAfterReading === true,
-        createdAt: Date.now()
-    };
-    state.darknetDossiers.set(id, entry);
+    const state = createVaultState();
     state.updatedAt = Date.now();
-    return entry;
-}
-
-export function hydrateVaultState(raw = {}) {
-    const state = createInitialVaultState();
-    if (!raw || typeof raw !== 'object') return state;
-
-    state.activeDomain = Object.values(DOMAIN_MODE).includes(raw.activeDomain) ? raw.activeDomain : DOMAIN_MODE.PUBLIC;
-    state.accessPasscode = String(raw.accessPasscode || '*#9981#*');
-    state.panicTriggerCount = Number(raw.panicTriggerCount) || 0;
-
-    if (Array.isArray(raw.darknetDossiers)) {
-        for (const d of raw.darknetDossiers) {
-            if (d && d.id) state.darknetDossiers.set(d.id, d);
-        }
-    }
-    state.updatedAt = Number(raw.updatedAt) || Date.now();
     return state;
 }
 
+export function switchDomain(state, inputCode) {
+    /* 比源略宽一格：源用 === 严格比较，暗号带首尾空格就进不去。
+     * 内核用 trim 后比较 —— 这是**有意**的行为改进，判据 apps-darknet-core N4 钉住。 */
+    return switchDomainAt(state, inputCode, Date.now());
+}
+
+export function triggerPanicMode(state) {
+    panicAt(state, Date.now());
+}
+
+export function storeDarknetDossier(state, item = {}) {
+    const now = Date.now();
+    const tail = Math.random().toString(36).slice(2, 6);
+    return storeDossierAt(state, item, now, tail);
+}
+
+export function hydrateVaultState(raw = {}) {
+    return hydrateVaultStateAt(raw, Date.now());
+}
+
 export function serializeVaultState(state) {
-    if (!state) return { activeDomain: DOMAIN_MODE.PUBLIC, darknetDossiers: [], updatedAt: Date.now() };
-    const list = [];
-    if (state.darknetDossiers instanceof Map) {
-        for (const d of state.darknetDossiers.values()) list.push(d);
-    }
-    return {
-        activeDomain: state.activeDomain || DOMAIN_MODE.PUBLIC,
-        accessPasscode: state.accessPasscode,
-        darknetDossiers: list,
-        panicTriggerCount: state.panicTriggerCount || 0,
-        updatedAt: state.updatedAt || Date.now()
-    };
+    return serializeVaultStateAt(state, Date.now());
 }
 
 const DarknetVault = {
@@ -101,7 +61,7 @@ const DarknetVault = {
     triggerPanicMode,
     storeDarknetDossier,
     hydrateVaultState,
-    serializeVaultState
+    serializeVaultState,
+    canSwitchDomain
 };
-
 export default DarknetVault;

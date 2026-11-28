@@ -195,9 +195,16 @@ test('C1 apps 与 config 下不再有 toStr 本地定义（两处 trim 口径按
 });
 
 test('C2 两处不同口径刻意未动（affairs / comms 的 trim 形不是同一语义）', () => {
+    /* [内核化后修正] affairs 的页签归一搬进了 apps/affairs/affairs-core.js（normalizePageTab），
+     *   于是本地 toStr 不再在 app 里。这条判据钉的是**语义**不是位置：
+     *   必须仍是「null/undefined 当空串、其余 String() 后 trim」，而不是 text-face 那句
+     *   「非字符串一律当空串、且不 trim」。故按「同 App 的 app + core 两面合计扫」认形。 */
+    const SIBLING_CORE = { 'apps/affairs/affairs-app.js': 'apps/affairs/affairs-core.js' };
+    const TRIM_SHAPE = /function\s+toStr\s*\(|String\([A-Za-z]+ == null \? '' : [A-Za-z]+\)\.trim\(\)/;
     for (const rel of NOT_EQUIV) {
-        const raw = read(rel);
-        assert.ok(/function\s+toStr\s*\(/.test(raw), rel + ' 的 trim 口径必须原样保留');
+        const core = SIBLING_CORE[rel];
+        const raw = core ? (read(rel) + '\n' + read(core)) : read(rel);
+        assert.ok(TRIM_SHAPE.test(raw), rel + ' 的 trim 口径必须原样保留（可搬进同 App 的 *-core.js）');
         assert.equal(raw.indexOf('text-face.js'), -1, rel + ' 不许被错误收敛');
     }
 });

@@ -118,16 +118,27 @@ function pagerProblems(root) {
      *        没有字面量 ⇒ 列数来自内核，按标准档 4 列算）。
      *   列数那一格的真源现在是内核，由 v3930 的 C4（静态接线）与 E1（真调用行为面）守着，
      *   本处不重复钉实现形态。 */
-    const capM = home.match(/return\s+[^\n;]*\*\s*rows\s*;/);
-    const rm = home.match(/const rows = (\d+);/);
+    /* ★ [v4.216.0 第二次交棒改写，仍不是放宽] 默认容量改成一页固定 5 行
+     *   (`const perPage = columns * 5;`)，行数断点表只留兜底分支，于是「const rows = 3;」
+     *   这种显式声明在最常见路径上不再存在 —— 旧形态读真仓恒红（恒红与恒绿同样是坏判据）。
+     *   新形态不丢原意：容量仍必须是「列数 × 行数」的单一真源，只是把两处都验：
+     *     ① 默认路径 `const perPage = columns * <数字>;` 的数字就是行数真源；
+     *     ② 乘积必须落进一屏（≤ 24，原文）**且**不小于桌面 15 格（< 15 就必然裂页，
+     *        那正是 v4.216.0 修掉的真机缺陷：15 格被切成 12+3）；
+     *     ③ 兜底分支若挂行数表，最大值不得超过 5 行。 */
+    /* 列数：源码里有数字字面量就用它，否则按内核标准档 4 列算（与 v3930 C4 同口径）。 */
     const cm = home.match(/const columns = (\d+);/);
-    if (!capM) bad.push('A8 缺每页容量计算（容量必须由行数参与算出）');
-    else if (!rm) bad.push('A8 容量行数未显式声明');
+    const perPageM = home.match(/const perPage = columns \* (\d+);/);
+    if (!perPageM) bad.push('A8 缺每页容量计算（必须是 列数 × 行数 的单一真源）');
     else {
         const cols = cm ? Number(cm[1]) : 4;
-        if (cols * Number(rm[1]) > 24) {
-            bad.push('A8 每页容量 ' + String(cols * Number(rm[1])) + ' 超过 24，分页无意义');
-        }
+        const rowsN = Number(perPageM[1]);
+        if (cols * rowsN > 24) bad.push('A8 每页容量 ' + String(cols * rowsN) + ' 超过 24，分页无意义');
+        if (cols * rowsN < 15) bad.push('A8 每页容量 ' + String(cols * rowsN) + ' 小于桌面 15 格 ⇒ 必然裂页');
+    }
+    const fbRows = [...home.matchAll(/h <= \d+ \? (\d+) :/g)].map((m) => Number(m[1]));
+    if (fbRows.length && Math.max(...fbRows) > 5) {
+        bad.push('A8 兜底行数表最大值 ' + Math.max(...fbRows) + ' 超过 5 行（一页排不下）');
     }
     return bad;
 }
@@ -551,9 +562,11 @@ const D = [
         CUR_LATEST_ANCHOR,
         '"latest": "0.0.0"', 'versionProblems'],
     /* D18：分页容量被放大到无意义 */
+    /* [v4.216.0 锚点随交棒改写] 容量真源从「const rows = 5」搬到「const perPage = columns * 5」：
+     *   破坏必须落在**现存的**真源上，否则破坏变成「锚点不唯一 ⇒ 跑不起来」而不是「判据响过了」。 */
     ['A8 每页容量无意义', HOME_REL,
-        'const rows = 5;',
-        'const rows = 40;', 'pagerProblems'],
+        'const perPage = columns * 5;',
+        'const perPage = columns * 40;', 'pagerProblems'],
 ];
 
 /** 破坏落副本树：只写被改的那一个文件（其余回落真仓，不复制整棵树）。

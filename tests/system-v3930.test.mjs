@@ -40,6 +40,9 @@ const exists = (p) => fs.existsSync(path.join(root, p));
 
 const CORE_REL = 'config/access-layers.js';
 const APP_REL = 'apps/accessdesk/accessdesk-app.js';
+/* accessdesk 内核化后，「视图要的 plan」由 accessdesk-core.js 的 buildAccessdeskVm
+ * 产出（app 只做取数+交班），故接线面判据要同时扫两面。 */
+const ACC_CORE_REL = 'apps/accessdesk/accessdesk-core.js';
 const VIEW_REL = 'apps/accessdesk/accessdesk-view.js';
 const CSS_REL = 'apps/accessdesk/accessdesk.css';
 const HOME_REL = 'phone/home-screen.js';
@@ -49,6 +52,7 @@ const KEYS_GATE_REL = 'scripts/keys-audit.mjs';
 
 const CORE = read(CORE_REL);
 const APP = read(APP_REL);
+const ACC_CORE = read(ACC_CORE_REL);
 const VIEW = read(VIEW_REL);
 const CSS = read(CSS_REL);
 const HOME = read(HOME_REL);
@@ -330,7 +334,9 @@ test('v3930 C1. 三层与咽喉缓存**逐格对齐**（键名错位不报错、
     .concat([...APP.matchAll(/host\.([A-Za-z0-9]+)/g)].map((m) => m[1])))];
   const missing = appReads.filter((k) => hostKeys.indexOf(k) < 0);
   assert.deepEqual(missing, [], 'App 读了咽喉没写的格（键名错位）：' + missing.join(', '));
-  assert.ok(APP.indexOf('plan:') >= 0, 'App 必须透出 plan（视图要按它排版）');
+  /* plan 是视图排版依据：内核化后它在 accessdesk-core.js 的 buildAccessdeskVm 里，
+   *   与 app 侧同属「本 App 送进视图的那一份 vm」，故两面合计扫。 */
+  assert.ok((APP + ACC_CORE).indexOf('plan:') >= 0, 'App 必须透出 plan（视图要按它排版）');
   assert.ok(hostKeys.indexOf('readable') >= 0 && hostKeys.indexOf('why') >= 0, '两格必须与其余协议面同形');
 });
 

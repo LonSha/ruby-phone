@@ -44,13 +44,15 @@
     ]
   },
   "counts": {
-    "refactored": 59,
+    "refactored": 63,
     "core_impure": 32,
-    "no_core": 11,
-    "pending": 43,
+    "no_core": 7,
+    "pending": 39,
     "total_dirs": 102
   },
   "refactored_dirs": [
+    "accessdesk",
+    "affairs",
     "annidate",
     "archive",
     "asset",
@@ -58,12 +60,14 @@
     "avatarframe",
     "bilibili",
     "call",
+    "caphealth",
     "cardtable",
     "chars",
     "cheat",
     "clock",
     "cotdesk",
     "daily",
+    "darknet",
     "date",
     "diagdesk",
     "dirtytalk",
@@ -146,31 +150,23 @@
     "xhs"
   ],
   "no_core_dirs": [
-    "accessdesk",
-    "affairs",
     "backupdesk",
-    "caphealth",
     "comms",
     "creationdesk",
-    "darknet",
     "hardware",
     "settings",
     "taskentry",
     "wangxiang"
   ],
   "pending_dirs": [
-    "accessdesk",
     "accounting",
     "achievement",
-    "affairs",
     "album",
     "backupdesk",
     "block",
     "calendar",
-    "caphealth",
     "comms",
     "creationdesk",
-    "darknet",
     "diagnose",
     "diary",
     "focus",
@@ -206,11 +202,13 @@
   "rows": [
     {
       "dir": "accessdesk",
-      "js_files": 2,
-      "js_lines": 290,
-      "core_files": [],
-      "state": "no_core",
-      "refactored": false,
+      "js_files": 3,
+      "js_lines": 357,
+      "core_files": [
+        "accessdesk-core.js"
+      ],
+      "state": "refactored",
+      "refactored": true,
       "impurities": {},
       "has_app_id": true
     },
@@ -251,11 +249,13 @@
     },
     {
       "dir": "affairs",
-      "js_files": 6,
-      "js_lines": 664,
-      "core_files": [],
-      "state": "no_core",
-      "refactored": false,
+      "js_files": 7,
+      "js_lines": 774,
+      "core_files": [
+        "affairs-core.js"
+      ],
+      "state": "refactored",
+      "refactored": true,
       "impurities": {},
       "has_app_id": true
     },
@@ -405,11 +405,13 @@
     },
     {
       "dir": "caphealth",
-      "js_files": 2,
-      "js_lines": 238,
-      "core_files": [],
-      "state": "no_core",
-      "refactored": false,
+      "js_files": 3,
+      "js_lines": 314,
+      "core_files": [
+        "caphealth-core.js"
+      ],
+      "state": "refactored",
+      "refactored": true,
       "impurities": {},
       "has_app_id": true
     },
@@ -508,11 +510,13 @@
     },
     {
       "dir": "darknet",
-      "js_files": 3,
-      "js_lines": 219,
-      "core_files": [],
-      "state": "no_core",
-      "refactored": false,
+      "js_files": 4,
+      "js_lines": 396,
+      "core_files": [
+        "darknet-core.js"
+      ],
+      "state": "refactored",
+      "refactored": true,
       "impurities": {},
       "has_app_id": false
     },

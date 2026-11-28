@@ -22,6 +22,14 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const IDX = read('index.js');
 const APP = read('apps/caphealth/caphealth-app.js');
 const VIEW = read('apps/caphealth/caphealth-view.js');
+/* [v4.217.0] 「读数 -> 界面模型」的映射搬进纯内核 caphealth-core.js，
+ * 于是「谁在读咽喉那份键名」的答案分布在 app + core 两面：判据要扫合并面，
+ * 而不是把判据钉死在 app 这一个文件里（钉位置会让真不变式失效）。 */
+const CORE = read('apps/caphealth/caphealth-core.js');
+/* 读键名这件事要看**代码**，不看注释：注释里提到旧键名（说明事故经过）是好事，
+ * 不能让注释把判据顶红。 */
+const stripC = (x) => x.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/[^\n]*/g, '$1 ');
+const READERS = stripC(APP) + '\n' + stripC(CORE);
 const DATA = read('apps/diagnose/diagnose-data.js');
 const DVIEW = read('apps/diagnose/diagnose-view.js');
 const CSS = read('apps/caphealth/caphealth.css');
@@ -302,10 +310,10 @@ test('v3920 C1 throat keys and the app/view read the same names (the mismatch ca
     }
     /* ★ 本版实测抓到过的错位：App 读 hostVersionLine、咽喉写 hostVersionText ⇒
      *   宿主版本永远显示「还没取到」，且 faceReadable 恒 false（一条假故障红字）。 */
-    assert.ok(APP.indexOf('hostVersionText') >= 0, 'App 必须读咽喉那份键名（hostVersionText）');
-    assert.equal(APP.indexOf('host.hostVersionLine'), -1, 'App 不得再读不存在的 hostVersionLine');
-    assert.ok(APP.indexOf('host.readable') >= 0, 'App 必须读 readable');
-    assert.ok(APP.indexOf('host.why') >= 0, 'App 必须读 why');
+    assert.ok(READERS.indexOf('host.hostVersionText') >= 0, 'app/core 必须读咽喉那份键名（hostVersionText）');
+    assert.equal(READERS.indexOf('host.hostVersionLine'), -1, 'app/core 不得再读不存在的 hostVersionLine');
+    assert.ok(READERS.indexOf('host.readable') >= 0, 'app/core 必须读 readable');
+    assert.ok(READERS.indexOf('host.why') >= 0, 'app/core 必须读 why');
     /* 视图侧：四态必须同时给符号与文字（不只依赖颜色）。 */
     assert.ok(VIEW.indexOf('[可用]') >= 0 && VIEW.indexOf('[未验证]') >= 0, '视图必须给文字符号（不只依赖颜色）');
     assert.ok(VIEW.indexOf('CAP_STATE_TEXT') >= 0, '四态文案唯一实现必须来自内核');
