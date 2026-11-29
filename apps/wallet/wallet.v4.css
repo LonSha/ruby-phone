@@ -1,0 +1,221 @@
+/* ============================================================
+ * apps/wallet/wallet.v4.css — 钱袋 · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【本文件治什么（真宿主实测取证）】
+ * wallet.css（v2.49.0）写死一套暗色：#0b0f14 底 / #e8eef6 字 /
+ * rgba(22,29,38,.86) 卡片 / 金色 #eab308 主色。深色下实测：
+ *   .wl-root   background = rgb(11,15,20)   color = rgb(232,238,246)
+ *   .wl-header h2 font-size = 17px          .wl-card bg = rgba(22,29,38,.86)
+ * 这套值本身不算错，问题有两条：
+ *   ① 它是**写死的暗色**：浅色模式打开钱袋是一片深底，与全机其余部分脱节；
+ *   ② 它没进分层 —— wallet.css 未登记进 STYLE_LAZY（打开时 stylePlan()
+ *      给回 bundled，不注入 link），正文又被打包进根 phone.css → legacy
+ *      的 rp.legacy 层，从未拥有主权。
+ * 用户约束「深色常驻、浅色也要」直接判它不合格：必须深浅双主题。
+ *
+ * 【修法与 usage / taskentry 同构】
+ * 不碰 wallet.css（它是五源同源段：apps 正文 = phone.css 打包段 =
+ * legacy 生成物），新开本文件走 phone/design/rp-entry.css 的 @import 进
+ * rp.apps 层。容器规则留**无层**，按钮规则进 @layer rp.apps，零 !important。
+ * 【配色策略】主色沿用钱包原有的金币金 #eab308（不与任何 App 冲突），
+ * 但深浅各给一档对比度合格的取值；其余一律走 --lt-* token。
+ * ============================================================ */
+
+/* ---------- ① 三层外壳：满屏纵向 flex，滚动落内容层 ---------- */
+.wl-root {
+  /* 深色优先：深色档是常驻形态，主色在深底上提亮一档保证 4.5:1 */
+  --wl-bg: var(--lt-bg, #f5f7fb);
+  --wl-surface: var(--lt-surface-1, #ffffff);
+  --wl-surface2: var(--lt-surface-2, #f1f5f9);
+  --wl-line: var(--lt-line, rgba(15, 23, 42, 0.10));
+  --wl-line-strong: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  --wl-text: var(--lt-text-1, #0f172a);
+  --wl-text-2: var(--lt-text-2, #3f4a5f);
+  --wl-text-3: var(--lt-text-3, #64748b);
+  --wl-coin: #eab308;
+  --wl-coin-text: var(--lt-gold, #b45309);
+  --wl-ok: var(--lt-success, #15803d);
+  --wl-warn: var(--lt-warn, #b45309);
+  --wl-off: var(--lt-text-3, #64748b);
+  --wl-danger: var(--lt-danger, #dc2626);
+  padding: 0;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--wl-text);
+  background: var(--wl-bg);
+  font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+.wl-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-bottom: .5px solid var(--wl-line);
+  background: var(--wl-surface);
+}
+.wl-header h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--wl-text);
+  letter-spacing: .5px;
+}
+/* 真正滚动的那一层：wl-root 自己不滚，底部由 flex 自然贴齐 */
+.wl-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+/* ---------- ② 内容件：账户 / 流水 / 归因卡 ---------- */
+.wl-card {
+  background: var(--wl-surface);
+  border: 1px solid var(--wl-line);
+  border-radius: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.wl-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--wl-text-2);
+}
+/* 账户 */
+.wl-acct { padding: 12px 0; }
+.wl-acct-name { font-size: 13px; color: var(--wl-text-2); }
+.wl-acct-amount {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--wl-coin-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.wl-acct-meta { font-size: 11px; color: var(--wl-text-3); margin-top: 2px; }
+/* 资产行 */
+.wl-asset { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 0; }
+.wl-count {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wl-coin-text);
+  font-variant-numeric: tabular-nums;
+}
+.wl-range { font-size: 11px; color: var(--wl-text-3); }
+.wl-more { font-size: 12px; color: var(--wl-coin-text); cursor: pointer; }
+/* 流水 */
+.wl-tx { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px dashed var(--wl-line); }
+.wl-tx:last-child { border-bottom: 0; }
+.wl-tx-main { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wl-tx-name { font-size: 13px; color: var(--wl-text); }
+/* 金额进出双色（view.js 真实契约：delta<0 → .neg，否则 → .pos，无 delta 时不带） */
+.wl-tx-delta { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wl-tx-delta.pos { color: var(--wl-ok); }
+.wl-tx-delta.neg { color: var(--wl-danger); }
+.wl-tx-st { font-size: 11px; color: var(--wl-text-3); }
+.wl-tx-desc { font-size: 11px; color: var(--wl-text-3); }
+.wl-tx-time { font-size: 11px; color: var(--wl-text-3); white-space: nowrap; }
+/* 归因卡：ok / warn / cannot / off 四档三色（读不到不一律画灰） */
+.wl-reason-head { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.wl-reason-hint { font-size: 11px; color: var(--wl-text-2); line-height: 1.5; }
+.wl-reason-ok .wl-reason-head { color: var(--wl-ok); }
+.wl-reason-warn .wl-reason-head { color: var(--wl-warn); }
+.wl-reason-off .wl-reason-head { color: var(--wl-off); }
+.wl-cannot {
+  border-color: var(--lt-danger-line, rgba(220, 38, 38, 0.30));
+  background: var(--lt-danger-soft, rgba(220, 38, 38, 0.10));
+}
+.wl-cannot .wl-reason-head { color: var(--wl-danger); }
+/* 表单 */
+.wl-form { display: flex; flex-direction: column; gap: 8px; }
+.wl-label { font-size: 12px; color: var(--wl-text-2); }
+.wl-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--wl-line);
+  background: var(--wl-surface2);
+  color: var(--wl-text);
+  font: inherit;
+  font-size: 14px;
+}
+.wl-input::placeholder { color: var(--wl-text-3); }
+.wl-eco-ops { display: flex; gap: 8px; }
+.wl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.wl-detail { display: flex; flex-direction: column; gap: 4px; }
+.wl-empty { color: var(--wl-text-3); font-size: 13px; padding: 16px 0; text-align: center; line-height: 1.6; }
+.wl-switch { font-size: 12px; color: var(--wl-text-2); }
+
+/* ---------- ③ 按钮：必须进 @layer rp.apps（否则被 revert-layer 打回 UA） ---------- */
+@layer rp.apps {
+  .wl-nav,
+  .wl-act,
+  .wl-act-undo,
+  .wl-f-go {
+    /* 最小热区 44×44：旧 .wl-nav 是 34×34，低于拇指下限 */
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid var(--wl-line);
+    background: var(--wl-surface2);
+    color: var(--wl-text-2);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .wl-nav {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border-radius: 50%;              /* 旧规格是正圆，保留观感 */
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--wl-text);
+  }
+  .wl-act,
+  .wl-f-go {
+    background: var(--wl-coin);
+    border-color: var(--wl-coin);
+    color: #1a1400;                  /* 金字上的深字，浅底金上对比度最佳 */
+    font-weight: 600;
+  }
+  .wl-act-undo {
+    background: transparent;
+    border-color: var(--wl-line-strong);
+    color: var(--wl-text-2);
+  }
+  .wl-f-go:disabled { opacity: .5; cursor: default; }
+}
+
+/* ---------- ④ 深色档显式补：金币在深底上要更亮 ---------- */
+[data-lonsha-theme="dark"] .wl-root {
+  --wl-coin-text: #facc15;
+  --wl-ok: #6ee7b7;
+  --wl-warn: #fcd34d;
+}
