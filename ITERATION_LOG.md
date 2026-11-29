@@ -1,3 +1,21 @@
+## 迭代 330 · v4.217.0 · usage / taskentry 收编：旧样式不是「缺重构」，是「选错调色板且没主权」（2026-11-29）
+- 【版本升至 4.217.0（五源同源）】用户授权大刀阔斧重构全仓未做过的 App，深色常驻、浅色也要。第一个反直觉的发现：绝大多数 App **不缺 CSS**——它们的 .css 早就在仓库里躺着，问题是不在分层里、也没有主权。
+- 【投递链的制度根因】`config/style-lazy.js` 的 `STYLE_LAZY` 只登记 13 条。`index.js` 打开 App 时走 `appStyleLoader.ensure(appId)` → `stylePlan()`，未登记者直接拿回 `{ mode: 'bundled' }`，一行 `<link>` 都不注入。而这些 App 的正文又被打包进根 `phone.css`（机制 A）→ `legacy-phone.css` 的 `rp.legacy` 层，同源于三处、三处都未分层。结果：打开 App 时 head 里没有指向自己目录的 link，命中规则 100% 来自公共段。
+- 【usage 实测取证】apps/usage/usage.css 自 v3.15.0 起通篇硬编码暗色（#e5e7eb / #f472b6 / rgba(255,255,255,.04)）。真宿主深色下实测：卡片底 `rgba(255,255,255,.04)`、圆角 16px、tab 底 `rgba(244,114,182,.18)`。它不是没写，是**调色板选错**——而且浅色模式下这套暗色值会把浅底压成深灰。
+- 【taskentry 实测取证】apps/taskentry/taskentry.css（v3.65.0）通篇写死浅色暖调：#2b2b2b 字 / #fff 卡片 / #e5e0d8 分隔线。深色常驻的用户看到的是一个与全机脱节的纯白页面。附带一处热区缺陷：`.te-pin/.te-unpin/.te-open` 的 `padding: 2px 8px` 只有约 20px 高，拇指点不中。
+- 【修法：不碰同源段，新开分层入口】taskentry.css / usage.css 都是同源段（apps 正文 = phone.css 打包段 = legacy 生成物），改一处不同步另两处就会触发五源同源门。故照 tieba.v4.css / xhs.v4.css 的既有论证新开 `<app>.v4.css`，经 `phone/design/rp-entry.css` 的 @import 进 `rp.apps` 层（registry 门「入口 @import」即这一族，已从 7 涨到 9）。
+- 【两种分层写法缺一不可】容器规则留**无层**（未分层永远压过层；rp-entry.css 在 `[data-rp-ds="2"]` 下有 `:is(button,input,select,textarea,a,label,hr,code,…){ all: revert-layer; }`）；按钮规则必须进 `@layer rp.apps`（`<button>` 放无层区会被 revert-layer 整体回滚成 UA 默认）。零 `!important`。
+- 【深浅双主题靠 token，不写两遍】两份 v4 只引用 `lonsha-tokens.css` 的 `--lt-*`。实测确认 `data-lonsha-theme` 挂在 `#phone-panel` 上（不是 html/body），`--lt-bg` 在其子树上正确镜像：dark = #0a0f18、light = #f5f7fb。usage 深色 root #0a0f18 / 浅色 #f5f7fb，card 深 #111827 / 浅 #ffffff，圆角 16→12；taskentry 深色 root #0a0f18（旧为透明）、pinned 深 #111827（旧 #fff 写死）、按钮热区 20→44px。
+- 【五源同源】版本 4.217.0 已同步 manifest.json / index.js ST_PHONE_VERSION / 本日志头 / 「当前版本」行。registry-audit：样式投递 223 个 · 入口 @import 9 · 未覆盖 0。
+
+## 迭代 329 · v4.216.1 · 深色档的「压暗」一直是「盖死」：真宿主像素取证把「判据全绿」换成「自己量」（2026-11-29）
+- 【版本升至 4.216.1（五源同源）】用户报「桌面一整块黑、图标成了灰玻璃」。上一版把它记成「判据全绿但真机是坏的」，并请用户看控制台；这一版不再让用户当测试仪：自己起真 SillyTavern 1.19.0 + Chromium 131，用 Playwright 打开手机面板，读计算样式并**取像素**。
+- 【真因：底色画在负 z 的壁纸上面】桌面 v2 把 `.wallpaper` 压到 `z-index:-1`，而深色档唯一那次「压暗」写成了 `.home-screen` 的底色。`.home-screen` 不是层叠上下文，它的 background 会画在负 z 子元素之上 —— 所以那条规则从 v4.13.0 起就不是压暗壁纸，而是盖住壁纸。token `--rp-wallpaper-dim`（深色 0.28）早就存在，却没有任何规则真的用它。
+- 【上一版修法为何不够】把底色从 `#1c1c1e` 改成 `rgba(12,14,18,0.52)` 看着像压暗，实测仍是盖住：同一张壁纸、同一视口、同一设备像素比，alpha 0.52 时桌面亮度 108，alpha 0 时 190（PIL 均值，可复算）。绘制次序决定这条路只有「盖」与「不盖」，没有「盖一点」。
+- 【修法】把 `rgb(var(--rp-black-rgb) / var(--rp-wallpaper-dim))` 接到 `.home-screen::before` 的最底层背景（该伪元素 `z-index:0`，本来就在壁纸之上、图标之下），深色档 `.home-screen` 底色回归 `transparent` 并显式钉 `--rp-wallpaper-dim: 0.28`。口径仍是本仓一贯的那句：**压暗不是涂死**，壁纸是用户资产。
+- 【判据比修前更严】`tests/browser/scenarios/home-render.scen.js` 的 `wallpaper-not-covered-in-dark` 从「alpha < 1 即放行」收紧成两条同时成立：底色 alpha **恰为 0**、压暗层 alpha **至少 0.2**。负控制已验：把底色改回 0.52，同一场景 7 绿 1 红。真宿主读数：底色 `rgba(0,0,0,0)`、压暗层 `rgba(0,0,0,0.28)`、壁纸 `z=-1` 且图片真实加载、桌面像素亮度 143.6（同壁纸浅色档 189.9）。
+- 【同批收口】v328 弹窗标记语断链补回（文档与用户可见条逐字同源）；两本探针账本按活读数重签；v3204 B2 恒红判据改三态；真机投递 25 个文件逐字节 md5 一致。
+- 【仍未验收的】用户那台机器上的观感（自定义壁纸明暗、宿主主题、WebView 版本）仍归人看；本版只保证「机制面 + 真宿主同一族 CSS 事实」已被机器量过。
 ## 迭代 328 · v4.216.0 · 判据全绿但真机是坏的：桌面裂页 / dock 净空归零 / 样式链路不可观测（2026-11-28）
 - 【版本升至 4.216.0（五源同源）】本版不新增 App，只修「判据全绿但真机是坏的」这一族缺陷。起点是用户贴出的真机截图：桌面只有 12 格 3 行、下方一大块空白、dock 前三格只有底色没有图形、dock 上方两团错位圆块、整体不像 iOS。而当时的静态判据 7/7 全绿。
 - 【缺陷 A：15 格被切成 12+3 两页（截图主症状）】buildDesktopTiles() 产出固定 15 格（8 核心 + 7 聚合壳），而 getIconPageCapacity() 按「屏幕高度 → 行数」的固定断点表算容量：clientHeight ≤ 800 判 3 行，4 列 × 3 行 = 12 格。15 > 12 ⇒ 必然裂成「首页 12 格 + 末页 3 格」。首页下方那一大块空白不是没做完，是分页把第 4 行推走了。断点表与真实行高无关，同一台机器改字号或改 DPR 就会算出不同行数。
@@ -8438,7 +8456,7 @@ v2.82 曾因夹具只复制部分目录（缺 `data/` `phone/` `assets/`）而�
 ---
 
 - **仓库**：`/home/user/ruby-phone`（`LonSha/ruby-phone`，SillyTavern 原生第三方扩展）
-- **当前版本**：`4.215.0`（五源同源）
+- **当前版本**：`4.217.0`（五源同源）
 - **门禁基线**（**v3.27.0 实测**，`npm run check` 全链实跑：**十一道具名门逐门 0 红** · `RC=0`）：
   语法 **486 文件** / 导入可解析门 **282 文件 439 条**静态说明符 / 死导出 **1122 声明** · 零消费 24（**未涨**）/
   生命周期 **46 App 类 59 槽位** / 注册 APPS id 51、懒加载分支 51 / keys **185 键**使用点 185 登记（会话隔离 132 · 全局 50 · 历史键 3）/

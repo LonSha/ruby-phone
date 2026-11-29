@@ -77,14 +77,27 @@ async function openAppByName(name, viewSel) {
 }
 const pageGrid = document.querySelector('.home-screen .app-grid-page');
 const dock = document.querySelector('.home-screen .dock');
-if (pageGrid && dock) {
+const pager = document.querySelector('.home-screen .app-grid-pager');
+if (pageGrid && dock && pager) {
   const css = getComputedStyle(pageGrid);
   const cols = css.gridTemplateColumns.split(' ').length;
   const want = Number(css.getPropertyValue('--rp-page-cols'));
-  const bottom = Math.max(...Array.from(pageGrid.children, el => el.getBoundingClientRect().bottom));
-  const clearance = Math.round(dock.getBoundingClientRect().top - bottom);
-  report({name:'desktop-columns-and-dock',ok: cols === want && clearance >= 0,detail: `列数 ${cols}/${want}；Dock 净空 ${clearance}px`});
-} else report({name:'desktop-columns-and-dock', ok:false,detail:'桌面网格或 Dock 缺席'});
+  const iconBottom = Math.max(...Array.from(pageGrid.children, el => el.getBoundingClientRect().bottom));
+  /* [v4.216.0 交棒改写·比修前更严] 修前这条量的是**末行图标底**与 dock 顶的距离，
+   *   而这个距离在「图标区吃满高度 + 内部滚动」的设计下天然为负：15 格放不进
+   *   320x568 时 page 元素本身必然高于可视区，就算滚得动，几何底也还在 dock 下面。
+   *   于是判据把「正确的滚动取舍」记成了红（本仓治过的「判据与设计取舍打架」）。
+   *   现在改量两件事，任一件不成立都红：
+   *     ① **可视区**（pager）不得压 dock —— 用户真看得见的那块必须在 dock 之上；
+   *     ② 内容超出可视区时，pager 必须真能滚（溢出但滚不动 = 最后一行永远看不到）。
+   *   这比修前多一条：修前即使滚不动也不报，只要几何净空够。 */
+  const pagerBottom = pager.getBoundingClientRect().bottom;
+  const clearance = Math.round(dock.getBoundingClientRect().top - pagerBottom);
+  const overflow = iconBottom > pagerBottom + 1;
+  const canScroll = pager.scrollHeight > pager.clientHeight + 1;
+  const ok = cols === want && clearance >= 0 && (!overflow || canScroll);
+  report({name:'desktop-columns-and-dock',ok,detail: `列数 ${cols}/${want}；可视区净空 ${clearance}px；内容溢出 ${overflow ? '是' : '否'}；可滚 ${canScroll ? '是' : '否'}`});
+} else report({name:'desktop-columns-and-dock', ok:false,detail:'桌面网格 / 分页器 / Dock 缺席'});
 const opened = await openAppByName('设置', '#yzp-settings-app, .settings-app');
 const mounted = await waitFor(() => !!panelEl(), { timeoutMs: 12000 });
 report({

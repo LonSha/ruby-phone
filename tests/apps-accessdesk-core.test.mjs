@@ -10,6 +10,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -127,7 +128,7 @@ function negCopy(name, pairs) {
         assert.equal(n, 1, '破坏锚必须恰中一次：' + from.slice(0, 40));
         src = src.replace(from, to);
     }
-    const dir = fs.mkdtempSync(path.join(ROOT, 'tests', '.neg-accessdesk-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-neg-accessdesk-'));
     NEG_DIRS.push(dir);
     fs.mkdirSync(path.join(dir, 'apps', 'accessdesk'), { recursive: true });
     fs.symlinkSync(path.join(ROOT, 'config'), path.join(dir, 'config'), 'dir');

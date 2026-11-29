@@ -111,7 +111,7 @@
 > ④`R21-O7`/`O8`/`O9` `FORWARD=2` 纯转发层 + 跨 App 一物多账 + 事件派发无订阅 ⇒ 三笔结构性收尾。
 
 ---
-> **最近更新：v4.215.0**（小红书按官方收口：底栏五格照官方 **首页/视频/＋/消息/我** 画全，中央「＋」是凸起的真发布键；本机没有视频流与播放链路，所以「视频」格**画出来但置灰**、点一下在页面内给一句真话；`window.alert` 从本文件清零。本版自己抓到的缺陷：v3 皮肤段借了 `--rp33-tab-h`（32px 的**胶囊页签**口径），层序上 `rp.skins` 赢 `rp.apps`，底栏格被压到 33 —— 于是把高度提成单一 token `--xhs-tabbar-h: 48px`（外壳 scale≈0.9，写 44 会被量成 40，低于 HIG 热区下限），静态门 A11 钉住「一处定义、两处引用」。详见 [ITERATION_LOG.md](ITERATION_LOG.md) 迭代 322）
+> **最近更新：v4.216.1**（两段：① 修用户贴出的真机族缺陷 —— 15 格被切成 12+3、dock 前三格只有底色、`!important` 被摘后 legacy 层内部反压，并补上「样式链路不可观测」这条自证；② 把 `apps/hardware/` 整目录内核化：8 个文件 637 行 → `hardware-core.js`（785 行 / 54 导出，只引 `config/num-gate.js`）+ 8 个只剩「取钟 + 写回」的壳，新增 `tests/apps-hardware-core.test.mjs` 19 条。本版自己抓到的缺陷形态：判据只验「属性在场」不验「几何与层序」（七套静态判据全绿而手机是坏的）；以及内核化后四处判据把「判定搬进内核」读成「声明与源码不一致」（页签真源只扫 app 一面 / 交接清单锚点停在旧版号 / 边界文档读数停在 1751 / 大文件台账停在旧行数）。本版验收：浏览器门四档视口 × 34 场景 1676 读数全绿（含新加的「可视区不得压 dock、溢出必须可滚」两条），但**真机仍未验收**——「背景黑的烂的、不像 iOS 26/27」这条等用户看控制台有无「宿主未加载设计系统样式」提示。详见 [ITERATION_LOG.md](ITERATION_LOG.md) 迭代 323）
 > **上一更新：v4.199.0**（App 重构：回改沿用了 8 个版本却没有出处的「20 版 60 只 App」这个数，22 处文字改为不带手抄数的「App 重构」；新增 tools/gen_app_ledger.mjs + tests/audit/app-refactor-ledger.json 把「已重构 8 / 待重构 93 / 目录 101 / id 105」变成机器可读账；判据 tests/system-v4199.test.mjs 16 条，全绿）
 > **上一更新：v4.198.0**（App 重构计划第八批：跨 App 重复口径收敛第六炮 —— HTML 转义面 `esc`，18 份逐字全等的复制件收敛为 `config/esc-face.js`；判据 tests/system-v4198.test.mjs 14 条，三道静态门禁全绿）
 > **上一更新：v4.197.0**（App 重构计划第七批：跨 App 重复口径收敛第五炮 —— 宽松文本规整读取面 `str`，24 份逐字等价的复制件收敛为 `config/loose-str-face.js`；判据 tests/system-v4197.test.mjs 10 条，19 道门禁全绿）
@@ -984,114 +984,115 @@
 - 金手指 1108 扩库已完成源码与定点验证：以作者四份世界书（1013 V4.1 / 1026 / 1108 / 漫漫长路）为源，`scripts/merge-cheats-1108.mjs` 可复现地把 `data/cheats.js` + `data/cheat-index.js` 从 166 包扩到 **203 包**（ch167–ch203，新增 37 包）；前 166 包 id/次序/正文逐字冻结，v3.16.0 冻结台账 165 条 md5 全部仍成立。新增包按家族归并：1026 的「骇客 + 技术与权能详解」合 1 包、漫漫长路 21 段合 1 包（45,736 字），不拆半套卡；判据 `tests/cheat-1108.test.mjs` 15 例 A～E 五组全绿，含假账 md5 必转红与未知 id 如实丢弃的负控制。抽卡池现取 203 项、搜索/分组/装配/注入四条纯函数链路实证命中新包；`tests/system-v3160.test.mjs` 的「恰好 166 包 / ch166 收尾」按同仓下限形纪律改成只追加不判死，守住旧台账与 ch166 原位。定向验证 10 套全绿（cheat-1108 / v247 / v288 / v3160 / v3170 / gacha-data / gacha-app / dead-surface-triage / settings-image-source-selection 等）。**明确未做**：1013 附件对 36 个旧同名包的 V4.1 修订、6 条冻结 `·子条` 的家族补全 —— 两者都要改已进玩家存档的旧包正文，另开版本并刷新冻结台账，清单见 `docs/cheat-1108-pending-revisions.md`；无真机、不能保证浏览器 DOM/真实模型/动态抽卡表现，边界见 `docs/cheat-1108-verification-boundary.md`。本批不写 R21-O9 在途六源，不与 `system-v4148` 抢版本指纹。
 
 <!-- coverage-debt:begin（本段由 scripts/coverage-report.mjs --write 生成，勿手改） -->
-### 覆盖率欠账清单（v4.145.0 机器读数，勿手改）
+### 覆盖率欠账清单（v4.216.1 机器读数，勿手改）
 
-- app 目录 101 个 · 盘上文件 437 个 · 一行都没覆盖 115 个
-- **零测试目录 10 个**：accessdesk、caphealth、cardtable、freehome、lexiscore、mofo、periodmath、playbook、stickerdesk、sullydesk
+- app 目录 102 个 · 盘上文件 513 个 · 一行都没覆盖 63 个
+- **零测试目录 0 个**：（无）
 - 口径：`line%` 是**行加权**（不是各文件百分比的平均）；「零测试」= 磁盘上有这个文件、量出来一行都没覆盖，含**从未被 import**的那些。
 - 重算：`node scripts/coverage-report.mjs --write`（真跑一次全量覆盖，约 11 分钟）。
 
 | app 目录 | line% | 有测试的文件 | 零测试的文件 |
 |---|---|---|---|
-| `mofo` | 0.00 | 0 | 4 |
-| `cardtable` | 0.00 | 0 | 3 |
-| `freehome` | 0.00 | 0 | 3 |
-| `lexiscore` | 0.00 | 0 | 3 |
-| `periodmath` | 0.00 | 0 | 3 |
-| `playbook` | 0.00 | 0 | 3 |
-| `stickerdesk` | 0.00 | 0 | 3 |
-| `sullydesk` | 0.00 | 0 | 3 |
-| `accessdesk` | 0.00 | 0 | 2 |
-| `caphealth` | 0.00 | 0 | 2 |
-| `honey` | 7.39 | 1 | 2 |
-| `settings` | 7.58 | 8 | 0 |
-| `weibo` | 10.36 | 3 | 0 |
-| `wechat` | 11.22 | 20 | 0 |
-| `music` | 12.23 | 4 | 0 |
-| `wangxiang` | 20.82 | 4 | 0 |
+| `settings` | 8.13 | 10 | 0 |
+| `honey` | 8.48 | 4 | 2 |
+| `wechat` | 12.73 | 25 | 0 |
+| `music` | 14.10 | 7 | 0 |
+| `weibo` | 14.63 | 6 | 0 |
+| `mofo` | 15.91 | 1 | 3 |
+| `wangxiang` | 20.80 | 4 | 0 |
+| `tarot` | 21.20 | 3 | 0 |
 | `peek` | 22.62 | 3 | 0 |
-| `doujin` | 24.90 | 3 | 0 |
-| `games` | 26.73 | 1 | 32 |
-| `diary` | 27.38 | 3 | 0 |
-| `xhs` | 30.00 | 1 | 2 |
-| `loverspace` | 33.05 | 3 | 0 |
-| `calendar` | 33.62 | 4 | 0 |
-| `album` | 34.50 | 5 | 0 |
+| `avatarframe` | 23.83 | 3 | 0 |
+| `accessdesk` | 24.15 | 3 | 0 |
+| `punchcard` | 25.50 | 3 | 0 |
+| `doujin` | 25.98 | 3 | 0 |
+| `playbook` | 27.01 | 3 | 0 |
+| `diary` | 27.34 | 3 | 0 |
+| `regexfilter` | 28.47 | 3 | 0 |
+| `xhs` | 28.70 | 3 | 0 |
+| `achievement` | 29.00 | 3 | 0 |
+| `caphealth` | 30.53 | 3 | 0 |
+| `games` | 30.87 | 4 | 39 |
+| `loverspace` | 33.03 | 3 | 0 |
+| `shop` | 33.17 | 4 | 0 |
+| `weather` | 33.28 | 3 | 0 |
+| `freehome` | 33.53 | 3 | 0 |
+| `calendar` | 33.55 | 4 | 0 |
+| `album` | 34.17 | 5 | 0 |
 | `comms` | 34.72 | 2 | 0 |
-| `traveldesk` | 36.69 | 7 | 0 |
-| `keyboard` | 37.93 | 1 | 0 |
-| `notifications` | 45.90 | 5 | 0 |
+| `stickerdesk` | 34.98 | 3 | 0 |
+| `sullydesk` | 37.33 | 3 | 0 |
+| `periodmath` | 38.20 | 3 | 0 |
+| `traveldesk` | 38.58 | 7 | 0 |
+| `socialguard` | 43.22 | 3 | 0 |
+| `notifications` | 45.86 | 6 | 0 |
 | `usage` | 45.91 | 3 | 0 |
-| `bilibili` | 46.67 | 3 | 0 |
-| `summdesk` | 49.23 | 3 | 0 |
-| `iot` | 50.00 | 1 | 0 |
-| `lofter` | 51.31 | 3 | 0 |
-| `pvdesk` | 51.76 | 3 | 0 |
-| `worldpulse` | 52.67 | 3 | 0 |
-| `pixiv` | 53.05 | 3 | 0 |
+| `annidate` | 46.50 | 3 | 0 |
+| `cardtable` | 46.67 | 4 | 0 |
+| `taskentry` | 46.96 | 2 | 0 |
+| `keyboard` | 47.11 | 4 | 0 |
+| `taobao` | 48.53 | 3 | 0 |
+| `summdesk` | 50.13 | 3 | 0 |
+| `line` | 50.31 | 3 | 0 |
+| `lofter` | 51.42 | 3 | 0 |
+| `diagnose` | 52.25 | 6 | 0 |
+| `pvdesk` | 52.33 | 3 | 0 |
+| `pixiv` | 53.09 | 3 | 0 |
 | `wallet` | 53.29 | 4 | 0 |
-| `tieba` | 54.36 | 1 | 2 |
-| `workflow` | 54.87 | 2 | 1 |
-| `annidate` | 55.22 | 3 | 0 |
-| `affairs` | 55.25 | 6 | 0 |
-| `achievement` | 55.68 | 1 | 2 |
-| `magazine` | 56.12 | 3 | 0 |
-| `cotdesk` | 58.64 | 3 | 0 |
-| `piggy` | 59.26 | 3 | 0 |
-| `memory` | 60.60 | 14 | 0 |
-| `socialguard` | 61.25 | 1 | 2 |
+| `affairs` | 53.73 | 7 | 0 |
+| `widget` | 54.23 | 3 | 0 |
+| `date` | 54.32 | 3 | 0 |
+| `piggy` | 54.66 | 3 | 0 |
+| `block` | 55.35 | 3 | 0 |
+| `worldpulse` | 55.86 | 4 | 0 |
+| `magazine` | 56.41 | 3 | 0 |
+| `iot` | 57.12 | 4 | 0 |
+| `workflow` | 57.48 | 4 | 0 |
+| `lexiscore` | 57.66 | 1 | 2 |
+| `call` | 57.96 | 5 | 0 |
+| `cotdesk` | 58.49 | 3 | 0 |
+| `clock` | 59.65 | 3 | 0 |
+| `asset` | 60.29 | 3 | 13 |
+| `focus` | 62.84 | 3 | 0 |
 | `profile` | 62.87 | 3 | 0 |
-| `asset` | 63.40 | 1 | 15 |
+| `memory` | 63.07 | 16 | 0 |
+| `share` | 63.61 | 5 | 0 |
+| `social` | 64.44 | 4 | 0 |
 | `ledger` | 64.58 | 3 | 0 |
-| `diagdesk` | 65.53 | 3 | 0 |
-| `timeweaver` | 65.80 | 5 | 0 |
-| `taskentry` | 66.12 | 1 | 1 |
-| `musicdesk` | 66.53 | 3 | 0 |
-| `soundkit` | 66.58 | 3 | 0 |
-| `creationdesk` | 67.54 | 4 | 0 |
-| `archive` | 67.58 | 7 | 0 |
-| `social` | 68.42 | 1 | 0 |
-| `health` | 68.59 | 22 | 1 |
-| `clock` | 69.53 | 3 | 0 |
-| `recall` | 69.56 | 3 | 0 |
-| `focus` | 70.04 | 3 | 0 |
-| `accounting` | 71.82 | 3 | 0 |
-| `cheat` | 71.96 | 3 | 0 |
+| `diagdesk` | 65.63 | 3 | 0 |
+| `daily` | 66.91 | 4 | 0 |
+| `soundkit` | 66.91 | 3 | 0 |
+| `musicdesk` | 66.98 | 3 | 0 |
+| `creationdesk` | 67.37 | 4 | 0 |
+| `archive` | 67.62 | 7 | 0 |
+| `health` | 67.70 | 23 | 0 |
+| `recall` | 69.70 | 3 | 0 |
+| `accounting` | 69.99 | 3 | 0 |
+| `backupdesk` | 71.88 | 4 | 0 |
+| `cheat` | 72.09 | 3 | 0 |
 | `dirtytalk` | 72.24 | 3 | 0 |
-| `hardware` | 74.45 | 8 | 0 |
 | `theater` | 74.78 | 3 | 0 |
-| `share` | 75.27 | 2 | 0 |
-| `needsim` | 75.46 | 3 | 0 |
-| `network` | 76.13 | 7 | 0 |
+| `needsim` | 75.42 | 3 | 0 |
+| `network` | 76.13 | 8 | 0 |
 | `chars` | 76.21 | 4 | 0 |
-| `search` | 76.49 | 3 | 0 |
-| `sourcebook` | 77.87 | 3 | 0 |
-| `kettle` | 77.96 | 3 | 0 |
-| `uterus` | 79.00 | 3 | 0 |
-| `diagnose` | 79.63 | 1 | 2 |
-| `backupdesk` | 80.46 | 4 | 0 |
-| `daily` | 81.00 | 1 | 0 |
-| `reading` | 82.64 | 5 | 0 |
-| `memtable` | 83.09 | 3 | 0 |
-| `call` | 83.33 | 2 | 0 |
-| `shop` | 83.53 | 2 | 2 |
-| `place` | 86.12 | 3 | 0 |
-| `plotline` | 86.47 | 4 | 0 |
-| `security` | 86.60 | 11 | 0 |
-| `gacha` | 89.59 | 3 | 0 |
-| `audio` | 93.46 | 6 | 0 |
-| `darknet` | 97.33 | 3 | 0 |
-| `investigation` | 97.53 | 4 | 0 |
-| `moments` | 97.65 | 3 | 0 |
-| `widget` | 98.82 | 1 | 2 |
-| `block` | 99.19 | 1 | 2 |
-| `phone` | 99.32 | 2 | 4 |
-| `taobao` | 99.46 | 1 | 2 |
-| `date` | 99.74 | 1 | 2 |
-| `avatarframe` | 100.00 | 1 | 2 |
-| `punchcard` | 100.00 | 1 | 2 |
-| `regexfilter` | 100.00 | 1 | 2 |
-| `tarot` | 100.00 | 1 | 2 |
-| `weather` | 100.00 | 1 | 2 |
-| `mood` | 100.00 | 2 | 0 |
+| `search` | 76.71 | 4 | 0 |
+| `timeweaver` | 77.22 | 6 | 0 |
+| `gacha` | 77.76 | 3 | 0 |
+| `sourcebook` | 77.81 | 3 | 0 |
+| `kettle` | 77.92 | 3 | 0 |
+| `uterus` | 78.24 | 3 | 0 |
+| `phone` | 80.64 | 6 | 4 |
+| `mood` | 81.56 | 3 | 0 |
+| `reading` | 82.43 | 5 | 0 |
+| `place` | 82.66 | 3 | 0 |
+| `memtable` | 82.96 | 3 | 0 |
+| `bilibili` | 85.11 | 6 | 0 |
+| `security` | 86.60 | 12 | 0 |
+| `plotline` | 86.72 | 4 | 0 |
+| `hardware` | 89.47 | 9 | 0 |
+| `tieba` | 93.14 | 3 | 0 |
+| `audio` | 93.18 | 7 | 0 |
+| `moments` | 97.39 | 4 | 0 |
+| `investigation` | 97.53 | 5 | 0 |
+| `darknet` | 100.00 | 4 | 0 |
 <!-- coverage-debt:end -->

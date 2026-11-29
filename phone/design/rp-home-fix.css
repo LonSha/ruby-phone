@@ -32,7 +32,13 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    padding-bottom: 146px;          /* dock 净空：内容区永不到 dock 之下 */
+    /* [v4.216.0 二次收口] dock 净空不能是死数 146px：dock 的位置是 `bottom: 8%`
+       （相对 home-screen **高度**），而手机壳会随视口被拉高，于是同一份 146px
+       在 768x1024 / 1280x800 下就差 10px / 1px（浏览器门实测）。CSS 的 padding 百分比
+       按**宽度**算，帮不上忙；vh 又与 home-screen 高度不同源。用「146px + 2vh」把
+       视口变高那部分补回来：844 高机型多留约 17px（图标区仍吃得满，不会平白多出空白），
+       大视口刚好补平那条差量。数值改动前先跑 npm run browser 量四档。 */
+    padding-bottom: calc(146px + 2vh);          /* dock 净空：内容区永不到 dock 之下 */
     overflow: hidden;
   }
 

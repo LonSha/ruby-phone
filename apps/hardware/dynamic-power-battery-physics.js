@@ -1,68 +1,68 @@
 /* ============================================================
  * dynamic-power-battery-physics.js — 拟真动态电池放电与超级低功耗模式模拟器
  * [v4.140.0 · 物理耗电衰减模型、电量红线与超级省电态]
+ * ------------------------------------------------------------
+ * 【内核化】耗电公式、阀值、低电提示句已全部搬进 hardware-core.js 的 dynamicDrainStep / plugInOf。
+ *   修前两处真缺陷：① `Number(metrics.screenBrightness) || 0.6` 把**亮度 0（最暗）**也
+ *   当成「没填」而回退到 0.6——想省电的人反而更耗电；② 低电提示句里 `<= 20` 是硬编码，
+ *   与 options.lowPowerThreshold 不是一份，改了配置提示词不变。
+ *   本 class 只保留旧的外部形状（构造函数 / stepDrain / plugInCharger / exportState / hydrateState）。
  * ============================================================ */
+import { DYNAMIC_POWER_DEFAULTS, dynamicDrainStep, plugInOf } from './hardware-core.js';
 
 export class DynamicPowerBatteryPhysics {
     constructor(options = {}) {
-        this.options = Object.assign({
-            initialPercent: 88,
-            lowPowerThreshold: 20,
-            criticalPowerThreshold: 5,
-            idleDrainPerHour: 1.2
-        }, options);
-        
-        this.batteryLevel = Math.max(0, Math.min(100, Number(this.options.initialPercent) || 88));
+        this.options = Object.assign({}, DYNAMIC_POWER_DEFAULTS, options);
+        const init = Number(this.options.initialPercent);
+        this.batteryLevel = Number.isFinite(init)
+            ? Math.max(0, Math.min(100, init))
+            : DYNAMIC_POWER_DEFAULTS.initialPercent;
         this.isLowPowerModeActive = false;
         this.isCharging = false;
         this.temperatureCelsius = 31.5;
         this.drainHistory = [];
     }
 
+    /** 推进一步耗电（充电中不推进电量，但明确回报 charging，而不是交一份空读数）。 */
     stepDrain(activityMetrics = {}) {
-        if (this.isCharging) return { batteryLevel: this.batteryLevel, isCharging: true };
-
-        const elapsedMinutes = Math.max(1, Number(activityMetrics.elapsedMinutes) || 15);
-        const brightness = Math.min(1.0, Math.max(0.1, Number(activityMetrics.screenBrightness) || 0.6));
-        const runningApps = Math.max(1, Number(activityMetrics.activeAppCount) || 1);
-
-        // 耗电速率推导
-        const baseDrain = (this.options.idleDrainPerHour / 60) * elapsedMinutes;
-        const screenDrain = (brightness * 3.5 / 60) * elapsedMinutes;
-        const cpuDrain = (runningApps * 0.8 / 60) * elapsedMinutes;
-        
-        let totalDrain = baseDrain + screenDrain + cpuDrain;
-        if (this.isLowPowerModeActive) {
-            totalDrain *= 0.35; // 低功耗模式节电 65%
-        }
-
-        this.batteryLevel = Math.max(0, Number((this.batteryLevel - totalDrain).toFixed(1)));
-        this.temperatureCelsius = Number((30 + (runningApps * 1.8) + (brightness * 2.5)).toFixed(1));
-
-        if (this.batteryLevel <= this.options.lowPowerThreshold) {
-            this.isLowPowerModeActive = true;
-        }
-
+        const r = dynamicDrainStep(
+            {
+                batteryLevel: this.batteryLevel,
+                temperatureCelsius: this.temperatureCelsius,
+                isLowPowerModeActive: this.isLowPowerModeActive,
+                isCharging: this.isCharging,
+            },
+            activityMetrics,
+            this.options,
+        );
+        if (r.batteryLevel !== null) this.batteryLevel = r.batteryLevel;
+        if (r.temperatureC !== null) this.temperatureCelsius = r.temperatureC;
+        this.isLowPowerModeActive = r.isLowPowerMode;
+        if (r.charging) return { batteryLevel: this.batteryLevel, isCharging: true };
         const statusRecord = {
             batteryLevel: this.batteryLevel,
             temperatureC: this.temperatureCelsius,
             isLowPowerMode: this.isLowPowerModeActive,
-            isCritical: this.batteryLevel <= this.options.criticalPowerThreshold,
-            promptDirective: this.batteryLevel <= this.options.criticalPowerThreshold
-                ? `【电量极度垂危·${this.batteryLevel}%】手机即将因电量耗尽自动关机，屏幕泛白闪烁，触控反馈减弱。`
-                : (this.batteryLevel <= 20 ? `【低电量告警·${this.batteryLevel}%】电池图标变黄，系统进入极简省电状态。` : null)
+            isCritical: r.isCritical,
+            promptDirective: r.promptDirective,
         };
-        
         this.drainHistory.push(statusRecord);
         if (this.drainHistory.length > 30) this.drainHistory.shift();
         return statusRecord;
     }
 
     plugInCharger(fastCharge = false) {
+        const r = plugInOf(
+            {
+                batteryLevel: this.batteryLevel,
+                isLowPowerModeActive: this.isLowPowerModeActive,
+                temperatureCelsius: this.temperatureCelsius,
+            },
+            fastCharge,
+        );
         this.isCharging = true;
-        const gain = fastCharge ? 25 : 12;
-        this.batteryLevel = Math.min(100, Number((this.batteryLevel + gain).toFixed(1)));
-        if (this.batteryLevel > 30) this.isLowPowerModeActive = false;
+        if (r.batteryLevel !== null) this.batteryLevel = r.batteryLevel;
+        this.isLowPowerModeActive = r.isLowPowerModeActive;
         return { batteryLevel: this.batteryLevel, isCharging: true };
     }
 
@@ -70,18 +70,16 @@ export class DynamicPowerBatteryPhysics {
         return {
             batteryLevel: this.batteryLevel,
             isLowPowerModeActive: this.isLowPowerModeActive,
-            temperatureCelsius: this.temperatureCelsius
+            temperatureCelsius: this.temperatureCelsius,
         };
     }
 
     hydrateState(state) {
         if (!state) return;
-        if (typeof state.batteryLevel === "number") this.batteryLevel = state.batteryLevel;
-        if (typeof state.isLowPowerModeActive === "boolean") this.isLowPowerModeActive = state.isLowPowerModeActive;
-        if (typeof state.temperatureCelsius === "number") this.temperatureCelsius = state.temperatureCelsius;
+        if (typeof state.batteryLevel === 'number') this.batteryLevel = state.batteryLevel;
+        if (typeof state.isLowPowerModeActive === 'boolean') this.isLowPowerModeActive = state.isLowPowerModeActive;
+        if (typeof state.temperatureCelsius === 'number') this.temperatureCelsius = state.temperatureCelsius;
     }
 }
-if (typeof globalThis !== "undefined") { globalThis.DynamicPowerBatteryPhysics = DynamicPowerBatteryPhysics; }
-if (typeof window !== "undefined") { window.DynamicPowerBatteryPhysics = DynamicPowerBatteryPhysics; }
-if (typeof module !== "undefined" && module.exports) { module.exports = DynamicPowerBatteryPhysics; }
+
 export default DynamicPowerBatteryPhysics;

@@ -23,7 +23,16 @@
     pointer-events: none;
     background:
         linear-gradient(180deg, rgba(0, 0, 0, .30) 0%, rgba(0, 0, 0, 0) 26%),
-        linear-gradient(0deg, rgba(0, 0, 0, .34) 0%, rgba(0, 0, 0, 0) 30%);
+        linear-gradient(0deg, rgba(0, 0, 0, .34) 0%, rgba(0, 0, 0, 0) 30%),
+        /* [v4.216.1] 深色档的「壁纸压暗」也落这一层。
+           为什么必须在这一层：`.wallpaper` 被压到 z-index:-1，而 `.home-screen` 自身
+           背景会在负 z 子元素**上面**画（背景先于负层叠子元素绘制），所以任何写在
+           `.home-screen` 背景上的颜色都是「盖死壁纸」，不是「压暗壁纸」。
+           本 ::before 的 z-index:0 已经在壁纸之上，把压暗放成它的最底层背景，
+           等价于「只压暗壁纸与底色，不动图标与文字」。
+           取值来自 token `--rp-wallpaper-dim`（浅色 0 / 深色 0.28），与 `.rp-wall::after`
+           同族口径：**压暗，不是涂死** —— 用户自定义壁纸必须看得见。 */
+        rgb(var(--rp-black-rgb) / var(--rp-wallpaper-dim));
 }
 /* 壁纸层压到渐变之下 */
 #phone-panel-content .phone-screen [data-rp-desktop="2"].home-screen > .wallpaper {

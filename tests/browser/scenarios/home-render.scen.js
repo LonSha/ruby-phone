@@ -132,3 +132,48 @@ for (const el of document.querySelectorAll('.home-screen *')) {
 report({ name: 'no-float-circles', ok: strays.length === 0, detail: 'count=' + strays.length + ' ' + JSON.stringify(strays.slice(0, 6)) });
 
 report({ name: 'done', ok: true, detail: '' });
+/* ---------- ⑤ [v4.216.1] 壁纸不许被主题底色盖死 ----------
+ * 真机报障形态：「背景黑的、不像 iOS」—— 桌面一整块死黑，图标只剩灰玻璃。
+ * 病因不是壁纸丢了，而是**底把它盖住了**：
+ *   · 桌面重构 v2 把 `.wallpaper` 按到 z-index:-1（放在内容之后、背景之前）；
+ *   · `html[data-ax-theme="dark"]` 又给 `.home-screen` 刷了一层底。
+ * 这里有一条反直觉的绘制事实，是本条判据的由来（真宿主实测两次）：
+ *   `.home-screen` **不是**层叠上下文，它自己的 background 画在 z-index:-1 的
+ *   `.wallpaper` **上面** —— 所以底色 alpha 不管是 1 还是 0.52，壁纸都会被压成一层灰。
+ *   实测同一张壁纸、同一视口：alpha 0.52 → 像素 lum 108；alpha 0 → lum 190。
+ * 因此判据不能只问「半透明就放行」，必须问两件事：
+ *   ① 深色档 `.home-screen` 的**计算底色 alpha 必须为 0**（不许拿底色当压暗）；
+ *   ② 压暗必须落在**壁纸之上、图标之下**那一层：`.home-screen::before` 的
+ *      background-color alpha ≥ 0.2（token `--rp-wallpaper-dim`，浅色 0 / 深色 0.28）。
+ * 两条同时满足才叫「压暗不是涂死」：壁纸仍看得见，桌面仍看得出是深色档。
+ * ★ 口径：本层不判「深色好不好看」，只判「壁纸还看不看得见 + 压暗有没有落对层」。 */
+const htmlEl = document.documentElement;
+const prevAx = htmlEl.getAttribute('data-ax-theme');
+htmlEl.setAttribute('data-ax-theme', 'dark');
+await window.__sleep(120);
+const hsDark = document.querySelector('.home-screen');
+const wpDark = document.querySelector('.home-screen .wallpaper');
+const csDark = hsDark ? CS(hsDark) : null;
+const bgDark = csDark ? csDark.backgroundColor : '';
+const alphaOf = (c) => {
+  const m = String(c || '').match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const p = m[1].split(',').map((s) => s.trim());
+  return p.length === 4 ? Number(p[3]) : 1;
+};
+const bgAlpha = alphaOf(bgDark);
+const beforeBg = hsDark ? getComputedStyle(hsDark, '::before').backgroundColor : '';
+const dimAlpha = alphaOf(beforeBg);
+const dimVar = csDark ? Number(String(csDark.getPropertyValue('--rp-wallpaper-dim')).trim() || '0') : 0;
+const wpZ = wpDark ? CS(wpDark).zIndex : null;
+if (prevAx === null) htmlEl.removeAttribute('data-ax-theme'); else htmlEl.setAttribute('data-ax-theme', prevAx);
+const ok5 = bgAlpha === 0 && Number.isFinite(dimAlpha) && dimAlpha >= 0.2 && dimVar >= 0.2;
+report({
+  name: 'wallpaper-not-covered-in-dark',
+  ok: ok5,
+  detail: 'dark 档 home-screen 底色=' + (bgDark || '(空)') + ' alpha=' + bgAlpha
+    + ' | ::before 压暗层=' + (beforeBg || '(空)') + ' alpha=' + dimAlpha
+    + ' | --rp-wallpaper-dim=' + dimVar + ' | wallpaper.z=' + wpZ
+    + ' —— 要求「底色 alpha 恰为 0」且「压暗层 alpha ≥ 0.2」：底色不为 0 就是把壁纸（z='
+    + wpZ + '）刷成灰，压暗层不足就是深色档根本不变暗',
+});

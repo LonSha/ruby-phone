@@ -8,86 +8,42 @@
  * 2. 局部触控屏蔽区（Dead Touch Zones）：如右上角 20% 区域触控无响应，导致发不出某些按键或无法下拉控制中心；
  * 3. 屏幕破损严重度（0..100%）：极高碎裂度导致输入错乱、打字自动出现错别字乱码；
  * 4. 向提示词管线注入手指划破被玻璃扎刺、费力辨认碎屏文字的逼真生理动作与环境质感。
+ * ------------------------------------------------------------
+ * 【内核化】档位、死区去重、跳字与提示词全在 hardware-core.js。
+ *   修前两个真缺陷：① 每磕一次就往 deadTouchZones push 一条同名区，磕两次屏就变成
+ *   「死区（右上角发送键区域、右上角发送键区域）」；② `i % 5 === 0` 对 i=0 也成立，
+ *   第一个字就被吞成了「…[触控跳击]…」。
+ *   另外壳仍可选传 rand（如 Math.random）来恢复随机跳字；不传则用内核的确定性抖动。
  * ============================================================ */
+import {
+  baseScreenDamageState,
+  impactIn,
+  degradedTypingIn,
+  screenDamageDirectivesOf
+} from './hardware-core.js';
 
 export function createInitialDamageState() {
-  return {
-    screenCracked: false,
-    crackSeverity: 0,        // 0..100
-    oledLeakBleedRadiusPx: 0, // 漏液黑斑半径
-    deadTouchZones: [],      // Array<{ zoneName: string, xMin, xMax, yMin, yMax }>
-    speakerDistortion: false // 扬声器破音
-  };
+  return baseScreenDamageState();
 }
 
 /**
- * 遭受物理撞击与损伤
+ * 遭受物理撞击与损伤。
+ * ★ 保留旧的「就地改 + 返回 undefined」契约；参数既兼容对象 `{impactJoules}` 也兼容裸数。
  */
-export function applyPhysicalImpact(state, { impactJoules = 15, damageType = 'DROP_ON_CONCRETE' }) {
+export function applyPhysicalImpact(state, params = {}) {
   if (!state) return;
-
-  if (impactJoules >= 20) {
-    state.screenCracked = true;
-    state.crackSeverity = Math.min(100, state.crackSeverity + Math.round(impactJoules * 3.5));
-    state.oledLeakBleedRadiusPx = Math.min(300, state.oledLeakBleedRadiusPx + Math.round(impactJoules * 5));
-    state.speakerDistortion = true;
-
-    // 产生断触盲区
-    state.deadTouchZones.push({
-      zoneName: '屏幕右上角发送键区域',
-      xMin: 0.75,
-      xMax: 1.0,
-      yMin: 0.85,
-      yMax: 1.0
-    });
-  } else if (impactJoules >= 10) {
-    state.screenCracked = true;
-    state.crackSeverity = Math.min(100, state.crackSeverity + 25);
-  }
+  const joules = typeof params === 'number' ? params : params.impactJoules;
+  Object.assign(state, impactIn(state, joules));
 }
 
-/**
- * 模拟受损屏幕下的字符输入（高破损导致错别字乱码）
- */
-export function simulateDegradedTyping(state, inputText) {
-  if (!state || !state.screenCracked || state.crackSeverity < 50 || !inputText) {
-    return inputText;
-  }
-  // 模拟触控跳字与误触
-  let degraded = '';
-  for (let i = 0; i < inputText.length; i++) {
-    if (i % 5 === 0 && Math.random() < (state.crackSeverity / 150)) {
-      degraded += '…[触控跳击]…';
-    }
-    degraded += inputText[i];
-  }
-  return degraded;
+/** 受损屏幕下的字符输入（rand 可选：传 Math.random 就恢复随机跳字）。 */
+export function simulateDegradedTyping(state, inputText, rand) {
+  return degradedTypingIn(state, inputText, rand);
 }
 
-/**
- * 生成屏幕残损与触控障碍提示词指令
- */
+/** 屏幕残损提示词（三档三句话，修前三档共用一句）。 */
 export function generatePhysicalDamageDirectives(state) {
-  if (!state || !state.screenCracked) return '';
-
-  const details = [];
-  if (state.crackSeverity >= 70) {
-    details.push(`- 屏幕布满放射状蜘蛛网碎裂纹，右上角已有大片紫黑色 OLED 漏液盲斑遮挡视线。`);
-  } else {
-    details.push(`- 外屏玻璃出现明显的贯穿裂痕，划过屏幕时玻璃碴轻微刺手。`);
-  }
-
-  if (state.deadTouchZones.length > 0) {
-    details.push(`- 触控屏存在死区（${state.deadTouchZones.map(z => z.zoneName).join('、')}），需要反复重重按压数次才能偶发响应。`);
-  }
-
-  if (state.speakerDistortion) {
-    details.push(`- 扬声器受震破损，外放或听筒传出的声音伴随刺耳的金属嘶嘶杂音。`);
-  }
-
-  return `【手机物理残损 · 屏幕碎裂与触控衰减】\n` +
-         details.join('\n') + '\n' +
-         `指令要求：发话角色在操作手机时必须展现出真实残损受阻细节（如皱眉侧过屏幕避开漏液黑斑、手指被碎玻璃扎痛、反复重按触控不灵敏的按键等）。`;
+  return screenDamageDirectivesOf(state);
 }
 
 const PhysicalDamageTouchDegradationSimulator = {

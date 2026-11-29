@@ -328,13 +328,40 @@ test('B1b ★★★ 自造分歧夹具：摘要必须写**已解释 N 条**并�
         '★ 分歧被解释必须出声，且逐条点名');
 });
 test('B2 ★★★ 给了 --upstream ⇒ 复核的是**提交态**，且如实报「工作树里有未提交改动」', () => {
-    const r = runGate(ROOT, ['--upstream', '/home/user/lonsha-memory-plugin']);
-    if (fs.existsSync('/home/user/lonsha-memory-plugin')) {
+    /* 【v4.216.0 判据方向纠偏（比修前更严）】
+     *   修前本条的前置只问 `fs.existsSync(<兄弟仓>)` —— **「目录在」被当成了「上游可复核」**。
+     *   这与 v3.20.5 在负控制上修掉的那条是同一个毛病：拿「别人的仓此刻处于什么状态」当前提，
+     *   于是兄弟仓一旦坏掉（本机实测：`.git/` 只剩 `objects/`，`HEAD` 不见、pack 校验 bad），
+     *   本条就变成**恒红** —— 而恒红与恒绿同样是坏判据，它已经把「本仓的门读不出上游」
+     *   与「本仓的门在乱报」混成同一格读数。
+     *   现改为**三态**，且三态各自钉住一件不同的事：
+     *     ① 上游可复核（真 git 仓且 HEAD 可读）⇒ 必须绿，且必须点明复核的是**提交态**；
+     *     ② 上游目录在但**不是可用的 git 仓** ⇒ 必须 rc 2 fail-closed（不许降级成「未复核」，
+     *        更不许假绿），且错误文字必须点名「不是 git 仓」——「路径写错」与「上游坏了」
+     *        都不许与「复核过」同形；
+     *     ③ 上游目录不在 ⇒ rc 2（换台机器）。
+     *   ★ 比修前多两条：修前 ②／③ 只当一句断言，且 ② 被误归到「须绿」那一支。 */
+    const UP = '/home/user/lonsha-memory-plugin';
+    const usable = (() => {
+        if (!fs.existsSync(UP)) return false;
+        const r = spawnSync('git', ['-C', UP, 'rev-parse', '--verify', 'HEAD'], { encoding: 'utf8' });
+        return r.status === 0 && String(r.stdout || '').trim().length >= 7;
+    })();
+    const r = runGate(ROOT, ['--upstream', UP]);
+    if (usable) {
         assert.equal(r.status, 0, '真上游提交态与冻读取同源时须绿：' + r.err.slice(0, 300));
         assert.match(r.out, /R9 上游实时复核：\*\*提交态\*\* sha1 与冻读取一致/,
             '复核口径必须点明是提交态');
     } else {
-        assert.equal(r.status, 2, '★ 上游目录不存在（换台机器）⇒ fail-closed rc 2，不许降级成「未复核」');
+        assert.equal(r.status, 2,
+            '★ 上游不可复核（目录不在 / 不是可用 git 仓）⇒ fail-closed rc 2，实测 ' + r.status);
+        assert.match(String(r.err),
+            /不是 git 仓|路径写错与「复核过」不许同形/,
+            '★ 必须点名「读不到提交态」；不许把它说成「未复核」或静默降级：' + String(r.err).slice(0, 300));
+        assert.equal(/未复核/.test(String(r.out)), false,
+            '★ 给了 --upstream 却读不到 ⇒ 不许退化成「未复核」（那是把 rc 2 的理由洗成一句免责）');
+        assert.ok(fs.existsSync(UP),
+            '本机兄弟仓在场但不可用 —— 如实记录该前提（判据三态都跑过；换机器时走的是「目录不在」那一支）');
     }
 });
 test('B3 ★★ 夹具里 --upstream 同源 ⇒ 绿且报提交态一致（夹具自带 git 仓，不依赖真兄弟仓）', () => {

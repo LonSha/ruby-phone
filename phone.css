@@ -18698,12 +18698,38 @@ html[data-ax-theme="dark"] {
     --settings-muted-text-color: #a8a49c;
 }
 html[data-ax-theme="dark"] #phone-panel-content .phone-body-panel,
-html[data-ax-theme="dark"] #phone-panel-content .phone-screen .home-screen,
 html[data-ax-theme="dark"] #phone-panel-content .axd-wrap,
 html[data-ax-theme="dark"] #phone-panel-content .te-wrap,
 html[data-ax-theme="dark"] #phone-panel-content .cph-wrap {
     background: #1c1c1e;
     color: #e8e6e2;
+}
+/* [v4.216.1] 桌面**不许**被涂成不透明块。
+ * ------------------------------------------------------------
+ * 修前形态（本规则从 v4.13.0 起一直如此）：
+ *   `html[data-ax-theme="dark"] … .phone-screen .home-screen { background: #1c1c1e }`
+ *   而桌面重构 v2（phone/design/rp-desktop-v2.css）把壁纸 `.wallpaper` 按到
+ *   `z-index: -1`，于是这条不透明的底**整个盖住壁纸** —— 用户看到的就是
+ *   「一整块死黑 + 图标是灰玻璃」：图标底板 rgba(255,255,255,0.2) 叠在 #1c1c1e 上
+ *   就是那种灰。真机截图已证过一次，浏览器读数也复现：home-bg=rgb(28,28,30)、wallpaper z=-1。
+ *
+ * 两件事分清楚：
+ *   · 这条规则存在的理由是「深色模式下桌面**看得出是深色**」，不是「桌面不许有壁纸」；
+ *   · 壁纸是用户资产（可自定义图片），**盖死它**等于把用户设置吞掉。
+ * 所以底改成半透明压暗：壁纸仍可见、整体偏暗、图标名（--phone-global-text 已改浅色）可读。
+ * 口径与 .rp-wall::after 的 --rp-wallpaper-dim 同族：**压暗**，不是**涂死**。 */
+html[data-ax-theme="dark"] #phone-panel-content .phone-screen .home-screen {
+    background: transparent;
+    color: #e8e6e2;
+    /* [v4.216.1 · 补] 上一条半透明底实测仍是「盖住壁纸」：真宿主里 .home-screen 底色
+       会盖在 .wallpaper（z-index:-1）上面，alpha 0.52 的结果是把壁纸刷成一层灰
+       —— 像素读数 lum 108，而去掉底色后 lum 190（同一张壁纸、同一视口）。
+       所以底色必须是 **transparent**，压暗改由 `.home-screen::before` 的
+       `rgb(var(--rp-black-rgb) / var(--rp-wallpaper-dim))` 承担（那一层在壁纸之上、
+       图标之下）。这里同时把 dim 钉成 0.28：即便宿主只给了 data-ax-theme 而没给
+       data-lonsha-theme，深色档也仍然是「压暗壁纸」而不是「亮壁纸 + 浅字」。
+       口径仍是：**压暗不是涂死**。 */
+    --rp-wallpaper-dim: 0.28;
 }
 html[data-ax-theme="dark"] #phone-panel-content :is(.axd-box, .te-card, .cph-box) {
     background: #2a2a2c;

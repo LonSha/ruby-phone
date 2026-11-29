@@ -5,23 +5,15 @@
  * 1. 剧情遭遇战斗或跌落后的屏幕像素裂纹拟真 (Pixel Screen Cracks Overlay)
  * 2. 局部触控死区与幽灵误触 (Touch Blind Spots & Ghost Touches)
  * 3. 扬声器杂音杂波与电池异常放电 (Hardware Degradation Artifacts)
+ * ------------------------------------------------------------
+ * 【内核化】档位表与叙述句已搬进 hardware-core.js 的 damageProfileOf。
+ *   修前 `healthStatus: damageLevel` 原样记下调用方传的脏字符串，而档位却按 mild 走——
+ *   「记的状态」与「实际行为」两份口径；内核改为一律按归一后的档位记。
  * ============================================================ */
-export function applyPhysicalDamage(currentState = {}, damageLevel = "mild") {
-    const levels = {
-        mild: { cracksCount: 2, touchDeadZone: false, batteryDrainRate: 1.0 },
-        severe: { cracksCount: 7, touchDeadZone: true, batteryDrainRate: 2.5 },
-        critical: { cracksCount: 15, touchDeadZone: true, batteryDrainRate: 5.0, speakerStatic: true }
-    };
-    const dmg = levels[damageLevel] || levels.mild;
-    return {
-        healthStatus: damageLevel,
-        cracksOverlayActive: true,
-        cracksCount: dmg.cracksCount,
-        hasDeadZone: dmg.touchDeadZone,
-        batteryDrainFactor: dmg.batteryDrainRate,
-        narrativeNote: "[手机硬件物理残损] 屏幕边缘布满裂痕，触控操作偶有迟滞。"
-    };
+import { damageProfileOf } from './hardware-core.js';
+
+export function applyPhysicalDamage(currentState = {}, damageLevel = 'mild') {
+    return damageProfileOf(damageLevel);
 }
 
 export const simulatePhysicalDegradation = applyPhysicalDamage;
-

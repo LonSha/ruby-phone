@@ -44,10 +44,10 @@
     ]
   },
   "counts": {
-    "refactored": 63,
+    "refactored": 64,
     "core_impure": 32,
-    "no_core": 7,
-    "pending": 39,
+    "no_core": 6,
+    "pending": 38,
     "total_dirs": 102
   },
   "refactored_dirs": [
@@ -74,6 +74,7 @@
     "doujin",
     "freehome",
     "games",
+    "hardware",
     "investigation",
     "iot",
     "kettle",
@@ -153,7 +154,6 @@
     "backupdesk",
     "comms",
     "creationdesk",
-    "hardware",
     "settings",
     "taskentry",
     "wangxiang"
@@ -171,7 +171,6 @@
     "diary",
     "focus",
     "gacha",
-    "hardware",
     "health",
     "honey",
     "loverspace",
@@ -666,11 +665,13 @@
     },
     {
       "dir": "hardware",
-      "js_files": 8,
-      "js_lines": 645,
-      "core_files": [],
-      "state": "no_core",
-      "refactored": false,
+      "js_files": 9,
+      "js_lines": 1216,
+      "core_files": [
+        "hardware-core.js"
+      ],
+      "state": "refactored",
+      "refactored": true,
       "impurities": {},
       "has_app_id": false
     },

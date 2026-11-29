@@ -122,7 +122,9 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
   assert.ok(!('data/cheats.js' in ledger.files), '已降到上限内的文件不该继续占台账条目');
   // [R25-O1] 第一刀把文本解析族（6 个方法）搬到 apps/wechat/chat-text-core.js；
   //   台账按真读数重压（18451 → 18457，R25-O2 接线四处 + 恢复读数上屏），只降不涨的棘轮方向未变。
-  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 18457);
+  /* [v4.216.0 交棒改写] 18457 → 18455：chat-view.js 在 v4.215.0 / v4.216.0 的几轮净空里被削了 2 行，
+   *   台账已按 `--write` 重压到真读数 18455。钉死旧字面会让这条变成**恒红**，而恒红与恒绿同样是坏判据。 */
+  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 18455);
   // [R25-O5] settings-app.js 12798 → 12802：只付 1 行 import + 1 行 mount + 2 行注释；逻辑全在新文件里。
   /* [v4.162.0] 12802 → 12809：本项快照之后的提交在 settings-app.js 里长了 7 行（存量，非本版引入；
    *   干净快照 `git archive HEAD` 上现读就是 12809）。判据钉的是「台账是快照」，故跟着真读数走。 */

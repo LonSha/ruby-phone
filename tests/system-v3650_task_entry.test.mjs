@@ -89,7 +89,11 @@ function extractArray(src) {
      *   修法：取**第一个内含引号串**的方括号组（页签名一定是带引号的字面量，注记里没有引号）。 */
     const BRACKET = new RegExp(BS + '[' + '([^' + BS + ']]*)' + BS + ']', 'g');
     for (const m of win.matchAll(BRACKET)) {
-        const got = quoted(m[1]);
+        /* [v4.216.0 交棒改写] 空串不算页签名：affairs 内核化后 setTab 只剩
+         *   `this._tab = normalizePageTab(tab)`，窗口里第一个带引号的方括号组是
+         *   别处的 `['']`，抽取器据此抽出 [''] —— 那不是「表与源码漂移」，是抽取器
+         *   把空串当页签名。过滤空串后这里回 null，由上层转向同目录的 -core.js。 */
+        const got = quoted(m[1]).filter((x) => x !== '');
         if (got.length) return got;
     }
     return null;
@@ -127,11 +131,32 @@ function probeSingle(appSrc, viewSrc) {
 function extractFromSource(dir, id, row) {
     const appRel = 'apps/' + id + '/' + id + '-app.js';
     const viewRel = 'apps/' + id + '/' + id + '-view.js';
-    if (row.shape === 'array') return { tabs: extractArray(readFrom(dir, appRel)), extra: {} };
-    if (row.shape === 'ifchain') return { tabs: extractIfChain(readFrom(dir, appRel)), extra: {} };
+    /* [v4.216.0 交棒改写] 内核化后页签常量搬到同目录的 <id>-core.js：
+     *   app 里只剩一句 normalizePageTab(tab)，抽取器若只看 app 就抽不到。
+     *   与 system-v3930 C1 同口径：接线面判据扫「本 App 的 app + core 两面合计」，
+     *   不把「判定搬进内核」读成「声明与源码不一致」。 */
+    const coreRel = 'apps/' + id + '/' + id + '-core.js';
+    if (row.shape === 'array') {
+        const got = extractArray(readFrom(dir, appRel));
+        if (got && got.length) return { tabs: got, extra: {} };
+        return { tabs: extractArray(readFrom(dir, coreRel)), extra: { fromCore: true } };
+    }
+    if (row.shape === 'ifchain') {
+        const got = extractIfChain(readFrom(dir, appRel));
+        if (got && got.length) return { tabs: got, extra: {} };
+        return { tabs: extractIfChain(readFrom(dir, coreRel)), extra: { fromCore: true } };
+    }
     if (row.shape === 'view') return { tabs: extractViewTabs(readFrom(dir, viewRel)), extra: {} };
     if (row.shape === 'single') {
         const p = probeSingle(readFrom(dir, appRel), readFrom(dir, viewRel));
+        /* [v4.216.0 交棒改写] 单页兜底串搬进内核时（affairs 的 AFF_PAGE_TAB），
+         *   app 里只剩 normalizePageTab(tab)，probeSingle 抽不到 → 再从同目录
+         *   -core.js 抽一次常量声明。两面合计扫，不把「搬进内核」读成漂移。 */
+        if (!p.fallback) {
+            const coreSrc = readFrom(dir, coreRel);
+            const hit = coreSrc.match(new RegExp('PAGE_TAB' + BS + 's*=' + BS + 's*' + Q + '([^' + Q + ']*)' + Q));
+            if (hit) { p.fallback = hit[1]; p.fallbackFromCore = true; }
+        }
         return { tabs: [p.fallback], extra: p };
     }
     return { tabs: null, extra: { unknownShape: row.shape } };

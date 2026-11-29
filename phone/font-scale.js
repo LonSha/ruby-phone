@@ -310,17 +310,27 @@ export function createFontScaleManager(deps) {
      *  有了这条读数，「样式没加载」就能和「样式加载了但被压死」区分开。 */
     function ensureDesignSystemLoaded() {
         const HREF = new URL('../phone/design/rp-entry.css', import.meta.url).href;
+        /* 诊断面不许变成新契约：无 document / 假 DOM（判据夹具、SSR）下必须静默降级 ——
+         *   修前这里直接 `document.querySelector(...)`，于是「量一下样式在不在」就把
+         *   ensureGlobalPhoneCSS 整条打挂（tests/system-v4200-layer A3 就是这么红的）。 */
+        const bail = { loaded: false, injected: false, href: HREF, rules: -1 };
+        if (typeof document === 'undefined' || !document) return bail;
         const readRules = (sheet) => { try { return sheet && sheet.cssRules ? sheet.cssRules.length : -1; } catch (_e) { return -1; } };
         const findSheet = () => {
             try {
+                if (!document.styleSheets) return null;
                 for (const sh of Array.from(document.styleSheets)) {
                     if (sh.href && sh.href.split('?')[0] === HREF) return sh;
                 }
-            } catch (_e) { /* 跨域表读不到：按「没找到」处理 */ }
+            } catch (_e) { /* 跳域表读不到：按「没找到」处理 */ }
             return null;
         };
         const found = findSheet();
         if (found) return { loaded: true, injected: false, href: HREF, rules: readRules(found) };
+        const canQuery = typeof document.querySelector === 'function';
+        const canInject = typeof document.createElement === 'function'
+            && !!document.head && typeof document.head.appendChild === 'function';
+        if (!canQuery || !canInject) return bail;
         let link = document.querySelector('link[data-rp-design-system="entry"]');
         if (!link) {
             link = document.createElement('link');

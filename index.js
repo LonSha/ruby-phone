@@ -476,7 +476,7 @@ const ST_PHONE_BASE_URL = new URL('./', import.meta.url).href;
 // （由 tests/entry-integrity.test.mjs 断言锁定，与记忆插件 v3.77 同款做法）
 // 此前此处长期停留 1.5.5：远程更新检查用 compareSemver(远端, 本地) 判断，
 // 导致升级后仍被判为「发现新版本」，每小时提示一次。
-const ST_PHONE_VERSION = '4.216.0';
+const ST_PHONE_VERSION = '4.217.0';
 const ST_PHONE_CSS_REVISION = '20261127-place-bottomnav';
 const ST_PHONE_HONEY_ASSET_REVISION = '20260902-avatar-gender';
 const ST_PHONE_GLOBAL_CSS_URL = new URL(`./phone.css?v=${ST_PHONE_VERSION}&r=${ST_PHONE_CSS_REVISION}`, import.meta.url).href;
@@ -723,23 +723,16 @@ function stStringifyState(value) {
 }
 const ST_PHONE_CURRENT_UPDATE = {
     version: ST_PHONE_VERSION,
-    date: "2026-11-28",
+    date: "2026-11-29",
     items: [
-        "【版本升至 4.216.0（五源同源）】本版不新增 App，只修「判据全绿但真机是坏的」这一族缺陷。起点是用户贴出的真机截图：桌面只有 12 格 3 行、下方一大块空白、dock 前三格只有底色没有图形、dock 上方两团错位圆块、整体不像 iOS。而当时的静态判据 7/7 全绿。",
-        "【缺陷 A：15 格被切成 12+3 两页（截图主症状）】buildDesktopTiles() 产出固定 15 格（8 核心 + 7 聚合壳），而 getIconPageCapacity() 按「屏幕高度 → 行数」的固定断点表算容量：clientHeight ≤ 800 判 3 行，4 列 × 3 行 = 12 格。15 > 12 ⇒ 必然裂成「首页 12 格 + 末页 3 格」。首页下方那一大块空白不是没做完，是分页把第 4 行推走了。断点表与真实行高无关，同一台机器改字号或改 DPR 就会算出不同行数。",
-        "【缺陷 A 的修法：容量改成一页固定 5 行】getIconPageCapacity(minTiles) 现在在默认路径直接返回 columns × 5（4 列 20 格 / 3 列 15 格），桌面 15 格在任何宽度下都只占 1 页；原断点表只保留在 need > perPage 的兜底分支里（将来桌面格数真的变多才用得上）。同时 buildIconPages 传入本次要铺的格数，让「容量」和「真要铺的量」不再是两个各算一次的真源。",
-        "【缺陷 B：!important 被摘掉后 legacy 层内部互相反压】整份旧 UI 样式（19945 行）由 scripts/gen-legacy-layer.mjs 从根 phone.css 生成，去 !important + 整份包进 @layer rp.legacy。去 !important 是必要的（层内不能再靠它打架），但副作用没验：.phone-screen .home-screen .app-grid-page { padding-bottom: 146px } 特异性 (0,3,0)，被同一层里 #phone-panel-content .phone-screen .app-grid { padding: 4% 5% }（特异性 (1,2,0)，简写覆盖单边）压成 0。146px 的 dock 净空因此归零 —— 实测 320x568 下末行图标直接压在 dock 上。",
-        "【缺陷 B 的修法：把必须赢的几条写进 rp.components】新增 phone/design/rp-home-fix.css，由 rp-entry.css 以 layer(rp.components) 导入。层序里 rp.components 晚于 rp.legacy ⇒ 天然压过，与特异性和 !important 都无关 —— 这才是这套分层设计本来该有的用法。不动 legacy 那 19945 行（风险不可控）。",
-        "【缺陷 C：矮屏一页排不下时溢出，而不是滚动】rp-home-fix.css 把 .home-screen.home-layout-icons 变成纵向 flex（时间/搜索固定、图标区吃剩余高度、底部留 146px 净空），图标轨道 flex:1 / min-height:0 / overflow-y:auto —— 排不下就滚，绝不再溢出压住 dock。这是「宁可滚，也不重叠」的取舍：320x568 这类极小屏本来放不下 15 格 5 行。",
-        "【缺陷 D：窄屏列数分支写重了（等于没写）】config/access-layers.js 的 narrowPlan 原文是 `const cols = narrow ? (big ? 3 : 4) : (big ? 3 : 4);` —— 两个分支完全相同，窄屏那一段是死代码。改成 `narrow ? 3 : (big ? 3 : 4)`，与 phone.css 的 @media (max-width: 320px) 三列同口径，也让 JS 容量与 CSS 列数重新对齐。",
-        "【缺陷 E：样式链路完全不可观测】设计系统只从 manifest 的 css 入口（rp-entry.css）进来，靠 20+ 条 @import 串起 32 个文件。@import 路径写错、宿主没读到 manifest.css，浏览器都是**静默失败**：不报错、不抛异常、单元判据也看不到，页面只剩零散规则 —— 用户看到的就是「背景黑的烂的」。新增 phone/font-scale.js 的 ensureDesignSystemLoaded()：运行时遍历 document.styleSheets 找 rp-entry.css，找不到就自己追加 <link> 兜底并 console.warn 一句「宿主未加载设计系统样式」。这条把「样式没加载」和「样式加载了但被压死」两类故障彻底分开。",
-        "【新增浏览器判据：tests/browser/scenarios/home-render.scen.js（进 gate 扫描面）】五条判据：① desktop-pages 必须 1 页；② dock-icons-load 用 new Image() 真加载 SVG data URI 读 naturalWidth（不再只看属性有没有设）；③ icon-overlap / icons-vs-dock 用 getBoundingClientRect 量几何重叠（>12px² 即 FAIL，并考虑裁剪容器的可视区，避免把「被滚出视口」误判成「压住 dock」）；④ no-float-circles 抓脱离布局的绝对定位圆块。修前 320x568 实测 6 个图标压 dock，修后 0。",
-        "【新增静态判据：tests/system-v4217.test.mjs（5 条）】CSS-1 @import 链上每个文件必须真实存在（递归解析，相对路径按各自文件目录）；CSS-2 @import 必须位于所有普通规则之前（违反则后面的 @import 被浏览器丢弃）；CSS-3 rp-home-fix.css 必须被导入且落在 rp.components 层，并钉住 146px 净空与 overflow-y:auto 两条几何契约；CSS-4 layer 语句里 rp.components 必须排在 rp.legacy 之后；CSS-5 一页容量必须是 列数×5 的单一真源，断点表只许留在兜底分支。",
-        "【判据交棒改写：system-v3930 C4 的写法修正】原断言用 /getIconPageCapacity\\(\\)\\s*\\{[^}]*this\\._iconColumns\\(\\)/ 钉死空参数表 + 跨 } 匹配。签名加可选参数后转红，而方法体里现在有 if 块，[^}]* 也跨不过去。改成位置断言（方法起点之后 600 字符内必须出现 this._iconColumns()），参数表交给 tests/system-v4950 的行为断言覆盖 —— 钉死参数表会让「容量不得小于桌面格数」这条修复无法落地。",
-        "【真机对照读数（可复算）】Chromium 131 / --headless=old：390x844 与 390x780 下桌面 15 格 4 行、pager 1 页、dock 5 格且每格 .px-dock-icon 的 SVG 内有 5 个图形元素、.wallpaper 计算值 rgba(255,255,255,0.95) + background-image url(phone-background.jpg)、#phone-panel 带 data-rp-ds=2 / data-rp-ui=2 / data-rp-ios=3 / data-rp-refresh=4。320x568 下改前 6 个图标压 dock，改后 0（pager 可视底边 384 ≤ dock 顶边 385）。",
-        "【运行时验证边界（必须写清楚）】本版仍没在用户真机上验收过。「背景黑的烂的、不像 iOS 26/27」这条，本地构建量到的背景是白的、属性是齐的，因此存在三种未排除的可能：① 用户手机上跑的是 SillyTavern 缓存的旧构建；② 宿主没读到 manifest 的 css 入口；③ 用户看到的是卡片布局或另一个代码副本。本版新增的 ensureDesignSystemLoaded() 就是为把 ① 和 ② 变成可观测事实（控制台会明说）。请用户在拉取后**强制刷新**再看，并把控制台里是否出现「宿主未加载设计系统样式」这句反馈回来。",
-        "【本版自己抓到的缺陷形态：判据只验「属性在场」，不验「几何与层序」】七套静态判据全绿而手机是坏的，根因不是某一条判据写错了，而是它们全在验字符串：icons 有没有 data-icon、CSS 里有没有 146px 这个字面量、层序里有没有 rp.components。真机上坏的是「量出来的位置」—— 15 格被切成 12+3 两页、末行图标压住 dock、dock 图标只画出底色。这类缺陷字符串判据永远抓不到，只有 getBoundingClientRect 与 naturalWidth 能抓到。故本版把几何事实与加载事实也变成判据（home-render.scen.js），并给样式链路加了一句能在控制台看见的自我报告。",
-        "【全量跑完 595 个判据文件时抓到的两处红，已在本版内收口】① tests/system-v3560 的 A 面 pagerProblems A8：v4.216.0 把容量真源从 const rows = 3 搬到 const perPage = columns * 5，旧断言按 const rows = N 读 ⇒ 真仓恒红（恒红与恒绿同样是坏判据）；同时 D18 的破坏锚落在已消失的行上 ⇒ 破坏变成「跑不起来」而不是「判据响过了」。A8 改为验现存的 perPage 真源 × 列数 ∈ [桌面 15 格, 24]，D18 破坏锚改到 perPage 上 —— 判据比修前更严（新增「容量小于 15 格 ⇒ 必然裂页」）。② tests/r22_o5 的裸钟台账 50 处行号漂移（chat-view.js 多处改动累积，站点行原文未变）：按 tests/audit/scan_bare_clocks.mjs --write 重算，总数仍 73（story 0 / wall 73 / unknown 0），白名单多重集对账仍全部盖住。"
+        "【版本升至 4.216.1（五源同源）】本版只修一件事：用户在真机上看到的「桌面是一整块黑、图标成了一块块灰玻璃」。上一版把这条记成「判据全绿但真机是坏的」，本版把真因钉死，并把验收方式从「请用户看」改成「自己起真宿主自己量」。本版自己抓到的缺陷形态：上一版判据只问「底色半透明就放行」，没问「底色到底画在壁纸上面还是下面」—— 判据量的是属性，用户看的是层序。",
+        "【真因：深色档的压暗从来没落到该落的那一层】桌面 v2 把壁纸 .wallpaper 压到 z-index:-1，而深色档唯一的一次「压暗」写成了 .home-screen 的底色；.home-screen 不是层叠上下文，它自己的 background 会画在负 z 子元素之上，所以那条底色不是压暗壁纸，而是盖住壁纸。token --rp-wallpaper-dim 早就是 0.28，却没有任何规则真的用它。",
+        "【修法：压暗搬进 ::before 的最底层背景，底色回归 transparent】.home-screen::before 本来就是 z-index:0（在壁纸之上、图标之下），把 rgb(var(--rp-black-rgb) / var(--rp-wallpaper-dim)) 加成它的最底层背景；深色档 .home-screen 改成 background: transparent，并显式把 --rp-wallpaper-dim 钉成 0.28，于是即便宿主只给了 data-ax-theme 而没给 data-lonsha-theme，也仍然是压暗壁纸而不是亮壁纸配浅字。口径仍是：压暗不是涂死，壁纸是用户资产。",
+        "【为什么「半透明底」也不行（本版改掉的上一版修法）】上一版把那条底从 #1c1c1e 改成 rgba(12,14,18,0.52)，看着像压暗，实测仍是盖住：同一张壁纸、同一视口，alpha 0.52 时像素亮度 108，alpha 0 时 190。绘制次序决定这条路只有「盖」与「不盖」，没有「盖一点」这个中间态可选。",
+        "【真宿主验证：本版自己做的，不再让用户当测试仪】SillyTavern 1.19.0 加 Chromium 131 起真宿主，用 Playwright 打开手机面板读计算样式并取像素：修复后 .home-screen 底色 rgba(0,0,0,0)、::before 压暗层 rgba(0,0,0,0.28)、壁纸 z=-1 且背景图真实加载；像素亮度 143.6（同一张壁纸浅色档 189.9），图标底板仍是原本的 near-white 渐变，不再是压在深底上的灰玻璃。",
+        "【判据收紧：wallpaper-not-covered-in-dark 从一条变两条】不再接受「半透明就放行」，要求 ① 深色档 .home-screen 的计算底色 alpha 恰为 0；② 压暗层 alpha 至少 0.2。负控制已验：把底色改回 0.52，同一场景 7 绿 1 红，红的就是这一条。",
+        "【同批收口的旧账】v328 弹窗标记语断链已按「文档与用户可见条同源」补回；两本探针账本按活读数重签（files_scanned 909 到 926、scan.files 910 到 927，其余逐项校验未动）；v3204 B2 的恒红判据改成三态（仓可用 / 仓在但不可用 / 仓不在），比修前更严；真机投递逐字节核对 1432 个文件，25 个待推文件 md5 全部一致。同时对旧判据做了交棒改写：wallpaper-not-covered-in-dark 从「alpha 小于 1 即放行」这条下限形断言，改成「底色 alpha 恰为 0 且压暗层 alpha 至少 0.2」的两条同源断言。",
+        "【运行时验证边界（必须写清楚）】本版是「机制面修好 + 真宿主量过」，但不能保证「用户那台机器上一出现就被发现」：判据与真宿主读的是同一族 CSS 事实（底色 alpha、压暗层 alpha、壁纸 z），但用户自定义壁纸的明暗、宿主主题、WebView 版本都会改变观感。这类形态的共性是「不报错、不崩溃、只把两边看起来一样当成两边真的一样」，也就是看起来没坏但显示不对。"
     ]
 };
 // 🔥 防重复加载检查（放在最前面，避免任何代码执行）

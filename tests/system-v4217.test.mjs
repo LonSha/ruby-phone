@@ -93,7 +93,11 @@ test('v4217 CSS-3. 几何兜底层必须被加载，且落在 rp.components 层'
   assert.ok(fs.existsSync(path.join(ROOT, fixRel)), 'rp-home-fix.css 不存在');
   const fix = stripComments(read(path.join(ROOT, fixRel)));
   assert.match(fix, /@layer\s+rp\.components\s*\{/, 'rp-home-fix.css 内容必须包在 @layer rp.components 里');
-  assert.match(fix, /\.home-screen\.home-layout-icons\s*\{[^}]*padding-bottom:\s*146px/, 'home-screen 必须留 146px 的 dock 净空');
+  /* [v4.216.0 交棒改写] 净空从死数 146px 变成 `calc(146px + 2vh)`：dock 位置是
+   *   `bottom: 8%`（相对 home-screen 高度），手机壳随视口拉高后同一份 146px 在
+   *   768x1024 / 1280x800 下差 10px / 1px（浏览器门实测，改前就是那两条红）。
+   *   判据改钉「底数 146px 仍在，且只允许加项」——把净空往下调（<146px）仍然必红。 */
+  assert.match(fix, /\.home-screen\.home-layout-icons\s*\{[^}]*padding-bottom:\s*(?:146px|calc\(\s*146px\s*\+[^)]*\))/, 'home-screen 必须留足 146px 的 dock 净空（允许 calc 加项，不许减项）');
   assert.match(fix, /\.app-grid-pager\s*\{[^}]*overflow-y:\s*auto/, '矮屏必须让图标区可纵向滚动，而不是溢出压住 dock');
 });
 
