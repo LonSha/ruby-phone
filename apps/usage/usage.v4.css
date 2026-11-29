@@ -1,0 +1,258 @@
+/* ============================================================
+ * apps/usage/usage.v4.css — 洞察 · 分层样式 v4（收编 usage.css）
+ * ------------------------------------------------------------
+ * 【本文件治什么】
+ * usage.css 自 v3.15.0 起就躺在 apps/usage/ 里，但 config/style-lazy.js 的
+ * STYLE_LAZY 只登记 13 个 App，usage 不在其中 ⇒ appStyleLoader.ensure('usage')
+ * 走到 stylePlan() 拿回 { mode:'bundled' }，一行 <link> 都不注入 ——
+ * 它的规则从来没在真宿主里命中过一次。真机上看到的是 legacy-phone.css
+ * （rp.legacy 层）与 rp-refresh-v4.css 拼出来的样子，色值与间距全不由自己定。
+ *
+ * 【为什么走 token 而不是照抄旧色值】
+ * usage.css 通篇硬编码暗色（#e5e7eb / #f472b6 / rgba(255,255,255,.04)…），
+ * 照抄过来等于把浅色模式写死成暗色，违背「深色常驻也要有浅色」。
+ * 本文件只引用 lonsha-tokens.css 的 --lt-* 变量：同一份规则，
+ * [data-lonsha-theme="dark"] 下拿深色值、浅色下拿浅色值，不用写两遍镜像。
+ *
+ * 【分层纪律（照 xhs.v4.css / tieba.v4.css 的两种写法）】
+ *   ① 容器规则 → **无层**：rp-entry.css 在 [data-rp-ds="2"] 下有一条
+ *      :is(button,input,select,textarea,a,label,hr,code,…){ all: revert-layer; }
+ *      未分层永远压过层；容器若进 rp.apps 会被 v3 皮肤的 rp.skins 层压住。
+ *   ② 按钮/可点规则 → @layer rp.apps：<button> 放无层区会被 revert-layer
+ *      整体回滚成 UA 默认（opacity:1/padding:0），必须进层才剩得下。
+ *   ③ 零 !important：层序已够。
+ * 【投递】phone/design/rp-entry.css @import 进 rp.apps（与 tieba/bilibili 同路径）。
+ * ============================================================ */
+
+/* ---------- ① 三层外壳：满屏纵向 flex，滚动落内容层，底栏贴底 ---------- */
+.uq-root {
+  --uq-accent: #f472b6;
+  --uq-accent-soft: color-mix(in srgb, var(--uq-accent) 14%, transparent);
+  --uq-accent-line: color-mix(in srgb, var(--uq-accent) 42%, transparent);
+  padding: 0;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--lt-text-1, #e5e7eb);
+  background: var(--lt-bg, #0a0f18);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+.uq-root > .uq-header {
+  /* 顶栏 48px：外壳对整屏有约 0.9 scale，44 会被量成 40 而过不了热区线 */
+  flex: 0 0 auto;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-bottom: .5px solid var(--lt-line, rgba(255, 255, 255, 0.08));
+  background: var(--lt-surface-1, #111827);
+}
+.uq-root > .uq-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--uq-accent);
+}
+.uq-root > .uq-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+/* 真正滚动的那一层：uq-root 自己不滚，底部由 flex 自然贴齐 */
+.uq-root > .uq-scroll,
+.uq-root > .uq-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+/* ---------- ② 内容件：卡片 / 行 / 徽标（无层区，容器同权） ---------- */
+.uq-card {
+  background: var(--lt-surface-1, #111827);
+  border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.uq-card h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lt-text-2, #a3b1c6);
+}
+.uq-summary {
+  font-size: 12px;
+  color: var(--lt-text-2, #a3b1c6);
+  padding: 0 2px;
+}
+.uq-dim { color: var(--lt-text-3, #8391a7); }
+.uq-empty { color: var(--lt-text-3, #8391a7); font-size: 12px; line-height: 1.8; }
+.uq-note { font-size: 11px; }
+.uq-warn {
+  border-color: var(--lt-warn-line, rgba(251, 191, 36, 0.4));
+  background: var(--lt-warn-soft, rgba(251, 191, 36, 0.10));
+  color: var(--lt-warn, #fbbf24);
+  font-size: 12px;
+}
+.uq-alert {
+  border-color: var(--lt-danger-line, rgba(248, 113, 113, 0.30));
+  background: var(--lt-danger-soft, rgba(248, 113, 113, 0.12));
+}
+.uq-alert h3 { color: var(--lt-danger, #f87171); }
+.uq-stale { color: var(--lt-gold, #fbbf24); }
+.uq-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.uq-row-name { color: var(--lt-text-1, #f1f5f9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uq-row-val { color: var(--lt-text-3, #8391a7); font-size: 12px; flex: none; text-align: right; }
+.uq-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--lt-surface-3, #27334a);
+  color: var(--lt-text-3, #8391a7);
+  white-space: nowrap;
+}
+/* 条形图 */
+.uq-bars { display: flex; flex-direction: column; gap: 6px; }
+.uq-bar { display: flex; align-items: center; gap: 8px; }
+.uq-bar-label { flex: none; width: 44px; font-size: 11px; color: var(--lt-text-3, #8391a7); text-align: right; }
+.uq-bar-col { flex: 1 1 auto; height: 8px; border-radius: 4px; background: var(--lt-surface-3, #27334a); overflow: hidden; }
+.uq-bar-none { color: var(--lt-text-4, #475569); font-size: 11px; }
+/* 热力图 */
+.uq-heat { display: grid; gap: 3px; }
+.uq-heat-axis { display: flex; gap: 3px; font-size: 9px; color: var(--lt-text-4, #475569); }
+.uq-heat-cell { aspect-ratio: 1; border-radius: 3px; background: var(--lt-accent-soft, rgba(56, 189, 248, 0.12)); }
+/* 范式选择 */
+.uq-paradigm { display: flex; flex-direction: column; gap: 8px; }
+.uq-pg-list { display: flex; flex-direction: column; gap: 8px; }
+.uq-pg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08));
+  background: var(--lt-surface-2, #1b2436);
+}
+.uq-pg-row.is-active {
+  border-color: var(--uq-accent-line);
+  background: var(--uq-accent-soft);
+}
+.uq-pg-main { display: flex; align-items: center; gap: 6px; }
+.uq-pg-name { font-size: 13px; font-weight: 600; color: var(--lt-text-1, #f1f5f9); }
+.uq-pg-state { font-size: 11px; color: var(--uq-accent); }
+.uq-pg-desc { font-size: 11px; }
+.uq-pg-apps { font-size: 11px; }
+.uq-pg-act { display: flex; gap: 8px; }
+.uq-pg-copy { display: flex; flex-direction: column; gap: 8px; }
+.uq-pg-fail { font-size: 12px; }
+
+/* ---------- ③ 按钮：必须进 @layer rp.apps（否则被 revert-layer 打回 UA） ---------- */
+@layer rp.apps {
+  .uq-root > .uq-tabs > .uq-tab,
+  .uq-pg-btn,
+  .uq-pg-copy-btn,
+  .uq-claim-btn,
+  .uq-revoke-btn,
+  .uq-toggle {
+    /* 最小热区 48×44：calc 出 48 高后由 padding 兜到 44 宽 */
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08));
+    background: var(--lt-surface-2, #1b2436);
+    color: var(--lt-text-2, #a3b1c6);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .uq-root > .uq-tabs > .uq-tab { flex: 1 1 0; }
+  .uq-tab.is-active {
+    background: var(--uq-accent-soft);
+    border-color: var(--uq-accent-line);
+    color: var(--uq-accent);
+    font-weight: 600;
+  }
+  .uq-pg-btn:disabled,
+  .uq-pg-btn[disabled] {
+    opacity: .5;
+    cursor: default;
+  }
+  .uq-claim-btn,
+  .uq-pg-copy-btn {
+    background: var(--uq-accent);
+    border-color: var(--uq-accent);
+    color: var(--lt-on-accent, #ffffff);
+    font-weight: 600;
+  }
+  .uq-revoke-btn {
+    border-color: var(--lt-danger-line, rgba(248, 113, 113, 0.30));
+    color: var(--lt-danger, #f87171);
+    background: transparent;
+  }
+  /* 开关：48×28 的 iOS 规格，滑块 24 */
+  .uq-toggle {
+    position: relative;
+    flex: none;
+    width: 48px;
+    min-width: 48px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border-radius: 14px;
+    border: 0;
+    background: var(--lt-surface-3, #27334a);
+    overflow: hidden;
+  }
+  .uq-toggle.is-on { background: var(--lt-success, #34d399); }
+  .uq-toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    transition: transform .18s ease;
+  }
+  .uq-toggle.is-on::after { transform: translateX(20px); }
+  .uq-claim-list,
+  .uq-claim-cands { display: flex; flex-direction: column; gap: 6px; }
+  .uq-claim-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    padding: 6px 0;
+  }
+}
+
+/* ---------- ④ 深色里唯一需要显式补的：accent 对比度 ---------- */
+/* token 已自动镜像，这里只把粉色在深底下提亮一档，保证 4.5:1 */
+[data-lonsha-theme="dark"] .uq-root {
+  --uq-accent: #f9a8d4;
+}

@@ -57,6 +57,8 @@
 @import url("../../apps/tieba/tieba.v4.css");    /* 贴吧·照现实重写：作用域 .tb-app（同上，不挂 v4 开关） */
 @import url("../../apps/clock/clock.v4.css");    /* 时计·照现实重写：作用域 .cl-root.cl-app（底栏一级导航外壳） */
 @import url("../../apps/xhs/xhs.v4.css");        /* 小红书·照官方那种：作用域 .xhs-root.xhs-app（底栏五格外壳） */
+@import url("../../apps/usage/usage.v4.css");    /* 洞察·分层收编：作用域 .uq-root（旧 usage.css 从未投递，v4 改走 token 深浅双主题） */
+@import url("../../apps/taskentry/taskentry.v4.css"); /* 任务入口·分层收编：作用域 .te-root/.te-wrap（旧样式写死浅色，深色常驻下白底白字） */
 @import url("../../apps/focus/focus.v4.css");
 @import url("../../apps/album/album.v4.css");    /* [v4.212.0] 相册·照现实：作用域 .album-app（底栏三格 + 搜索面） */
 @import url("../../apps/worldpulse/worldpulse.v4.css"); /* [v4.213.0] 世界脉搏·照现实：作用域 .wp-app（底栏三分区：动态 / 世界桥 / 设置） */
