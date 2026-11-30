@@ -1,12 +1,12 @@
 {
   "schema": "status-ledger@1",
   "generated_by": "tools/gen_status_ledger.mjs",
-  "version": "4.216.1",
+  "version": "4.217.0",
   "version_sources": {
-    "package": "4.216.1",
-    "manifest": "4.216.1",
-    "update_log_latest": "4.216.1",
-    "index_const": "4.216.1"
+    "package": "4.217.0",
+    "manifest": "4.217.0",
+    "update_log_latest": "4.217.0",
+    "index_const": "4.217.0"
   },
   "version_same": true,
   "gates": {
@@ -121,7 +121,7 @@
   "scale": {
     "app_dirs": 102,
     "apps_ids": 106,
-    "index_lines": 15614,
+    "index_lines": 15616,
     "css_bytes": 666861,
     "crossrepo": {
       "produced_faces": 30
@@ -172,7 +172,7 @@
       "manifest.json",
       "update-log.json"
     ],
-    "sha256_16": "a000501966a44a5e"
+    "sha256_16": "c39e08233778fd82"
   },
   "unknown": [],
   "unknown_count": 0

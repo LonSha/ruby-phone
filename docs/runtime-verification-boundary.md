@@ -1,4 +1,4 @@
-# ruby-phone 运行时验证边界（v2.82.0 起；**v4.216.1 复校**）
+# ruby-phone 运行时验证边界（v2.82.0 起；**v4.217.0 复校**）
 
 > **[v4.210.0 复校 · 新增一条读数边界：浏览器层量到的是「缩放后的设备像素」]** 本轮把小红书改成「照官方那种」时，判据 `nav-thumb-height >= 44` 在四档视口上全红（量出 31），而源码里的 `min-block-size` 明明写着 44 —— 查下去发现是两层口径叠在一起：
 > ① 手机外壳对整屏做过约 **0.9 的 scale**（实测 `.xhs-app` `offsetH=728` 而 `getBoundingClientRect().height=655`），所以 `getBoundingClientRect` 拿到的是缩放后的像素，`getComputedStyle().minBlockSize` 拿到的才是未缩放的 CSS 值；

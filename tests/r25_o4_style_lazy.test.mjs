@@ -210,10 +210,25 @@ test('O4-7 负控制：把「没来」写成 ok=true ⇒ O4-5 同款断言必须
 test('O4-8 接线证据：openApp 咽喉并行取样式与模块，回执上屏 dataset', () => {
     const src = read('index.js');
     assert.equal(src.indexOf('createStyleLoader({') >= 0, true, '宿主必须真构造装载器');
-    assert.equal(src.indexOf('appStyleLoader.ensure(appId)') >= 0, true, '打开 App 时必须真调 ensure');
-    const iEnsure = src.indexOf('appStyleLoader.ensure(appId)');
-    const iImport = src.indexOf('bootTiming.instrumentImport(import(lazyRoute.module), lazyRoute.module),');
+    /* [v4.217.0 交棒改写] 原锚点写死裸调 `appStyleLoader.ensure(appId)`，而代码早已演进为
+     *   三元兜底形态 `appStyleLoader ? appStyleLoader.ensure(appId) : Promise.resolve(null)`
+     *   （构造失败时不得让样式挂住整机）。原锚点在**文案**里也能命中（公告复述了这句），
+     *   于是「代码没接线」也会绿 —— 锚点比代码旧。改为同时认两种真实形态，并强制
+     *   「这一处出现在 openApp 事件回调内」而非全文任意位置。 */
+    const ensureRe = /appStyleLoader\s*\?\s*appStyleLoader\.ensure\(appId\)|appStyleLoader\.ensure\(appId\)/g;
+    let iEnsure = -1, m;
+    while ((m = ensureRe.exec(src)) !== null) {
+        if (m.index > src.indexOf("window.addEventListener('phone:openApp'")) { iEnsure = m.index; break; }
+    }
+    assert.notEqual(iEnsure, -1, 'openApp 回调内必须真调 ensure（不许只在文案里出现）');
+    const iImport = src.indexOf('bootTiming.instrumentImport(import(lazyRoute.module), lazyRoute.module)');
     assert.equal(iImport >= 0, true, '模块懒加载仍在（不许为了样式把它丢了）');
+    /* Promise.all([ 写在两个成员**之前**，故判据窗口向前多取一段再找它。 */
+    const winStart = Math.max(0, Math.min(iEnsure, iImport) - 400);
+    const between = src.slice(winStart, Math.max(iEnsure, iImport) + 40);
+    const iAll = between.lastIndexOf('Promise.all([');
+    assert.equal(iAll >= 0, true, '两者必须共处同一个 Promise.all 里（不并行就白等一次）');
+    assert.equal(iAll < (iEnsure - winStart) && iAll < (iImport - winStart), true, 'Promise.all 必须同时包住样式与模块两路');
     assert.equal(Math.abs(iEnsure - iImport) < 200, true, '两者必须在同一个 Promise.all 里并行（不并行就白等一次）');
     assert.equal(src.indexOf("dataset.appStyleBytesOut") >= 0, true, '首屏少付多少字节必须上屏，给人看也给人断言');
     assert.equal(src.indexOf("window.VirtualPhone._r25O4") >= 0, true, '回执要挂到 VirtualPhone 供诊断读');

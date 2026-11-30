@@ -156,13 +156,31 @@ test('C3 goHome 三订阅点逐个实证为真（不是扫描器幻觉）', () =
     assert.ok(idx.includes("window.addEventListener('phone:goHome'"), '宿主订阅行在');
 });
 
-test('C4 viewBack 修复落真代码面（外壳自同步）', () => {
-    const shell = read('phone/phone-shell.js');
-    assert.ok(shell.includes('this.setCurrentApp('), '外壳自同步调用在');
-    assert.ok(shell.includes('R21-O9'), 'v4.148.0 审计注释锚在');
-    /* 全文 setCurrentApp( 恰两处：修复点（this. 调用）+ 方法定义点，不许有第二处写入路径。 */
-    const n = (shell.match(/setCurrentApp\(/g) || []).length;
-    assert.equal(n, 2, 'setCurrentApp( 恰 2 处（修复点+定义点），实得 ' + n);
+test('C4 退层与回桌面同步外壳和三个根节点的应用标记', async (t) => {
+    const { PhoneShell } = await import('../phone/phone-shell.js');
+    const roots = new Map(['phone-panel', 'phone-floating-entry-root', 'phone-sms-popup-root'].map(id => {
+        const attrs = new Map([['data-app-id', 'wallet']]);
+        return [id, { attrs, setAttribute: attrs.set.bind(attrs), removeAttribute: attrs.delete.bind(attrs) }];
+    }));
+    for (const [key, value] of Object.entries({ window: new EventTarget(), document: { getElementById: id => roots.get(id) } })) {
+        const prior = Object.getOwnPropertyDescriptor(globalThis, key);
+        Object.defineProperty(globalThis, key, { configurable: true, value });
+        t.after(() => { if (prior) Object.defineProperty(globalThis, key, prior); else delete globalThis[key]; });
+    }
+    const shell = Object.create(PhoneShell.prototype);
+    shell.currentApp = 'wallet';
+    shell.viewHistory = [{ id: 'home' }, { id: 'library' }, { id: 'wallet' }];
+    let visible;
+    shell._applyViewLayerState = id => { visible = id; };
+    shell.syncBackButtonVisibility = () => {};
+    assert.equal(shell._forceLayerBack({ getAttribute: () => 'wallet' }).to, 'library');
+    assert.equal(visible, 'library');
+    assert.equal(shell.currentApp, 'library');
+    for (const { attrs } of roots.values()) assert.equal(attrs.get('data-app-id'), 'library');
+    shell.goHome();
+    assert.equal(shell.currentApp, null);
+    assert.deepEqual(shell.viewHistory, []);
+    for (const { attrs } of roots.values()) assert.equal(attrs.has('data-app-id'), false);
 });
 
 /* ══════════════ D. 负控制：真删真源 ⇒ 读数必变且 fail-closed 可观测 ══════════════

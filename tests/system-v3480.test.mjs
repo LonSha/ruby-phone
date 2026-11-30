@@ -202,9 +202,8 @@ function fakeDom() {
             }
             return null;
         }
-        querySelectorAll(sel) { return this.__all(sel); }
 "        /* 视图层用的查接口：从 innerHTML 里把带该属性的元素抽出来（够驱动事件绑定）。 */"
-        __all(sel) {
+        querySelectorAll(sel) {
             const out = [];
             const parts = String(sel == null ? '' : sel).split('[');
             const attr = (parts.length > 1) ? parts[1].split(']')[0] : '';

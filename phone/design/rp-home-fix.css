@@ -25,6 +25,11 @@
      · 桌面图标区 = 时间 + 搜索 之后的剩余高度，超出则纵向滚动，绝不溢出
    ============================================================ */
 @layer rp.components {
+  /* Anchor the pet to its viewport-sized parent; fixed descendants may resolve against the host's zero-height root. */
+  #phone-floating-entry-root > .phone-pet-root {
+    position: absolute;
+    pointer-events: auto;
+  }
 
   /* 一、把 .home-screen 变成纵向 flex：时间/搜索固定，图标区吃剩余高度。
         图标区一旦吃满高度，就不再有「内容比容器高、溢出压住 dock」这件事。 */

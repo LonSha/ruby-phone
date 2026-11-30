@@ -996,7 +996,7 @@ export class UterusView {
                 else self._onAction(a, el, ev);
             });
         }
-        const areas = root.__all('[data-in]');
+        const areas = root.querySelectorAll('[data-in]');
         for (let i = 0; i < areas.length; i += 1) {
             const el = areas[i];
             el.addEventListener('input', function () {

@@ -73,7 +73,7 @@
     "rendered_lines_n4000": 800,
     "after_motion_css": {
       "stage": "v3.79.0 收口：扫描面由 phone.css 扩为递归全仓，判定由计数改为按动画名 + 分类闭合",
-      "css_files_scanned": 261,
+      "css_files_scanned": 264,
       "infinite_sites": 28,
       "infinite_names": 25,
       "decorative_names": 15,
@@ -176,6 +176,7 @@
     "未测真实存储读取：夹具是内存数组，不造 IndexedDB / localStorage 压力。",
     "未测真机省电读数：后台降频用 `document.hidden` 属性替换模拟，不触发浏览器真实节流窗口 —— 本层证明的是「代码收到隐藏信号后真停了」，不是「手机上省了多少电」。"
   ],
-  "refreshed_at": "v4.216.0",
+  "refreshed_at": "v4.217.0",
+  "v4217_note": "洞察、任务入口和钱袋各新增一份 v4 样式。实测扫描 264 份 CSS；与上一版逐字段对账，只有文件数变化。",
   "refresh_note": "v4.216.0：计数段按真探针重签（css_files_scanned 260→261 · data_bg_refs 6→11 · play_state_paused_rules 3→5）。这几个量随全仓 CSS 面走，v3.79.0 之后新增的样式（如 apps/line/line.v3.css）从未重签 —— 判据从那时起是红的，B2「位置无关」同时证明这不是本机环境差，而是账本滞后。"
 }
