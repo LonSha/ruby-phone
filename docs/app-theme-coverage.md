@@ -22,7 +22,7 @@
 | A. 已收编，双档实测跟随 | 29 | 本轮新增 v4 样式文件 |
 | B. 自带配色身份（深色肤 / 纸色），实测可读 | 15 | 保留，不改 |
 | C. 根样式是行内 `style`，CSS 层无法覆盖 | 1 | 保留，记录 |
-| D. 文字色由全机「全局文字颜色」持有 | 1 | 暂缓，记录 |
+| D. 文字色由全机「全局文字颜色」持有 | 1 | **本轮已收编**（见第六节） |
 | E. 无界面（后台内核模块） | 7 | 豁免，不需要样式 |
 | 合计 | 53 | —— |
 
@@ -108,12 +108,11 @@
 |---|---|
 | mofo | 根元素是 `<div class="mofo-app" style="...">`，浅蓝白渐变与黑字全在行内 `style` 里。v4 样式表即使把特异性提到 (1,3,0) 也覆盖不了行内声明（除非用 `!important`，本仓纪律禁止）。实测对比度 20:1，可读。要真正跟随主题必须改 `mofo-view.js` 的行内字符串 —— 那属于改 App 代码，不在本轮范围。 |
 
-## 六、D 类：全局文字颜色持有（1）
+## 六、D 类：全局文字颜色持有（1）— 本轮已收编
 
-| App | 情况 |
+| App | 情况与处置 |
 |---|---|
-| settings | 文字色被 `phone/font-scale.js` 的「全局文字颜色」用 `#phone-panel-content .settings-app { --settings-text-color: X !important }` 加元素行内 style 双重钉死（X 是用户在设置里选的色，默认 `#000`）；底色被 `apps/settings/settings-directory.css` 的 `--dir-bg: #f2f2f7` 与 78px 表头的 30px 大标题配着。v4 层若只改底色，深色档会变成「黑字暗底」，比改前更糟。要动必须同时改 `font-scale.js` 的全局文字色策略，会牵动全机 102 个 App，需单独一批验证。 |
-
+| settings | 三层钉死，逐个拆开：<br>① `phone/font-scale.js` 在「用户没自定义颜色」时把 `#000000` 用 `!important` 写到一大串文字类上；<br>② `settings-app.js` 有 434 处行内 `style`、435 个颜色字面量，CSS 层根本盖不住行内声明；<br>③ `settings-directory.css` 的 `--dir-bg:#f2f2f7` 等四个变量是写死的浅色，且它的深色分支挂在 `prefers-color-scheme` 上 —— 手机主题不是 OS 主题，那条永远不会命中。<br>处置：font-scale 收窄为「只在设置页走 `--lt-text-1`」，自定义色改由 `--rp-settings-text` 这条可选通道承载；换掉 763 条声明的字面量；四个 `--dir-*` 变量接 token 并删掉死分支；新增 `apps/settings/settings.v4.css` 只补「面」这一层。<br>实测：深 `rgb(10,15,24)/rgb(241,245,249)`、浅 `rgb(245,247,251)/rgb(15,23,42)`；深色档可读性告警 30 → 1（剩下的是原生 `<select>` 下拉，浏览器自绘）。 |
 ## 七、E 类：无界面（7）
 
 `investigation`、`moments`、`audio`、`darknet`、`network`、`security`、`hardware`：
@@ -128,3 +127,49 @@
 
 修法见 `phone/design/rp-screen-tokens.css`：只改这一层的底色与默认字色，接 `--lt-*`。
 一处生效，所有透明根同时落到主题底色上；自带背景的 App 不受影响（它们的根会盖住这一层）。
+
+## 九、78 个「已有 v4」App 的复验（本轮新增）
+
+对 `docs/registry/apps-with-v4.json` 里的 78 个 App 逐个在真宿主跑双档（4 分片 × 2 主题，
+每片写盘，汇总判据同第一节），读数存 `v4-class.json`。
+
+| 结果 | 数量 | 说明 |
+|---|---|---|
+| 跟随主题 | 53 | 深/浅两档根面与根字色不同 |
+| 不跟随（刻意的表面身份） | 25 | 见下表，内部对比度均 ≥ 7:1 |
+| 缺失 / 报错 | 0 | 全部有读数 |
+
+### 25 个「不跟随」的分类
+
+| 类别 | App | 说明 |
+|---|---|---|
+| 深色身份（照现实的深色产品页） | bilibili、taobao、tieba、xhs、plotline、pvdesk、soundkit、worldpulse、doujin、mood、periodmath | 两档都保持深色，字色为浅色，内部对比度 12:1 以上 |
+| 纸面 / 暖白身份 | reading、magazine、sourcebook、diary、kettle、musicdesk、place、annidate | 纸色底 + 墨色字，是这类 App 的隐喻本身 |
+| 浅色中性底 | album、memory、recall、needsim | 相册/记忆类，白底深字 |
+| 品牌色 | honey | 品牌紫 `rgb(181,138,255)` |
+| 复刻产品浅灰 | wechat | 微信式 `rgb(237,237,237)` |
+
+这 25 个的共同点：**面与字在同一个 App 内部是成对的**，不存在「浅面浅字」，
+所以不构成可读性缺陷；改成跟随主题属于产品/品牌决策，且改造量 ≈ 逐 App 重写数百条字面量。
+本轮不动，理由记录在此。
+
+### 复验中修掉的 7 个真缺陷
+
+| App | 缺陷 | 处置 |
+|---|---|---|
+| backupdesk / creationdesk / socialguard / workflow | v4 规则写在内层 `.xx-wrap`，实测根是 `.xx-root`，根面空白 | 各自补根面兜底块 |
+| traveldesk | `.tv-root` 带 `all: initial`，颜色写在内层 | 补根面兜底块 |
+| gacha | v4 只有底栏，没有根面规则 | 补根面兜底块 |
+| calendar | `calendar.css` 自带一整套 `.yzp-calendar-theme-dark` 变量组，但仓库里没有任何 JS 给它挂类，深色皮肤一直是死代码（实测深档根面 `rgb(251,252,251)`） | 改由外壳 `[data-lonsha-theme="dark"]` 接管同一组变量，取值逐项复刻作者原值，不改 DOM、不动类名 |
+
+复验后这 7 个均已实测跟随：深 `rgb(10,15,24)/#f1f5f9`，浅 `rgb(245,247,251)/#0f172a`。
+
+## 十、这一轮踩出来的三条硬约束（给后来的人）
+
+1. **`@layer` 的声明对未分层样式无条件让位**，与特异性无关。`settings.v3.css` 有 192 处
+   `var(--lt-*)` 却完全不生效，就是这个原因。App 级 v4 文件一律不进 `@layer`。
+2. **`[data-rp-refresh="4"]` 不能当作用域锚点**：实测打开 App 之后 `#phone-panel` 上的该属性
+   会变成 `null`（重渲染时序），拿它做前缀的规则会时灵时不灵。要稳就锚 id（`#phone-screen`、
+   `#yzp-settings-app`）。
+3. **外壳不要设 `color`**：`#phone-screen` 一旦设字色，「根上不写字色」的纸面 App 会全盘继承，
+   实测阅读页对比度掉到 1.08。屏幕底只管底。
