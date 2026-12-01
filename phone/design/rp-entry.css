@@ -80,6 +80,9 @@
 @import url("../../apps/social/social.v4.css");           /* 朋友圈·分层收编：作用域 .social-root（写死暗色 → token） */
 @import url("../../apps/call/callscene.v4.css");          /* 通话·分层收编：在 .call-root 上给 --rp-bg/--rp-text 赋 token（全仓原先无处赋值） */
 @import url("../../apps/search/search.v4.css");           /* 全局搜索·分层收编：作用域 .gs-wrap + 筛选片可滑提示 */
+@import url("../../apps/keyboard/keyboard.v4.css");       /* 像素键盘·分层收编：给 .kb-root 补 --rp-bg/--rp-text 赋值点 */
+@import url("../../apps/share/share.v4.css");           /* 近场快传·分层收编：同上，白描白改 token */
+@import url("../../apps/iot/iot.v4.css");               /* 智能家居·分层收编：写死浅色面 → token */
 
 
 /* The host's unlayered drawer rules otherwise size the open overlay to its

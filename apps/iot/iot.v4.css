@@ -1,0 +1,76 @@
+/* ============================================================
+ * apps/iot/iot.v4.css — 智能家居中枢 · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900，App id = iot）】
+ *   dark  : .iot-root color = rgb(220,220,210)（继承），.iot-card bg = rgb(255,255,255)
+ *   light : 与 dark 完全相同 —— iot.css 从头到尾写死浅色。
+ * 这不是「浅色没适配深色」，而是**深色下直接不可读**：
+ *   卡片是纯白 #fff，正文字色却是继承来的浅米 rgb(220,220,210)，
+ *   白底浅字。.iot-scene 白底 + 深字尚可读，.iot-k / .iot-range 的
+ *   #6b7280 / #9ca3af 在白底上也只到勉强。
+ *
+ * 【修法】面（卡片 / 场景键 / 步进 / 开关 / 复位）、线、三级字色全部接 --lt-*；
+ * 状态面（ok / warn / err）用语义 token 的 soft 底 + 实色字。零 !important。
+ * 本文件所有规则**不进 @layer**（App 旧样式是未分层 runtime <style>）。
+ * ============================================================ */
+[data-rp-refresh="4"] .iot-root {
+  color: var(--lt-text-1, #0f172a);
+  font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+}
+[data-rp-refresh="4"] .iot-root .iot-title { color: var(--lt-text-1, #0f172a); }
+/* 状态徽标：soft 底 + 实色字，深浅两档都不糊 */
+[data-rp-refresh="4"] .iot-root .iot-face-ok {
+  background: var(--lt-success-soft, #dcfce7);
+  color: var(--lt-success, #15803d);
+}
+[data-rp-refresh="4"] .iot-root .iot-face-warn {
+  background: var(--lt-warn-soft, #fef3c7);
+  color: var(--lt-warn, #a16207);
+}
+[data-rp-refresh="4"] .iot-root .iot-face-err {
+  background: var(--lt-danger-soft, #fee2e2);
+  color: var(--lt-danger, #b91c1c);
+}
+[data-rp-refresh="4"] .iot-root .iot-flash {
+  background: var(--lt-accent-soft, #eff6ff);
+  color: var(--lt-accent-strong, #1d4ed8);
+}
+/* 卡片是主面：原来的纯白 #fff 在深色下与浅米正文互相压死 */
+[data-rp-refresh="4"] .iot-root .iot-card {
+  background: var(--lt-surface-1, #ffffff);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .iot-root .iot-name { color: var(--lt-text-1, #0f172a); }
+[data-rp-refresh="4"] .iot-root :is(.iot-k, .iot-range, .iot-scene-line) { color: var(--lt-text-3, #64748b); }
+[data-rp-refresh="4"] .iot-root .iot-v { color: var(--lt-text-1, #0f172a); }
+[data-rp-refresh="4"] .iot-root .iot-scene {
+  background: var(--lt-surface-1, #ffffff);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-1, #0f172a);
+  border-radius: 12px;
+}
+[data-rp-refresh="4"] .iot-root .iot-step {
+  background: var(--lt-surface-2, #f1f5f9);
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .iot-root .iot-switch {
+  background: var(--lt-surface-3, #e2e8f0);
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .iot-root .iot-switch.is-on {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+[data-rp-refresh="4"] .iot-root .iot-notes { color: var(--lt-warn, #a16207); }
+[data-rp-refresh="4"] .iot-root .iot-reset {
+  background: var(--lt-surface-1, #ffffff);
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-text-1, #0f172a);
+}
+/* 可点元素下限 44px：.iot-step 是 30x26、.iot-switch 高约 26、.iot-scene 7px 内边距 */
+[data-rp-refresh="4"] .iot-root :is(.iot-step, .iot-switch, .iot-scene, .iot-reset) {
+  min-height: 44px;
+}
+[data-rp-refresh="4"] .iot-root .iot-step { min-width: 44px; }

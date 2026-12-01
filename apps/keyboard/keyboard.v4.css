@@ -1,0 +1,59 @@
+/* ============================================================
+ * apps/keyboard/keyboard.v4.css — 像素键盘 · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900，App id = keyboard）】
+ *   dark  : .kb-root bg = rgb(18,20,26)   color = rgb(230,230,230)
+ *   light : .kb-root bg = rgb(18,20,26)   color = rgb(230,230,230)   ← 一模一样
+ * 根因不是 keyboard.css 写错，而是**没人给 --rp-bg / --rp-text 赋值**：
+ *   .kb-root { color: var(--rp-text,#e6e6e6); background: var(--rp-bg,#12141a) }
+ * 变量缺席 → 整页落到兜底暗色。与情境通话是同一个病（那边也只差赋值点）。
+ * 另外三处写在白线上的部件（rgba(255,255,255,.16) 的 .kb-slang / .kb-reset、
+ *   .kb-flash 的 rgba(255,255,255,.06)）在浅色主题下等于隐形。
+ *
+ * 【修法】在 App 根上一处给这两个变量接 token，整页跟着深浅两档走；
+ * 部件面线与两级字色改用 --lt-*。零 !important、不改 keyboard.css 一行。
+ * 注意：本文件所有规则**不进 @layer** —— 各 App 旧样式是 Runtime 注入的
+ * 未分层 <style>，进层会排在它后面被压死（v4.218.0 真宿主踩过）。
+ * ============================================================ */
+[data-rp-refresh="4"] .kb-root {
+  --rp-bg: var(--lt-bg, #f5f7fb);
+  --rp-text: var(--lt-text-1, #0f172a);
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+  font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+}
+[data-rp-refresh="4"] .kb-root .kb-flash {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-2, #3f4a5f);
+}
+/* 段落小标题原来是 opacity:.6 的正文色 —— 换二级字色，深浅两档都够对比 */
+[data-rp-refresh="4"] .kb-root .kb-sec-t {
+  color: var(--lt-text-3, #64748b);
+  opacity: 1;
+}
+[data-rp-refresh="4"] .kb-root .kb-face-ok { color: var(--lt-success, #15803d); }
+[data-rp-refresh="4"] .kb-root .kb-face-idle { color: var(--lt-text-3, #64748b); }
+/* 白线部件改 token 线：浅色下不再是白描白 */
+[data-rp-refresh="4"] .kb-root :is(.kb-slang, .kb-reset) {
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .kb-root :is(.kb-add, .kb-query) {
+  border-color: var(--lt-accent-line, #93c5fd);
+  background: var(--lt-accent-soft, #eff6ff);
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .kb-root .kb-cand {
+  border-color: var(--lt-accent-line, #93c5fd);
+  background: var(--lt-accent-soft, #eff6ff);
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .kb-root :is(.kb-none, .kb-del) {
+  color: var(--lt-text-3, #64748b);
+  opacity: 1;
+}
+/* 可点元素下限 44px：原来 .kb-back 是 20px 字的 2px 内边距按钮，拇指难点中 */
+[data-rp-refresh="4"] .kb-root :is(.kb-back, .kb-add, .kb-query, .kb-reset) {
+  min-height: 44px;
+}
+[data-rp-refresh="4"] .kb-root .kb-slang { min-height: 32px; }
