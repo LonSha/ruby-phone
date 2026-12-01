@@ -1052,16 +1052,36 @@ export class HomeScreen {
         `;
     }
     
-    /* [v4.92.0] 渲染聚合壳（像素文件夹）桌面图标。
-     *   点击不进 phone:openApp，而是 openCluster 打开聚合壳弹窗（二级列表）。 */
+    /* [v4.218.0 · 现代桌面] 聚合壳桌面图标：**2×2 成员图标实测预览**。
+     *   为什么改（用户原话：「外观还是这个屌样子，堆叠的堆叠」）：
+     *     旧版所有壳都调 folderIconSvg(分类色, 成员色) —— 画出来是同一张像素文件夹 +
+     *     4 个 5px 色点，缩到桌面尺寸后就是个灰方块，用户看不出里面装了什么，
+     *     一格一格点进去才发现「又是列表」，于是观感 = 一堆空文件夹叠着。
+     *   本版：壳面直接铺成员真实图标（取法与 openCluster 列表同一套：
+     *     自定义图 > 统一图标集 > defaultIcon），2×2 网格 + 现代圆角玻璃底。
+     *   取不到图标（成员不足 2 个 / 全部无图）才回落像素文件夹 —— 不为好看丢格子。 */
     renderClusterTile(cluster) {
-        const memberColors = (cluster.members || []).slice(0, 4).map(m => m.color).filter(Boolean);
-        const svg = folderIconSvg(cluster.iconBg, memberColors);
-        const url = svgToDataUri(svg);
+        const members = (cluster.members || []).slice(0, 4);
+        const cells = members.map((m) => {
+            const pres = this._iconPresentation(m);
+            const img = unifiedIconOf(m.id) || pres.image;
+            const name = this._getAppDisplayName(m);
+            return img
+                ? `<span class="cluster-preview-cell" title="${this._escapeHtml(name)}">${this._renderCustomIconImage(img, 'cluster-preview-img')}</span>`
+                : `<span class="cluster-preview-cell cluster-preview-emoji" title="${this._escapeHtml(name)}">${this._escapeHtml(m.icon || '·')}</span>`;
+        }).join('');
         const name = this._escapeHtml(cluster.name || '文件夹');
+        const preview = cells.length >= 2
+            ? `<div class="cluster-preview" aria-hidden="true">${cells}</div>`
+            : '';
+        const svg = folderIconSvg(cluster.iconBg, members.map(m => m.color).filter(Boolean));
+        const url = svgToDataUri(svg);
+        const face = preview
+            ? preview
+            : `<div class="app-icon-bg yzp-home-app-icon-bg app-cluster-icon" style="background-image:url('${url}');background-size:contain;background-position:center;background-repeat:no-repeat;background-color:transparent;"></div>`;
         return `
-            <div class="app-icon yzp-home-app-icon yzp-home-app-action app-cluster-tile" data-cluster="${this._escapeHtml(cluster.clusterOf)}" role="button" tabindex="0" aria-label="${name}">
-                <div class="app-icon-bg yzp-home-app-icon-bg app-cluster-icon" style="background-image:url('${url}');background-size:contain;background-position:center;background-repeat:no-repeat;background-color:transparent;"></div>
+            <div class="app-icon yzp-home-app-icon yzp-home-app-action app-cluster-tile${preview ? ' has-preview' : ''}" data-cluster="${this._escapeHtml(cluster.clusterOf)}" role="button" tabindex="0" aria-label="${name}">
+                ${face}
                 <div class="app-name yzp-home-app-name" aria-hidden="true">${name}</div>
             </div>
         `;

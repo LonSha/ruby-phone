@@ -1,3 +1,11 @@
+## 迭代 331 · v4.218.0 · 统一外壳 v4.1 + 灵动岛 + 聚合壳预览：第一次在真 SillyTavern 里自己量（2026-12-02）
+- 【版本升至 4.218.0（五源同源）】manifest.json / package.json / index.js ST_PHONE_VERSION / update-log 的 latest 与 head / 本日志头同步。
+- 【统一外壳 v4.1】新增 `phone/design/rp-app-shell.css`：顶栏 44px 下限、列表行 52px 下限（带行内部件否定清单）、卡片 14px 内边距、空态按 `data-face-why` 属性驱动。首版写进 `@layer rp.skins.curated` 后真宿主里一条都没生效：App 旧样式是未分层 inline `<style>`，未分层永远压过层。改为不分层 + `[data-rp-refresh="4"]` 前缀，零 `!important`。
+- 【灵动岛】新增 `phone/dynamic-island.js`，idle 96×28 / activity 120×28 居中，与时间重叠 0；删掉窄屏档 45×16 黑块，岛改 `role="img"` 避开 `rp.base` 的 44px 按钮下限。
+- 【聚合壳预览】桌面 7 个聚合壳改为 2×2 成员真实图标（42×42），取不到图才回落像素文件夹。
+- 【真宿主读数】Chromium 131.0.6778.33 / 视口 420×900：微信空态 360×303 → 104×204、padding 100px 20px → 56px 24px 40px；相册空态 max-width 320 生效；10 个 App 横向溢出全 0。
+- 【没做到的】没有重画任何 App 的页面结构；73 处空态只实测了 wechat 与 album；设置页 `.setting-item` 行高未量到（可见行数 0）；深浅主题观感与 Android WebView 真机未验。
+
 ## 迭代 330 · v4.217.0 · usage / taskentry 收编：旧样式不是「缺重构」，是「选错调色板且没主权」（2026-11-29）
 - 【版本升至 4.217.0（五源同源）】用户授权大刀阔斧重构全仓未做过的 App，深色常驻、浅色也要。第一个反直觉的发现：绝大多数 App **不缺 CSS**——它们的 .css 早就在仓库里躺着，问题是不在分层里、也没有主权。
 - 【投递链的制度根因】`config/style-lazy.js` 的 `STYLE_LAZY` 只登记 13 条。`index.js` 打开 App 时走 `appStyleLoader.ensure(appId)` → `stylePlan()`，未登记者直接拿回 `{ mode: 'bundled' }`，一行 `<link>` 都不注入。而这些 App 的正文又被打包进根 `phone.css`（机制 A）→ `legacy-phone.css` 的 `rp.legacy` 层，同源于三处、三处都未分层。结果：打开 App 时 head 里没有指向自己目录的 link，命中规则 100% 来自公共段。
@@ -8456,7 +8464,7 @@ v2.82 曾因夹具只复制部分目录（缺 `data/` `phone/` `assets/`）而�
 ---
 
 - **仓库**：`/home/user/ruby-phone`（`LonSha/ruby-phone`，SillyTavern 原生第三方扩展）
-- **当前版本**：`4.217.0`（五源同源）
+- **当前版本**：`4.218.0`（五源同源）
 - **门禁基线**（**v3.27.0 实测**，`npm run check` 全链实跑：**十一道具名门逐门 0 红** · `RC=0`）：
   语法 **486 文件** / 导入可解析门 **282 文件 439 条**静态说明符 / 死导出 **1122 声明** · 零消费 24（**未涨**）/
   生命周期 **46 App 类 59 槽位** / 注册 APPS id 51、懒加载分支 51 / keys **185 键**使用点 185 登记（会话隔离 132 · 全局 50 · 历史键 3）/

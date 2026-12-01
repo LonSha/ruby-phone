@@ -9,6 +9,7 @@
  * ======================================================== */
 // 手机外壳
 import { PHONE_CONFIG } from '../config/apps.js';
+import { DynamicIsland } from './dynamic-island.js';   // [v4.218.0] 灵动岛渲染层（此前只有数据类，零渲染）
 import { LockScreen } from './lock-screen.js';
 import { ImeDraftGuardian } from './ime-draft-guardian.js';
 import { AmbientCallSimulator } from './ambient-call-simulator.js';
@@ -116,8 +117,14 @@ export class PhoneShell {
 
         this.container.innerHTML = `
     <div class="phone-body-panel">
-        <!-- 🔥 华为风格：左上角药丸摄像头 -->
-        <div class="phone-punch-hole"></div>
+        <!-- 🔥 灵动岛（v5）：真状态机（idle / activity），不再是「左上角一块黑胶布」 -->
+        <div class="phone-punch-hole rp-island" data-state="idle" role="img" aria-label="灵动岛：待机">
+            <span class="rp-island-icon" hidden aria-hidden="true"></span>
+            <span class="rp-island-text" aria-hidden="true">
+                <span class="rp-island-title"></span>
+                <span class="rp-island-sub"></span>
+            </span>
+        </div>
 
         <!-- 🔥 新状态栏：时间在左，信号电量在右 -->
         <div class="phone-statusbar">
@@ -183,6 +190,13 @@ export class PhoneShell {
         this.initBattery();  // 🔋 初始化电池
         this.lockScreen = new LockScreen(this);
         this._bindLockGesture();
+        /* [v4.218.0] 灵动岛挂载：把「岛上显示什么」交给真状态机（phone/dynamic-island.js）。
+         *   旧状：`.phone-punch-hole` 只是 CSS 画的黑药丸，没有任何渲染层消费它 ——
+         *   于是「灵动岛」永远是静止的，用户看到的只是一块压在状态栏上的黑胶布。 */
+        try {
+            this.island = new DynamicIsland(this.container.querySelector('.phone-punch-hole'));
+            this.island.mount();
+        } catch (_e) { this.island = null; /* 岛挂不上不影响手机其余部分 */ }
 
         return this.container;
     }
@@ -223,6 +237,8 @@ export class PhoneShell {
         //   锁屏态，旧锁屏的定时器会永久累积，且其闭包钉住已废弃的 root 节点。
         try { this.lockScreen?.dispose?.(); } catch (_e) { /* 忽略 */ }
         this.lockScreen = null;
+        try { this.island?.dispose?.(); } catch (_e) { /* 忽略 */ }   // [v4.218.0] 灵动岛的自动收起定时器随壳回收
+        this.island = null;
         try { n = this._runtime ? this._runtime.dispose() : 0; } catch (_) { /* 回收失败不阻断重建 */ }
         this._timeUpdateEventBound = false;
         /* [R25-X5] 与上一行同理：登记层回收后监听器已经没了，guard 必须一起复位，
@@ -1789,6 +1805,7 @@ export class PhoneShell {
                 else el.removeAttribute('data-app-id');
             }
         } catch (_e) { /* 非致命：无 DOM 时仅不染色 */ }
+        try { this.island?.showApp?.(this.currentApp); } catch (_e) { /* [v4.218.0] 岛只是展示面，失败不影响路由 */ }
     }
     /** 当前 App 的内容宿主（供 view 写入）。无壳 / 无栈时返回 null（调用方自行退化）。 */
     getContentContainer() {

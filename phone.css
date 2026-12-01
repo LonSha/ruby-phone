@@ -4311,12 +4311,7 @@ input:checked + .toggle-slider:before {
         line-height: 1.25;
     }
 
-    .phone-punch-hole {
-        width: 45px;
-        height: 16px;
-        left: 25px;
-        top: 12px;
-    }
+    /* [v4.218.0] 旧窄屏档把岛压成 45×16 的黑胶布（用户截图里那块压时间的黑块）——已删，统一由灵动岛样式接管 */
 
     .phone-statusbar {
         font-size: 10px;
@@ -5316,7 +5311,10 @@ input:checked + .toggle-slider:before {
     width: 28px !important;
     min-width: 28px !important;
     max-width: 28px !important;
+    /* 无障碍层 rp.base 有一条 [role=button]{min-height:44px} —— 它把岛撑成 88×44 的黑胖胶囊。
+       岛是视觉件，点击区用 data-rp-hit="soft" 的扩展伪元素补，布局高度保持 28px。 */
     height: 28px !important;
+    min-height: 28px !important;
     min-height: 28px !important;
     max-height: 28px !important;
     margin: 0 !important;
@@ -19963,3 +19961,171 @@ html[data-ax-theme="dark"] #phone-panel-content :is(.axd-box, .te-card, .cph-box
 .ln-tl-clock { color: #475569; font-variant-numeric: tabular-nums; }
 .ln-stat-row { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; padding: 2px 0; }
 .ln-toggle { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #cbd5e1; padding: 4px 0; gap: 6px; }
+/* ========================================================
+ * 🎨 v4.218.0 · 聚合壳现代预览（2×2 成员图标）
+ * --------------------------------------------------------
+ * 旧版壳面是一张像素文件夹图（分类色底 + 4 个 5px 色点），
+ *   缩到 42px 玻璃格后只剩一块糊色，桌面看着全是空文件夹。
+ * 本版：壳面 = 与核心图标同尺寸的玻璃底 + 2×2 成员真实图标，
+ *   一眼能看出里面装的是什么；图标缺口才回落像素文件夹。
+ * ======================================================== */
+#phone-panel-content .phone-screen .app-icon-bg.app-cluster-icon {
+    background-size: contain;
+}
+
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview .cluster-preview {
+    width: min(42px, 12vw, 5.5vh);
+    height: min(42px, 12vw, 5.5vh);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+    padding: 3px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.15),
+        0 2px 6px rgba(0, 0, 0, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview .cluster-preview-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.30);
+}
+
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview .cluster-preview-cell:nth-child(3),
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview .cluster-preview-cell:nth-child(4) {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview .cluster-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview .cluster-preview-emoji {
+    font-size: 9px;
+    line-height: 1;
+}
+
+#phone-panel-content .phone-screen .app-cluster-tile.has-preview:hover .cluster-preview {
+    transform: scale(1.06);
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.35),
+        0 5px 15px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+/* ========================================================
+ * 🏝 v4.218.0 · 灵动岛（idle / activity 真状态机）
+ * --------------------------------------------------------
+ * 修前实况（真 SillyTavern 宿主 420×900 量到）：
+ *   · `.phone-punch-hole` 在 ≤500px 档被写成 45×16、left:25px —— 一块贴在左上角的黑胶布；
+ *   · 状态栏 z-index:50 压在它之上，时间紧挨着它，看着像「黑块把时间挤开」；
+ *   · `dynamic-island-lockscreen-glance.js` 只是数据类，**零渲染**，岛永远不动。
+ * 本版：居中胶囊 + 两态（收起 96×28 / 展开最多 240），可从 idle 平滑过渡到 activity，
+ *   文字与图标由 phone/dynamic-island.js 回填；没有内容时保持收起，不写假读数。
+ * ======================================================== */
+.phone-punch-hole.rp-island,
+#phone-panel-content .phone-in-panel.phone-card-home-layout .phone-punch-hole.rp-island {
+    top: 8px;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    /* 真宿主 420×900 实测：`--iphone-island-h` 在这条布局里是 44px、宽被钉成 88px，
+       于是「岛」是一颗 88×44 的黑胖胶囊。这里必须 !important 才压得住那两条变量规则。 */
+    height: 28px !important;
+    /* 无障碍层 rp.base 有一条 [role="button"]{min-height:44px}，会把岛撑成 88×44 的胖胶囊；
+       岛是视觉件，点击区靠 data-rp-hit="soft" 的扩展伪元素补，布局高度锁定 28px。 */
+    min-height: 28px !important;
+    min-width: 96px !important;
+    max-width: min(240px, 64%) !important;
+    /* 待机固定 96px；展开态见下面的 [data-state="activity"] 规则（`width:auto` 在真宿主里
+       会被解析成 max-width=229px，把岛拉成一条横贯状态栏的黑带） */
+    width: 96px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+    background: #000;
+    border-radius: 16px;
+    z-index: 60;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    transition:
+        min-width 0.32s cubic-bezier(.32, .72, 0, 1),
+        padding 0.32s cubic-bezier(.32, .72, 0, 1),
+        border-radius 0.32s cubic-bezier(.32, .72, 0, 1);
+}
+
+.phone-punch-hole.rp-island[data-state="idle"] {
+    min-width: 96px;
+    padding: 0 12px;
+    justify-content: flex-end;
+}
+
+/* 待机时右端只留镜头点（沿用旧 ::before 的圆点，活动态隐藏，免得和图标挤在一起） */
+.phone-punch-hole.rp-island[data-state="activity"] {
+    /* 展开态固定 120px：max-content 在真宿主的层级/缩放里没量出内容宽，宁可用确定值 */
+    width: 120px !important;
+}
+
+.phone-punch-hole.rp-island[data-state="activity"]::before {
+    display: none;
+}
+
+.rp-island-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border-radius: 5px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.rp-island-text {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    text-align: left;
+}
+
+.phone-punch-hole.rp-island[data-state="activity"] .rp-island-text {
+    display: flex;
+}
+
+.rp-island-title {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rp-island-sub {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

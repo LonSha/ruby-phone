@@ -1,0 +1,220 @@
+/* ============================================================
+   RubyPhone · 统一外壳 v4.1（App 内页：顶栏 / 列表行 / 卡片 / 空态）
+   ------------------------------------------------------------
+   作用域：手机根节点带 data-rp-refresh="4"（与 rp-refresh-v4.css 同一开关）。
+   层：@layer rp.skins.curated —— 与 rp-refresh-v4.css 同层、后导入 ⇒ 同特异性时压过它。
+   ------------------------------------------------------------
+   【为什么要有这一份】
+     rp-refresh-v4.css 只做了「结构角色」的粗修（发丝线 / 圆角 / 字阶），
+     它不认识「空态」这一角色：全仓 73 个空态容器共用 data-face-why 属性，
+     却一条样式都没有 —— 于是每个 App 各自写一段 padding: 100px 居中裸文字。
+     这一份补的就是这类「有语义、没样式」的公共角色，按 4 类落地：
+       ① 页面骨架（顶栏高度 / 内容滚动 / 底部安全区）
+       ② 列表行（行高下限 / 主副两行的间距）
+       ③ 卡片（统一圆角与底）
+       ④ 空态（**唯一真源**：属性驱动，App 无需改标记）
+   【不改什么】
+     各 App 的配色、布局、图标一律不动；只改「尺寸 / 间距 / 层级」这类手感量。
+     凡是 App 自己写了 !important 的，这一层不抢（见文末「不抢清单」）。
+   【层：**不分层** —— 这是刻意的】
+     最初写成 @layer rp.skins.curated，结果一条都不生效：App 自己的样式表
+     （如 apps/wechat/wechat-app.js 里注入的 `.wechat-empty{padding:100px 20px}`）
+     是**未分层**的 inline <style>，而未分层规则天然压过任何 @layer ——
+     叠层顺序只在「双方都在层里」时才起作用。
+     本仓 app 级 v4 样式表（wechat.v4.css / album.v4.css …）同样是未分层的，这里跟随同一约定：
+     不分层 + [data-rp-refresh="4"] 前缀抬特异性，就能稳定压过 App 的旧规则，
+     不必写 !important（写了以后改一个 App 要同时改两处）。
+   ============================================================ */
+
+/* ---------- 0. 令牌：在 rp-refresh-v4 的 --rf-* 之上只加「外壳量」 ---------- */
+[data-rp-refresh="4"] {
+    /* 导航栏高度：iOS 44pt，微信/微博/B站 的顶栏都是这个高度，不再逐个 App 定 */
+    --sh-nav-h: 44px;
+    /* 列表行高下限：44 是无障碍最小命中区，52 是「一行字 + 32 头像」的常见下限 */
+    --sh-row-h: 52px;
+    /* 内页左右留白：16 是 iOS inset 组的标准，列表整宽卡片用 0（由 App 自己给） */
+    --sh-gutter: 16px;
+    /* 空态图标盘：56 直径 + 24 描线图标，比原 64px 字重图标轻一档 */
+    --sh-empty-disc: 56px;
+    --sh-empty-glyph: 24px;
+    /* 空态图标三态（URL 编码的 SVG；颜色写死中性灰，深浅两套主题都站得住） */
+    --sh-glyph: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.6' y='4.6' width='16.8' height='14.8' rx='3.4'/%3E%3Cpath d='M7.6 10h8.8M7.6 14h5'/%3E%3C/svg%3E");
+    --sh-glyph-blocked: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Cpath d='M6.3 6.3l11.4 11.4'/%3E%3C/svg%3E");
+    --sh-glyph-absent: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Cpath d='M12 7.4v5.2M12 16.4v.2'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. 页面骨架 ----------
+   · 导航栏：高度下限 + 发丝底 + 毛玻璃。不写 display / position ——
+     各 App 的顶栏有的是 flex、有的是 grid、有的带左侧返回，抢 display 会把它们打散。
+   · 内容面：-webkit-overflow-scrolling 让 Android WebView 的惯性滚动接近原生；
+     overscroll-behavior: contain 治「滑到头把宿主聊天一起滚」。 */
+[data-rp-refresh="4"] :is([class$="-header"], [class$="-nav"]) {
+    min-height: var(--sh-nav-h);
+    align-items: center;
+    padding-inline: 12px;
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+}
+[data-rp-refresh="4"] :is([class$="-header"], [class$="-nav"]) :is([class*="-title"], [class$="-title"], h1) {
+    margin: 0;
+    line-height: 1.2;
+}
+/* 顶栏里的返回键：统一 34 命中区（原来各 App 从 24 到 40 都有） */
+[data-rp-refresh="4"] :is([class$="-header"], [class$="-nav"]) :is([class*="-back"], [class*="-back-"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 10px;
+}
+/* 滚动面：真正滚动的那一层通常挂 -content / -body / -list / -scroll */
+[data-rp-refresh="4"] :is([class$="-content"], [class$="-body"], [class$="-scroll"], [class*="-scroll-"]) {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+/* 滚动条在手机上是「不该看见的东西」：WebView 里默认那条 8px 灰棒会把列表切歪 */
+[data-rp-refresh="4"] :is([class$="-content"], [class$="-body"], [class$="-scroll"], [class*="-scroll-"])::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+/* ---------- 2. 列表行 ----------
+   只给「下限」不给「定高」：文字折行的行由内容自己撑高。
+   padding 用 block 方向单给，行内留白各 App 自己排（微信头像是 12px 靠左，微博是 16px）。
+   ------------------------------------------------------------
+   ⚠ 这里不能只写 [class*="-item"]：行容器与行内元素共用同一前缀
+     （`chat-item` 是行，`chat-item-text` / `chat-item-time` 是行里的两段），
+     只写包含式会把 min-height 打到行内元素上 —— 一行字被撑成 52 高，
+     副标题直接被顶出可视区，比不改更糟。故按「行内只可能是这几类」列否定清单；
+     新增 App 若被误伤，往这里补一条即可。 */
+[data-rp-refresh="4"] :is([class*="-item"], [class*="-row"], [class*="-entry"], [class*="-cell"]):not(
+    [class*="-item-text"], [class*="-item-title"], [class*="-item-desc"], [class*="-item-time"],
+    [class*="-item-meta"], [class*="-item-name"], [class*="-item-count"], [class*="-item-badge"],
+    [class*="-row-text"], [class*="-row-title"], [class*="-row-desc"], [class*="-cell-text"],
+    [class*="-empty"], [class*="-none"]
+) {
+    min-height: var(--sh-row-h);
+    box-sizing: border-box;
+}
+/* 主副两行：主行行高收紧（1.35），副行不再是 inherit 的 1.2 —— 那让副标题浮在主行上面 */
+[data-rp-refresh="4"] :is([class*="-title"], [class*="-name"], [class*="-label"]) {
+    line-height: 1.35;
+}
+[data-rp-refresh="4"] :is([class*="-desc"], [class*="-sub"], [class*="-meta"], [class*="-hint"]) {
+    line-height: 1.4;
+}
+
+/* ---------- 3. 卡片 ----------
+   圆角与底已在 rp-refresh-v4 给过；这里补的是「卡片内边距」——
+   原样是各 App 从 8 到 20 随手写，缩略图卡片被挤到贴边。
+   只认「类名以 -card 结尾」的容器：`pl-card-title` 这类卡片里的部件前缀相同，
+   用 [class*="-card-"] 会把内边距打到标题上（这一层比 App 层高，打上去就抢不回来）。 */
+[data-rp-refresh="4"] :is([class$="-card"]) {
+    padding: 14px;
+    box-sizing: border-box;
+}
+
+/* ---------- 4. 空态（本份的核心） ----------
+   触发面三层，任意一层命中即成立：
+     ① [data-face-why] —— config/empty-face.js 的 FACE_ATTR，60+ 处空态自动带；
+     ② .empty-face      —— faceHtml() 的默认容器；
+     ③ 少数早期手写、只有 data-face 的类名（逐个列名，不用 [class*="-empty"] 兜底，
+        因为 `honey-follow-empty-desc` 这种「空态里的说明行」也会被兜进去）。
+   四态只差一个图标（--sh-glyph-*），排版完全共用 —— 否则「被挡住」会看起来像「真没有」。 */
+[data-rp-refresh="4"] :is(
+    [data-face-why],
+    .empty-face,
+    .album-empty, .arc-empty, .cs-empty, .dd-empty, .diary-toc-empty,
+    .gs-empty, .honey-follow-empty, .honey-scene-tag-history-empty,
+    .lof-empty, .lov-empty, .mem-none, .nsm-none, .pf-empty, .pk-empty,
+    .pl-empty, .phone-call-empty, .phone-sms-empty, .phone-sms-thread-empty,
+    .pn-empty, .pvd-empty, .pxv-empty, .rd-empty, .rd-excerpt-empty,
+    .te-empty, .uq-empty, .wangxiang-inventory-empty, .wangxiang-my-tasks-empty,
+    .wangxiang-task-empty, .wechat-custom-emoji-empty, .wechat-empty,
+    .weibo-empty, .wl-empty, .wx-shared-none
+) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: 4px;
+    min-height: 168px;
+    margin: 0 auto;
+    padding: 56px 24px 40px;
+    max-width: 320px;
+    text-align: center;
+    color: var(--rf-ink3);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: .1px;
+    border: 0;
+    background: transparent;
+}
+/* 空态自带的图标（多数是 <i class="fa-solid …">，且各 App 自己的 font-size 从 32 到 64 不等）
+   统一收起：图标改由下方的公共盘承担，否则「大图标 + 小字」是这一屏最刺眼的一处。 */
+[data-rp-refresh="4"] :is(
+    [data-face-why], .empty-face, .album-empty, .arc-empty, .cs-empty,
+    .gs-empty, .honey-follow-empty, .lof-empty, .lov-empty, .mem-none,
+    .pn-empty, .pvd-empty, .rd-empty, .te-empty, .uq-empty, .wechat-empty,
+    .weibo-empty, .wl-empty
+) > :is(i, .fa-solid, .fa-regular, .fa-brands, img[class*="icon"], .empty-icon) {
+    display: none;
+}
+/* 图标盘：一个 56 的浅色圆 + 居中 24 描线图标。
+   用「双层 background」而不是再加一个子元素 —— 空态是 App 用字符串拼出来的，
+   加元素就要改 73 处拼串；背景层能在 CSS 里一次给到所有命中的容器。
+   两层顺序：SVG 在上（尺寸 24、不重复、居中），纯色在下（铺满、圆角成盘）。 */
+[data-rp-refresh="4"] :is(
+    [data-face-why], .empty-face, .album-empty, .arc-empty, .cs-empty,
+    .gs-empty, .honey-follow-empty, .lof-empty, .lov-empty, .mem-none,
+    .pn-empty, .pvd-empty, .rd-empty, .te-empty, .uq-empty, .wechat-empty,
+    .weibo-empty, .wl-empty
+)::before {
+    content: '';
+    flex: none;
+    width: var(--sh-empty-disc);
+    height: var(--sh-empty-disc);
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background-image: var(--sh-glyph), linear-gradient(var(--rf-fill2), var(--rf-fill2));
+    background-repeat: no-repeat, no-repeat;
+    background-size: var(--sh-empty-glyph) var(--sh-empty-glyph), 100% 100%;
+    background-position: center, center;
+}
+/* 「有，但被挡住」与「取数面不在」用不同图标：处置方向相反（去解条件 / 去诊断）。 */
+[data-rp-refresh="4"] [data-face-why][data-face="blocked"]::before,
+[data-rp-refresh="4"] [data-face-why="filtered-out"]::before,
+[data-rp-refresh="4"] [data-face-why="no-permission"]::before,
+[data-rp-refresh="4"] [data-face-why="locked"]::before {
+    background-image: var(--sh-glyph-blocked), linear-gradient(var(--rf-fill2), var(--rf-fill2));
+}
+[data-rp-refresh="4"] [data-face-why][data-face="absent"]::before,
+[data-rp-refresh="4"] [data-face-why="not-mounted"]::before,
+[data-rp-refresh="4"] [data-face-why="read-failed"]::before,
+[data-rp-refresh="4"] [data-face-why="not-ready"]::before {
+    background-image: var(--sh-glyph-absent), linear-gradient(var(--rf-fill2), var(--rf-fill2));
+}
+
+/* ---------- 5. 深色 / 窄屏 ----------
+   深色只调盘的底（--rf-fill2 已随主题变，这里补一个更暗的例外没有必要）；
+   窄屏把空态的两段留白收紧，否则 390 宽的小屏上整块空态被挤到只看得见图标。 */
+@media (max-width: 380px) {
+    [data-rp-refresh="4"] {
+        --sh-empty-disc: 48px;
+        --sh-empty-glyph: 21px;
+    }
+    [data-rp-refresh="4"] :is([data-face-why], .empty-face, .wechat-empty, .weibo-empty) {
+        padding: 44px 18px 32px;
+        min-height: 148px;
+    }
+}
+
+/* ---------- 不抢清单（写在这里，免得下次又"顺手"加） ----------
+   1. App 自己写了 `!important` 的尺寸（如 wechat.v4.css 的列表行）—— 这一层不跟 !important 抢，
+      否则以后改一个 App 要同时改两处。
+   2. `.dat-tab` / `.lov-tab` 这两个把 data-face 当页签键用的元素 —— 它们**不是空态**，
+      所以上面的选择器只认 data-face-why，不认裸 data-face。
+   3. 各 App 的品牌底栏与悬浮按钮的定位（position/top/bottom）—— 属布局，不属外壳。
+   ============================================================ */

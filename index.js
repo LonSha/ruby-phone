@@ -476,7 +476,7 @@ const ST_PHONE_BASE_URL = new URL('./', import.meta.url).href;
 // （由 tests/entry-integrity.test.mjs 断言锁定，与记忆插件 v3.77 同款做法）
 // 此前此处长期停留 1.5.5：远程更新检查用 compareSemver(远端, 本地) 判断，
 // 导致升级后仍被判为「发现新版本」，每小时提示一次。
-const ST_PHONE_VERSION = '4.217.0';
+const ST_PHONE_VERSION = '4.218.0';
 const ST_PHONE_CSS_REVISION = '20261127-place-bottomnav';
 const ST_PHONE_HONEY_ASSET_REVISION = '20260902-avatar-gender';
 const ST_PHONE_GLOBAL_CSS_URL = new URL(`./phone.css?v=${ST_PHONE_VERSION}&r=${ST_PHONE_CSS_REVISION}`, import.meta.url).href;
@@ -723,21 +723,18 @@ function stStringifyState(value) {
 }
 const ST_PHONE_CURRENT_UPDATE = {
     version: ST_PHONE_VERSION,
-    date: "2026-11-29",
+    date: "2026-12-02",
     items: [
-        "【版本升至 4.217.0（五源同源）】用户授权大刀阔斧重构全仓「没做过」的 App，约束是深色常驻、浅色也要、5-6 个一批。第一个反直觉发现：这些 App 大多**不缺 CSS**——它们的 .css 早就在仓库里，问题是不在分层里、也没有主权。",
-        "【投递链的制度根因】config/style-lazy.js 的 STYLE_LAZY 只登记 13 条。index.js 打开 App 时走 appStyleLoader.ensure(appId) → stylePlan()，未登记者直接拿回 { mode:'bundled' }，一行 <link> 都不注入；而这些 App 的正文又被打包进根 phone.css（机制 A）→ legacy-phone.css 的 rp.legacy 层。同一套规则同源于三处、三处都未分层 ⇒ 打开时 head 里没有指向自己目录的 link，命中规则 100% 来自公共段。",
-        "【usage 实测】apps/usage/usage.css 通篇硬编码暗色（#e5e7eb / #f472b6 / rgba(255,255,255,.04)），真宿主深色下卡片底 rgba(255,255,255,.04)、圆角 16px、tab 底 rgba(244,114,182,.18)。不是没写，是调色板选错——且浅色模式下这套暗值会把浅底压成深灰。",
-        "【taskentry 实测】apps/taskentry/taskentry.css 通篇写死浅色暖调：#2b2b2b 字 / #fff 卡片 / #e5e0d8 分隔线。深色常驻的用户看到的是一个与全机脱节的纯白页面。附带热区缺陷：.te-pin/.te-unpin/.te-open 的 padding: 2px 8px 只有约 20px 高，拇指点不中。",
-        "【wallet 实测】apps/wallet/wallet.css 写死一套暗色：#0b0f14 底 / #e8eef6 字 / rgba(22,29,38,.86) 卡片。这套值在深色下不算错，但它是写死的——浅色模式打开钱袋是一片深底。另有 .wl-nav 34×34 低于拇指下限。",
-        "【修法：不碰同源段，新开分层入口】三份 .css 都是五源同源段，改一处不同步另两处就会触发同源门。故照 tieba.v4.css / xhs.v4.css 的既有论证新开 <app>.v4.css，经 phone/design/rp-entry.css 的 @import 进 rp.apps 层。registry-audit 的「入口 @import」从 7 涨到 9，样式投递 224 个、未覆盖 0。",
-        "【两种分层写法缺一不可】容器规则留无层（未分层永远压过层；rp-entry.css 在「深色双源」档位下有 button/input/select/textarea/a/label/hr/code 一整组的 all: revert-layer 重置）；按钮规则必须进 @layer rp.apps（button 放无层区会被 revert-layer 整体回滚成 UA 默认）。零 !important。",
-        "【深浅双主题靠 token，不写两遍】三份 v4 只引用 lonsha-tokens.css 的 --lt-*。实测确认 data-lonsha-theme 挂在 #phone-panel 上（不是 html/body），--lt-bg 在其子树上正确镜像：dark = #0a0f18 / light = #f5f7fb。三 App 的 root / card 深浅两色均验过；taskentry 按钮热区 20→44px，wallet .wl-nav 34→44px，usage 卡片圆角 16→12。",
-        "【本版自己抓到的缺陷（主动改写，不是抬版掩盖）】三个 App 的双主题读数都验过之后，才发现升版那次只改了 manifest/index.js/ITERATION_LOG 三处——package.json、update-log 的 latest 与 head、以及公告块 items 都还停在上一版。判据红了一片，看着像「代码坏了」，实际是台账没抬齐：这正是本版自己抓到的缺陷形态。修法不是改判据放行，而是把五源同源做完整（本版还实测到公告条目里一旦出现方括号，那些按第一个右方括号切片的旧判据就会假红，故公告一律不用方括号）。",
-        "【运行时验证边界（看起来没坏但显示不对）】本机起真宿主、真按用户那台机器的深色常驻场景量过三个 App 的双主题计算样式；但它仍不能保证用户那台机器上一出现就被发现——用户自定义壁纸的明暗、宿主主题、WebView 版本都会改变观感，判据与真宿主读的是同一族 CSS 事实，不等于用户看到的一样。",
+        "【版本升至 4.218.0（五源同源）】本版做三件用户在真机上一眼能看见的事：App 内页外壳统一（顶栏 / 列表行 / 卡片 / 空态）、灵动岛从静止黑块变成会展开收起的状态机、桌面聚合壳显示成员真实图标。验收第一次全部在本机真 SillyTavern 里取读数，不再请用户代测。",
+        "【统一外壳 v4.1（App 内页四件套）】新增 phone/design/rp-app-shell.css：顶栏（44px 下限 + 毛玻璃）、列表行（52px 下限，带行内部件否定清单）、卡片（14px 内边距）、空态（属性驱动）。由 phone/design/rp-entry.css 在 rp-refresh-v4.css 之后导入，作用域同为 data-rp-refresh=4。",
+        "【为什么是不分层】首版写 @layer rp.skins.curated 在真宿主里一条都没生效 —— 各 App 的旧样式是 runtime 注入的未分层 inline style，未分层规则天然压过任何 @layer。改为不分层 + 属性前缀抬特异性，不写 important。",
+        "【空态不再靠改 102 个 App】全仓 73 处空态容器共用 config/empty-face.js 的 data-face-why，此前没有任何 CSS 认这个属性；本轮把它与 .empty-face 及早期手写类（.wechat-empty / .album-empty 等）收进同一套排版，四态只差一个 URL 编码描线图标。刻意不用 class 包含 -empty 兜底：honey-follow-empty-desc 这类说明行会被卷进去。",
+        "【真宿主取证】Chromium 131.0.6778.33 / playwright-core / 视口 420×900：微信空态 360x303（padding 100px 20px）变为 104x204（padding 56px 24px 40px）加 56px 图标盘；微信顶栏 min-height 48 变 44px；相册空态 max-width 320 生效；10 个 App 横向溢出全部为 0。",
+        "【桌面聚合壳：2×2 成员图标预览】phone/home-screen.js 的 renderClusterTile 不再给所有壳画同一张像素文件夹 + 4 个色点（缩到桌面尺寸就是灰方块），改为直接铺成员真实图标，取法与 openCluster 列表同一套；成员不足 2 个或全部无图时才回落像素文件夹。真宿主读数：7 个聚合壳全部出预览，cluster-preview 盒 42x42。",
+        "【灵动岛：从黑胶布变成状态机】新增 phone/dynamic-island.js（101 行），由 phone/phone-shell.js 挂载，由壳的 setCurrentApp 咽喉点推进（不另挂全局监听器，监听器总数与 destroy 回收账不变），idle 96x28 居中、activity 120x28 居中、与时间重叠面积 0、3.2s 后回到 idle。修前同一读数是 45x16、left 25px 的黑块（窄屏档覆盖），以及被 rp.base 的 role=button 最小高度撑成 88x44 的胶囊；前者删除，后者改 role=img 加固定 28px。",
+        "【仓库门】syntax-check 1781 文件、system-v4920 18/18、home-render 8/8、o1-core-flow 17/17 全绿。",
     ],
-};
-// 🔥 防重复加载检查（放在最前面，避免任何代码执行）
+};// 🔥 防重复加载检查（放在最前面，避免任何代码执行）
 if (window.GGP_Loaded) {
     console.warn('⚠️ 虚拟手机已加载，跳过重复初始化');
 } else {
