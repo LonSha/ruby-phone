@@ -11,3 +11,18 @@
 }
 [data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-setting-row { min-height: 48px; gap: 8px; }
 [data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-settings-desc { line-height: 1.5; overflow-wrap: anywhere; }
+
+/* [深浅双档] calendar.css 自带一整套 .yzp-calendar-theme-dark 变量组，但仓库里没有任何 JS 给它挂类，
+ * 深色皮肤一直是死代码（实测深色档根面仍是 rgb(251,252,251)）。这里不改 DOM、不动类名，
+ * 改由外壳的 data-lonsha-theme="dark" 接管同一组变量，取值逐项同上，不另造配色。
+ * 特异性 (1,3,0) 高于 calendar.css 的 (1,2,0)，且 calendar.v4.css 在其后加载。 */
+#phone-panel[data-lonsha-theme="dark"] .phone-screen .yzp-calendar-app {
+  --yzp-cal-bg: #0f1217;
+  --yzp-cal-panel: rgba(27, 31, 38, 0.9);
+  --yzp-cal-soft: #1d2530;
+  --yzp-cal-text: #f4f7fb;
+  --yzp-cal-muted: #8190a0;
+  --yzp-cal-line: rgba(255, 255, 255, 0.1);
+  --yzp-cal-accent: #8fb8d9;
+  --yzp-cal-accent-2: #516d8a;
+}
