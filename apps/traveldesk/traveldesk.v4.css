@@ -53,3 +53,10 @@
   .tv-nav[aria-current="page"] { color: var(--rp-accent, #1677ff); }
   .tv-nav[aria-disabled="true"] { opacity: .38; cursor: default; }
 }
+
+/* [根面兜底] 实测根元素是 .tv-root，而旧样式把颜色写在 .tv-wrap 内层、根上一层什么都不写 →
+ * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
+[data-rp-refresh="4"] .tv-root {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}

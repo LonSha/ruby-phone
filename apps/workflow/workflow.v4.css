@@ -135,3 +135,10 @@
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* [根面兜底] 实测根元素是 .wfl-root，而旧样式把颜色写在 .wfl-wrap 内层、根上一层什么都不写 →
+ * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
+[data-rp-refresh="4"] .wfl-root {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}
