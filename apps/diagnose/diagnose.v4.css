@@ -1,69 +1,49 @@
 /* ============================================================
- * apps/diagnose/diagnose.v4.css — diagnose · 分层样式 v4
+ * apps/diagnose/diagnose.v4.css — 诊断 · 分层样式 v4
  * ------------------------------------------------------------
- * 【真宿主读数（Chromium 131 / 420x900）】改前 dark 与 light 逐字节相同，
- * 即这个 App 完全没有做深浅适配；根面与字色来自原 diagnose.css 的写死值
- * 或对 SillyTavern 正文色的继承（--SmartThemeBodyColor 不随虚拟手机主题变）。
+ * 【真宿主读数（Chromium 131 / 420x900，refresh=4 / ios=3 / theme=dark）】
+ *   .dg-root  bg = rgba(0,0,0,0)（透明）  color = rgb(232,232,232)
+ *   落到 #phone-screen 的 rgb(255,255,255) 上 ⇒ 对比度 1.17，读不清。
+ * 原 diagnose.css 里写的是 color: var(--phone-text-color, #e8e8e8)，
+ * 而 --phone-text-color 全仓没人赋值为深色 —— 于是永远是浅灰字。
  *
- * 【修法】把原样式里的写死面 / 字 / 线按亮度与饱和度分派到 --lt-* 语义 token：
- * 深字 → text-1/2/3，浅面 → surface-1/2/3，半透明白 → surface-glass，
- * 白/黑描边 → line / line-strong，高饱和强调 → accent（配 on-accent 字色），
- * 语义类名（ok / warn / err / danger）优先给 success / warn / danger。
- * 面与字成对：凡改写背景的规则都补一级字色，避免「浅面 + 浅字」。
- * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
- * 未接管：无（原样式没有带 !important 的写死色）
+ * 【修法】根上给面与两级字色；同时给 diagnose-reason.css 那套 .dr-* 的
+ * 三段底色（rgba(255,255,255,.06)/(.14) 白叠加）换 token 线面。
+ * 特异性用 #phone-screen 前缀 (1,3,0)，压过 v3 皮肤的同名规则。
+ * 零 !important；不进 @layer。
  * ============================================================ */
-[data-rp-refresh="4"] .dr-grid button {
-  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dr-grid button:active {
-  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dr-flash {
-  background: var(--lt-surface-1, #ffffff);
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dg-summary {
-  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dg-card {
-  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dg-bad {
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .dg-chip {
-  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dg-ok {
-  background: var(--lt-surface-1, #ffffff);
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dg-warn {
-  background: var(--lt-surface-1, #ffffff);
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dg-bad.dg-chip,
-[data-rp-refresh="4"] .dg-chip.dg-bad {
-  background: var(--lt-surface-1, #ffffff);
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .dr-root {
+[data-rp-refresh="4"] #phone-screen .dg-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .dg-root .dg-title { color: var(--lt-text-1, #0f172a); }
+[data-rp-refresh="4"] .dg-root .dg-summary {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .dg-root .dg-card {
+  background: var(--lt-surface-1, #ffffff);
+  border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .dg-root .dg-chip {
+  background: var(--lt-surface-3, #e2e8f0);
+  color: var(--lt-text-2, #3f4a5f);
+}
+[data-rp-refresh="4"] .dg-root .dg-ok { background: var(--lt-success-soft, #dcfce7); color: var(--lt-success, #15803d); }
+[data-rp-refresh="4"] .dg-root .dg-warn { background: var(--lt-warn-soft, #fef3c7); color: var(--lt-warn, #a16207); }
+[data-rp-refresh="4"] .dg-root .dg-bad { background: var(--lt-danger-soft, #fee2e2); color: var(--lt-danger, #b91c1c); }
+[data-rp-refresh="4"] .dg-root .dg-muted,
+[data-rp-refresh="4"] .dg-root [class*="hint"] { color: var(--lt-text-3, #64748b); }
+/* 诊断理由（.dr-*）：原来三段 rgba(255,255,255,.06/.14) 的白叠加，浅色下等于没有 */
+[data-rp-refresh="4"] .dr-root {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+  border-left: 3px solid var(--lt-accent, #2563eb);
+}
+[data-rp-refresh="4"] .dr-root [class*="row"],
+[data-rp-refresh="4"] .dr-root [class*="block"] {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
 }

@@ -52,6 +52,7 @@
    压过 legacy 层里被摘掉 !important 后反压的 ID 选择器。见文件头注释。 */
 @import url("./rp-home-fix.css") layer(rp.components);
 @import url("./rp-refresh-v4.css");   /* 全机 UI 刷新 v4：仅 [data-rp-refresh="4"] 命中，默认开（storage phone-refresh-v4=0 关） */
+@import url("./rp-screen-tokens.css");  /* 屏幕底接 token：透明根的 App 不再落在写死的白底上 */
 /* [统一外壳 v4.1] App 内页的顶栏 / 列表行 / 卡片 / 空态四件套。
    不分层（App 旧样式是未分层 inline <style>，进层就被压死，见文件头）；
    空态是属性驱动（data-face-why），102 个 App 不改标记也能吃到。 */
@@ -92,7 +93,6 @@
 @import url("../../apps/summdesk/summdesk.v4.css");
 @import url("../../apps/accessdesk/accessdesk.v4.css");
 @import url("../../apps/cardtable/cardtable.v4.css");
-@import url("../../apps/mofo/mofo.v4.css");
 @import url("../../apps/socialguard/socialguard.v4.css");
 @import url("../../apps/workflow/workflow.v4.css");
 @import url("../../apps/backupdesk/backupdesk.v4.css");
