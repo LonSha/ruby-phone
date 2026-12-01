@@ -83,6 +83,37 @@
 @import url("../../apps/keyboard/keyboard.v4.css");       /* 像素键盘·分层收编：给 .kb-root 补 --rp-bg/--rp-text 赋值点 */
 @import url("../../apps/share/share.v4.css");           /* 近场快传·分层收编：同上，白描白改 token */
 @import url("../../apps/iot/iot.v4.css");               /* 智能家居·分层收编：写死浅色面 → token */
+/* ---- 批量收编（自动对照原样式 token 化，逐 App 实测见各自文件头）---- */
+@import url("../../apps/lexiscore/lexiscore.v4.css");
+@import url("../../apps/caphealth/caphealth.v4.css");
+@import url("../../apps/freehome/freehome.v4.css");
+@import url("../../apps/stickerdesk/stickerdesk.v4.css");
+@import url("../../apps/sullydesk/sullydesk.v4.css");
+@import url("../../apps/summdesk/summdesk.v4.css");
+@import url("../../apps/accessdesk/accessdesk.v4.css");
+@import url("../../apps/cardtable/cardtable.v4.css");
+@import url("../../apps/mofo/mofo.v4.css");
+@import url("../../apps/socialguard/socialguard.v4.css");
+@import url("../../apps/workflow/workflow.v4.css");
+@import url("../../apps/backupdesk/backupdesk.v4.css");
+@import url("../../apps/creationdesk/creationdesk.v4.css");
+@import url("../../apps/comms/comms.v4.css");
+@import url("../../apps/ledger/ledger.v4.css");
+@import url("../../apps/regexfilter/regexfilter.v4.css");
+@import url("../../apps/avatarframe/avatarframe.v4.css");
+@import url("../../apps/accounting/accounting.v4.css");
+@import url("../../apps/line/line.v4.css");
+@import url("../../apps/block/block.v4.css");
+@import url("../../apps/widget/widget.v4.css");
+@import url("../../apps/memtable/memtable.v4.css");
+@import url("../../apps/date/date.v4.css");
+@import url("../../apps/loverspace/loverspace.v4.css");
+@import url("../../apps/diagnose/diagnose.v4.css");
+@import url("../../apps/profile/profile.v4.css");
+@import url("../../apps/asset/asset.v4.css");
+@import url("../../apps/chars/chars.v4.css");
+@import url("../../apps/affairs/affairs.v4.css");
+@import url("../../apps/daily/daily.v4.css");
 
 
 /* The host's unlayered drawer rules otherwise size the open overlay to its

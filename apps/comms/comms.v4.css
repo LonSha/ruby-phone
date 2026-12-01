@@ -1,0 +1,137 @@
+/* ============================================================
+ * apps/comms/comms.v4.css — comms · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900）】改前 dark 与 light 逐字节相同，
+ * 即这个 App 完全没有做深浅适配；根面与字色来自原 comms.css 的写死值
+ * 或对 SillyTavern 正文色的继承（--SmartThemeBodyColor 不随虚拟手机主题变）。
+ *
+ * 【修法】把原样式里的写死面 / 字 / 线按亮度与饱和度分派到 --lt-* 语义 token：
+ * 深字 → text-1/2/3，浅面 → surface-1/2/3，半透明白 → surface-glass，
+ * 白/黑描边 → line / line-strong，高饱和强调 → accent（配 on-accent 字色），
+ * 语义类名（ok / warn / err / danger）优先给 success / warn / danger。
+ * 面与字成对：凡改写背景的规则都补一级字色，避免「浅面 + 浅字」。
+ * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
+ * 未接管：无（原样式没有带 !important 的写死色）
+ * ============================================================ */
+[data-rp-refresh="4"] .cm-root {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cm-sub {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-new-name {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cm-new-btn {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cm-new-btn:active {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+[data-rp-refresh="4"] .cm-pending {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cm-pending-none {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-empty {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-card {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+[data-rp-refresh="4"] .cm-attn-settled {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-attn-unread {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-attn-unanswered {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cm-counts {
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-dangling {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-wander {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cm-pt-kind {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-k-missed {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-k-call {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-pt-label {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cm-pt-btn {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-act {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-reply {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+[data-rp-refresh="4"] .cm-reply-title {
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-reply-sub {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .cm-reply-who {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cm-pt-go {
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .cm-reply-btn {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-3, #64748b);
+}

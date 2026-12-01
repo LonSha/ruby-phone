@@ -1,0 +1,154 @@
+/* ============================================================
+ * apps/widget/widget.v4.css — widget · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900）】改前 dark 与 light 逐字节相同，
+ * 即这个 App 完全没有做深浅适配；根面与字色来自原 widget.css 的写死值
+ * 或对 SillyTavern 正文色的继承（--SmartThemeBodyColor 不随虚拟手机主题变）。
+ *
+ * 【修法】把原样式里的写死面 / 字 / 线按亮度与饱和度分派到 --lt-* 语义 token：
+ * 深字 → text-1/2/3，浅面 → surface-1/2/3，半透明白 → surface-glass，
+ * 白/黑描边 → line / line-strong，高饱和强调 → accent（配 on-accent 字色），
+ * 语义类名（ok / warn / err / danger）优先给 success / warn / danger。
+ * 面与字成对：凡改写背景的规则都补一级字色，避免「浅面 + 浅字」。
+ * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
+ * 未接管：无（原样式没有带 !important 的写死色）
+ * ============================================================ */
+[data-rp-refresh="4"] .wgt-header h2 {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-face-ok {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-success, #15803d);
+}
+
+[data-rp-refresh="4"] .wgt-face-warn {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-warn, #a16207);
+}
+
+[data-rp-refresh="4"] .wgt-face-err {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-danger, #b91c1c);
+}
+
+[data-rp-refresh="4"] .wgt-flash {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .wgt-note {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-note strong {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .wgt-stat-row,
+[data-rp-refresh="4"] .wgt-stat {
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .wgt-stat span:last-child {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-stat-warn span:last-child {
+  color: var(--lt-warn, #a16207);
+}
+
+[data-rp-refresh="4"] .wgt-sec h3 {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .wgt-inp,
+[data-rp-refresh="4"] .wgt-code,
+[data-rp-refresh="4"] .wgt-num {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-lbl {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .wgt-tag {
+  color: var(--lt-accent, #2563eb);
+  background: var(--lt-surface-1, #ffffff);
+}
+
+[data-rp-refresh="4"] .wgt-card-head {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-card-meta {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .wgt-empty {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-inst-head {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-var-name {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .wgt-var-type {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wgt-warn {
+  color: var(--lt-warn, #a16207);
+}
+
+[data-rp-refresh="4"] .wgt-out {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-btn {
+  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-btn-primary {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-btn-danger {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-danger, #b91c1c);
+}
+
+[data-rp-refresh="4"] .wgt-btn-mini {
+  background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .wgt-btn-mini.is-armed {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .wgt-field {
+  color: var(--lt-text-3, #64748b);
+}
+
+[data-rp-refresh="4"] .wgt-hint {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wgt-hint strong {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+[data-rp-refresh="4"] .wgt-root {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}

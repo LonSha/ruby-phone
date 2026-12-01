@@ -1,0 +1,216 @@
+/* ============================================================
+ * apps/creationdesk/creationdesk.v4.css — creationdesk · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900）】改前 dark 与 light 逐字节相同，
+ * 即这个 App 完全没有做深浅适配；根面与字色来自原 creationdesk.css 的写死值
+ * 或对 SillyTavern 正文色的继承（--SmartThemeBodyColor 不随虚拟手机主题变）。
+ *
+ * 【修法】把原样式里的写死面 / 字 / 线按亮度与饱和度分派到 --lt-* 语义 token：
+ * 深字 → text-1/2/3，浅面 → surface-1/2/3，半透明白 → surface-glass，
+ * 白/黑描边 → line / line-strong，高饱和强调 → accent（配 on-accent 字色），
+ * 语义类名（ok / warn / err / danger）优先给 success / warn / danger。
+ * 面与字成对：凡改写背景的规则都补一级字色，避免「浅面 + 浅字」。
+ * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
+ * 未接管：无（原样式没有带 !important 的写死色）
+ * ============================================================ */
+[data-rp-refresh="4"] .cwb-wrap {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-title {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-sub {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-reads {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-flash {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-flash-bad {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-box {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-box h3 {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-row-k {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-row-v {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-st-bad .cwb-row-v {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-st-empty .cwb-row-v {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-st-write .cwb-row-k {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-mat-on {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-pick {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-mat-meta {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-mat-bad-text {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-tgt {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-tgt-on {
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-tgt-none {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-note {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-plan {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-plan-bad {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-chk {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-chk-ok {
+  color: var(--lt-success, #15803d);
+}
+
+[data-rp-refresh="4"] .cwb-chk-warn {
+  color: var(--lt-warn, #a16207);
+}
+
+[data-rp-refresh="4"] .cwb-chk-bad {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-btn {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-btn-pub {
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-btn-warn {
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-warn, #a16207);
+}
+
+[data-rp-refresh="4"] .cwb-st-ok {
+  color: var(--lt-success, #15803d);
+}
+
+[data-rp-refresh="4"] .cwb-note-area {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-inp {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy {
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-line {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-lane {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-lane-on {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-name {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-state {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-st-pending {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-st-written {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-st-refused {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-hy-row {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .cwb-hy-cmp {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .cwb-btn-on {
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}

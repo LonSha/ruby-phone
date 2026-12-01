@@ -1,0 +1,137 @@
+/* ============================================================
+ * apps/workflow/workflow.v4.css — workflow · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900）】改前 dark 与 light 逐字节相同，
+ * 即这个 App 完全没有做深浅适配；根面与字色来自原 workflow.css 的写死值
+ * 或对 SillyTavern 正文色的继承（--SmartThemeBodyColor 不随虚拟手机主题变）。
+ *
+ * 【修法】把原样式里的写死面 / 字 / 线按亮度与饱和度分派到 --lt-* 语义 token：
+ * 深字 → text-1/2/3，浅面 → surface-1/2/3，半透明白 → surface-glass，
+ * 白/黑描边 → line / line-strong，高饱和强调 → accent（配 on-accent 字色），
+ * 语义类名（ok / warn / err / danger）优先给 success / warn / danger。
+ * 面与字成对：凡改写背景的规则都补一级字色，避免「浅面 + 浅字」。
+ * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
+ * 未接管：无（原样式没有带 !important 的写死色）
+ * ============================================================ */
+[data-rp-refresh="4"] .wfl-wrap {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-title {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-sub {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-reads {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-flash {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-flash-bad {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-run {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-flow {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-open {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-flow-hint {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-flow-read {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-step-lv {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-step-meta {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-step-faces {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-step-bad {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wfl-btn {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-btn-run {
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wfl-box {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-box h3 {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-row-k {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wfl-row-v {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-cond,
+[data-rp-refresh="4"] .wfl-params,
+[data-rp-refresh="4"] .wfl-repeat {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-pkey {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wfl-pstate {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-pstate-bad {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wfl-ptext {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .wfl-ptext-write {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .wfl-input {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}

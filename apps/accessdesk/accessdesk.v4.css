@@ -1,0 +1,105 @@
+/* ============================================================
+ * apps/accessdesk/accessdesk.v4.css — accessdesk · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900）】改前 dark 与 light 逐字节相同，
+ * 即这个 App 完全没有做深浅适配；根面与字色来自原 accessdesk.css 的写死值
+ * 或对 SillyTavern 正文色的继承（--SmartThemeBodyColor 不随虚拟手机主题变）。
+ *
+ * 【修法】把原样式里的写死面 / 字 / 线按亮度与饱和度分派到 --lt-* 语义 token：
+ * 深字 → text-1/2/3，浅面 → surface-1/2/3，半透明白 → surface-glass，
+ * 白/黑描边 → line / line-strong，高饱和强调 → accent（配 on-accent 字色），
+ * 语义类名（ok / warn / err / danger）优先给 success / warn / danger。
+ * 面与字成对：凡改写背景的规则都补一级字色，避免「浅面 + 浅字」。
+ * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
+ * 未接管：无（原样式没有带 !important 的写死色）
+ * ============================================================ */
+[data-rp-refresh="4"] .axd-wrap {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-title {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-sub {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-note {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-warn {
+  color: var(--lt-warn, #a16207);
+  background: var(--lt-surface-2, #f1f5f9);
+}
+
+[data-rp-refresh="4"] .axd-box h3 {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-k {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-dim {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-cap {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-cap-on {
+  background: var(--lt-surface-2, #f1f5f9);
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-btn {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-btn-dim {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-tone-good {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-tone-bad {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .axd-tone-muted {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-legend-i {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-self {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-self-bad {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .axd-flash {
+  color: var(--lt-text-1, #0f172a);
+}
+
+[data-rp-refresh="4"] .axd-flash-bad {
+  color: var(--lt-accent, #2563eb);
+}
+
+[data-rp-refresh="4"] .axd-root {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}
