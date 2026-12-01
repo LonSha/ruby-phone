@@ -1,0 +1,56 @@
+/* ============================================================
+ * apps/notifications/notifications.v4.css — 通知中心 · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900）】
+ *   dark  : .nc-wrap bg = rgb(15,17,21)   color = rgb(232,234,237)
+ *   light : .nc-wrap bg = rgb(15,17,21)   color = rgb(232,234,237)   ← 一模一样
+ * 也就是：通知中心写死了一套暗色。深色常驻时看不出问题，切到浅色
+ * 就是一块深底压在全机浅色界面里。用户约束「深色常驻、浅色也要」直接判它不合格。
+ *
+ * 【修法】只做两件事，不跟 App 自己的 !important 抢：
+ *   ① 根面（.nc-wrap）与顶栏换成 --lt-* 语义 token，深浅两档自动跟着变；
+ *   ② 列表行用 token 的线与面，不再靠写死的 rgba 白叠加。
+ * 零 !important、零写死颜色、不动 DOM 结构、不动 display/position 的状态切换。
+ * ============================================================ */
+[data-rp-refresh="4"] .nc-wrap {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+  font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+}
+[data-rp-refresh="4"] .nc-wrap .nc-topbar {
+  min-height: 44px;
+  padding-block: 6px;
+  background: var(--lt-surface-1, #ffffff);
+  border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .nc-wrap .nc-title { color: var(--lt-text-1, #0f172a); font-size: 17px; font-weight: 600; }
+[data-rp-refresh="4"] .nc-wrap :is(.nc-searchbar, .nc-list) {
+  background: var(--lt-surface-1, #ffffff);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .nc-wrap :is(.nc-search) { color: var(--lt-text-1, #0f172a); }
+/* 列表行：行高下限 44px，行内两段文字各走一级 / 二级字色 */
+[data-rp-refresh="4"] .nc-wrap .nc-row {
+  min-height: 44px;
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+  border-radius: 8px;
+}
+[data-rp-refresh="4"] .nc-wrap .nc-row-t1 { color: var(--lt-text-1, #0f172a); line-height: 1.4; }
+[data-rp-refresh="4"] .nc-wrap .nc-row-t2 { color: var(--lt-text-2, #3f4a5f); line-height: 1.5; overflow-wrap: anywhere; }
+[data-rp-refresh="4"] .nc-wrap :is(.nc-chip, .nc-apptag, .nc-digest-line) {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-2, #3f4a5f);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+}
+/* 本文件所有规则**不进 @layer**：各 App 旧样式是 Runtime 注入的未分层 <style>，
+ * 进层会排在它后面被压死（v4.218.0 真宿主踩过）。 */
+[data-rp-refresh="4"] .nc-wrap .nc-act {
+  min-height: 44px;
+  color: var(--lt-text-1, #0f172a);
+  background: var(--lt-surface-2, #f1f5f9);
+  border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
+  border-radius: 8px;
+}

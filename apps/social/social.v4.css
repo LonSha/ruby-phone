@@ -1,0 +1,54 @@
+/* ============================================================
+ * apps/social/social.v4.css — 朋友圈 · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900，App id = social）】
+ *   dark  : .social-root bg = rgb(18,20,26)  color = rgb(230,230,230)
+ *   light : .social-root bg = rgb(18,20,26)  color = rgb(230,230,230)   ← 一模一样
+ * 写死暗色：浅色模式下整块深底，且卡片与底色几乎同色（对比全靠描边）。
+ * 另一处实测：空态文案「还没有动态。内容由生成侧给，本界面不代写。」用的是一级正文色，
+ * 与卡片标题同级 —— 空态应当是二级信息，不该抢注意力。
+ *
+ * 【修法】根面 / 卡片 / 正文三级色全部走 --lt-*；卡片与底色之间用 token 的线区分。
+ * 零 !important、零写死颜色、不动 DOM 结构。
+ * 注：朋友圈另有一条从微信内进入的路径（apps/wechat/moments-view.js 的 .moments-*），
+ *    那条路径的样式归 wechat.v4.css；本文件只管独立 App 面（.social-*）。
+ * ============================================================ */
+[data-rp-refresh="4"] .social-root {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+  font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+}
+[data-rp-refresh="4"] .social-root :is(.social-head, .social-foot) {
+  background: var(--lt-surface-1, #ffffff);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .social-root .social-title { color: var(--lt-text-1, #0f172a); font-size: 17px; font-weight: 600; }
+[data-rp-refresh="4"] .social-root .social-head { min-height: 44px; }
+[data-rp-refresh="4"] .social-root .social-list { background: var(--lt-bg, #f5f7fb); }
+/* 卡片：面 + 线 + 圆角；卡片之间靠间距而不是靠更深的底色区分 */
+[data-rp-refresh="4"] .social-root .social-card {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+  border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
+  border-radius: 12px;
+  padding: 12px;
+}
+[data-rp-refresh="4"] .social-root .social-author { color: var(--lt-text-1, #0f172a); font-weight: 600; }
+[data-rp-refresh="4"] .social-root :is(.social-meta, .social-tag) { color: var(--lt-text-3, #64748b); }
+[data-rp-refresh="4"] .social-root .social-body { color: var(--lt-text-1, #0f172a); line-height: 1.6; overflow-wrap: anywhere; }
+[data-rp-refresh="4"] .social-root .social-empty { color: var(--lt-text-2, #3f4a5f); line-height: 1.6; }
+[data-rp-refresh="4"] .social-root .social-cmts {
+  background: var(--lt-surface-2, #f1f5f9);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
+  color: var(--lt-text-2, #3f4a5f);
+}
+/* 本文件所有规则**不进 @layer**：各 App 旧样式是 Runtime 注入的未分层 <style>，
+ * 进层会排在它后面被压死（v4.218.0 真宿主踩过）。 */
+[data-rp-refresh="4"] .social-root :is(.social-btn, .social-reset, .social-back) {
+  min-height: 44px;
+  color: var(--lt-text-1, #0f172a);
+  background: var(--lt-surface-2, #f1f5f9);
+  border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
+  border-radius: 8px;
+}

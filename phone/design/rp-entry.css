@@ -76,6 +76,10 @@
 @import url("../../apps/place/place.v4.css");           /* [v4.215.0] 地点图景·照客户形态：作用域 .pl-root，四格（这里/在场/去哪/更多） */
 @import url("../../apps/recall/recall.v4.css");
 @import url("../../apps/honey/honey.v4.css");           /* [v4.215.0] 蜜语·照现实：作用域 .honey-app，底栏四格（推荐/直播/关注/我的） */
+@import url("../../apps/notifications/notifications.v4.css"); /* 通知中心·分层收编：作用域 .nc-wrap（写死暗色 → token） */
+@import url("../../apps/social/social.v4.css");           /* 朋友圈·分层收编：作用域 .social-root（写死暗色 → token） */
+@import url("../../apps/call/callscene.v4.css");          /* 通话·分层收编：在 .call-root 上给 --rp-bg/--rp-text 赋 token（全仓原先无处赋值） */
+@import url("../../apps/search/search.v4.css");           /* 全局搜索·分层收编：作用域 .gs-wrap + 筛选片可滑提示 */
 
 
 /* The host's unlayered drawer rules otherwise size the open overlay to its

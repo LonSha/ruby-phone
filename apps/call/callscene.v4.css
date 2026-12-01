@@ -1,0 +1,54 @@
+/* ============================================================
+ * apps/call/callscene.v4.css — 情境通话 · 分层样式 v4
+ * ------------------------------------------------------------
+ * 【真宿主读数（Chromium 131 / 420x900，App id = callscene）】
+ *   dark  : .call-root 内 .call-live bg = rgba(56,189,248,.08)  color = rgb(230,230,230)
+ *   light : 同上，一模一样的读数；根容器落到 var(--rp-bg) 的兜底值 #12141a
+ * 根因不在 call.css 的写法，而在**没人给这两个变量赋值**：call.css 通篇写
+ *   color: var(--rp-text, #e6e6e6) / background: var(--rp-bg, #12141a)
+ * 变量缺席 → 落到兜底暗色。全仓没有一处为 callscene 定义 --rp-bg / --rp-text。
+ *
+ * 【修法】不去逐条改 call.css（那份文件本来就是变量驱动的、写法是对的），
+ * 只在 App 根上把这两个变量接到 --lt-*：一处赋值，整页跟着深浅两档走。
+ * 顺带把可点元素的行高下限提到 44px（原 call-scene / call-step / call-btn 最高 34px）。
+ * 零 !important、不改 call.css 一行。
+ * ============================================================ */
+[data-rp-refresh="4"] .call-root {
+  --rp-bg: var(--lt-bg, #f5f7fb);
+  --rp-text: var(--lt-text-1, #0f172a);
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+  font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+}
+[data-rp-refresh="4"] .call-root .call-title { color: var(--lt-text-1, #0f172a); }
+/* 状态条 / 提示条：底与字都走 token，深色下不再是一块半透明深蓝压在深底上 */
+[data-rp-refresh="4"] .call-root :is(.call-live, .call-flash, .call-notes, .call-hrow) {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+  border-radius: 8px;
+}
+[data-rp-refresh="4"] .call-root :is(.call-live.call-live-idle, .call-empty, .call-sec-t) { color: var(--lt-text-3, #64748b); }
+[data-rp-refresh="4"] .call-root :is(.call-sec-t, .call-empty) { color: var(--lt-text-2, #3f4a5f); }
+[data-rp-refresh="4"] .call-root .call-hrow { min-height: 40px; }
+/* 本文件所有规则**不进 @layer**：各 App 旧样式是 Runtime 注入的未分层 <style>，
+ * 进层会排在它后面被压死（v4.218.0 真宿主踩过）。 */
+/* 可点元素下限 44px：原 call-scene 5px 内边距 + 12px 字 ≈ 28px，拇指很难点中 */
+[data-rp-refresh="4"] .call-root :is(.call-scene, .call-btn, .call-reset) {
+  min-height: 44px;
+  color: var(--lt-text-1, #0f172a);
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  background: var(--lt-surface-1, #ffffff);
+  border-radius: 10px;
+}
+[data-rp-refresh="4"] .call-root .call-scene.is-on {
+  border-color: var(--lt-accent, #2563eb);
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+[data-rp-refresh="4"] .call-root .call-step {
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--lt-text-1, #0f172a);
+  border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
+  background: var(--lt-surface-1, #ffffff);
+}
