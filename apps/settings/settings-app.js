@@ -1021,27 +1021,27 @@ export class SettingsApp {
 
         const renderGroupRows = groups.length > 0
             ? groups.map(group => `
-                <label class="phone-lobby-item-row" style="display:flex; align-items:flex-start; gap:8px; padding:8px 4px; border-bottom:1px solid #f1f1f1;">
+                <label class="phone-lobby-item-row" style="display:flex; align-items:flex-start; gap:8px; padding:8px 4px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                     <input type="checkbox" class="phone-lobby-group-check" data-group-id="${this._escapeHtml(group.id)}" ${selectedGroupSet.has(group.id) ? 'checked' : ''}>
                     <div style="min-width:0;">
-                        <div style="font-size:13px; color:#111; font-weight:600; line-height:1.35;">${this._escapeHtml(group.name)}</div>
+                        <div style="font-size:13px; color:var(--lt-text-1, #0f172a); font-weight:600; line-height:1.35;">${this._escapeHtml(group.name)}</div>
                     </div>
                 </label>
             `).join('')
-            : '<div style="font-size:12px; color:#888; padding:10px 4px;">未读取到用户组（当前环境可能未提供分组数据）。</div>';
+            : '<div style="font-size:12px; color:var(--lt-text-2, #3f4d63); padding:10px 4px;">未读取到用户组（当前环境可能未提供分组数据）。</div>';
 
         const renderCharacterRows = characters.length > 0
             ? characters.map(character => {
                 return `
-                    <label class="phone-lobby-item-row" style="display:flex; align-items:flex-start; gap:8px; padding:8px 4px; border-bottom:1px solid #f1f1f1;">
+                    <label class="phone-lobby-item-row" style="display:flex; align-items:flex-start; gap:8px; padding:8px 4px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                         <input type="checkbox" class="phone-lobby-character-check" data-character-id="${this._escapeHtml(character.id)}" ${selectedCharacterSet.has(character.id) ? 'checked' : ''}>
                         <div style="min-width:0;">
-                            <div style="font-size:13px; color:#111; font-weight:600; line-height:1.35;">${this._escapeHtml(character.name)}</div>
+                            <div style="font-size:13px; color:var(--lt-text-1, #0f172a); font-weight:600; line-height:1.35;">${this._escapeHtml(character.name)}</div>
                         </div>
                     </label>
                 `;
             }).join('')
-            : '<div style="font-size:12px; color:#888; padding:10px 4px;">未读取到角色卡列表。</div>';
+            : '<div style="font-size:12px; color:var(--lt-text-2, #3f4d63); padding:10px 4px;">未读取到角色卡列表。</div>';
 
         return `
             <div class="setting-section">
@@ -1056,8 +1056,8 @@ export class SettingsApp {
                         <div class="setting-desc">已勾选 <span id="phone-lobby-groups-count">${selectedGroupCount}</span> / <span id="phone-lobby-groups-total">${groups.length}</span></div>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button class="setting-btn" id="phone-lobby-groups-select-all" style="height:30px; padding:0 10px; border:1px solid #d8d8d8; background:#fff; color:#333;">全选</button>
-                        <button class="setting-btn" id="phone-lobby-groups-clear" style="height:30px; padding:0 10px; border:1px solid #f1c7c3; background:#fff; color:#d93025;">清空</button>
+                        <button class="setting-btn" id="phone-lobby-groups-select-all" style="height:30px; padding:0 10px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a);">全选</button>
+                        <button class="setting-btn" id="phone-lobby-groups-clear" style="height:30px; padding:0 10px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626);">清空</button>
                     </div>
                 </div>
                 <div class="setting-item" style="padding-top:0;">
@@ -1069,15 +1069,15 @@ export class SettingsApp {
                         <div class="setting-desc">已勾选 <span id="phone-lobby-characters-count">${selectedCharacterCount}</span> / <span id="phone-lobby-characters-total">${characters.length}</span></div>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button class="setting-btn" id="phone-lobby-characters-select-all" style="height:30px; padding:0 10px; border:1px solid #d8d8d8; background:#fff; color:#333;">全选</button>
-                        <button class="setting-btn" id="phone-lobby-characters-clear" style="height:30px; padding:0 10px; border:1px solid #f1c7c3; background:#fff; color:#d93025;">清空</button>
+                        <button class="setting-btn" id="phone-lobby-characters-select-all" style="height:30px; padding:0 10px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a);">全选</button>
+                        <button class="setting-btn" id="phone-lobby-characters-clear" style="height:30px; padding:0 10px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626);">清空</button>
                     </div>
                 </div>
                 <div class="setting-item" style="padding-top:0;">
                     <div class="phone-lobby-characters-list">${renderCharacterRows}</div>
                 </div>
                 <div class="setting-item setting-button">
-                    <button class="setting-btn" id="phone-lobby-refresh" style="width:100%; height:34px; border:1px solid #d8d8d8; background:#f8f8f8; color:#333;">
+                    <button class="setting-btn" id="phone-lobby-refresh" style="width:100%; height:34px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a);">
                         重新读取大厅列表
                     </button>
                 </div>
@@ -1360,7 +1360,7 @@ export class SettingsApp {
             return value === true || value === 'true';
         };
         const wechatOnlineControlsHtml = isWechatOnlineOnlyMode ? `
-                            <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(7,193,96,0.18);">
+                            <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
                                 <div>
                                     <div class="setting-label">线上时间按现实时间</div>
                                     <div class="setting-desc">仅影响纯线上模式；关闭后手机线上聊天使用当前剧情时间，但不写入正文</div>
@@ -1371,7 +1371,7 @@ export class SettingsApp {
                                 </label>
                             </div>
 
-                            <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(7,193,96,0.18);">
+                            <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
                                 <div>
                                     <div class="setting-label">线上主动触发</div>
                                     <div class="setting-desc">线上模式开启后，按真实经过间隔自动请求微信好友或群聊主动发消息</div>
@@ -1382,17 +1382,17 @@ export class SettingsApp {
                                 </label>
                             </div>
 
-                            <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(7,193,96,0.18);">
+                            <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
                                 <div>
                                     <div class="setting-label">主动触发间隔（分钟）</div>
                                     <div class="setting-desc">API 忙时会顺延，空闲后再触发</div>
                                 </div>
                                 <input type="number" id="setting-wechat-online-proactive-interval" min="1" max="9999"
                                        value="${wechatOnlineProactiveInterval}"
-                                       style="width: 68px; height: 32px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 68px; height: 32px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
-                                                        <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(244,114,182,0.25);">
+                                                        <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
                                 <div>
                                     <div class="setting-label">时间-环境感知注入</div>
                                     <div class="setting-desc">TPES 规则：按时段联动光照与生理节律，时间只前进，离线期间角色照常生活；不输出时间戳元标注</div>
@@ -1403,8 +1403,8 @@ export class SettingsApp {
                                 </label>
                             </div>
 
-<div class="setting-item setting-button" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(7,193,96,0.18);">
-                            <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(7,193,96,0.18);">
+<div class="setting-item setting-button" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
+                            <div class="setting-item setting-toggle" style="margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
                                 <div>
                                     <div class="setting-label">免打扰时段</div>
                                     <div class="setting-desc">默认 23:00-07:00 不主动发消息，立即测试仍可触发</div>
@@ -1414,7 +1414,7 @@ export class SettingsApp {
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
-                            <div class="setting-item" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(7,193,96,0.18);">
+                            <div class="setting-item" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top: 8px; margin-left: 12px; padding-left: 10px; border-left: 2px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
                                 <div class="setting-label">免打扰起止小时</div>
                                 <div style="display:flex; gap:6px; align-items:center;">
                                     <input type="number" id="setting-wechat-online-proactive-quiet-start" min="0" max="23" value="${wechatOnlineProactiveQuietStart}" style="width:52px;height:32px;text-align:center;">
@@ -1422,7 +1422,7 @@ export class SettingsApp {
                                     <input type="number" id="setting-wechat-online-proactive-quiet-end" min="0" max="23" value="${wechatOnlineProactiveQuietEnd}" style="width:52px;height:32px;text-align:center;">
                                 </div>
                             </div>
-                                <button id="setting-wechat-online-proactive-test" class="setting-btn" style="width: 100%; padding: 8px 12px; font-size: 12px; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border: 1px solid rgba(7,193,96,0.25); color: #0b8f52; border-radius: 8px;">
+                                <button id="setting-wechat-online-proactive-test" class="setting-btn" style="width: 100%; padding: 8px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-success, #047857); border-radius: 8px;">
                                     <i class="fa-solid fa-paper-plane"></i> 立即测试线上主动触发
                                 </button>
                             </div>
@@ -1548,7 +1548,7 @@ export class SettingsApp {
                     }
                     #yzp-settings-app .yzp-settings-home-back:active {
                         transform: scale(0.92);
-                        background: rgba(0,0,0,0.06) !important;
+                        background: color-mix(in srgb, var(--lt-bg, #f5f7fb) 8%, transparent) !important;
                     }
                     #yzp-settings-app .phone-image-prompt-label-row {
                         display: flex;
@@ -1567,10 +1567,10 @@ export class SettingsApp {
                         justify-content: center;
                         margin: 0 !important;
                         padding: 0 !important;
-                        border: 1px solid #d8d8d8 !important;
+                        border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)) !important;
                         border-radius: 7px !important;
-                        background: rgba(255,255,255,0.82) !important;
-                        color: #555 !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 82%, transparent) !important;
+                        color: var(--lt-text-2, #3f4d63) !important;
                         box-shadow: none !important;
                         cursor: pointer;
                         -webkit-tap-highlight-color: transparent;
@@ -1582,15 +1582,15 @@ export class SettingsApp {
                     }
                     #yzp-settings-app .phone-image-prompt-expand-btn:active {
                         transform: scale(0.94);
-                        background: #f0f0f0 !important;
+                        background: var(--lt-surface-2, #f1f5f9) !important;
                     }
                     #yzp-settings-app.yzp-settings-safe-render {
-                        background-color: #f2f2f7 !important;
+                        background-color: var(--lt-surface-2, #f1f5f9) !important;
                     }
                     #yzp-settings-app.yzp-settings-safe-render.settings-has-wallpaper {
-                        --settings-glass-bg: rgba(255,255,255,0.72);
-                        --settings-glass-bg-strong: rgba(255,255,255,0.82);
-                        --settings-glass-border: rgba(255,255,255,0.62);
+                        --settings-glass-bg: color-mix(in srgb, var(--lt-surface-1, #ffffff) 72%, transparent);
+                        --settings-glass-bg-strong: color-mix(in srgb, var(--lt-surface-1, #ffffff) 82%, transparent);
+                        --settings-glass-border: var(--lt-line, rgba(15, 23, 42, 0.10));
                     }
                     #yzp-settings-app.yzp-settings-safe-render *,
                     #yzp-settings-app.yzp-settings-safe-render *::before,
@@ -1604,10 +1604,10 @@ export class SettingsApp {
                     #yzp-settings-app.yzp-settings-safe-render .yzp-settings-tabs {
                         position: relative !important;
                         top: auto !important;
-                        background: rgba(247,247,247,0.86) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 86%, transparent) !important;
                     }
                     #yzp-settings-app.yzp-settings-safe-render .yzp-settings-tabs-track {
-                        background: #ececef !important;
+                        background: var(--lt-surface-3, #e2e8f0) !important;
                     }
                     #yzp-settings-app.yzp-settings-safe-render .yzp-settings-header,
                     #yzp-settings-app.yzp-settings-safe-render .yzp-settings-header > h2,
@@ -1700,7 +1700,7 @@ export class SettingsApp {
                         -webkit-appearance: checkbox !important;
                         appearance: auto !important;
                         opacity: 1 !important;
-                        accent-color: #30c46b !important;
+                        accent-color: var(--lt-accent, #0369a1) !important;
                     }
                     .settings-app details > summary::-webkit-details-marker { display: none; }
                     .settings-app details > summary::marker { content: ''; }
@@ -1748,7 +1748,7 @@ export class SettingsApp {
                     .settings-app input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
                     .settings-app select,
                     .settings-app textarea {
-                        color: #111 !important;
+                        color: var(--lt-text-1, #0f172a) !important;
                     }
                     #yzp-settings-app.yzp-settings-safe-render #phone-api-model,
                     #yzp-settings-app.yzp-settings-safe-render #phone-api-model-select {
@@ -1771,9 +1771,9 @@ export class SettingsApp {
                         display: inline-flex;
                         align-items: center;
                         justify-content: center;
-                        color: #8a8a8a;
+                        color: var(--lt-text-3, #5b6a80);
                         border-radius: 999px;
-                        background: rgba(0,0,0,0.04);
+                        background: color-mix(in srgb, var(--lt-bg, #f5f7fb) 8%, transparent);
                         transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
                     }
                     .settings-fold-arrow i {
@@ -1782,8 +1782,8 @@ export class SettingsApp {
                     }
                     .settings-app details[open] > summary .settings-fold-arrow {
                         transform: rotate(90deg);
-                        color: #222;
-                        background: rgba(0,0,0,0.07);
+                        color: var(--lt-text-1, #0f172a);
+                        background: color-mix(in srgb, var(--lt-bg, #f5f7fb) 8%, transparent);
                     }
                     #tab-general {
                         box-sizing: border-box;
@@ -1815,16 +1815,16 @@ export class SettingsApp {
                         overflow-y: auto;
                         touch-action: pan-y;
                         overscroll-behavior: contain;
-                        border: 1px solid rgba(18, 24, 38, 0.08);
+                        border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08));
                         border-radius: 10px;
                         padding: 0 8px;
-                        background: #fff;
+                        background: var(--lt-surface-1, #ffffff);
                     }
                     #tab-general > details[data-settings-fold-key] {
                         margin: 10px 0 !important;
-                        border: 1px solid rgba(18, 24, 38, 0.08) !important;
+                        border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
                         border-radius: 14px !important;
-                        background: #ffffff !important;
+                        background: var(--lt-surface-1, #ffffff) !important;
                         box-shadow: 0 8px 24px rgba(18, 24, 38, 0.06), 0 1px 2px rgba(18, 24, 38, 0.04) !important;
                         overflow: hidden !important;
                     }
@@ -1843,7 +1843,7 @@ export class SettingsApp {
                         color: var(--settings-text-color) !important;
                     }
                     #tab-general > details[data-settings-fold-key][open] > summary {
-                        border-bottom-color: rgba(18, 24, 38, 0.07) !important;
+                        border-bottom-color: var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
                     }
                     #tab-general > details[data-settings-fold-key] > summary > span:first-child {
                         display: inline-flex !important;
@@ -1856,12 +1856,12 @@ export class SettingsApp {
                     }
                     #tab-general > details[data-settings-fold-key] > div {
                         padding: 6px 10px 10px !important;
-                        background: #fff !important;
+                        background: var(--lt-surface-1, #ffffff) !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-item {
                         min-height: 44px;
                         padding: 11px 2px !important;
-                        border-bottom: 1px solid rgba(18, 24, 38, 0.07) !important;
+                        border-bottom: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
                         background: transparent !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-item:last-child {
@@ -1874,7 +1874,7 @@ export class SettingsApp {
                     #tab-general .settings-subsection-title {
                         margin: 0 !important;
                         padding: 12px 0 8px !important;
-                        border-top: 1px solid rgba(18, 24, 38, 0.08) !important;
+                        border-top: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
                         color: var(--settings-text-color) !important;
                         font-size: 12px !important;
                         font-weight: 700 !important;
@@ -1905,9 +1905,9 @@ export class SettingsApp {
                     #tab-general > details[data-settings-fold-key] .setting-info {
                         margin: 8px 0 0 !important;
                         padding: 9px 10px !important;
-                        border: 1px solid rgba(18, 24, 38, 0.06) !important;
+                        border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
                         border-radius: 10px !important;
-                        background: #f7f8fa !important;
+                        background: var(--lt-surface-1, #ffffff) !important;
                         color: color-mix(in srgb, var(--settings-text-color) 68%, transparent) !important;
                         font-size: 11px !important;
                         line-height: 1.55 !important;
@@ -1916,9 +1916,9 @@ export class SettingsApp {
                         width: 68px !important;
                         height: 32px !important;
                         border-radius: 9px !important;
-                        border: 1px solid rgba(18, 24, 38, 0.12) !important;
-                        background: #f8fafc !important;
-                        color: #111827 !important;
+                        border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
+                        background: var(--lt-surface-1, #ffffff) !important;
+                        color: var(--lt-accent, #0369a1) !important;
                         font-size: 13px !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-btn {
@@ -1974,7 +1974,7 @@ export class SettingsApp {
                     }
                     #tab-general .app-name-custom-label {
                         min-width: 0;
-                        color: #333;
+                        color: var(--lt-text-2, #3f4d63);
                         font-size: 12px;
                         overflow: hidden;
                         text-overflow: ellipsis;
@@ -1984,11 +1984,11 @@ export class SettingsApp {
                         width: 100%;
                         height: 30px;
                         box-sizing: border-box;
-                        border: 1px solid rgba(18, 24, 38, 0.12);
+                        border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08));
                         border-radius: 9px;
                         padding: 0 8px;
-                        background: #f8fafc;
-                        color: #111827;
+                        background: var(--lt-surface-1, #ffffff);
+                        color: var(--lt-accent, #0369a1);
                         font-size: 12px;
                         outline: none;
                     }
@@ -2067,7 +2067,7 @@ export class SettingsApp {
                         inset: 0 !important;
                         cursor: pointer !important;
                         border-radius: 999px !important;
-                        background: #dfe3ea !important;
+                        background: var(--lt-surface-3, #e2e8f0) !important;
                         box-shadow: inset 0 1px 2px rgba(0,0,0,0.14) !important;
                         transition: background .2s ease, box-shadow .2s ease !important;
                     }
@@ -2080,12 +2080,12 @@ export class SettingsApp {
                         top: 2px !important;
                         bottom: auto !important;
                         border-radius: 50% !important;
-                        background: #fff !important;
+                        background: var(--lt-surface-1, #ffffff) !important;
                         box-shadow: 0 2px 5px rgba(0,0,0,0.22) !important;
                         transition: transform .2s ease !important;
                     }
                     .settings-app .toggle-switch input:checked + .toggle-slider {
-                        background: #30c46b !important;
+                        background: var(--lt-success-soft, rgba(4, 120, 87, 0.10)) !important;
                         box-shadow: inset 0 1px 2px rgba(0,0,0,0.12), 0 0 0 1px rgba(48,196,107,0.16) !important;
                     }
                     .settings-app .toggle-switch input:checked + .toggle-slider::before {
@@ -2106,8 +2106,8 @@ export class SettingsApp {
                         justify-content: center;
                         border: none;
                         border-radius: 999px;
-                        background: rgba(0, 122, 255, 0.12);
-                        color: #007aff;
+                        background: var(--lt-success-soft, rgba(4, 120, 87, 0.10));
+                        color: var(--lt-accent, #0369a1);
                         font-size: 12px;
                         line-height: 1;
                         cursor: pointer;
@@ -2115,42 +2115,42 @@ export class SettingsApp {
                     }
                     .settings-app .phone-version-info-btn:active {
                         transform: scale(0.94);
-                        background: rgba(0, 122, 255, 0.2);
+                        background: var(--lt-success-soft, rgba(4, 120, 87, 0.10));
                     }
                     .settings-app .setting-section:has(#phone-api-enabled:checked) #phone-api-details {
                         display: block !important;
                     }
                     .settings-app.settings-has-wallpaper #phone-api-details {
-                        background: rgba(255,255,255,0.16) !important;
-                        border-top-color: rgba(255,255,255,0.28) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 16%, transparent) !important;
+                        border-top-color: var(--lt-line, rgba(15, 23, 42, 0.10)) !important;
                     }
                     .settings-app.settings-has-wallpaper #phone-api-details > div[style*="background: #fff"],
                     .settings-app.settings-has-wallpaper #phone-api-details > div[style*="background:#fff"],
                     .settings-app.settings-has-wallpaper #phone-api-details div[style*="background: #fff"],
                     .settings-app.settings-has-wallpaper #phone-api-details div[style*="background:#fff"] {
-                        background: rgba(255,255,255,0.24) !important;
-                        border-color: rgba(255,255,255,0.34) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 24%, transparent) !important;
+                        border-color: var(--lt-line, rgba(15, 23, 42, 0.10)) !important;
                         backdrop-filter: blur(10px) saturate(135%) !important;
                         -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
                     }
                     .settings-app.settings-has-wallpaper {
-                        --settings-glass-bg: rgba(255,255,255,0.34);
-                        --settings-glass-bg-strong: rgba(255,255,255,0.44);
-                        --settings-glass-border: rgba(255,255,255,0.36);
-                        background-color: #f7f7f7;
+                        --settings-glass-bg: color-mix(in srgb, var(--lt-surface-1, #ffffff) 34%, transparent);
+                        --settings-glass-bg-strong: color-mix(in srgb, var(--lt-surface-1, #ffffff) 44%, transparent);
+                        --settings-glass-border: var(--lt-line, rgba(15, 23, 42, 0.10));
+                        background-color: var(--lt-surface-1, #ffffff);
                     }
                     .settings-app.settings-has-wallpaper .settings-app-header,
                     .settings-app.settings-has-wallpaper .settings-tabs {
-                        background: rgba(255,255,255,0.24) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 24%, transparent) !important;
                         border-color: var(--settings-glass-border) !important;
                         backdrop-filter: blur(18px) saturate(140%) !important;
                         -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
                     }
                     .settings-app.settings-has-wallpaper .settings-tabs > div {
-                        background: rgba(255,255,255,0.2) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 20%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper .settings-tab-btn.active {
-                        background: rgba(255,255,255,0.78) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 78%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper .app-body {
                         background: transparent !important;
@@ -2171,11 +2171,11 @@ export class SettingsApp {
                     .settings-app.settings-has-wallpaper #tab-general > details[data-settings-fold-key] > summary,
                     .settings-app.settings-has-wallpaper #tab-general > details[data-settings-fold-key] > div,
                     .settings-app.settings-has-wallpaper .setting-info {
-                        background: rgba(255,255,255,0.26) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 26%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper details[data-settings-fold-key] > div,
                     .settings-app.settings-has-wallpaper details[data-tts-fold-key] > div {
-                        background: rgba(255,255,255,0.16) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 16%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper #tab-general > details[data-settings-fold-key],
                     .settings-app.settings-has-wallpaper #tab-general > .setting-section {
@@ -2185,14 +2185,14 @@ export class SettingsApp {
                         -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
                     }
                     .settings-app.settings-has-wallpaper #tab-general > details[data-settings-fold-key] > summary {
-                        background: rgba(255,255,255,0.24) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 24%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper #tab-general > details[data-settings-fold-key] > div {
-                        background: rgba(255,255,255,0.16) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 16%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper .setting-item {
                         background: transparent !important;
-                        border-bottom-color: rgba(255,255,255,0.28) !important;
+                        border-bottom-color: var(--lt-line, rgba(15, 23, 42, 0.10)) !important;
                     }
                     .settings-app.settings-has-wallpaper #tab-tts .tts-section-list,
                     .settings-app.settings-has-wallpaper #tab-tts [data-tts-fold-key],
@@ -2202,11 +2202,11 @@ export class SettingsApp {
                     .settings-app.settings-has-wallpaper #tab-tts div[style*="background:#fff"],
                     .settings-app.settings-has-wallpaper #tab-tts div[style*="background: #fafafa"],
                     .settings-app.settings-has-wallpaper #tab-tts div[style*="background:#fafafa"] {
-                        background-color: rgba(255,255,255,0.18) !important;
+                        background-color: color-mix(in srgb, var(--lt-surface-1, #ffffff) 18%, transparent) !important;
                         background-image: none !important;
                     }
                     .settings-app.settings-has-wallpaper #tab-tts [data-tts-fold-key] > summary {
-                        background: rgba(255,255,255,0.24) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 24%, transparent) !important;
                     }
                     .settings-app.settings-has-wallpaper #tab-tts [data-tts-fold-key] {
                         border-color: var(--settings-glass-border) !important;
@@ -2217,20 +2217,20 @@ export class SettingsApp {
                     .settings-app.settings-has-wallpaper #tab-tts input:not([type="checkbox"]):not([type="range"]),
                     .settings-app.settings-has-wallpaper #tab-tts select,
                     .settings-app.settings-has-wallpaper #tab-tts textarea {
-                        background: rgba(255,255,255,0.72) !important;
-                        border-color: rgba(255,255,255,0.54) !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 72%, transparent) !important;
+                        border-color: var(--lt-line, rgba(15, 23, 42, 0.10)) !important;
                     }
                     .settings-app.settings-has-wallpaper input:not([type="checkbox"]):not([type="range"]),
                     .settings-app.settings-has-wallpaper select,
                     .settings-app.settings-has-wallpaper textarea {
-                        background: rgba(255,255,255,0.84) !important;
-                        border-color: rgba(255,255,255,0.56) !important;
-                        color: #111 !important;
+                        background: color-mix(in srgb, var(--lt-surface-1, #ffffff) 84%, transparent) !important;
+                        border-color: var(--lt-line, rgba(15, 23, 42, 0.10)) !important;
+                        color: var(--lt-text-1, #0f172a) !important;
                     }
                     .settings-app.settings-has-wallpaper button:not(.settings-tab-btn),
                     .settings-app.settings-has-wallpaper .setting-btn {
-                        background-color: rgba(255,255,255,0.72) !important;
-                        border-color: rgba(255,255,255,0.48) !important;
+                        background-color: color-mix(in srgb, var(--lt-surface-1, #ffffff) 72%, transparent) !important;
+                        border-color: var(--lt-line, rgba(15, 23, 42, 0.10)) !important;
                     }
                     .settings-app.settings-has-wallpaper .toggle-switch,
                     .settings-app.settings-has-wallpaper .toggle-switch *,
@@ -2290,15 +2290,15 @@ export class SettingsApp {
                         mix-blend-mode: normal !important;
                     }
                 </style>
-                <div class="settings-app-header yzp-settings-header" style="background: #f7f7f7; color: #000; border-bottom: 0.5px solid #d8d8d8; display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 100; height: 78px; min-height: 78px; padding: 34px 14px 0; box-sizing: border-box; flex-shrink: 0;">
+                <div class="settings-app-header yzp-settings-header" style="background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border-bottom: 0.5px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 100; height: 78px; min-height: 78px; padding: 34px 14px 0; box-sizing: border-box; flex-shrink: 0;">
                     <button type="button" id="yzp-settings-home-back" class="yzp-settings-home-back" aria-label="返回手机桌面" title="返回桌面">
                         <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                     </button>
-                    <h2 style="color: #000; font-size: 17px; font-weight: 500; margin: 0;">设置</h2>
+                    <h2 style="color: var(--lt-text-1, #0f172a); font-size: 17px; font-weight: 500; margin: 0;">设置</h2>
                 </div>
 
-                <div class="settings-tabs yzp-settings-tabs" style="position: sticky; top: 78px; z-index: 99; background: rgba(247,247,247,0.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0.5px solid #d8d8d8; min-height: 48px; padding: 7px 10px 8px; box-sizing: border-box; flex-shrink: 0;">
-                    <div class="yzp-settings-tabs-track" role="tablist" aria-label="设置分类" style="display: grid; grid-template-columns: repeat(${isLobbyMode ? 6 : 5}, minmax(0, 1fr)); gap: 6px; position: relative; height: 33px; padding: 3px; border-radius: 13px; background: rgba(0,0,0,0.045); box-sizing: border-box;">
+                <div class="settings-tabs yzp-settings-tabs" style="position: sticky; top: 78px; z-index: 99; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0.5px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); min-height: 48px; padding: 7px 10px 8px; box-sizing: border-box; flex-shrink: 0;">
+                    <div class="yzp-settings-tabs-track" role="tablist" aria-label="设置分类" style="display: grid; grid-template-columns: repeat(${isLobbyMode ? 6 : 5}, minmax(0, 1fr)); gap: 6px; position: relative; height: 33px; padding: 3px; border-radius: 13px; background: var(--lt-surface-glass, rgba(10, 15, 24, 0.86)); box-sizing: border-box;">
                         <button type="button" role="tab" class="settings-tab-btn yzp-settings-tab-button ${this.currentTab === 'general' ? 'active' : ''}" data-tab="general" aria-controls="tab-general" aria-selected="${this.currentTab === 'general'}" style="min-width: 0; border: none; background: ${this.currentTab === 'general' ? '#fff' : 'transparent'}; height: 27px; padding: 0; line-height: 27px; font-size: 12px; font-weight: ${this.currentTab === 'general' ? '700' : '500'}; color: ${this.currentTab === 'general' ? '#111' : '#666'}; border-radius: 10px; box-shadow: ${this.currentTab === 'general' ? '0 1px 4px rgba(0,0,0,0.12)' : 'none'}; transition: all .18s ease; white-space: nowrap;">常规</button>
                         <button type="button" role="tab" class="settings-tab-btn yzp-settings-tab-button ${this.currentTab === 'memory' ? 'active' : ''}" data-tab="memory" aria-controls="tab-memory" aria-selected="${this.currentTab === 'memory'}" style="min-width: 0; border: none; background: ${this.currentTab === 'memory' ? '#fff' : 'transparent'}; height: 27px; padding: 0; line-height: 27px; font-size: 12px; font-weight: ${this.currentTab === 'memory' ? '700' : '500'}; color: ${this.currentTab === 'memory' ? '#111' : '#666'}; border-radius: 10px; box-shadow: ${this.currentTab === 'memory' ? '0 1px 4px rgba(0,0,0,0.12)' : 'none'}; transition: all .18s ease; white-space: nowrap;">联动</button>
                         <button type="button" role="tab" class="settings-tab-btn yzp-settings-tab-button ${this.currentTab === 'llm' ? 'active' : ''}" data-tab="llm" aria-controls="tab-llm" aria-selected="${this.currentTab === 'llm'}" style="min-width: 0; border: none; background: ${this.currentTab === 'llm' ? '#fff' : 'transparent'}; height: 27px; padding: 0; line-height: 27px; font-size: 12px; font-weight: ${this.currentTab === 'llm' ? '700' : '500'}; color: ${this.currentTab === 'llm' ? '#111' : '#666'}; border-radius: 10px; box-shadow: ${this.currentTab === 'llm' ? '0 1px 4px rgba(0,0,0,0.12)' : 'none'}; transition: all .18s ease; white-space: nowrap;">API</button>
@@ -2341,13 +2341,13 @@ export class SettingsApp {
                         })()}
 
                         <div class="setting-section" style="padding: 10px 12px;">
-                            <button id="setting-reset-all-prompts" class="setting-btn" style="width: 100%; padding: 9px 12px; font-size: 12px; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border: 1px solid rgba(7,193,96,0.25); color: #0b8f52; border-radius: 10px; font-weight: 700;">
+                            <button id="setting-reset-all-prompts" class="setting-btn" style="width: 100%; padding: 9px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-success, #047857); border-radius: 10px; font-weight: 700;">
                                 <i class="fa-solid fa-rotate"></i> 一键更新所有提示词（恢复默认）
                             </button>
                         </div>
 
-                        <details data-settings-fold-key="phone-settings-general-interaction-open" ${isGeneralInteractionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-interaction-open" ${isGeneralInteractionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>📡 互动模式</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
@@ -2452,8 +2452,8 @@ export class SettingsApp {
                             </div>
                         </details>
 
-                        <details data-settings-fold-key="phone-settings-general-online-injection-open" ${isGeneralOnlineInjectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-online-injection-open" ${isGeneralOnlineInjectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>📨 线上注入设置</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
@@ -2462,51 +2462,51 @@ export class SettingsApp {
                             <div class="settings-subsection-title">📱 手机内微信线上聊天</div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">正文上下文楼层</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">正文上下文楼层</span>
                                 <input type="number" id="phone-context-limit" min="0" max="9999"
                                        value="${readNonNegativeStorageNumber(this.storage, PHONE_CONTEXT_LIMIT_KEY, PHONE_CONTEXT_LIMIT_INITIAL_VALUE)}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">单聊上下文条数</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">单聊上下文条数</span>
                                 <input type="number" id="wechat-single-chat-limit" min="0" max="9999"
                                        value="${readNonNegativeStorageNumber(this.storage, 'wechat-single-chat-limit', 200)}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">群聊上下文条数</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">群聊上下文条数</span>
                                 <input type="number" id="wechat-group-chat-limit" min="0" max="9999"
                                        value="${readNonNegativeStorageNumber(this.storage, 'wechat-group-chat-limit', 200)}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">单人通话内记录条数</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">单人通话内记录条数</span>
                                 <input type="number" id="wechat-single-call-history-limit" min="0" max="9999"
                                        value="${readNonNegativeStorageNumber(this.storage, 'wechat-single-call-history-limit', 30)}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">群通话内记录条数</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">群通话内记录条数</span>
                                 <input type="number" id="wechat-group-call-history-limit" min="0" max="9999"
                                        value="${readNonNegativeStorageNumber(this.storage, 'wechat-group-call-history-limit', 50)}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">朋友圈上下文条数</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">朋友圈上下文条数</span>
                                 <input type="number" id="wechat-moments-context-limit" min="0" max="100"
                                        value="${readNonNegativeStorageNumber(this.storage, 'wechat-moments-context-limit', 30, 100)}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
                             </div>
                         </details>
 
-                        <details data-settings-fold-key="phone-settings-general-offline-injection-open" ${isGeneralOfflineInjectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-offline-injection-open" ${isGeneralOfflineInjectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>📴 线下注入设置</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
@@ -2543,7 +2543,7 @@ export class SettingsApp {
                                 </div>
                                 <input type="number" id="offline-single-chat-limit" min="1" max="9999"
                                        value="${this.storage.get('offline-single-chat-limit') || 30}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item setting-toggle">
@@ -2564,7 +2564,7 @@ export class SettingsApp {
                                 </div>
                                 <input type="number" id="offline-group-chat-limit" min="1" max="9999"
                                        value="${this.storage.get('offline-group-chat-limit') || 10}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item setting-toggle">
@@ -2616,7 +2616,7 @@ export class SettingsApp {
                                 </div>
                                 <input type="number" id="phone-call-limit" min="1" max="9999"
                                        value="${this.storage.get('phone-call-limit') || 10}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
                                 <div>
@@ -2625,7 +2625,7 @@ export class SettingsApp {
                                 </div>
                                 <input type="number" id="phone-sms-limit" min="1" max="9999"
                                        value="${this.storage.get('phone-sms-limit') || 20}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item setting-toggle">
@@ -2646,7 +2646,7 @@ export class SettingsApp {
                                 </div>
                                 <input type="number" id="offline-weibo-history-limit" min="1" max="50"
                                        value="${this.storage.get('offline-weibo-history-limit') || 5}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
 
                             <div class="setting-item setting-toggle">
@@ -2661,16 +2661,16 @@ export class SettingsApp {
                             </div>
 
                             <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-size: 14px; color: #000;">最近日记篇数</span>
+                                <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">最近日记篇数</span>
                                 <input type="number" id="offline-diary-history-limit" min="1" max="9999"
                                        value="${this.storage.get('offline-diary-history-limit') || 10}"
-                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; text-align: center; font-size: 14px; background: #fafafa;">
+                                       style="width: 55px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; text-align: center; font-size: 14px; background: var(--lt-surface-1, #ffffff);">
                             </div>
                             </div>
                         </details>
 
-                        <details data-settings-fold-key="phone-settings-general-personalization-open" ${isGeneralPersonalizationOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-personalization-open" ${isGeneralPersonalizationOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>🎨 个性化</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
@@ -2682,7 +2682,7 @@ export class SettingsApp {
                                         <div class="setting-label">桌面布局</div>
                                         <div class="setting-desc">图标布局为默认桌面；卡片布局显示桌面组件</div>
                                     </div>
-                                    <select id="phone-home-layout" style="width: 112px; height: 34px; padding: 0 8px; border: 1px solid rgba(18, 24, 38, 0.12); border-radius: 10px; background: #f8fafc; color: #111827; font-size: 12px;">
+                                    <select id="phone-home-layout" style="width: 112px; height: 34px; padding: 0 8px; border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); font-size: 12px;">
                                         <option value="icons" ${homeLayout === 'icons' ? 'selected' : ''}>图标布局</option>
                                         <option value="cards" ${homeLayout === 'cards' ? 'selected' : ''}>卡片布局</option>
                                     </select>
@@ -2695,7 +2695,7 @@ export class SettingsApp {
                                         <div class="setting-label">动效档位</div>
                                         <div class="setting-desc">跟随系统 = 尊重系统的「减少动态效果」设置；减动会停掉装饰性动画（黑胶唱片旋转、跑马灯、加载旋转等），静态还会停掉正在播放的指示动画</div>
                                     </div>
-                                    <select id="phone-motion-level" style="width: 112px; height: 34px; padding: 0 8px; border: 1px solid rgba(18, 24, 38, 0.12); border-radius: 10px; background: #f8fafc; color: #111827; font-size: 12px;">
+                                    <select id="phone-motion-level" style="width: 112px; height: 34px; padding: 0 8px; border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); font-size: 12px;">
                                         <option value="auto" ${motionLevel === 'auto' ? 'selected' : ''}>跟随系统</option>
                                         <option value="full" ${motionLevel === 'full' ? 'selected' : ''}>全开</option>
                                         <option value="reduced" ${motionLevel === 'reduced' ? 'selected' : ''}>减动</option>
@@ -2710,7 +2710,7 @@ export class SettingsApp {
                                         <div class="setting-label">消息流渲染方式</div>
                                         <div class="setting-desc">窗口化只物化可见区间（长会话更省节点、更顺滑）；全量渲染所有已加载消息，长会话会变卡</div>
                                     </div>
-                                    <select id="wechat-message-render-mode" style="width: 112px; height: 34px; padding: 0 8px; border: 1px solid rgba(18, 24, 38, 0.12); border-radius: 10px; background: #f8fafc; color: #111827; font-size: 12px;">
+                                    <select id="wechat-message-render-mode" style="width: 112px; height: 34px; padding: 0 8px; border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); font-size: 12px;">
                                         <option value="full" ${messageStreamMode === 'full' ? 'selected' : ''}>全量</option>
                                         <option value="windowed" ${messageStreamMode === 'windowed' ? 'selected' : ''}>窗口化</option>
                                     </select>
@@ -2728,7 +2728,7 @@ export class SettingsApp {
                                            step="1"
                                            value="${phoneShellScale}">
                                     <span id="phone-shell-scale-value" class="phone-shell-scale-value">${phoneShellScale}%</span>
-                                    <button type="button" id="phone-shell-scale-reset" class="setting-btn" style="padding: 4px 10px; min-height: 30px; background: #f8fafc; border: 1px solid rgba(18,24,38,0.12); color: #374151; border-radius: 9px;">默认</button>
+                                    <button type="button" id="phone-shell-scale-reset" class="setting-btn" style="padding: 4px 10px; min-height: 30px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-accent, #0369a1); border-radius: 9px;">默认</button>
                                 </div>
                             </div>
 
@@ -2744,7 +2744,7 @@ export class SettingsApp {
                                            step="1"
                                            value="${phoneFontScale}">
                                     <span id="phone-font-scale-value" class="phone-shell-scale-value">${phoneFontScale}%</span>
-                                    <button type="button" id="phone-font-scale-reset" class="setting-btn" style="padding: 4px 10px; min-height: 30px; background: #f8fafc; border: 1px solid rgba(18,24,38,0.12); color: #374151; border-radius: 9px;">默认</button>
+                                    <button type="button" id="phone-font-scale-reset" class="setting-btn" style="padding: 4px 10px; min-height: 30px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-accent, #0369a1); border-radius: 9px;">默认</button>
                                 </div>
                             </div>
 
@@ -2753,11 +2753,11 @@ export class SettingsApp {
                                 <div class="setting-label">手机壁纸</div>
                                 <div class="setting-desc">支持 jpg/png/webp，最大20MB；HEIC请先转为JPG/PNG</div>
                                 <div style="margin-top: 10px; display: flex; gap: 8px;">
-                                    <button type="button" id="choose-wallpaper-btn" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); cursor: pointer; color: #333; border-radius: 6px;">
+                                    <button type="button" id="choose-wallpaper-btn" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); cursor: pointer; color: var(--lt-text-1, #0f172a); border-radius: 6px;">
                                         <i class="fa-regular fa-images"></i> 选择壁纸
                                     </button>
                                     <input type="file" id="upload-wallpaper" accept="image/png, image/jpeg, image/gif, image/webp, image/*" style="position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0;">
-                                    <button id="delete-wallpaper" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); color: #999; border-radius: 6px;">
+                                    <button id="delete-wallpaper" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-text-3, #5b6a80); border-radius: 6px;">
                                         <i class="fa-solid fa-rotate-left"></i> 恢复默认
                                     </button>
                                 </div>
@@ -2770,11 +2770,11 @@ export class SettingsApp {
                                 <div class="setting-label">卡片布局时间图片</div>
                                 <div class="setting-desc">用于卡片布局顶部时间区域；最大20MB，HEIC请先转为JPG/PNG</div>
                                 <div style="margin-top: 10px; display: flex; gap: 8px;">
-                                    <button type="button" id="choose-card-time-image-btn" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); cursor: pointer; color: #333; border-radius: 6px;">
+                                    <button type="button" id="choose-card-time-image-btn" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); cursor: pointer; color: var(--lt-text-1, #0f172a); border-radius: 6px;">
                                         <i class="fa-regular fa-images"></i> 选择图片
                                     </button>
                                     <input type="file" id="upload-card-time-image" accept="image/png, image/jpeg, image/gif, image/webp, image/*" style="position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0;">
-                                    <button id="delete-card-time-image" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); color: #999; border-radius: 6px;">
+                                    <button id="delete-card-time-image" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-text-3, #5b6a80); border-radius: 6px;">
                                         <i class="fa-solid fa-xmark"></i> 清除
                                     </button>
                                 </div>
@@ -2794,15 +2794,15 @@ export class SettingsApp {
                                 <textarea id="phone-card-layout-custom-css"
                                           spellcheck="false"
                                           placeholder="在这里写卡片式首页 CSS"
-                                          style="width: 100%; min-height: 150px; max-height: 42vh; resize: vertical; box-sizing: border-box; margin-top: 10px; padding: 9px 10px; border: 1px solid #e0e0e0; border-radius: 9px; background: #fbfbfb; color: #111; font-size: 11px; line-height: 1.45; font-family: Consolas, Monaco, monospace;">${this._escapeHtml(cardLayoutCustomCss)}</textarea>
+                                          style="width: 100%; min-height: 150px; max-height: 42vh; resize: vertical; box-sizing: border-box; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 9px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 11px; line-height: 1.45; font-family: Consolas, Monaco, monospace;">${this._escapeHtml(cardLayoutCustomCss)}</textarea>
                                 <div style="margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-                                    <button type="button" id="save-card-layout-css" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: #07c160; border: none; color: #fff; border-radius: 6px;">
+                                    <button type="button" id="save-card-layout-css" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); border: none; color: var(--lt-on-accent, #ffffff); border-radius: 6px;">
                                         保存
                                     </button>
-                                    <button type="button" id="insert-card-layout-css-template" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: #f8fafc; border: 1px solid rgba(0,0,0,0.12); color: #374151; border-radius: 6px;">
+                                    <button type="button" id="insert-card-layout-css-template" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-accent, #0369a1); border-radius: 6px;">
                                         示例
                                     </button>
-                                    <button type="button" id="clear-card-layout-css" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: rgba(255,255,255,0.88); border: 1px solid rgba(255,59,48,0.22); color: #d9342b; border-radius: 6px;">
+                                    <button type="button" id="clear-card-layout-css" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-danger, #dc2626); border-radius: 6px;">
                                         清空
                                     </button>
                                 </div>
@@ -2816,7 +2816,7 @@ export class SettingsApp {
                                     ${this.renderAppIconUpload()}
                                 </div>
                                 <div style="margin-top: 10px;">
-                                    <button id="reset-app-icons-and-cleanup" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: rgba(255,255,255,0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,59,48,0.22); color: #d9342b; border-radius: 6px;">
+                                    <button id="reset-app-icons-and-cleanup" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-danger, #dc2626); border-radius: 6px;">
                                         <i class="fa-solid fa-rotate-left"></i> 恢复默认图标并清理上传
                                     </button>
                                     <div class="setting-desc" style="margin-top: 6px;">仅重置 APP 图标，尝试删除对应 /backgrounds 上传文件</div>
@@ -2835,10 +2835,10 @@ export class SettingsApp {
                                     ${this.renderAppNameCustomization()}
                                 </div>
                                 <div style="margin-top: 10px; display: flex; gap: 8px;">
-                                    <button id="save-app-custom-names" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: #07c160; border: none; color: #fff; border-radius: 6px;">
+                                    <button id="save-app-custom-names" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); border: none; color: var(--lt-on-accent, #ffffff); border-radius: 6px;">
                                         <i class="fa-solid fa-check"></i> 保存名称
                                     </button>
-                                    <button id="reset-app-custom-names" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: rgba(255,255,255,0.88); border: 1px solid rgba(0,0,0,0.12); color: #666; border-radius: 6px;">
+                                    <button id="reset-app-custom-names" class="setting-btn" style="padding: 6px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-text-2, #3f4d63); border-radius: 6px;">
                                         <i class="fa-solid fa-rotate-left"></i> 恢复默认
                                     </button>
                                 </div>
@@ -2855,8 +2855,8 @@ export class SettingsApp {
                             </div>
                         </details>
 
-                        <details data-settings-fold-key="phone-settings-general-text-color-open" ${isGeneralTextColorOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-text-color-open" ${isGeneralTextColorOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>🎨 颜色</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
@@ -2908,8 +2908,8 @@ export class SettingsApp {
                             </div>
                         </details>
 
-                        <details data-settings-fold-key="phone-settings-general-time-open" ${isGeneralTimeOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-time-open" ${isGeneralTimeOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>⏰ 时间管理</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
@@ -2923,7 +2923,7 @@ export class SettingsApp {
                             </div>
 
                             <div class="setting-item setting-button">
-                                <button class="setting-btn" id="sync-time-btn" style="padding: 4px 10px; font-size: 11px; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: #333; box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
+                                <button class="setting-btn" id="sync-time-btn" style="padding: 4px 10px; font-size: 11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-text-1, #0f172a); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
                                     从正文同步时间
                                 </button>
                             </div>
@@ -2934,21 +2934,21 @@ export class SettingsApp {
                             </div>
                         </details>
 
-                        <details data-settings-fold-key="phone-settings-general-data-open" ${isGeneralDataOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                        <details data-settings-fold-key="phone-settings-general-data-open" ${isGeneralDataOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                            <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                 <span>💾 数据管理</span>
                                 ${SETTINGS_FOLD_ARROW_HTML}
                             </summary>
                             <div style="padding: 10px 10px 4px;">
 
                             <div class="setting-item setting-button">
-                                <button class="setting-btn" id="clear-current-data" style="padding: 4px 10px; font-size: 11px; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: #ff9500; box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
+                                <button class="setting-btn" id="clear-current-data" style="padding: 4px 10px; font-size: 11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-danger, #dc2626); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
                                     清空当前角色数据
                                 </button>
                             </div>
 
                             <div class="setting-item setting-button">
-                                <button class="setting-btn" id="clear-all-data" style="padding: 4px 10px; font-size: 11px; background: rgba(255,255,255,0.9); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: #ff3b30; box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
+                                <button class="setting-btn" id="clear-all-data" style="padding: 4px 10px; font-size: 11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-danger, #dc2626); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
                                     重置手机数据
                                 </button>
                                 <span id="rp-reset-result" role="status" aria-live="polite"></span>
@@ -2998,39 +2998,39 @@ export class SettingsApp {
                                 </label>
                             </div>
 
-                            <div id="phone-api-details" style="display: none; padding: 10px; background: #f9f9f9; border-top: 1px solid #f0f0f0;">
+                            <div id="phone-api-details" style="display: none; padding: 10px; background: var(--lt-surface-1, #ffffff); border-top: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                                 <div style="margin-bottom: 12px;">
-                                    <div style="font-size: 12px; color: #666; margin-bottom: 4px;">API 预设</div>
-                                    <select id="phone-api-profile-select" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; background: #fff; box-sizing: border-box;">
+                                    <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63); margin-bottom: 4px;">API 预设</div>
+                                    <select id="phone-api-profile-select" style="width: 100%; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                         <option value="">-- 选择预设 --</option>
                                     </select>
                                     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px;">
-                                        <button id="phone-api-profile-save-current" style="padding: 8px 4px; background: #fff; color: #333; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">保存当前</button>
-                                        <button id="phone-api-profile-save" style="padding: 8px 4px; background: #fff; color: #333; border: 1px solid #dcdfe6; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">新建预设</button>
-                                        <button id="phone-api-profile-delete" style="padding: 8px 4px; background: #fff; color: #d93025; border: 1px solid #f1c7c3; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">删除预设</button>
+                                        <button id="phone-api-profile-save-current" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">保存当前</button>
+                                        <button id="phone-api-profile-save" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">新建预设</button>
+                                        <button id="phone-api-profile-delete" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">删除预设</button>
                                     </div>
                                 </div>
 
-                                <div style="margin-bottom: 12px; padding: 10px; background: #fff; border: 1px solid #ececec; border-radius: 8px;">
-                                    <div style="font-size: 12px; color: #333; font-weight: 700; margin-bottom: 4px;">App API 路由</div>
-                                    <div style="font-size: 11px; color: #888; line-height: 1.5; margin-bottom: 8px;">可让蜜语、微信分别使用不同 API 预设；不选则使用上方当前预设。</div>
+                                <div style="margin-bottom: 12px; padding: 10px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 8px;">
+                                    <div style="font-size: 12px; color: var(--lt-text-1, #0f172a); font-weight: 700; margin-bottom: 4px;">App API 路由</div>
+                                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); line-height: 1.5; margin-bottom: 8px;">可让蜜语、微信分别使用不同 API 预设；不选则使用上方当前预设。</div>
                                     <div style="display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; margin-bottom: 8px;">
-                                        <div style="font-size: 12px; color: #666;">微信</div>
-                                        <select id="phone-api-route-wechat" data-api-route-app="wechat" style="width: 100%; padding: 7px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 12px; background: #fff; box-sizing: border-box;">
+                                        <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63);">微信</div>
+                                        <select id="phone-api-route-wechat" data-api-route-app="wechat" style="width: 100%; padding: 7px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                             <option value="">跟随当前预设</option>
                                         </select>
                                     </div>
                                     <div style="display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center;">
-                                        <div style="font-size: 12px; color: #666;">蜜语</div>
-                                        <select id="phone-api-route-honey" data-api-route-app="honey" style="width: 100%; padding: 7px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 12px; background: #fff; box-sizing: border-box;">
+                                        <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63);">蜜语</div>
+                                        <select id="phone-api-route-honey" data-api-route-app="honey" style="width: 100%; padding: 7px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                             <option value="">跟随当前预设</option>
                                         </select>
                                     </div>
                                 </div>
 
                                 <div style="margin-bottom: 12px;">
-                                    <div style="font-size: 12px; color: #666; margin-bottom: 4px;">API 提供商</div>
-                                    <select id="phone-api-provider" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; background: #fff;">
+                                    <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63); margin-bottom: 4px;">API 提供商</div>
+                                    <select id="phone-api-provider" style="width: 100%; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                         <option value="openai">OpenAI 官方</option>
                                         <option value="proxy_only">OpenAI 兼容反代 / Build 本地</option>
                                         <option value="compatible">OP兼容端点 / 中转站（推荐）</option>
@@ -3043,13 +3043,13 @@ export class SettingsApp {
                                 </div>
 
                                 <div style="margin-bottom: 12px;">
-                                    <div style="font-size: 12px; color: #666; margin-bottom: 4px;">API 地址 (Base URL)</div>
-                                    <input type="text" id="phone-api-url" placeholder="例如: https://api.openai.com/v1" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; background: #fff; box-sizing: border-box;">
+                                    <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63); margin-bottom: 4px;">API 地址 (Base URL)</div>
+                                    <input type="text" id="phone-api-url" placeholder="例如: https://api.openai.com/v1" style="width: 100%; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                 </div>
 
                                 <div style="margin-bottom: 12px;">
-                                    <div style="font-size: 12px; color: #666; margin-bottom: 4px;">API 密钥 (Key)</div>
-                                    <div class="phone-secret-field" style="width: 100%; border: 1px solid #e0e0e0; border-radius: 6px; background: #fff;">
+                                    <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63); margin-bottom: 4px;">API 密钥 (Key)</div>
+                                    <div class="phone-secret-field" style="width: 100%; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; background: var(--lt-surface-1, #ffffff);">
                                         <input type="text" class="phone-secret-input phone-secret-masked" id="phone-api-key" placeholder="sk-..." style="width: 100%; min-width: 0; padding: 8px 36px 8px 8px; border: none; outline: none; font-size: 13px; background: transparent; box-sizing: border-box;">
                                         <button type="button" class="phone-password-toggle" data-toggle-password-target="phone-api-key" aria-label="显示 API Key" title="显示 API Key">
                                             <i class="fa-regular fa-eye"></i>
@@ -3059,28 +3059,28 @@ export class SettingsApp {
 
                                 <div style="margin-bottom: 12px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                        <div style="font-size: 12px; color: #666;">模型名称 (Model)</div>
-                                        <button id="phone-api-fetch-models" style="background: none; border: 1px solid #07c160; color: #07c160; border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer;">🔄 拉取列表</button>
+                                        <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63);">模型名称 (Model)</div>
+                                        <button id="phone-api-fetch-models" style="background: none; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); color: var(--lt-success, #047857); border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer;">🔄 拉取列表</button>
                                     </div>
-                                    <input type="text" id="phone-api-model" placeholder="例如: gpt-4o" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; background: #fff; box-sizing: border-box;">
-                                    <select id="phone-api-model-select" style="display:none; width: 100%; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; line-height: 20px; background: #fff; box-sizing: border-box; margin: 0;"></select>
+                                    <input type="text" id="phone-api-model" placeholder="例如: gpt-4o" style="width: 100%; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
+                                    <select id="phone-api-model-select" style="display:none; width: 100%; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; line-height: 20px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin: 0;"></select>
                                 </div>
 
                                 <div style="display: flex; gap: 10px; margin-bottom: 12px;">
                                     <div style="flex: 1;">
-                                        <div style="font-size: 12px; color: #666; margin-bottom: 4px;">最大输出 (Tokens)</div>
-                                        <input type="number" id="phone-api-tokens" value="8192" style="width: 100%; padding: 8px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; background: #fff; box-sizing: border-box;">
+                                        <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63); margin-bottom: 4px;">最大输出 (Tokens)</div>
+                                        <input type="number" id="phone-api-tokens" value="8192" style="width: 100%; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                     </div>
                                     <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-top: 14px;">
-                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #333;">
+                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lt-text-1, #0f172a);">
                                             <input type="checkbox" id="phone-api-stream" checked style="width: 16px; height: 16px;"> 开启流式传输
                                         </label>
                                     </div>
                                 </div>
 
                                 <div style="display: flex; gap: 10px; margin-top: 15px;">
-                                    <button id="phone-api-test" style="flex: 1; padding: 10px; background: #e3f2fd; color: #1976d2; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">🧪 测试连接</button>
-                                    <button id="phone-api-save" style="flex: 1; padding: 10px; background: #07c160; color: #111 !important; -webkit-text-fill-color: #111 !important; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">💾 保存配置</button>
+                                    <button id="phone-api-test" style="flex: 1; padding: 10px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-accent, #0369a1); border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">🧪 测试连接</button>
+                                    <button id="phone-api-save" style="flex: 1; padding: 10px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-text-1, #0f172a) !important; -webkit-text-fill-color: #111 !important; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">💾 保存配置</button>
                                 </div>
                             </div>
                         </div>
@@ -3089,15 +3089,15 @@ export class SettingsApp {
                     <div class="phone-settings-tab-content ${this.currentTab === 'tts' ? 'is-active' : 'is-hidden'}" id="tab-tts" role="tabpanel" ${this.currentTab === 'tts' ? '' : 'hidden'}>
                         <!-- 🔊 语音功能 (TTS) -->
                         <div class="tts-section-list">
-                            <details data-tts-fold-key="phone-tts-minimax-section-open" ${isTtsMiniMaxSectionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                            <details data-tts-fold-key="phone-tts-minimax-section-open" ${isTtsMiniMaxSectionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                     <span>TTS</span>
                                     ${SETTINGS_FOLD_ARROW_HTML}
                                 </summary>
                                 <div style="padding: 10px 10px 4px;">
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                        <span style="font-size: 14px; color: #000;">TTS 服务商</span>
-                                        <select id="phone-tts-provider" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">TTS 服务商</span>
+                                        <select id="phone-tts-provider" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                             ${renderTtsProviderOptions(currentTtsProvider)}
                                         </select>
                                     </div>
@@ -3105,8 +3105,8 @@ export class SettingsApp {
                                     <div id="phone-tts-standard-config" style="display: ${currentTtsProvider === 'volcengine' ? 'none' : 'block'};">
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <span style="font-size: 14px; color: #000;">API 接口地址</span>
-                                            <select id="phone-tts-url-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">API 接口地址</span>
+                                            <select id="phone-tts-url-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="">-- 快速选择 --</option>
                                                 <option value="https://api.minimaxi.com/v1/t2a_v2">MiniMax 国内版</option>
                                                 <option value="https://api.minimax.io/v1/t2a_v2">MiniMax 国际版</option>
@@ -3121,12 +3121,12 @@ export class SettingsApp {
                                         <input type="text" id="phone-tts-url"
                                                value="${currentTtsUrl}"
                                                placeholder="例如 http://127.0.0.1:9001/api/clone"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                     </div>
 
                                     <div id="phone-tts-main-key-setting" class="setting-item" style="display: ${currentTtsProvider === 'volcengine' ? 'none' : 'flex'} !important; align-items: center; justify-content: space-between;">
-                                        <span id="phone-tts-main-key-label" style="font-size: 14px; color: #000;">${currentTtsProvider === 'indextts' ? 'API Key（可留空）' : 'API Key'}</span>
-                                        <div class="phone-secret-field" style="width: 140px; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa;">
+                                        <span id="phone-tts-main-key-label" style="font-size: 14px; color: var(--lt-text-1, #0f172a);">${currentTtsProvider === 'indextts' ? 'API Key（可留空）' : 'API Key'}</span>
+                                        <div class="phone-secret-field" style="width: 140px; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff);">
                                             <input type="text" class="phone-secret-input phone-secret-masked" id="phone-tts-key"
                                                    value="${currentTtsKey}"
                                                    placeholder="${currentTtsProvider === 'indextts' ? 'IndexTTS 本地无需填写' : 'MiniMax/OpenAI/MiMo API Key'}"
@@ -3140,10 +3140,10 @@ export class SettingsApp {
                                     <div id="phone-tts-main-provider-options" style="display: ${currentTtsProvider === 'volcengine' ? 'none' : 'block'} !important;">
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <span style="font-size: 14px; color: #000;">语音模型</span>
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">语音模型</span>
                                             <div style="display: flex; align-items: center; gap: 6px;">
-                                                <button id="phone-tts-fetch-models" type="button" style="height: 30px; padding: 0 8px; border: 1px solid #1677ff; border-radius: 8px; background: #fff; color: #1677ff; font-size: 11px; cursor: pointer; white-space: nowrap;">拉取模型</button>
-                                                <select id="phone-tts-model-preset" style="width: 110px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                                <button id="phone-tts-fetch-models" type="button" style="height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); font-size: 11px; cursor: pointer; white-space: nowrap;">拉取模型</button>
+                                                <select id="phone-tts-model-preset" style="width: 110px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                                     <option value="">-- 快速选择 --</option>
                                                 </select>
                                             </div>
@@ -3151,56 +3151,56 @@ export class SettingsApp {
                                         <input type="text" id="phone-tts-model"
                                                value="${currentTtsModel}"
                                                placeholder="选择预设或手动输入模型名"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                         <div id="phone-tts-models-result" class="setting-desc" style="margin-top: 6px; display: ${['nimo', 'indextts'].includes(currentTtsProvider) ? 'block' : 'none'} !important;">${currentTtsProvider === 'indextts' ? '旧兼容版可拉取 /v1/models；雨落版使用 /api/clone，无需 API Key。' : (currentTtsProvider === 'nimo' ? 'MiMo 公益站可从当前站点 /v1/models 拉取可用模型。' : '')}</div>
                                     </div>
 
                                     <div id="phone-tts-nimo-relay-setting" class="setting-item" style="display: ${currentTtsProvider === 'nimo' ? 'block' : 'none'} !important;">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <span style="font-size: 14px; color: #000;">MiMo Worker 中转</span>
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">MiMo Worker 中转</span>
                                         </div>
                                         <input type="text" id="phone-tts-nimo-relay-url"
                                                value="${currentTtsNimoRelayUrl}"
                                                placeholder="例如 https://xxx.workers.dev"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                         <div class="setting-desc" style="margin-top: 6px;">公益站若未开放 CORS，浏览器无法直连试听。部署 workers/mimo-tts-relay-worker.js 后把地址填在这里，模型拉取、普通 TTS 和 MiMo 复刻都会经 Worker 转发。</div>
                                     </div>
 
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <span id="phone-tts-voice-label" style="font-size: 14px; color: #000;">${currentTtsProvider === 'indextts' ? '参考音频 / 音色 ID' : '音色 ID (Voice)'}</span>
-                                            <select id="phone-tts-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                            <span id="phone-tts-voice-label" style="font-size: 14px; color: var(--lt-text-1, #0f172a);">${currentTtsProvider === 'indextts' ? '参考音频 / 音色 ID' : '音色 ID (Voice)'}</span>
+                                            <select id="phone-tts-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="">-- 历史音色 --</option>
                                             </select>
                                         </div>
                                         <input type="text" id="phone-tts-voice"
                                                value="${currentTtsVoice}"
                                                placeholder="${currentTtsProvider === 'indextts' ? '雨落版例如 demo_boy.wav 或 F:/voices/角色.wav' : ''}"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                         <div id="phone-tts-voice-help" class="setting-desc" style="margin-top: 4px; display: ${currentTtsProvider === 'indextts' ? 'block' : 'none'} !important;">雨落版填写 resources/prompt_audio 内的文件名或参考音频绝对路径；旧兼容版填写 Voice。</div>
                                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
-                                            <button id="phone-tts-preview" style="padding: 2px 8px; border: none; background: none; color: #1677ff; font-size: 10px; cursor: pointer;">试听当前音色</button>
-                                            <button id="phone-tts-voice-delete" style="padding: 2px 8px; border: none; background: none; color: #ff3b30; font-size: 10px; cursor: pointer;">删除当前音色</button>
+                                            <button id="phone-tts-preview" style="padding: 2px 8px; border: none; background: none; color: var(--lt-accent, #0369a1); font-size: 10px; cursor: pointer;">试听当前音色</button>
+                                            <button id="phone-tts-voice-delete" style="padding: 2px 8px; border: none; background: none; color: var(--lt-danger, #dc2626); font-size: 10px; cursor: pointer;">删除当前音色</button>
                                         </div>
                                     </div>
 
                                     <div id="phone-tts-nimo-clone-setting" style="display: ${currentTtsProvider === 'nimo' ? 'block' : 'none'} !important;">
-                                    <div style="height: 1px; background: #ececec; margin: 10px 0;"></div>
+                                    <div style="height: 1px; background: var(--lt-surface-3, #e2e8f0); margin: 10px 0;"></div>
 
                                     <div class="setting-item">
-                                        <div style="font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px;">MiMo 服务端复刻</div>
+                                        <div style="font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); margin-bottom: 8px;">MiMo 服务端复刻</div>
                                         <div class="setting-desc" style="margin-bottom: 8px;">上传参考音频后会保存到酒馆，再用 mimo-v2.5-tts-voiceclone 通过 /v1/chat/completions 发送 data:audio;base64 复刻。公益站必须兼容 MiMo 官方 chat 协议。</div>
 
                                         <input type="text" id="phone-tts-nimo-clone-nick"
                                                placeholder="复刻音色备注，例如：角色A参考音"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-bottom: 8px;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-bottom: 8px;">
 
                                         <input type="file" id="phone-tts-nimo-clone-audio" accept=".wav,.mp3,audio/wav,audio/mpeg" style="display: none;">
                                         <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: center; margin-bottom: 8px;">
-                                            <button id="phone-tts-nimo-clone-audio-pick" style="height: 30px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">选择参考音频</button>
-                                            <div id="phone-tts-nimo-clone-audio-name" style="min-width: 0; color: #999; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">未选择文件</div>
+                                            <button id="phone-tts-nimo-clone-audio-pick" style="height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">选择参考音频</button>
+                                            <div id="phone-tts-nimo-clone-audio-name" style="min-width: 0; color: var(--lt-text-3, #5b6a80); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">未选择文件</div>
                                         </div>
-                                        <button id="phone-tts-nimo-clone-save" style="width: 100%; height: 30px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">上传并设为 MiMo 复刻音色</button>
+                                        <button id="phone-tts-nimo-clone-save" style="width: 100%; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">上传并设为 MiMo 复刻音色</button>
                                         <div id="phone-tts-nimo-clone-result" class="setting-desc" style="margin-top: 8px; min-height: 16px;"></div>
                                     </div>
                                     </div>
@@ -3208,8 +3208,8 @@ export class SettingsApp {
                                     </div>
                                     <div id="phone-tts-volc-config" style="display: ${currentTtsProvider === 'volcengine' ? 'block' : 'none'};">
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                        <span style="font-size: 14px; color: #000;">Access Token</span>
-                                        <div class="phone-secret-field" style="width: 140px; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa;">
+                                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">Access Token</span>
+                                        <div class="phone-secret-field" style="width: 140px; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff);">
                                             <input type="text" class="phone-secret-input phone-secret-masked" id="phone-tts-volc-key"
                                                    value="${volcTtsKey}"
                                                    placeholder="豆包 Access Token"
@@ -3221,28 +3221,28 @@ export class SettingsApp {
                                     </div>
 
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                        <span style="font-size: 14px; color: #000;">火山 APP ID</span>
+                                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">火山 APP ID</span>
                                         <input type="text" id="phone-tts-volc-app-id"
                                                value="${currentTtsVolcAppId}"
                                                placeholder="仅豆包需要"
-                                               style="width: 140px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                                               style="width: 140px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                                     </div>
 
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <span style="font-size: 14px; color: #000;">Resource ID</span>
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">Resource ID</span>
                                             <input type="text" id="phone-tts-volc-resource-id"
                                                    value="${currentTtsVolcResourceId}"
                                                    placeholder="豆包模型资源ID"
-                                                   style="width: 140px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                                                   style="width: 140px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                                         </div>
                                         <div class="setting-desc" style="margin-top: 6px;">豆包的 Access Token 填上方密钥栏；官方预置音色通常用 seed-tts-2.0，复刻音色（一般为 S_ 开头）需用 seed-icl-2.0。检测到 S_ 复刻音色且仍填 seed-tts-* 时，播放会自动改用 seed-icl-2.0。</div>
                                     </div>
 
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
-                                            <span style="font-size: 14px; color: #000;">音色 ID (Voice)</span>
-                                            <select id="phone-tts-volc-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">音色 ID (Voice)</span>
+                                            <select id="phone-tts-volc-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="">-- 历史音色 --</option>
                                                 ${volcTtsVoiceHistory.map(v => `<option value="${v}">${v}</option>`).join('')}
                                             </select>
@@ -3251,28 +3251,28 @@ export class SettingsApp {
                                             <input type="text" id="phone-tts-volc-voice"
                                                    value="${volcTtsVoice}"
                                                    placeholder="输入默认音色或 S_ 复刻音色"
-                                                   style="flex: 1; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                                                   style="flex: 1; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                         </div>
                                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
-                                            <span style="font-size: 10px; color: #999;">填写后自动记入历史列表</span>
-                                            <button id="phone-tts-volc-voice-delete" style="padding: 2px 8px; border: none; background: none; color: #ff3b30; font-size: 10px; cursor: pointer;">删除当前音色</button>
+                                            <span style="font-size: 10px; color: var(--lt-text-3, #5b6a80);">填写后自动记入历史列表</span>
+                                            <button id="phone-tts-volc-voice-delete" style="padding: 2px 8px; border: none; background: none; color: var(--lt-danger, #dc2626); font-size: 10px; cursor: pointer;">删除当前音色</button>
                                         </div>
-                                        <button id="phone-tts-volc-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">试听当前豆包音色</button>
+                                        <button id="phone-tts-volc-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">试听当前豆包音色</button>
                                     </div>
 
-                                    <div style="height: 1px; background: #ececec; margin: 10px 0;"></div>
+                                    <div style="height: 1px; background: var(--lt-surface-3, #e2e8f0); margin: 10px 0;"></div>
 
                                     <div class="setting-item">
-                                        <div style="font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px;">豆包音色复刻</div>
+                                        <div style="font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); margin-bottom: 8px;">豆包音色复刻</div>
                                         <div class="setting-desc" style="margin-bottom: 8px;">复刻会把音频上传到火山/豆包云端，并消耗复刻音色额度；训练成功后可直接设为当前音色调用。</div>
 
                                         <input type="text" id="phone-tts-volc-clone-worker-url"
                                                value="${currentTtsVolcCloneWorkerUrl}"
                                                placeholder="Worker 地址，例：https://xxx.workers.dev"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-bottom: 8px;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-bottom: 8px;">
                                         <div class="setting-desc" style="margin-bottom: 8px;">建议填写自己搭建的 Worker 地址。</div>
 
-                                        <div class="phone-secret-field" style="width: 100%; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; margin-bottom: 8px;">
+                                        <div class="phone-secret-field" style="width: 100%; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); margin-bottom: 8px;">
                                             <input type="text" class="phone-secret-input phone-secret-masked" id="phone-tts-volc-clone-access-token"
                                                    value="${currentTtsVolcCloneAccessToken}"
                                                    placeholder="复刻 Access Token，空着则使用上方豆包 Token"
@@ -3285,78 +3285,78 @@ export class SettingsApp {
                                         <input type="text" id="phone-tts-volc-clone-app-id"
                                                value="${currentTtsVolcCloneAppId}"
                                                placeholder="复刻 APP ID，空着则使用上方火山 APP ID"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-bottom: 8px;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-bottom: 8px;">
 
                                         <input type="text" id="phone-tts-volc-clone-speaker-id"
                                                value="${volcTtsVoice && /^S_[A-Za-z0-9_-]+$/.test(volcTtsVoice) ? volcTtsVoice : ''}"
                                                placeholder="S_ 开头的 Speaker ID 槽位"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-bottom: 8px;">
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-bottom: 8px;">
 
                                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-                                            <select id="phone-tts-volc-clone-model-type" style="flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                                            <select id="phone-tts-volc-clone-model-type" style="flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="4">ICL 2.0</option>
                                                 <option value="1">ICL 1.0</option>
                                                 <option value="2">DiT 标准</option>
                                                 <option value="3">DiT 还原</option>
                                             </select>
-                                            <select id="phone-tts-volc-clone-language" style="flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                                            <select id="phone-tts-volc-clone-language" style="flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="0">中文</option>
                                                 <option value="1">英文</option>
                                                 <option value="2">日语</option>
                                             </select>
                                         </div>
 
-                                        <div style="font-size: 12px; color: #333; margin-bottom: 6px;">音频文件</div>
+                                        <div style="font-size: 12px; color: var(--lt-text-1, #0f172a); margin-bottom: 6px;">音频文件</div>
                                         <input type="file" id="phone-tts-volc-clone-audio" accept=".wav,.mp3,.m4a,.ogg,.aac" style="display: none;">
                                         <div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: center; margin-bottom: 8px;">
-                                            <button id="phone-tts-volc-clone-audio-pick" style="height: 30px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">选择音频文件</button>
-                                            <div id="phone-tts-volc-clone-audio-name" style="min-width: 0; color: #999; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">未选择文件</div>
+                                            <button id="phone-tts-volc-clone-audio-pick" style="height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">选择音频文件</button>
+                                            <div id="phone-tts-volc-clone-audio-name" style="min-width: 0; color: var(--lt-text-3, #5b6a80); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">未选择文件</div>
                                         </div>
                                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                                            <button id="phone-tts-volc-clone-upload" style="height: 30px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">上传复刻</button>
-                                            <button id="phone-tts-volc-clone-status" style="height: 30px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">查询状态</button>
+                                            <button id="phone-tts-volc-clone-upload" style="height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">上传复刻</button>
+                                            <button id="phone-tts-volc-clone-status" style="height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">查询状态</button>
                                         </div>
-                                        <button id="phone-tts-volc-clone-use" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">设为当前音色</button>
+                                        <button id="phone-tts-volc-clone-use" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">设为当前音色</button>
                                         <div id="phone-tts-volc-clone-result" class="setting-desc" style="margin-top: 8px; min-height: 16px;"></div>
                                     </div>
                                 </div>
                                 </div>
                             </details>
 
-                            <details data-tts-fold-key="phone-tts-fallback-section-open" ${isTtsFallbackSectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                            <details data-tts-fold-key="phone-tts-fallback-section-open" ${isTtsFallbackSectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                     <span>全局兜底音色</span>
                                     ${SETTINGS_FOLD_ARROW_HTML}
                                 </summary>
                                 <div style="padding: 10px 10px 4px;">
                                     <div class="setting-desc" style="margin-bottom: 10px;">联系人或蜜语主播没有绑定专属音色时，会按角色性别调用这里的男/女兜底音色。</div>
                                     <div class="setting-item" style="margin-top: 0;">
-                                        <div style="font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px;">男声兜底</div>
-                                        <select id="phone-tts-fallback-male-provider" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                                        <div style="font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); margin-bottom: 8px;">男声兜底</div>
+                                        <select id="phone-tts-fallback-male-provider" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                             ${renderTtsProviderOptions(fallbackMaleProvider)}
                                         </select>
                                         <input type="text" id="phone-tts-fallback-male-voice"
                                                value="${this._escapeHtml(fallbackMaleVoice)}"
                                                placeholder="男声音色 ID"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
-                                        <button id="phone-tts-fallback-male-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">试听男声兜底</button>
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
+                                        <button id="phone-tts-fallback-male-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">试听男声兜底</button>
                                     </div>
                                     <div class="setting-item">
-                                        <div style="font-size: 13px; font-weight: 700; color: #333; margin-bottom: 8px;">女声兜底</div>
-                                        <select id="phone-tts-fallback-female-provider" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                                        <div style="font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); margin-bottom: 8px;">女声兜底</div>
+                                        <select id="phone-tts-fallback-female-provider" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                             ${renderTtsProviderOptions(fallbackFemaleProvider)}
                                         </select>
                                         <input type="text" id="phone-tts-fallback-female-voice"
                                                value="${this._escapeHtml(fallbackFemaleVoice)}"
                                                placeholder="女声音色 ID"
-                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
-                                        <button id="phone-tts-fallback-female-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fafafa; color: #222; font-size: 12px; cursor: pointer;">试听女声兜底</button>
+                                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
+                                        <button id="phone-tts-fallback-female-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">试听女声兜底</button>
                                     </div>
                                 </div>
                             </details>
 
-                            <details data-tts-fold-key="phone-tts-wechat-section-open" ${isTtsWechatSectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                            <details data-tts-fold-key="phone-tts-wechat-section-open" ${isTtsWechatSectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                     <span>微信语音/视频通话</span>
                                     ${SETTINGS_FOLD_ARROW_HTML}
                                 </summary>
@@ -3374,32 +3374,32 @@ export class SettingsApp {
                                 </div>
                             </details>
 
-                            <details data-tts-fold-key="phone-tts-honey-section-open" ${isTtsHoneySectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+                            <details data-tts-fold-key="phone-tts-honey-section-open" ${isTtsHoneySectionOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                                     <span>蜜语 TTS 配置</span>
                                     ${SETTINGS_FOLD_ARROW_HTML}
                                 </summary>
                                 <div class="setting-item" style="margin-top: 0; padding: 10px 10px 4px;">
 
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <span style="font-size: 13px; color: #222;">启用剧情语音</span>
-                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #666;">
+                                    <span style="font-size: 13px; color: var(--lt-text-1, #0f172a);">启用剧情语音</span>
+                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lt-text-2, #3f4d63);">
                                         <input type="checkbox" id="phone-honey-tts-enabled" ${this.storage.get('phone-honey-tts-enabled') ? 'checked' : ''} style="width: 16px; height: 16px;">
                                         开启
                                     </label>
                                 </div>
 
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <span style="font-size: 13px; color: #222;">播报模式</span>
-                                    <select id="phone-honey-tts-mode" style="width: 140px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                                    <span style="font-size: 13px; color: var(--lt-text-1, #0f172a);">播报模式</span>
+                                    <select id="phone-honey-tts-mode" style="width: 140px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                                         <option value="full" ${(this.storage.get('phone-honey-tts-mode') || 'full') === 'full' ? 'selected' : ''}>全文本</option>
                                         <option value="quotes" ${(this.storage.get('phone-honey-tts-mode') || 'full') === 'quotes' ? 'selected' : ''}>仅双引号内容</option>
                                     </select>
                                 </div>
 
                                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                                    <span style="font-size: 13px; color: #222;">音频缓存</span>
-                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #666;">
+                                    <span style="font-size: 13px; color: var(--lt-text-1, #0f172a);">音频缓存</span>
+                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lt-text-2, #3f4d63);">
                                         <input type="checkbox" id="phone-honey-tts-cache-enabled" ${this.storage.get('phone-honey-tts-cache-enabled') === false ? '' : 'checked'} style="width: 16px; height: 16px;">
                                         开启
                                     </label>
@@ -3407,15 +3407,15 @@ export class SettingsApp {
                             </details>
 
                             <!-- 🎤 [v2.13.0] 语音输入 (ASR) -->
-                            <details data-tts-fold-key="phone-asr-section-open" ${isAsrSectionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
-                                    <span>语音输入 ASR ${currentAsrProvider === 'local' ? '<span style="font-size: 10px; color: #16a34a; font-weight: 500;">免费</span>' : ''}</span>
+                            <details data-tts-fold-key="phone-asr-section-open" ${isAsrSectionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
+                                    <span>语音输入 ASR ${currentAsrProvider === 'local' ? '<span style="font-size: 10px; color: var(--lt-success, #047857); font-weight: 500;">免费</span>' : ''}</span>
                                     ${SETTINGS_FOLD_ARROW_HTML}
                                 </summary>
                                 <div style="padding: 10px 10px 4px;">
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                                        <span style="font-size: 14px; color: #000;">识别服务商</span>
-                                        <select id="phone-asr-provider" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">识别服务商</span>
+                                        <select id="phone-asr-provider" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                             ${renderAsrProviderOptions(currentAsrProvider)}
                                         </select>
                                     </div>
@@ -3427,16 +3427,16 @@ export class SettingsApp {
 
                                     <div id="phone-asr-cloud-config" style="display: ${currentAsrProvider === 'local' ? 'none' : 'block'};">
                                         <div class="setting-item">
-                                            <span style="font-size: 14px; color: #000;">接口地址</span>
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">接口地址</span>
                                             <input type="text" id="phone-asr-url"
                                                    value="${currentAsrUrl}"
                                                    placeholder="例如 https://api.openai.com/v1/audio/transcriptions"
-                                                   style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                                   style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                         </div>
 
                                         <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
-                                            <span style="font-size: 14px; color: #000;">API Key</span>
-                                            <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa;">
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">API Key</span>
+                                            <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff);">
                                                 <input type="text" class="phone-secret-input phone-secret-masked" id="phone-asr-key"
                                                        value="${currentAsrKey}"
                                                        placeholder="ASR API Key"
@@ -3448,26 +3448,26 @@ export class SettingsApp {
                                         </div>
 
                                         <div class="setting-item" style="margin-top: 8px;">
-                                            <span style="font-size: 14px; color: #000;">模型</span>
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">模型</span>
                                             <input type="text" id="phone-asr-model"
                                                    value="${currentAsrModel}"
                                                    placeholder="选择或输入模型名"
-                                                   style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                                   style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                         </div>
 
                                         <div class="setting-item" style="margin-top: 8px;">
-                                            <span style="font-size: 14px; color: #000;">Worker 中转（可选）</span>
+                                            <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">Worker 中转（可选）</span>
                                             <input type="text" id="phone-asr-relay-url"
                                                    value="${currentAsrRelayUrl}"
                                                    placeholder="例如 https://xxx.workers.dev"
-                                                   style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; margin-top: 6px; box-sizing: border-box;">
+                                                   style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                             <div class="setting-desc" style="margin-top: 6px;">云端服务商未开放 CORS 时，部署 ASR Worker 后把地址填在这里，请求经 Worker 中转。留空则浏览器直连。</div>
                                         </div>
                                     </div>
 
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
-                                        <span style="font-size: 14px; color: #000;">识别语言</span>
-                                        <select id="phone-asr-language" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 11px; background: #fafafa;">
+                                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">识别语言</span>
+                                        <select id="phone-asr-language" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
                                             <option value="zh-CN" ${currentAsrLanguage === 'zh-CN' ? 'selected' : ''}>中文（简体）</option>
                                             <option value="zh-TW" ${currentAsrLanguage === 'zh-TW' ? 'selected' : ''}>中文（繁体）</option>
                                             <option value="en-US" ${currentAsrLanguage === 'en-US' ? 'selected' : ''}>英语</option>
@@ -3487,7 +3487,7 @@ export class SettingsApp {
                                         </label>
                                     </div>
                                     <div class="setting-item" style="margin-top: 10px;">
-                                        <button id="phone-asr-test" type="button" style="width: 100%; height: 34px; border: 1px solid #1677ff; border-radius: 8px; background: #1677ff; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">🎤 说一句话试试</button>
+                                        <button id="phone-asr-test" type="button" style="width: 100%; height: 34px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); font-size: 12px; font-weight: 600; cursor: pointer;">🎤 说一句话试试</button>
                                         <div id="phone-asr-result" class="setting-desc" style="margin-top: 6px; min-height: 18px;"></div>
                                     </div>
                                 </div>
@@ -3606,7 +3606,7 @@ export class SettingsApp {
             const safeName = this._escapeHtml(def.name);
             const checked = bindings?.[def.id] === safeProvider ? 'checked' : '';
             return `
-                <label style="display:flex; align-items:center; gap:5px; min-width:0; font-size:12px; color:#222;">
+                <label style="display:flex; align-items:center; gap:5px; min-width:0; font-size:12px; color:var(--lt-text-1, #0f172a);">
                     <input type="checkbox" class="phone-image-provider-app-bind" data-provider="${this._escapeHtml(safeProvider)}" data-app="${safeApp}" ${checked}>
                     <span>${safeName}</span>
                 </label>
@@ -4249,18 +4249,18 @@ export class SettingsApp {
         const novelaiVibeNormalizeStrength = this.storage.get('phone-image-novelai-vibe-normalize-strength') === true || this.storage.get('phone-image-novelai-vibe-normalize-strength') === 'true';
         const novelaiVibeGroupItemsHtml = activeNovelAIVibeGroup?.items?.length
             ? activeNovelAIVibeGroup.items.map((item, index) => `
-                <div class="phone-image-vibe-item" data-vibe-id="${this._escapeHtml(item.id)}" style="display:grid; grid-template-columns:44px 1fr 34px; gap:8px; align-items:center; padding:8px; border:1px solid #eee; border-radius:8px; background:#fafafa; margin-top:8px;">
-                    <div style="width:44px; height:44px; border-radius:6px; overflow:hidden; background:#e5e7eb;">
+                <div class="phone-image-vibe-item" data-vibe-id="${this._escapeHtml(item.id)}" style="display:grid; grid-template-columns:44px 1fr 34px; gap:8px; align-items:center; padding:8px; border:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius:8px; background:var(--lt-surface-1, #ffffff); margin-top:8px;">
+                    <div style="width:44px; height:44px; border-radius:6px; overflow:hidden; background:var(--lt-surface-3, #e2e8f0);">
                         <img src="${this._escapeHtml(item.image)}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
                     </div>
                     <div style="min-width:0;">
-                        <input type="text" class="phone-image-vibe-name" value="${this._escapeHtml(item.name || `Vibe ${index + 1}`)}" placeholder="Vibe 名称" style="width:100%; height:28px; padding:0 8px; border:1px solid #e0e0e0; border-radius:7px; font-size:12px; background:#fff; box-sizing:border-box;">
+                        <input type="text" class="phone-image-vibe-name" value="${this._escapeHtml(item.name || `Vibe ${index + 1}`)}" placeholder="Vibe 名称" style="width:100%; height:28px; padding:0 8px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:12px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-                            <input type="number" class="phone-image-vibe-strength" min="0" max="1" step="0.01" value="${this._escapeHtml(item.strength)}" title="Reference Strength" style="width:100%; height:26px; padding:0 6px; border:1px solid #e0e0e0; border-radius:7px; font-size:11px; background:#fff; box-sizing:border-box;">
-                            <input type="number" class="phone-image-vibe-info" min="0" max="1" step="0.01" value="${this._escapeHtml(item.informationExtracted)}" title="Information Extracted" style="width:100%; height:26px; padding:0 6px; border:1px solid #e0e0e0; border-radius:7px; font-size:11px; background:#fff; box-sizing:border-box;">
+                            <input type="number" class="phone-image-vibe-strength" min="0" max="1" step="0.01" value="${this._escapeHtml(item.strength)}" title="Reference Strength" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:11px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
+                            <input type="number" class="phone-image-vibe-info" min="0" max="1" step="0.01" value="${this._escapeHtml(item.informationExtracted)}" title="Information Extracted" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:11px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                         </div>
                     </div>
-                    <button type="button" class="phone-image-vibe-remove" aria-label="删除 Vibe" title="删除 Vibe" style="width:34px; height:34px; border:1px solid rgba(211,51,51,0.25); border-radius:8px; background:#fff; color:#d33; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">
+                    <button type="button" class="phone-image-vibe-remove" aria-label="删除 Vibe" title="删除 Vibe" style="width:34px; height:34px; border:1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
@@ -4297,8 +4297,8 @@ export class SettingsApp {
 
                 <div class="setting-item">
                     <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <span style="font-size: 14px; color: #000;">生图供应商</span>
-                        <select id="phone-image-provider" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">生图供应商</span>
+                        <select id="phone-image-provider" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                             <option value="novelai" ${provider === 'novelai' ? 'selected' : ''}>NovelAI / NAI</option>
                             <option value="openai" ${provider === 'openai' ? 'selected' : ''}>GPT / OpenAI兼容</option>
                             <option value="sd" ${provider === 'sd' ? 'selected' : ''}>本地 SD</option>
@@ -4316,8 +4316,8 @@ export class SettingsApp {
                 ${this._renderImageProviderAppBinding('novelai', imageProviderAppBindings)}
 
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size: 14px; color: #000;">接口站点</span>
-                    <select id="phone-image-novelai-site" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                    <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">接口站点</span>
+                    <select id="phone-image-novelai-site" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                         <option value="official" ${novelaiSite === 'official' ? 'selected' : ''}>官方站点</option>
                         <option value="public" ${novelaiSite === 'public' ? 'selected' : ''}>公益站点</option>
                         <option value="custom" ${novelaiSite === 'custom' ? 'selected' : ''}>自定义地址</option>
@@ -4330,7 +4330,7 @@ export class SettingsApp {
                     <input type="text" id="phone-image-novelai-public-url"
                            value="${this._escapeHtml(novelaiPublicUrl)}"
                            placeholder="例如：https://your-nai-site.example.com"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item" id="phone-image-novelai-url-row" style="${novelaiSite === 'custom' ? '' : 'display: none;'}">
@@ -4338,7 +4338,7 @@ export class SettingsApp {
                     <input type="text" id="phone-image-novelai-url"
                            value="${this._escapeHtml(novelaiUrl)}"
                            placeholder="例如：https://image.novelai.net"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item" id="phone-image-novelai-queue-row" style="${novelaiSite === 'official' ? '' : 'display: none;'}">
@@ -4347,12 +4347,12 @@ export class SettingsApp {
                     <input type="text" id="phone-image-novelai-queue-url"
                            value="${this._escapeHtml(novelaiQueueUrl)}"
                            placeholder="例如：https://your-queue.example.com"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span id="phone-image-novelai-key-label" style="font-size: 14px; color: #000;">${novelaiSite === 'public' ? '公益站 Key' : (novelaiSite === 'custom' ? '自定义站 Key' : '官方站 Key')}</span>
-                    <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa;">
+                    <span id="phone-image-novelai-key-label" style="font-size: 14px; color: var(--lt-text-1, #0f172a);">${novelaiSite === 'public' ? '公益站 Key' : (novelaiSite === 'custom' ? '自定义站 Key' : '官方站 Key')}</span>
+                    <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff);">
                         <input type="text" class="phone-secret-input phone-secret-masked" id="phone-image-novelai-key"
                                value="${this._escapeHtml(novelaiSite === 'public' ? novelaiPublicKey : (novelaiSite === 'custom' ? novelaiCustomKey : novelaiKey))}"
                                placeholder="${novelaiSite === 'public' ? '公益站 API Key' : (novelaiSite === 'custom' ? '自定义站 API Key' : 'NovelAI 官方 API Key')}"
@@ -4364,7 +4364,7 @@ export class SettingsApp {
                 </div>
 
                 <div class="setting-item">
-                    <button id="phone-image-test-novelai" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #7c3aed !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-test-novelai" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         测试 NAI 生图连接
                     </button>
                     <div class="setting-desc" id="phone-image-test-novelai-result" style="margin-top: 6px;">使用蜜语尺寸和当前 NovelAI 参数生成一张测试图。</div>
@@ -4395,33 +4395,33 @@ export class SettingsApp {
                 <div class="setting-item">
                     <div class="setting-label">NAI 生图预设</div>
                     <div class="setting-desc">预设按蜜语、微信/日记、微博分别管理；微信和日记使用同一套当前预设。</div>
-                    <select id="phone-image-prompt-app-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-prompt-app-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         ${imagePromptAppOptions}
                     </select>
-                    <select id="phone-image-prompt-preset-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-prompt-preset-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="">未选择设定</option>
                         ${imagePromptPresetOptions}
                     </select>
                     <input type="text" id="phone-image-prompt-preset-name"
                            value="${activeImagePromptPresetName}"
                            placeholder="设定名称，例如：画师串A / 厚涂 / 漫画风"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px;">
-                        <button id="phone-image-prompt-preset-save" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #07c160; color: #fff; border: none; border-radius: 8px; cursor: pointer;">保存</button>
-                        <button id="phone-image-prompt-preset-new" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #f2f2f2; color: #222; border: 1px solid #d8d8d8; border-radius: 8px; cursor: pointer;">新建</button>
-                        <button id="phone-image-prompt-preset-delete" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #d33; border: 1px solid rgba(211,51,51,0.28); border-radius: 8px; cursor: pointer;">删除</button>
+                        <button id="phone-image-prompt-preset-save" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); border: none; border-radius: 8px; cursor: pointer;">保存</button>
+                        <button id="phone-image-prompt-preset-new" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">新建</button>
+                        <button id="phone-image-prompt-preset-delete" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">删除</button>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
-                        <button id="phone-image-prompt-preset-export" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #eef6ff; color: #1d4f91; border: 1px solid #b9d6fb; border-radius: 8px; cursor: pointer;">导出预设</button>
-                        <button id="phone-image-prompt-preset-import" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff7ed; color: #8a4d16; border: 1px solid #f1c38c; border-radius: 8px; cursor: pointer;">导入预设</button>
+                        <button id="phone-image-prompt-preset-export" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-accent, #0369a1); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">导出预设</button>
+                        <button id="phone-image-prompt-preset-import" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">导入预设</button>
                     </div>
-                    <button id="phone-image-prompt-preset-clear-all" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; padding: 0 8px; font-size: 12px; background: #fff; color: #d33; border: 1px solid rgba(211,51,51,0.28); border-radius: 8px; cursor: pointer;">一键删除所有 NAI 预设</button>
+                    <button id="phone-image-prompt-preset-clear-all" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">一键删除所有 NAI 预设</button>
                     <input type="file" id="phone-image-prompt-preset-import-file" accept=".json,application/json,text/json" style="display: none;">
                 </div>
 
                 <div class="setting-item">
                     <div class="setting-label">模型</div>
-                    <select id="phone-image-novelai-model" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-novelai-model" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         ${!['nai-diffusion-5-full', 'nai-diffusion-5-curated', 'nai-diffusion-4-5-full', 'nai-diffusion-4-5-curated', 'nai-diffusion-4-full', 'nai-diffusion-4-curated-preview', 'nai-diffusion-3'].includes(novelaiModel) ? `<option value="${this._escapeHtml(novelaiModel)}" selected>${this._escapeHtml(novelaiModel)}</option>` : ''}
                         <option value="nai-diffusion-5-full" ${novelaiModel === 'nai-diffusion-5-full' ? 'selected' : ''}>NAI Diffusion 5 Full</option>
                         <option value="nai-diffusion-5-curated" ${novelaiModel === 'nai-diffusion-5-curated' ? 'selected' : ''}>NAI Diffusion 5 Curated</option>
@@ -4436,31 +4436,31 @@ export class SettingsApp {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <div class="setting-item">
                         <div class="setting-label">采样器</div>
-                        <select id="phone-image-novelai-sampler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-novelai-sampler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             ${novelaiSamplers.map(([value, label]) => `<option value="${value}" ${samplerValue === value ? 'selected' : ''}>${label}</option>`).join('')}
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Schedule</div>
-                        <select id="phone-image-novelai-schedule" ${isNovelAIV5 ? 'disabled title="NAI V5 当前固定使用 karras"' : ''} style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-novelai-schedule" ${isNovelAIV5 ? 'disabled title="NAI V5 当前固定使用 karras"' : ''} style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             ${novelaiSchedules.map(([value, label]) => `<option value="${value}" ${scheduleValue === value ? 'selected' : ''}>${label}</option>`).join('')}
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Prompt Guidance</div>
-                        <input type="number" id="phone-image-novelai-guidance" data-phone-image-number-key="phone-image-scale" min="0" max="50" step="0.1" value="${scale}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <input type="number" id="phone-image-novelai-guidance" data-phone-image-number-key="phone-image-scale" min="0" max="50" step="0.1" value="${scale}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Guidance Rescale</div>
-                        <input type="number" id="phone-image-novelai-guidance-rescale" data-phone-image-number-key="phone-image-cfg-rescale" min="0" max="1" step="0.01" value="${cfgRescale}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <input type="number" id="phone-image-novelai-guidance-rescale" data-phone-image-number-key="phone-image-cfg-rescale" min="0" max="1" step="0.01" value="${cfgRescale}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Steps</div>
-                        <input type="number" id="phone-image-steps" min="1" max="50" value="${steps}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <input type="number" id="phone-image-steps" min="1" max="50" value="${steps}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Seed</div>
-                        <input type="number" id="phone-image-seed" min="-1" value="${seed}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <input type="number" id="phone-image-seed" min="-1" value="${seed}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                 </div>
             </div>
@@ -4471,8 +4471,8 @@ export class SettingsApp {
                 ${this._renderImageProviderAppBinding('openai', imageProviderAppBindings)}
 
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size: 14px; color: #000;">接口站点</span>
-                    <select id="phone-image-openai-site" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                    <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">接口站点</span>
+                    <select id="phone-image-openai-site" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                         <option value="official" ${openaiSite === 'official' ? 'selected' : ''}>官方站点</option>
                         <option value="public" ${openaiSite === 'public' ? 'selected' : ''}>公益站点</option>
                         <option value="custom" ${openaiSite === 'custom' ? 'selected' : ''}>自定义地址</option>
@@ -4485,7 +4485,7 @@ export class SettingsApp {
                     <input type="text" id="phone-image-openai-public-url"
                            value="${this._escapeHtml(openaiPublicUrl)}"
                            placeholder="例如：https://imagegen.mukyu.me"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item" id="phone-image-openai-url-row" style="${openaiSite === 'custom' ? '' : 'display: none;'}">
@@ -4494,12 +4494,12 @@ export class SettingsApp {
                     <input type="text" id="phone-image-openai-url"
                            value="${this._escapeHtml(openaiUrl)}"
                            placeholder="例如：https://api.openai.com"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span id="phone-image-openai-key-label" style="font-size: 14px; color: #000;">${openaiSite === 'public' ? '公益站 Key' : (openaiSite === 'custom' ? '自定义站 Key' : '官方站 Key')}</span>
-                    <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa;">
+                    <span id="phone-image-openai-key-label" style="font-size: 14px; color: var(--lt-text-1, #0f172a);">${openaiSite === 'public' ? '公益站 Key' : (openaiSite === 'custom' ? '自定义站 Key' : '官方站 Key')}</span>
+                    <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff);">
                         <input type="text" class="phone-secret-input phone-secret-masked" id="phone-image-openai-key"
                                value="${this._escapeHtml(openaiSite === 'public' ? openaiPublicKey : (openaiSite === 'custom' ? openaiCustomKey : openaiKey))}"
                                placeholder="${openaiSite === 'public' ? '公益站 API Key' : (openaiSite === 'custom' ? '自定义站 API Key' : 'OpenAI 官方 API Key')}"
@@ -4511,7 +4511,7 @@ export class SettingsApp {
                 </div>
 
                 <div class="setting-item">
-                    <button id="phone-image-test-openai" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #111827 !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-test-openai" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         测试 GPT 生图连接
                     </button>
                     <div class="setting-desc" id="phone-image-test-openai-result" style="margin-top: 6px;">使用 OpenAI 兼容 /v1/images/generations 生成一张测试图。</div>
@@ -4519,12 +4519,12 @@ export class SettingsApp {
 
                 <div class="setting-item">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <span style="font-size: 14px; color: #000;">模型</span>
-                        <button type="button" id="phone-image-openai-fetch-models" style="height: 30px; padding: 0 10px; border: none; border-radius: 8px; background: #2563eb !important; color: #fff !important; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">模型</span>
+                        <button type="button" id="phone-image-openai-fetch-models" style="height: 30px; padding: 0 10px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">
                             拉取模型
                         </button>
                     </div>
-                    <select id="phone-image-openai-model-preset" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-openai-model-preset" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="">-- 快速选择 --</option>
                         <option value="gpt-image-2">gpt-image-2</option>
                         <option value="gpt-image-1.5">gpt-image-1.5</option>
@@ -4535,7 +4535,7 @@ export class SettingsApp {
                     <input type="text" id="phone-image-openai-model"
                            value="${this._escapeHtml(openaiModel)}"
                            placeholder="gpt-image-2"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     <div class="setting-desc" id="phone-image-openai-models-result" style="margin-top: 6px;">从当前站点的 /v1/models 拉取可用模型。</div>
                 </div>
 
@@ -4545,38 +4545,38 @@ export class SettingsApp {
                     <input type="text" id="phone-image-openai-public-relay-url"
                            value="${this._escapeHtml(openaiPublicRelayUrl)}"
                            placeholder="例如：http://127.0.0.1:8787"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item">
                     <div class="setting-label">GPT 生图预设</div>
-                    <select id="phone-image-openai-preset-app-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-openai-preset-app-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         ${imagePromptAppOptions}
                     </select>
-                    <select id="phone-image-openai-preset-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-openai-preset-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="">未选择 GPT 预设</option>
                         ${openaiImagePresetOptions}
                     </select>
                     <input type="text" id="phone-image-openai-preset-name"
                            value="${activeOpenaiImagePresetName}"
                            placeholder="预设名称，例如：GPT 方图 / 高清 / 快速"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px;">
-                        <button id="phone-image-openai-preset-save" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #07c160; color: #fff; border: none; border-radius: 8px; cursor: pointer;">保存</button>
-                        <button id="phone-image-openai-preset-new" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #f2f2f2; color: #222; border: 1px solid #d8d8d8; border-radius: 8px; cursor: pointer;">新建</button>
-                        <button id="phone-image-openai-preset-delete" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #d33; border: 1px solid rgba(211,51,51,0.28); border-radius: 8px; cursor: pointer;">删除</button>
+                        <button id="phone-image-openai-preset-save" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); border: none; border-radius: 8px; cursor: pointer;">保存</button>
+                        <button id="phone-image-openai-preset-new" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">新建</button>
+                        <button id="phone-image-openai-preset-delete" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">删除</button>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
-                        <button id="phone-image-openai-preset-export" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #eef6ff; color: #1d4f91; border: 1px solid #b9d6fb; border-radius: 8px; cursor: pointer;">导出预设</button>
-                        <button id="phone-image-openai-preset-import" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff7ed; color: #8a4d16; border: 1px solid #f1c38c; border-radius: 8px; cursor: pointer;">导入预设</button>
+                        <button id="phone-image-openai-preset-export" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-accent, #0369a1); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">导出预设</button>
+                        <button id="phone-image-openai-preset-import" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">导入预设</button>
                     </div>
-                    <button id="phone-image-openai-preset-clear-all" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; padding: 0 8px; font-size: 12px; background: #fff; color: #d33; border: 1px solid rgba(211,51,51,0.28); border-radius: 8px; cursor: pointer;">一键删除所有 GPT 预设</button>
+                    <button id="phone-image-openai-preset-clear-all" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">一键删除所有 GPT 预设</button>
                     <input type="file" id="phone-image-openai-preset-import-file" accept=".json,application/json,text/json" style="display: none;">
                 </div>
 
                 <div class="setting-item">
                     <div class="setting-label">质量</div>
-                    <select id="phone-image-openai-quality" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-openai-quality" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="auto" ${openaiQuality === 'auto' ? 'selected' : ''}>auto</option>
                         <option value="low" ${openaiQuality === 'low' ? 'selected' : ''}>low</option>
                         <option value="medium" ${openaiQuality === 'medium' ? 'selected' : ''}>medium</option>
@@ -4591,8 +4591,8 @@ export class SettingsApp {
                 ${this._renderImageProviderAppBinding('siliconflow', imageProviderAppBindings)}
 
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size: 14px; color: #000;">API Key</span>
-                    <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa;">
+                    <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">API Key</span>
+                    <div class="phone-secret-field" style="width: 150px; height: 30px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff);">
                         <input type="text" class="phone-secret-input phone-secret-masked" id="siliconflow-api-key"
                                value="${this._escapeHtml(siliconflowKey)}"
                                placeholder="SiliconFlow API Key"
@@ -4608,7 +4608,7 @@ export class SettingsApp {
                     <input type="text" id="image-generation-model"
                            value="${this._escapeHtml(siliconflowModel)}"
                            placeholder="Kwai-Kolors/Kolors"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
             </div>
 
@@ -4623,7 +4623,7 @@ export class SettingsApp {
                     <input type="text" id="phone-image-sd-url"
                            value="${this._escapeHtml(sdUrl)}"
                            placeholder="http://127.0.0.1:7860"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item">
@@ -4632,11 +4632,11 @@ export class SettingsApp {
                     <input type="text" id="phone-image-sd-auth"
                            value="${this._escapeHtml(sdAuth)}"
                            placeholder="例如：user:password"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item">
-                    <button id="phone-image-sd-refresh-models" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #3b82f6 !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-sd-refresh-models" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         连接并刷新 SD 数据
                     </button>
                     <div class="setting-desc" id="phone-image-sd-models-status" style="margin-top: 6px;">选择本地 SD 时，可先刷新模型、VAE、采样器、调度器、放大器和 LoRA。</div>
@@ -4644,7 +4644,7 @@ export class SettingsApp {
 
                 <div class="setting-item">
                     <div class="setting-label">模型</div>
-                    <select id="phone-image-sd-model" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-sd-model" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="${this._escapeHtml(sdModel)}">${sdModel ? this._escapeHtml(sdModel) : '不指定模型'}</option>
                     </select>
                 </div>
@@ -4652,24 +4652,24 @@ export class SettingsApp {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <div class="setting-item">
                         <div class="setting-label">VAE</div>
-                        <select id="phone-image-sd-vae" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-sd-vae" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(sdVae)}">${sdVae ? this._escapeHtml(sdVae) : '自动'}</option>
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Clip Skip</div>
                         <input type="number" id="phone-image-sd-clip-skip" min="0" max="12" step="1" value="${sdClipSkip}"
-                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">采样器</div>
-                        <select id="phone-image-sd-sampler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-sd-sampler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             ${sdSamplers.map(value => `<option value="${this._escapeHtml(value)}" ${sdSampler === value ? 'selected' : ''}>${this._escapeHtml(value)}</option>`).join('')}
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">调度器</div>
-                        <select id="phone-image-sd-scheduler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-sd-scheduler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(sdScheduler)}">${sdScheduler ? this._escapeHtml(sdScheduler) : '自动'}</option>
                         </select>
                     </div>
@@ -4679,13 +4679,13 @@ export class SettingsApp {
                     <div class="setting-label">LoRA</div>
                     <div class="setting-desc">选择 LoRA 后点添加；也可手动填写 name:weight 或 &lt;lora:name:weight&gt;，多个用换行分隔。</div>
                     <div style="display: grid; grid-template-columns: 1fr 64px; gap: 8px; margin-top: 6px;">
-                        <select id="phone-image-sd-lora-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                        <select id="phone-image-sd-lora-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                             <option value="">未加载 LoRA</option>
                         </select>
-                        <button type="button" id="phone-image-sd-add-lora" style="height: 30px; border: none; border-radius: 8px; background: #f1f5f9; color: #111; font-size: 12px; cursor: pointer;">添加</button>
+                        <button type="button" id="phone-image-sd-add-lora" style="height: 30px; border: none; border-radius: 8px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">添加</button>
                     </div>
                     <textarea id="phone-image-sd-lora" rows="3" placeholder="例如：detail_slider_v4:0.8"
-                              style="width: 100%; min-height: 66px; padding: 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px; resize: vertical;">${this._escapeHtml(sdLora)}</textarea>
+                              style="width: 100%; min-height: 66px; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px; resize: vertical;">${this._escapeHtml(sdLora)}</textarea>
                 </div>
 
                 <div class="setting-item setting-toggle">
@@ -4703,23 +4703,23 @@ export class SettingsApp {
                     <div class="setting-item">
                         <div class="setting-label">高清步数</div>
                         <input type="number" id="phone-image-sd-hires-steps" min="0" max="80" step="1" value="${sdHiresSteps}"
-                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">放大器</div>
-                        <select id="phone-image-sd-upscaler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-sd-upscaler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(sdUpscaler)}">${sdUpscaler ? this._escapeHtml(sdUpscaler) : '自动'}</option>
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">放大倍数</div>
                         <input type="number" id="phone-image-sd-upscale-factor" min="1" max="4" step="0.1" value="${sdUpscaleFactor}"
-                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">去噪强度</div>
                         <input type="number" id="phone-image-sd-denoising-strength" min="0" max="1" step="0.05" value="${sdDenoisingStrength}"
-                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                 </div>
 
@@ -4746,7 +4746,7 @@ export class SettingsApp {
                 </div>
 
                 <div class="setting-item">
-                    <button id="phone-image-test-sd" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #10b981 !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-test-sd" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         测试 SD 生图连接
                     </button>
                     <div class="setting-desc" id="phone-image-test-sd-result" style="margin-top: 6px;">使用蜜语尺寸和当前 SD 参数生成一张测试图。</div>
@@ -4760,8 +4760,8 @@ export class SettingsApp {
 
                 <div class="setting-item">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <span style="font-size: 14px; color: #000;">连接方式</span>
-                        <select id="phone-image-comfyui-transport" style="width: 180px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                        <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">连接方式</span>
+                        <select id="phone-image-comfyui-transport" style="width: 180px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                             <option value="tavern" ${comfyuiTransport === 'tavern' ? 'selected' : ''}>酒馆后端（免跨域）</option>
                             <option value="direct" ${comfyuiTransport === 'direct' ? 'selected' : ''}>浏览器直连</option>
                         </select>
@@ -4772,8 +4772,8 @@ export class SettingsApp {
                 </div>
 
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size: 14px; color: #000;">连接位置</span>
-                    <select id="phone-image-comfyui-mode" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                    <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">连接位置</span>
+                    <select id="phone-image-comfyui-mode" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                         <option value="local" ${comfyuiMode === 'local' ? 'selected' : ''}>本地</option>
                         <option value="remote" ${comfyuiMode === 'remote' ? 'selected' : ''}>远端 / 云端</option>
                     </select>
@@ -4785,7 +4785,7 @@ export class SettingsApp {
                     <input type="text" id="phone-image-comfyui-url"
                            value="${this._escapeHtml(comfyuiUrl)}"
                            placeholder="http://127.0.0.1:8188"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
 
                 <div class="setting-item" id="phone-image-comfyui-remote-url-row" style="${comfyuiMode === 'remote' ? '' : 'display: none;'}">
@@ -4794,12 +4794,12 @@ export class SettingsApp {
                     <input type="text" id="phone-image-comfyui-remote-url"
                            value="${this._escapeHtml(comfyuiRemoteUrl)}"
                            placeholder="https://your-comfyui.example.com"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     <div class="setting-desc" style="margin-top: 6px;">浏览器直连时，远端服务需要开放 /object_info、/prompt、/history、/view 和 /upload/image，并允许跨域访问。</div>
                 </div>
 
                 <div class="setting-item">
-                    <button id="phone-image-comfyui-refresh" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #6366f1 !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-comfyui-refresh" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         连接并刷新 ComfyUI 数据
                     </button>
                     <div class="setting-desc" id="phone-image-comfyui-status" style="margin-top: 6px;">${comfyuiTransport === 'tavern'
@@ -4809,7 +4809,7 @@ export class SettingsApp {
 
                 <div class="setting-item">
                     <div class="setting-label">模型</div>
-                    <select id="phone-image-comfyui-model" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-comfyui-model" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="${this._escapeHtml(comfyuiModel)}">${comfyuiModel ? this._escapeHtml(comfyuiModel) : '未选择模型'}</option>
                     </select>
                 </div>
@@ -4817,25 +4817,25 @@ export class SettingsApp {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                     <div class="setting-item">
                         <div class="setting-label">采样器</div>
-                        <select id="phone-image-comfyui-sampler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-comfyui-sampler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(comfyuiSampler)}">${this._escapeHtml(comfyuiSampler)}</option>
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">调度器</div>
-                        <select id="phone-image-comfyui-scheduler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-comfyui-scheduler" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(comfyuiScheduler)}">${this._escapeHtml(comfyuiScheduler)}</option>
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">VAE</div>
-                        <select id="phone-image-comfyui-vae" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-comfyui-vae" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(comfyuiVae)}">${comfyuiVae ? this._escapeHtml(comfyuiVae) : '不指定'}</option>
                         </select>
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">CLIP</div>
-                        <select id="phone-image-comfyui-clip" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                        <select id="phone-image-comfyui-clip" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                             <option value="${this._escapeHtml(comfyuiClip)}">${comfyuiClip ? this._escapeHtml(comfyuiClip) : '不指定'}</option>
                         </select>
                     </div>
@@ -4856,34 +4856,34 @@ export class SettingsApp {
                 <div class="setting-item">
                     <div style="display: flex; align-items: center; gap: 5px;">
                         <div class="setting-label">工作流 JSON</div>
-                        <button type="button" id="phone-image-comfyui-workflow-help" aria-label="查看 ComfyUI 工作流说明" title="查看说明" style="width: 16px; height: 16px; border: 1px solid #d8d8d8; border-radius: 50%; background: #fff; color: #666; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font-size: 10px; font-weight: 400; line-height: 1; font-family: Arial, sans-serif;">
+                        <button type="button" id="phone-image-comfyui-workflow-help" aria-label="查看 ComfyUI 工作流说明" title="查看说明" style="width: 16px; height: 16px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 50%; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-2, #3f4d63); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font-size: 10px; font-weight: 400; line-height: 1; font-family: Arial, sans-serif;">
                             i
                         </button>
                     </div>
                     <div class="setting-desc">工作流按蜜语、微信/日记、微博分别记住当前选择；微信和日记使用同一套工作流。</div>
-                    <select id="phone-image-comfyui-app-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-comfyui-app-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         ${comfyuiAppOptions}
                     </select>
-                    <select id="phone-image-comfyui-workflow-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                    <select id="phone-image-comfyui-workflow-select" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                         <option value="">未选择工作流</option>
                         ${comfyuiWorkflowOptions}
                     </select>
                     <input type="text" id="phone-image-comfyui-workflow-name"
                            value="${activeComfyUIWorkflowName}"
                            placeholder="工作流名称，例如：基础文生图 / 微信参考图 / SDXL 高清"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;">
-                        <button id="phone-image-comfyui-workflow-save" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #078a46; border: 1px solid rgba(7,138,70,0.36); border-radius: 8px; cursor: pointer;">保存</button>
-                        <button id="phone-image-comfyui-workflow-new" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #f2f2f2; color: #222; border: 1px solid #d8d8d8; border-radius: 8px; cursor: pointer;">新建</button>
-                        <button id="phone-image-comfyui-workflow-delete" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #d33; border: 1px solid rgba(211,51,51,0.28); border-radius: 8px; cursor: pointer;">删除</button>
-                        <button id="phone-image-comfyui-workflow-export" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #1d4ed8; border: 1px solid rgba(37,99,235,0.34); border-radius: 8px; cursor: pointer;">导出</button>
-                        <button id="phone-image-comfyui-workflow-import" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #b45309; border: 1px solid rgba(245,158,11,0.42); border-radius: 8px; cursor: pointer;">导入</button>
-                        <button id="phone-image-comfyui-workflow-clear" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: #fff; color: #555; border: 1px solid #d8d8d8; border-radius: 8px; cursor: pointer;">内置</button>
+                        <button id="phone-image-comfyui-workflow-save" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-success, #047857); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">保存</button>
+                        <button id="phone-image-comfyui-workflow-new" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-2, #f1f5f9); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">新建</button>
+                        <button id="phone-image-comfyui-workflow-delete" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">删除</button>
+                        <button id="phone-image-comfyui-workflow-export" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">导出</button>
+                        <button id="phone-image-comfyui-workflow-import" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius: 8px; cursor: pointer;">导入</button>
+                        <button id="phone-image-comfyui-workflow-clear" class="setting-btn" style="height: 30px; padding: 0 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; cursor: pointer;">内置</button>
                     </div>
                     <input type="file" id="phone-image-comfyui-workflow-import-file" accept=".json,application/json,text/json" style="display: none;">
-                    <button type="button" id="phone-image-comfyui-workflow-edit" class="setting-btn" style="width: 100%; min-height: 34px; margin-top: 8px; padding: 0 10px; border: 1px solid #d8d8d8; border-radius: 8px; background: #fbfbfb; color: #333; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <button type="button" id="phone-image-comfyui-workflow-edit" class="setting-btn" style="width: 100%; min-height: 34px; margin-top: 8px; padding: 0 10px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                         <span>编辑工作流 JSON</span>
-                        <span id="phone-image-comfyui-workflow-summary" style="min-width: 0; flex: 1; text-align: right; color: #777; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${comfyuiWorkflow ? `${this._escapeHtml(String(comfyuiWorkflow.length))} 字符` : '未填写'}</span>
+                        <span id="phone-image-comfyui-workflow-summary" style="min-width: 0; flex: 1; text-align: right; color: var(--lt-text-2, #3f4d63); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${comfyuiWorkflow ? `${this._escapeHtml(String(comfyuiWorkflow.length))} 字符` : '未填写'}</span>
                     </button>
                     <textarea id="phone-image-comfyui-workflow" class="phone-image-comfyui-hidden-storage" rows="8"
                               hidden aria-hidden="true">${this._escapeHtml(comfyuiWorkflow)}</textarea>
@@ -4893,7 +4893,7 @@ export class SettingsApp {
                           hidden aria-hidden="true">${this._escapeHtml(comfyuiNodeMapping)}</textarea>
 
                 <div class="setting-item">
-                    <button id="phone-image-test-comfyui" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #10b981 !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-test-comfyui" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         测试 ComfyUI 工作流连接
                     </button>
                     <div class="setting-desc" id="phone-image-test-comfyui-result" style="margin-top: 6px;">使用当前 App 的 ComfyUI 工作流和尺寸生成测试媒体。</div>
@@ -4909,7 +4909,7 @@ export class SettingsApp {
                            value="${this._escapeHtml(runninghubKey)}"
                            placeholder="rh-xxxx"
                            autocomplete="off"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     <button type="button" class="phone-password-toggle" data-toggle-password-target="phone-image-runninghub-key" aria-label="显示 API Key" title="显示 API Key">
                         <i class="fa-solid fa-eye"></i>
                     </button>
@@ -4920,11 +4920,11 @@ export class SettingsApp {
                     <input type="text" id="phone-image-runninghub-workflow-id"
                            value="${this._escapeHtml(runninghubWorkflowId)}"
                            placeholder="工作流 ID"
-                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                           style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                 </div>
                 <div class="setting-item">
                     <div class="setting-label">机器类型</div>
-                    <select id="phone-image-runninghub-instance-type" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa;">
+                    <select id="phone-image-runninghub-instance-type" style="width: 150px; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff);">
                         <option value="default" ${runninghubInstanceType === 'default' ? 'selected' : ''}>默认</option>
                         <option value="gpu_4090" ${runninghubInstanceType === 'gpu_4090' ? 'selected' : ''}>RTX 4090</option>
                         <option value="gpu_a100" ${runninghubInstanceType === 'gpu_a100' ? 'selected' : ''}>A100</option>
@@ -4935,17 +4935,17 @@ export class SettingsApp {
                         <div class="setting-label">时长（秒）</div>
                         <input type="number" id="phone-image-runninghub-duration" min="1" max="60" step="1"
                                value="${runninghubDuration}"
-                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                     <div class="setting-item">
                         <div class="setting-label">Steps</div>
                         <input type="number" id="phone-image-runninghub-steps" min="1" max="100" step="1"
                                value="${runninghubSteps}"
-                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; margin-top: 6px;">
+                               style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin-top: 6px;">
                     </div>
                 </div>
                 <div class="setting-item">
-                    <button id="phone-image-test-runninghub" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: #10b981 !important; color: #fff !important; font-size: 13px; font-weight: 600; cursor: pointer;">
+                    <button id="phone-image-test-runninghub" class="phone-image-test-btn" style="width: 100%; height: 34px; border: none; border-radius: 8px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color: var(--lt-on-accent, #ffffff) !important; font-size: 13px; font-weight: 600; cursor: pointer;">
                         测试 RunningHub 任务链路
                     </button>
                     <div class="setting-desc" id="phone-image-test-runninghub-result" style="margin-top: 6px;">用当前 Workflow ID 创建一个任务并轮询到完成（仅在能出图/出视频时算通过）。</div>
@@ -4957,31 +4957,31 @@ export class SettingsApp {
                 <div class="setting-item">
                     <div class="setting-label">各 App 生图尺寸</div>
                     <div class="setting-desc">蜜语默认使用 NAI 竖图；微信和日记默认小方图；微博默认方图。</div>
-                    <button type="button" id="phone-image-reset-app-sizes" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid #d8d8d8; border-radius: 8px; background: #f7f7f7; color: #333; font-size: 12px; cursor: pointer;">恢复默认尺寸</button>
+                    <button type="button" id="phone-image-reset-app-sizes" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">恢复默认尺寸</button>
                     <div style="display: grid; grid-template-columns: 72px 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px;">
-                        <div style="font-size: 11px; color: #777;">App</div>
-                        <div style="font-size: 11px; color: #777;">宽度</div>
-                        <div style="font-size: 11px; color: #777;">高度</div>
+                        <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63);">App</div>
+                        <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63);">宽度</div>
+                        <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63);">高度</div>
 
-                        <div style="font-size: 12px; color: #333;">蜜语</div>
-                        <input type="number" id="phone-image-honey-width" min="64" max="2048" step="64" value="${honeyWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
-                        <input type="number" id="phone-image-honey-height" min="64" max="2048" step="64" value="${honeyHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                        <div style="font-size: 12px; color: var(--lt-text-1, #0f172a);">蜜语</div>
+                        <input type="number" id="phone-image-honey-width" min="64" max="2048" step="64" value="${honeyWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
+                        <input type="number" id="phone-image-honey-height" min="64" max="2048" step="64" value="${honeyHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
 
-                        <div style="font-size: 12px; color: #333;">微信</div>
-                        <input type="number" id="phone-image-wechat-width" min="64" max="2048" step="64" value="${wechatWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
-                        <input type="number" id="phone-image-wechat-height" min="64" max="2048" step="64" value="${wechatHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                        <div style="font-size: 12px; color: var(--lt-text-1, #0f172a);">微信</div>
+                        <input type="number" id="phone-image-wechat-width" min="64" max="2048" step="64" value="${wechatWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
+                        <input type="number" id="phone-image-wechat-height" min="64" max="2048" step="64" value="${wechatHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
 
-                        <div style="font-size: 12px; color: #333;">微博</div>
-                        <input type="number" id="phone-image-weibo-width" min="64" max="2048" step="64" value="${weiboWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
-                        <input type="number" id="phone-image-weibo-height" min="64" max="2048" step="64" value="${weiboHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                        <div style="font-size: 12px; color: var(--lt-text-1, #0f172a);">微博</div>
+                        <input type="number" id="phone-image-weibo-width" min="64" max="2048" step="64" value="${weiboWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
+                        <input type="number" id="phone-image-weibo-height" min="64" max="2048" step="64" value="${weiboHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
 
-                        <div style="font-size: 12px; color: #333;">日记</div>
-                        <input type="number" id="phone-image-diary-width" min="64" max="2048" step="64" value="${diaryWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
-                        <input type="number" id="phone-image-diary-height" min="64" max="2048" step="64" value="${diaryHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                        <div style="font-size: 12px; color: var(--lt-text-1, #0f172a);">日记</div>
+                        <input type="number" id="phone-image-diary-width" min="64" max="2048" step="64" value="${diaryWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
+                        <input type="number" id="phone-image-diary-height" min="64" max="2048" step="64" value="${diaryHeight}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
 
-                        <div style="font-size: 12px; color: #333;">全局兜底</div>
-                        <input type="number" id="phone-image-width" min="64" max="2048" step="64" value="${width}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
-                        <input type="number" id="phone-image-height" min="64" max="2048" step="64" value="${height}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box;">
+                        <div style="font-size: 12px; color: var(--lt-text-1, #0f172a);">全局兜底</div>
+                        <input type="number" id="phone-image-width" min="64" max="2048" step="64" value="${width}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
+                        <input type="number" id="phone-image-height" min="64" max="2048" step="64" value="${height}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                     </div>
                 </div>
 
@@ -4993,7 +4993,7 @@ export class SettingsApp {
                         </button>
                     </div>
                     <div class="setting-desc">按当前 App 生效；使用 ComfyUI 时按 App + 当前工作流独立保存；日记跟随微信。画师串可放这里。</div>
-                    <textarea id="phone-image-fixed-prompt" style="width: 100%; min-height: 58px; padding: 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; resize: vertical; margin-top: 6px;">${fixedPrompt}</textarea>
+                    <textarea id="phone-image-fixed-prompt" style="width: 100%; min-height: 58px; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; resize: vertical; margin-top: 6px;">${fixedPrompt}</textarea>
                 </div>
 
                 <div class="setting-item">
@@ -5004,7 +5004,7 @@ export class SettingsApp {
                         </button>
                     </div>
                     <div class="setting-desc">按当前 App 生效；使用 ComfyUI 时按 App + 当前工作流独立保存；日记跟随微信，会拼在 AI 本轮提示词后面。</div>
-                    <textarea id="phone-image-fixed-prompt-end" style="width: 100%; min-height: 58px; padding: 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; resize: vertical; margin-top: 6px;">${fixedPromptEnd}</textarea>
+                    <textarea id="phone-image-fixed-prompt-end" style="width: 100%; min-height: 58px; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; resize: vertical; margin-top: 6px;">${fixedPromptEnd}</textarea>
                 </div>
 
                 <div class="setting-item">
@@ -5015,29 +5015,29 @@ export class SettingsApp {
                         </button>
                     </div>
                     <div class="setting-desc">按当前 App 生效；使用 ComfyUI 时按 App + 当前工作流独立保存；日记跟随微信，例如 low quality、bad hands、text、watermark。</div>
-                    <textarea id="phone-image-negative-prompt" style="width: 100%; min-height: 70px; padding: 8px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 12px; background: #fafafa; box-sizing: border-box; resize: vertical; margin-top: 6px;">${negativePrompt}</textarea>
+                    <textarea id="phone-image-negative-prompt" style="width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; resize: vertical; margin-top: 6px;">${negativePrompt}</textarea>
                 </div>
 
                 <div class="setting-item phone-image-novelai-only" style="${novelaiOnlyDisplay}">
                     <div class="setting-label">氛围转移设置</div>
                     <div class="setting-desc">对应 NovelAI 官网的 Vibe Transfer，所有 App 的 NAI v4 / 4.5 生图共用当前启用组。</div>
                     <div style="display:grid; grid-template-columns:1fr 84px; gap:8px; margin-top:8px;">
-                        <select id="phone-image-novelai-vibe-group-select" style="width:100%; height:30px; padding:0 8px; border:1px solid #e0e0e0; border-radius:8px; font-size:12px; background:#fafafa; box-sizing:border-box;">
+                        <select id="phone-image-novelai-vibe-group-select" style="width:100%; height:30px; padding:0 8px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; font-size:12px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                             <option value="">未选择 Vibe 组</option>
                             ${novelaiVibeGroupOptions}
                         </select>
-                        <button type="button" id="phone-image-novelai-vibe-upload" style="height:30px; border:none; border-radius:8px; background:#7c3aed !important; color:#fff !important; font-size:12px; font-weight:600; cursor:pointer;">
+                        <button type="button" id="phone-image-novelai-vibe-upload" style="height:30px; border:none; border-radius:8px; background:var(--lt-accent-soft, rgba(3, 105, 161, 0.10)) !important; color:var(--lt-on-accent, #ffffff) !important; font-size:12px; font-weight:600; cursor:pointer;">
                             <i class="fa-solid fa-upload"></i> 添加
                         </button>
                     </div>
                     <input type="text" id="phone-image-novelai-vibe-group-name"
                            value="${activeNovelAIVibeGroupName}"
                            placeholder="Vibe 组名称，例如：官网漫画风 / 暖色电影感"
-                           style="width:100%; height:30px; padding:0 8px; border:1px solid #e0e0e0; border-radius:8px; font-size:12px; background:#fafafa; box-sizing:border-box; margin-top:6px;">
+                           style="width:100%; height:30px; padding:0 8px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; font-size:12px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box; margin-top:6px;">
                     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px;">
-                        <button type="button" id="phone-image-novelai-vibe-save" style="height:30px; padding:0 8px; font-size:12px; background:#fff; color:#078a46; border:1px solid rgba(7,138,70,0.36); border-radius:8px; cursor:pointer;">保存组</button>
-                        <button type="button" id="phone-image-novelai-vibe-new" style="height:30px; padding:0 8px; font-size:12px; background:#f2f2f2; color:#222; border:1px solid #d8d8d8; border-radius:8px; cursor:pointer;">新建组</button>
-                        <button type="button" id="phone-image-novelai-vibe-delete" style="height:30px; padding:0 8px; font-size:12px; background:#fff; color:#d33; border:1px solid rgba(211,51,51,0.28); border-radius:8px; cursor:pointer;">删除组</button>
+                        <button type="button" id="phone-image-novelai-vibe-save" style="height:30px; padding:0 8px; font-size:12px; background:var(--lt-surface-1, #ffffff); color:var(--lt-success, #047857); border:1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius:8px; cursor:pointer;">保存组</button>
+                        <button type="button" id="phone-image-novelai-vibe-new" style="height:30px; padding:0 8px; font-size:12px; background:var(--lt-surface-2, #f1f5f9); color:var(--lt-text-1, #0f172a); border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; cursor:pointer;">新建组</button>
+                        <button type="button" id="phone-image-novelai-vibe-delete" style="height:30px; padding:0 8px; font-size:12px; background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); border:1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius:8px; cursor:pointer;">删除组</button>
                     </div>
                     <div id="phone-image-novelai-vibe-list" style="margin-top:8px;">
                         ${novelaiVibeGroupItemsHtml}
@@ -5089,7 +5089,7 @@ export class SettingsApp {
                                     font-size: 20px;">
                             ${iconImage ? '' : app.icon}
                         </div>
-                        <div style="font-size: 9px; margin-top: 3px; color: #666;">${this._escapeHtml(displayName)}</div>
+                        <div style="font-size: 9px; margin-top: 3px; color: var(--lt-text-2, #3f4d63);">${this._escapeHtml(displayName)}</div>
                     </div>
                     <input type="file" id="upload-icon-${app.id}" accept="image/png, image/jpeg, image/gif, image/webp, image/svg+xml, image/*" style="position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0;" class="app-icon-upload" data-app-id="${app.id}" tabindex="-1">
                 </div>
@@ -5189,32 +5189,32 @@ export class SettingsApp {
             const title = label || (kind === 'entry' ? '（无标题条目）' : `（无标题 · ${kind || 'item'}）`);
             const canRestore = row?.hasPayload === true;
             return `
-                <div class="recycle-bin-row" style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #f2f2f2;">
+                <div class="recycle-bin-row" style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                     <div style="flex:1; min-width:0;">
-                        <div style="font-size:12px; color:#333; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this._escapeHtml(title)}</div>
-                        <div style="font-size:10px; color:#999; margin-top:2px;">${this._escapeHtml(this._recycleBinTimeText(row?.deletedAt))}${canRestore ? '' : ' · 无快照（无法恢复）'}</div>
+                        <div style="font-size:12px; color:var(--lt-text-1, #0f172a); line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this._escapeHtml(title)}</div>
+                        <div style="font-size:10px; color:var(--lt-text-3, #5b6a80); margin-top:2px;">${this._escapeHtml(this._recycleBinTimeText(row?.deletedAt))}${canRestore ? '' : ' · 无快照（无法恢复）'}</div>
                     </div>
-                    ${canRestore ? `<button type="button" class="recycle-bin-act" data-bin-act="restore" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:11px; border:1px solid #cfe3d8; background:#fff; color:#0b8f52; border-radius:6px; cursor:pointer;">恢复</button>` : ''}
-                    <button type="button" class="recycle-bin-act" data-bin-act="purge" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:11px; border:1px solid #f1c7c3; background:#fff; color:#d93025; border-radius:6px; cursor:pointer;">彻底删除</button>
+                    ${canRestore ? `<button type="button" class="recycle-bin-act" data-bin-act="restore" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:11px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-success, #047857); border-radius:6px; cursor:pointer;">恢复</button>` : ''}
+                    <button type="button" class="recycle-bin-act" data-bin-act="purge" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:11px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); border-radius:6px; cursor:pointer;">彻底删除</button>
                 </div>
             `;
         };
 
         const listHtml = groupOrder.length === 0
-            ? '<div style="font-size:11px; color:#999; padding:8px 0;">回收站是空的。删掉的内容会先出现在这里，能逐条拿回来。</div>'
+            ? '<div style="font-size:11px; color:var(--lt-text-3, #5b6a80); padding:8px 0;">回收站是空的。删掉的内容会先出现在这里，能逐条拿回来。</div>'
             : groupOrder.map((app) => `
                 <div class="recycle-bin-group" style="margin-top:8px;">
-                    <div style="font-size:11px; font-weight:700; color:#666; display:flex; justify-content:space-between;">
+                    <div style="font-size:11px; font-weight:700; color:var(--lt-text-2, #3f4d63); display:flex; justify-content:space-between;">
                         <span>${this._escapeHtml(this._recycleBinAppLabel(app))}</span>
-                        <span style="font-weight:400; color:#bbb;">${grouped.get(app).length} 条</span>
+                        <span style="font-weight:400; color:var(--lt-text-3, #5b6a80);">${grouped.get(app).length} 条</span>
                     </div>
                     ${grouped.get(app).map(rowHtml).join('')}
                 </div>
             `).join('');
 
         return `
-            <details data-settings-fold-key="phone-settings-recycle-bin-open" ${isOpen ? 'open' : ''} style="margin: 8px 0 0; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+            <details data-settings-fold-key="phone-settings-recycle-bin-open" ${isOpen ? 'open' : ''} style="margin: 8px 0 0; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                     <span>🗑️ 回收站${stats.total > 0 ? `（${stats.total}）` : ''}</span>
                     ${SETTINGS_FOLD_ARROW_HTML}
                 </summary>
@@ -5230,7 +5230,7 @@ export class SettingsApp {
                         </label>
                     </div>
 
-                    <div style="font-size:11px; color:#888; line-height:1.5; margin-top:6px;">
+                    <div style="font-size:11px; color:var(--lt-text-2, #3f4d63); line-height:1.5; margin-top:6px;">
                         共 ${stats.total} 条 · 可恢复 ${stats.restorable} 条${stats.total ? ` · 约 ${approxKb} KB` : ''}${stats.total >= stats.limit ? ` · 已达上限 ${stats.limit} 条（更早的会自动清出）` : ''}
                         ${stats.noPayload > 0 ? `<br>其中 ${stats.noPayload} 条没有快照，只能彻底删除。` : ''}
                         <br>恢复需要对应 App 至少打开过一次；回收站占本地空间，不跨设备同步，也不参与备份。
@@ -5239,7 +5239,7 @@ export class SettingsApp {
                     <div id="recycle-bin-list" style="margin-top:4px;">${listHtml}</div>
 
                     <div style="display:grid; grid-template-columns:1fr; gap:6px; margin-top:12px;">
-                        <button type="button" id="recycle-bin-clear" class="setting-btn" style="padding:6px 10px; font-size:11px; background: rgba(255,255,255,0.9); border:1px solid #f1c7c3; border-radius:6px; color:#d93025; cursor:pointer;">
+                        <button type="button" id="recycle-bin-clear" class="setting-btn" style="padding:6px 10px; font-size:11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:6px; color:var(--lt-danger, #dc2626); cursor:pointer;">
                             清空回收站
                         </button>
                     </div>
@@ -5367,12 +5367,12 @@ export class SettingsApp {
                                 ${iconImage ? `background-image: url('${iconImage}'); background-size: contain; background-position: center; background-repeat: no-repeat; background-color: transparent;` : `background: ${app.color};`}
                                 display: flex; align-items: center; justify-content: center; margin: 0 auto;
                                 font-size: 20px; position: relative;
-                                border: 2px solid ${isSelected ? '#07c160' : 'transparent'};
+                                border: 2px solid ${isSelected ? 'var(--lt-line-strong, rgba(15, 23, 42, 0.18))' : 'transparent'};
                                 box-shadow: ${isSelected ? '0 0 6px rgba(7, 193, 96, 0.5)' : 'none'};">
                         ${iconImage ? '' : app.icon}
-                        ${isSelected ? '<span style="position: absolute; bottom: -2px; right: -2px; background: #07c160; color: #fff; width: 14px; height: 14px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center;">✓</span>' : ''}
+                        ${isSelected ? '<span style="position: absolute; bottom: -2px; right: -2px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); width: 14px; height: 14px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center;">✓</span>' : ''}
                     </div>
-                    <div style="font-size: 9px; margin-top: 3px; color: #666;">${this._escapeHtml(displayName)}</div>
+                    <div style="font-size: 9px; margin-top: 3px; color: var(--lt-text-2, #3f4d63);">${this._escapeHtml(displayName)}</div>
                 </div>
             `;
         }).join('');
@@ -5429,26 +5429,26 @@ export class SettingsApp {
                 : (triad.state === 'absent' ? '还没设置过（三轴均为默认）' : '已设置'));
         return `
             <div class="setting-section" style="margin: 12px 0 8px; padding: 10px 12px;">
-                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid #f0f0f0; margin-bottom: 8px;">
-                    <div style="font-size: 13px; font-weight: 600; color: #222;">无障碍三档</div>
-                    <div style="font-size: 11px; color: #8a8a8a; margin-top: 2px;">${this._escapeHtml(stateLine)}</div>
+                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">无障碍三档</div>
+                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${this._escapeHtml(stateLine)}</div>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-a11y-font-scale" style="font-size: 13px; color: #222;">字号</label>
+                    <label for="setting-a11y-font-scale" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">字号</label>
                     <span style="display: flex; align-items: center; gap: 8px;">
                         <input type="range" id="setting-a11y-font-scale" data-a11y-axis="font" min="85" max="130" step="5" value="${pct}" style="width: 120px;">
-                        <span data-a11y-readout="font" style="font-size: 12px; color: #666; min-width: 44px; text-align: right;">${pct}%</span>
+                        <span data-a11y-readout="font" style="font-size: 12px; color: var(--lt-text-2, #3f4d63); min-width: 44px; text-align: right;">${pct}%</span>
                     </span>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-a11y-reduced-motion" style="font-size: 13px; color: #222;">减弱动效</label>
+                    <label for="setting-a11y-reduced-motion" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">减弱动效</label>
                     <input type="checkbox" id="setting-a11y-reduced-motion" data-a11y-axis="motion" ${p.reducedMotion ? 'checked' : ''}>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-a11y-high-contrast" style="font-size: 13px; color: #222;">高对比</label>
+                    <label for="setting-a11y-high-contrast" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">高对比</label>
                     <input type="checkbox" id="setting-a11y-high-contrast" data-a11y-axis="contrast" ${p.highContrast ? 'checked' : ''}>
                 </div>
-                <div style="font-size: 11px; color: #8a8a8a; line-height: 1.5;">改完立即写到界面；诊断中心「无障碍三档」卡片会把**写入值**与**读回值**逐轴对拍。</div>
+                <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); line-height: 1.5;">改完立即写到界面；诊断中心「无障碍三档」卡片会把**写入值**与**读回值**逐轴对拍。</div>
             </div>`;
     }
 
@@ -5521,10 +5521,10 @@ export class SettingsApp {
         };
         const tierRows = NOTIFY_TIERS.map((id) => {
             const t = TIER_TABLE[id];
-            return `<div class="setting-item" style="padding: 6px 0; border-bottom: 1px dashed #f2f2f2;">
-                    <div style="font-size: 13px; color: #222;">${this._escapeHtml(t.label)}档
-                        <span style="font-size: 11px; color: #999;">（${t.banner ? '弹横幅' : '不弹横幅'} · 进中心）</span></div>
-                    <div style="font-size: 11px; color: #8a8a8a; margin-top: 2px; line-height: 1.5;">${this._escapeHtml(t.note)}</div>
+            return `<div class="setting-item" style="padding: 6px 0; border-bottom: 1px dashed var(--lt-line, rgba(15, 23, 42, 0.10));">
+                    <div style="font-size: 13px; color: var(--lt-text-1, #0f172a);">${this._escapeHtml(t.label)}档
+                        <span style="font-size: 11px; color: var(--lt-text-3, #5b6a80);">（${t.banner ? '弹横幅' : '不弹横幅'} · 进中心）</span></div>
+                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px; line-height: 1.5;">${this._escapeHtml(t.note)}</div>
                 </div>`;
         }).join('');
         const receiptLine = receipt.face === 'unreadable'
@@ -5532,25 +5532,25 @@ export class SettingsApp {
             : receipt.line;
         return `
             <div class="setting-section" data-notify-tier-section="1" style="margin: 12px 0 8px; padding: 10px 12px;">
-                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid #f0f0f0; margin-bottom: 8px;">
-                    <div style="font-size: 13px; font-weight: 600; color: #222;">通知分级与免打扰</div>
-                    <div data-notify-tier-state style="font-size: 11px; color: #8a8a8a; margin-top: 2px;">${this._escapeHtml(stateLine)}</div>
+                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">通知分级与免打扰</div>
+                    <div data-notify-tier-state style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${this._escapeHtml(stateLine)}</div>
                 </div>
                 ${tierRows}
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-notify-dnd-enabled" style="font-size: 13px; color: #222;">免打扰</label>
+                    <label for="setting-notify-dnd-enabled" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">免打扰</label>
                     <input type="checkbox" id="setting-notify-dnd-enabled" data-notify-dnd="enabled" ${dndOn || sched.enabled ? 'checked' : ''}>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-notify-dnd-start" style="font-size: 13px; color: #222;">时段开始</label>
+                    <label for="setting-notify-dnd-start" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">时段开始</label>
                     <select id="setting-notify-dnd-start" data-notify-dnd="setting-notify-dnd-start" style="font-size: 12px; padding: 2px 6px;">${hourOptions(sched.window.start)}</select>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-notify-dnd-end" style="font-size: 13px; color: #222;">时段结束</label>
+                    <label for="setting-notify-dnd-end" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">时段结束</label>
                     <select id="setting-notify-dnd-end" data-notify-dnd="setting-notify-dnd-end" style="font-size: 12px; padding: 2px 6px;">${hourOptions(sched.window.end)}</select>
                 </div>
-                <div data-notify-receipt style="font-size: 11px; color: #8a8a8a; margin-top: 6px; line-height: 1.5;">${this._escapeHtml(receiptLine)}</div>
-                <div style="font-size: 11px; color: #8a8a8a; margin-top: 4px; line-height: 1.5;">时段内一律只进通知中心、不弹横幅（开始 23 / 结束 07 表示 23:00→次日 07:00）。</div>
+                <div data-notify-receipt style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">${this._escapeHtml(receiptLine)}</div>
+                <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 4px; line-height: 1.5;">时段内一律只进通知中心、不弹横幅（开始 23 / 结束 07 表示 23:00→次日 07:00）。</div>
             </div>`;
     }
 
@@ -5620,34 +5620,34 @@ export class SettingsApp {
         const pick = (value, label, now) => `<option value="${value}"${value === now ? ' selected' : ''}>${this._escapeHtml(label)}</option>`;
         return `
             <div class="setting-section" data-time-format-section="1" style="margin: 12px 0 8px; padding: 10px 12px;">
-                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid #f0f0f0; margin-bottom: 8px;">
-                    <div style="font-size: 13px; font-weight: 600; color: #222;">时间与格式</div>
-                    <div data-time-format-state style="font-size: 11px; color: #8a8a8a; margin-top: 2px;">${this._escapeHtml(timeFormatText(face))}</div>
+                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">时间与格式</div>
+                    <div data-time-format-state style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${this._escapeHtml(timeFormatText(face))}</div>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-time-hour-cycle" style="font-size: 13px; color: #222;">小时制</label>
+                    <label for="setting-time-hour-cycle" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">小时制</label>
                     <select id="setting-time-hour-cycle" data-time-format="hourCycle" style="font-size: 12px; padding: 2px 6px;">
                         ${pick('h24', '24 小时制', cur.hourCycle)}${pick('h12', '12 小时制', cur.hourCycle)}
                     </select>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-time-date-style" style="font-size: 13px; color: #222;">日期顺序</label>
+                    <label for="setting-time-date-style" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">日期顺序</label>
                     <select id="setting-time-date-style" data-time-format="dateStyle" style="font-size: 12px; padding: 2px 6px;">
                         ${pick('ymd', '2026-11-18（年-月-日）', cur.dateStyle)}${pick('mdy', '11/18/2026（月/日/年）', cur.dateStyle)}${pick('dmy', '18/11/2026（日/月/年）', cur.dateStyle)}${pick('cn', '2026年11月18日', cur.dateStyle)}
                     </select>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-time-zone" style="font-size: 13px; color: #222;">时区</label>
+                    <label for="setting-time-zone" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">时区</label>
                     <select id="setting-time-zone" data-time-format="zone" style="font-size: 12px; padding: 2px 6px;">
                         ${pick('system', '跟随本机', cur.zone)}${pick('utc', 'UTC', cur.zone)}${pick('fixed', '固定偏移', cur.zone)}
                     </select>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
-                    <label for="setting-time-zone-offset" style="font-size: 13px; color: #222;">固定偏移（分钟，东为正）</label>
+                    <label for="setting-time-zone-offset" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">固定偏移（分钟，东为正）</label>
                     <input type="number" id="setting-time-zone-offset" data-time-format="zoneOffsetMinutes" min="-840" max="840" step="15" value="${Number(cur.zoneOffsetMinutes) || 0}" style="width: 92px; font-size: 12px; padding: 2px 6px;">
                 </div>
-                <div data-time-format-preview style="font-size: 12px; color: #444; margin-top: 6px; padding: 6px 8px; background: #f7f7f7; border-radius: 6px;">${this._escapeHtml(this._timeFormatSampleText(cur, face))}</div>
-                <div style="font-size: 11px; color: #8a8a8a; margin-top: 6px; line-height: 1.5;">状态栏时钟、微信 / 短信会话列表、日历头部都跟随这里。诊断中心「时间格式」卡片会把 8 种组合逐格真算一遍，不是文案。固定偏移只在「固定偏移」档生效。</div>
+                <div data-time-format-preview style="font-size: 12px; color: var(--lt-text-1, #0f172a); margin-top: 6px; padding: 6px 8px; background: var(--lt-surface-1, #ffffff); border-radius: 6px;">${this._escapeHtml(this._timeFormatSampleText(cur, face))}</div>
+                <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">状态栏时钟、微信 / 短信会话列表、日历头部都跟随这里。诊断中心「时间格式」卡片会把 8 种组合逐格真算一遍，不是文案。固定偏移只在「固定偏移」档生效。</div>
             </div>`;
     }
 
@@ -5710,22 +5710,22 @@ export class SettingsApp {
         const face = readKeyBindings(this.storage);
         const rows = shortcutRows(face.bindings);
         const list = rows.map((r) => `
-                <div class="setting-item" data-shortcut-row="${r.id}" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #f2f2f2;">
-                    <span style="font-size: 13px; color: #222;">${this._escapeHtml(r.label)}</span>
+                <div class="setting-item" data-shortcut-row="${r.id}" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--lt-line, rgba(15, 23, 42, 0.10));">
+                    <span style="font-size: 13px; color: var(--lt-text-1, #0f172a);">${this._escapeHtml(r.label)}</span>
                     <span style="display: flex; align-items: center; gap: 6px;">
-                        <code data-shortcut-combo="${r.id}" style="font-size: 11px; padding: 2px 6px; background: #f5f5f5; border-radius: 4px; color: #444;">${this._escapeHtml(r.human)}</code>
-                        <button type="button" data-shortcut-capture="${r.id}" style="font-size: 11px; padding: 2px 8px; border: 1px solid #d0d0d0; border-radius: 4px; background: #fff; color: #333; cursor: pointer;">改键</button>
-                        <button type="button" data-shortcut-reset="${r.id}" style="font-size: 11px; padding: 2px 8px; border: 1px solid #e6e6e6; border-radius: 4px; background: #fafafa; color: #888; cursor: pointer;">默认</button>
+                        <code data-shortcut-combo="${r.id}" style="font-size: 11px; padding: 2px 6px; background: var(--lt-surface-2, #f1f5f9); border-radius: 4px; color: var(--lt-text-1, #0f172a);">${this._escapeHtml(r.human)}</code>
+                        <button type="button" data-shortcut-capture="${r.id}" style="font-size: 11px; padding: 2px 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); cursor: pointer;">改键</button>
+                        <button type="button" data-shortcut-reset="${r.id}" style="font-size: 11px; padding: 2px 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-2, #3f4d63); cursor: pointer;">默认</button>
                     </span>
                 </div>`).join('');
         return `
             <div class="setting-section" style="margin: 12px 0 8px; padding: 10px 12px;">
-                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid #f0f0f0; margin-bottom: 8px;">
-                    <div style="font-size: 13px; font-weight: 600; color: #222;">键盘快捷键（桌面 / 外接键盘）</div>
-                    <div style="font-size: 11px; color: #8a8a8a; margin-top: 2px;">${this._escapeHtml(shortcutText(face))}</div>
+                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">键盘快捷键（桌面 / 外接键盘）</div>
+                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${this._escapeHtml(shortcutText(face))}</div>
                 </div>
                 ${list}
-                <div data-shortcut-hint style="font-size: 11px; color: #8a8a8a; margin-top: 6px; line-height: 1.5;">点「改键」后按下你想要的组合（必须带 Ctrl / Alt / Shift / Cmd；Esc 只给「返回」用）。冲突的键位不会生效，并会在这里如实告诉你。</div>
+                <div data-shortcut-hint style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">点「改键」后按下你想要的组合（必须带 Ctrl / Alt / Shift / Cmd；Esc 只给「返回」用）。冲突的键位不会生效，并会在这里如实告诉你。</div>
             </div>`;
     }
 
@@ -5827,10 +5827,10 @@ export class SettingsApp {
         const clockAlignment = probeCrossRepoClockAlignment(typeof window !== 'undefined' ? window : null);
         return `
             <div class="setting-section" style="margin: 12px 0 8px; padding: 10px 12px;">
-                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid #f0f0f0; margin-bottom: 8px;">
-                    <div style="font-size: 13px; font-weight: 600; color: #222; display: flex; align-items: center; justify-content: space-between;">
+                <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a); display: flex; align-items: center; justify-content: space-between;">
                         <span>🔗 手机与记忆中枢</span>
-                        <span class="phone-clock-alignment-badge" style="font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: normal; background: ${clockAlignment.state === 'aligned' ? '#e6f7ec; color: #167a39;' : (clockAlignment.state === 'skewed' ? '#fff7e6; color: #b76e00;' : '#f5f5f5; color: #666;')}">${this._escapeHtml(clockAlignment.label)}</span>
+                        <span class="phone-clock-alignment-badge" style="font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: normal; background: ${clockAlignment.state === 'aligned' ? 'var(--lt-success-soft, rgba(4, 120, 87, 0.10))' : (clockAlignment.state === 'skewed' ? 'var(--lt-warn-soft, rgba(251, 191, 36, 0.10))' : 'var(--lt-surface-2, #f1f5f9)')}; color: ${clockAlignment.state === 'aligned' ? 'var(--lt-success, #047857)' : (clockAlignment.state === 'skewed' ? 'var(--lt-warn, #a15c07)' : 'var(--lt-text-3, #5b6a80)')}">${this._escapeHtml(clockAlignment.label)}</span>
                     </div>
                 </div>
                 <div class="setting-item setting-toggle">
@@ -5879,8 +5879,8 @@ export class SettingsApp {
                 </div>
             </div>
 
-            <details data-settings-fold-key="phone-settings-memory-permission-open" ${isMemoryPermissionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+            <details data-settings-fold-key="phone-settings-memory-permission-open" ${isMemoryPermissionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                     <span>联动设置（柚月の记忆）</span>
                     ${SETTINGS_FOLD_ARROW_HTML}
                 </summary>
@@ -5897,18 +5897,18 @@ export class SettingsApp {
 
                         return `
                             <div class="setting-item">
-                                <div class="setting-label" style="font-size: 14px; color: #111;">${def.name}</div>
+                                <div class="setting-label" style="font-size: 14px; color: var(--lt-text-1, #0f172a);">${def.name}</div>
                                 <div class="setting-desc">${def.desc}</div>
                                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px 6px; margin-top:8px;">
-                                    <label style="display:flex; min-width:0; align-items:center; gap:6px; font-size:12px; color:#333; white-space:nowrap;">
+                                    <label style="display:flex; min-width:0; align-items:center; gap:6px; font-size:12px; color:var(--lt-text-1, #0f172a); white-space:nowrap;">
                                         <input type="checkbox" class="phone-memory-perm" data-app-id="${def.id}" data-perm-key="allowSummary" ${merged.allowSummary ? 'checked' : ''}>
                                         总结
                                     </label>
-                                    <label style="display:flex; min-width:0; align-items:center; gap:6px; font-size:12px; color:#333; white-space:nowrap;">
+                                    <label style="display:flex; min-width:0; align-items:center; gap:6px; font-size:12px; color:var(--lt-text-1, #0f172a); white-space:nowrap;">
                                         <input type="checkbox" class="phone-memory-perm" data-app-id="${def.id}" data-perm-key="allowTable" ${merged.allowTable ? 'checked' : ''}>
                                         表格数据
                                     </label>
-                                    <label style="display:flex; min-width:0; align-items:center; gap:6px; font-size:12px; color:#333; white-space:nowrap;">
+                                    <label style="display:flex; min-width:0; align-items:center; gap:6px; font-size:12px; color:var(--lt-text-1, #0f172a); white-space:nowrap;">
                                         <input type="checkbox" class="phone-memory-perm" data-app-id="${def.id}" data-perm-key="allowVector" ${merged.allowVector ? 'checked' : ''}>
                                         向量检索
                                     </label>
@@ -6011,13 +6011,13 @@ export class SettingsApp {
                 '-webkit-backdrop-filter:blur(8px)'
             ].join(';');
             overlay.innerHTML = `
-                <div role="dialog" aria-modal="true" style="width:100%; max-width:270px; background:rgba(255,255,255,0.92); color:#111; border-radius:14px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,0.24);">
+                <div role="dialog" aria-modal="true" style="width:100%; max-width:270px; background:var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); color:var(--lt-text-1, #0f172a); border-radius:14px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,0.24);">
                     <div style="padding:16px 16px 10px; text-align:center;">
                         <div style="font-size:15px; font-weight:700; line-height:1.35;">${this._escapeHtml(title)}</div>
-                        <div style="font-size:12px; color:#555; line-height:1.55; margin-top:8px;">${this._escapeHtml(message)}</div>
+                        <div style="font-size:12px; color:var(--lt-text-1, #0f172a); line-height:1.55; margin-top:8px;">${this._escapeHtml(message)}</div>
                     </div>
-                    <div style="display:grid; grid-template-columns:${hasCancel ? '1fr 1fr' : '1fr'}; border-top:1px solid rgba(0,0,0,0.08);">
-                        ${hasCancel ? `<button type="button" data-action="cancel" style="height:42px; border:none; border-right:1px solid rgba(0,0,0,0.08); background:transparent; color:#333; font-size:14px; cursor:pointer;">${this._escapeHtml(cancelText)}</button>` : ''}
+                    <div style="display:grid; grid-template-columns:${hasCancel ? '1fr 1fr' : '1fr'}; border-top:1px solid var(--lt-line, rgba(255, 255, 255, 0.08));">
+                        ${hasCancel ? `<button type="button" data-action="cancel" style="height:42px; border:none; border-right:1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); background:transparent; color:var(--lt-text-1, #0f172a); font-size:14px; cursor:pointer;">${this._escapeHtml(cancelText)}</button>` : ''}
                         <button type="button" data-action="confirm" style="height:42px; border:none; background:transparent; color:${danger ? '#d93025' : '#007aff'}; font-size:14px; font-weight:700; cursor:pointer;">${this._escapeHtml(confirmText)}</button>
                     </div>
                 </div>
@@ -6068,8 +6068,8 @@ export class SettingsApp {
             : '⚠️ 未检测到记忆插件过滤器（可启用下方本地过滤）';
 
         return `
-            <details data-settings-fold-key="phone-settings-memory-tag-filter-open" ${isTagFilterOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid #ececec; border-radius: 10px; background: #fff; overflow: hidden;">
-                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: #333; background: #fafafa;">
+            <details data-settings-fold-key="phone-settings-memory-tag-filter-open" ${isTagFilterOpen ? 'open' : ''} style="margin: 8px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
+                <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
                     <span>正文标签过滤</span>
                     ${SETTINGS_FOLD_ARROW_HTML}
                 </summary>
@@ -6094,16 +6094,16 @@ export class SettingsApp {
 
                 <div class="setting-item" style="display:block;">
                     <div class="setting-label" style="margin-bottom: 6px;">🚫 黑名单标签（去除）</div>
-                    <textarea id="phone-tag-filter-blacklist" placeholder="例如：think, system, Memory, [歌曲], !--" style="width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid #e5e5e5; border-radius: 6px; font-size: 12px; line-height: 1.45; box-sizing: border-box; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;">${blacklist}</textarea>
+                    <textarea id="phone-tag-filter-blacklist" placeholder="例如：think, system, Memory, [歌曲], !--" style="width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 6px; font-size: 12px; line-height: 1.45; box-sizing: border-box; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;">${blacklist}</textarea>
                 </div>
 
                 <div class="setting-item" style="display:block;">
                     <div class="setting-label" style="margin-bottom: 6px;">✅ 白名单标签（仅留）</div>
-                    <textarea id="phone-tag-filter-whitelist" placeholder="例如：content, globalTime, [时间]" style="width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid #e5e5e5; border-radius: 6px; font-size: 12px; line-height: 1.45; box-sizing: border-box; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;">${whitelist}</textarea>
+                    <textarea id="phone-tag-filter-whitelist" placeholder="例如：content, globalTime, [时间]" style="width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 6px; font-size: 12px; line-height: 1.45; box-sizing: border-box; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;">${whitelist}</textarea>
                 </div>
 
                 <div class="setting-item setting-button" style="margin-top: 4px;">
-                    <button class="setting-btn" id="phone-tag-filter-ai-diagnose" style="padding: 6px 10px; font-size: 12px; background: #17a2b8; color: #fff; border: none; border-radius: 6px;">
+                    <button class="setting-btn" id="phone-tag-filter-ai-diagnose" style="padding: 6px 10px; font-size: 12px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); border: none; border-radius: 6px;">
                         🤖 AI 智能诊断标签
                     </button>
                 </div>
@@ -8198,18 +8198,18 @@ export class SettingsApp {
                 return;
             }
             imageNovelAIVibeList.innerHTML = normalizedItems.map((item, index) => `
-                <div class="phone-image-vibe-item" data-vibe-id="${this._escapeHtml(item.id || createNovelAIVibeId())}" data-vibe-image="${this._escapeHtml(item.image || '')}" data-vibe-cache-key="${this._escapeHtml(item.cacheSecretKey || '')}" style="display:grid; grid-template-columns:44px 1fr 34px; gap:8px; align-items:center; padding:8px; border:1px solid #eee; border-radius:8px; background:#fafafa; margin-top:8px;">
-                    <div style="width:44px; height:44px; border-radius:6px; overflow:hidden; background:#e5e7eb;">
+                <div class="phone-image-vibe-item" data-vibe-id="${this._escapeHtml(item.id || createNovelAIVibeId())}" data-vibe-image="${this._escapeHtml(item.image || '')}" data-vibe-cache-key="${this._escapeHtml(item.cacheSecretKey || '')}" style="display:grid; grid-template-columns:44px 1fr 34px; gap:8px; align-items:center; padding:8px; border:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius:8px; background:var(--lt-surface-1, #ffffff); margin-top:8px;">
+                    <div style="width:44px; height:44px; border-radius:6px; overflow:hidden; background:var(--lt-surface-3, #e2e8f0);">
                         <img src="${this._escapeHtml(item.image || '')}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
                     </div>
                     <div style="min-width:0;">
-                        <input type="text" class="phone-image-vibe-name" value="${this._escapeHtml(item.name || `Vibe ${index + 1}`)}" placeholder="Vibe 名称" style="width:100%; height:28px; padding:0 8px; border:1px solid #e0e0e0; border-radius:7px; font-size:12px; background:#fff; box-sizing:border-box;">
+                        <input type="text" class="phone-image-vibe-name" value="${this._escapeHtml(item.name || `Vibe ${index + 1}`)}" placeholder="Vibe 名称" style="width:100%; height:28px; padding:0 8px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:12px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-                            <input type="number" class="phone-image-vibe-strength" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.strength, 0.6))}" title="Reference Strength" style="width:100%; height:26px; padding:0 6px; border:1px solid #e0e0e0; border-radius:7px; font-size:11px; background:#fff; box-sizing:border-box;">
-                            <input type="number" class="phone-image-vibe-info" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.informationExtracted, 1))}" title="Information Extracted" style="width:100%; height:26px; padding:0 6px; border:1px solid #e0e0e0; border-radius:7px; font-size:11px; background:#fff; box-sizing:border-box;">
+                            <input type="number" class="phone-image-vibe-strength" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.strength, 0.6))}" title="Reference Strength" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:11px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
+                            <input type="number" class="phone-image-vibe-info" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.informationExtracted, 1))}" title="Information Extracted" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:11px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                         </div>
                     </div>
-                    <button type="button" class="phone-image-vibe-remove" aria-label="删除 Vibe" title="删除 Vibe" style="width:34px; height:34px; border:1px solid rgba(211,51,51,0.25); border-radius:8px; background:#fff; color:#d33; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">
+                    <button type="button" class="phone-image-vibe-remove" aria-label="删除 Vibe" title="删除 Vibe" style="width:34px; height:34px; border:1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
@@ -8477,26 +8477,26 @@ export class SettingsApp {
             overlay.id = 'phone-image-preset-export-chooser';
             overlay.style.cssText = 'position:absolute; inset:0; z-index:10020; background:rgba(0,0,0,0.38); display:flex; align-items:center; justify-content:center; padding:14px; box-sizing:border-box; touch-action:pan-y; overscroll-behavior:contain;';
             overlay.innerHTML = `
-                <div class="phone-image-preset-export-dialog" style="width:100%; max-width:320px; max-height:82%; background:#fff; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.22); display:flex; flex-direction:column; overflow:hidden; touch-action:pan-y; overscroll-behavior:contain;">
-                    <div style="padding:12px 14px 8px; border-bottom:1px solid #eee;">
-                        <div style="font-size:15px; font-weight:700; color:#111;">${this._escapeHtml(title)}</div>
-                        <div style="font-size:11px; line-height:1.45; color:#666; margin-top:4px;">${this._escapeHtml(desc)}</div>
+                <div class="phone-image-preset-export-dialog" style="width:100%; max-width:320px; max-height:82%; background:var(--lt-surface-1, #ffffff); border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.22); display:flex; flex-direction:column; overflow:hidden; touch-action:pan-y; overscroll-behavior:contain;">
+                    <div style="padding:12px 14px 8px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
+                        <div style="font-size:15px; font-weight:700; color:var(--lt-text-1, #0f172a);">${this._escapeHtml(title)}</div>
+                        <div style="font-size:11px; line-height:1.45; color:var(--lt-text-2, #3f4d63); margin-top:4px;">${this._escapeHtml(desc)}</div>
                     </div>
-                    <div style="padding:8px 12px; border-bottom:1px solid #eee; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <button type="button" id="phone-image-preset-export-all" style="height:28px; border:1px solid #d8d8d8; border-radius:8px; background:#f7f7f7; color:#333; font-size:12px; cursor:pointer;">全选</button>
-                        <button type="button" id="phone-image-preset-export-none" style="height:28px; border:1px solid #d8d8d8; border-radius:8px; background:#fff; color:#333; font-size:12px; cursor:pointer;">清空</button>
+                    <div style="padding:8px 12px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button type="button" id="phone-image-preset-export-all" style="height:28px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a); font-size:12px; cursor:pointer;">全选</button>
+                        <button type="button" id="phone-image-preset-export-none" style="height:28px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a); font-size:12px; cursor:pointer;">清空</button>
                     </div>
-                    <div class="phone-image-preset-export-list" style="flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; max-height:42vh; padding:6px 12px; background:#fbfbfb; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
+                    <div class="phone-image-preset-export-list" style="flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; max-height:42vh; padding:6px 12px; background:var(--lt-surface-1, #ffffff); -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain;">
                         ${normalizedPresets.map((preset, index) => `
                             <label style="display:flex; align-items:flex-start; gap:8px; padding:9px 0; border-bottom:${index === normalizedPresets.length - 1 ? 'none' : '1px solid #eee'}; cursor:pointer;">
                                 <input type="checkbox" class="phone-image-preset-export-choice" value="${this._escapeHtml(preset.id)}" ${defaultSelected.has(preset.id) ? 'checked' : ''} style="margin-top:1px; width:16px; height:16px; flex:0 0 16px;">
-                                <span style="min-width:0; color:#222; font-size:12px; line-height:1.35; word-break:break-word;">${this._escapeHtml(preset.name || `预设 ${index + 1}`)}</span>
+                                <span style="min-width:0; color:var(--lt-text-1, #0f172a); font-size:12px; line-height:1.35; word-break:break-word;">${this._escapeHtml(preset.name || `预设 ${index + 1}`)}</span>
                             </label>
                         `).join('')}
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 12px; border-top:1px solid #eee; background:#fff;">
-                        <button type="button" id="phone-image-preset-export-cancel" style="height:32px; border:1px solid #ddd; border-radius:8px; background:#fff; color:#333; font-size:12px; cursor:pointer;">取消</button>
-                        <button type="button" id="phone-image-preset-export-confirm" style="height:32px; border:none; border-radius:8px; background:#2563eb; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">导出</button>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 12px; border-top:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); background:var(--lt-surface-1, #ffffff);">
+                        <button type="button" id="phone-image-preset-export-cancel" style="height:32px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a); font-size:12px; cursor:pointer;">取消</button>
+                        <button type="button" id="phone-image-preset-export-confirm" style="height:32px; border:none; border-radius:8px; background:var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color:var(--lt-on-accent, #ffffff); font-size:12px; font-weight:700; cursor:pointer;">导出</button>
                     </div>
                 </div>
             `;
@@ -8849,14 +8849,14 @@ export class SettingsApp {
                 : 'height:240px; min-height:160px; max-height:48vh; resize:vertical; font-size:11px;';
             overlay.innerHTML = `
                 <div style="width:100%; max-width:320px; ${dialogSizeStyle} background:#fff; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.22); display:flex; flex-direction:column; overflow:hidden; touch-action:pan-y; overscroll-behavior:contain;">
-                    <div style="padding:12px 14px 8px; border-bottom:1px solid #eee;">
-                        <div style="font-size:15px; font-weight:700; color:#111;">${this._escapeHtml(title)}</div>
-                        <div style="font-size:11px; line-height:1.45; color:#666; margin-top:4px;">${this._escapeHtml(desc)}</div>
+                    <div style="padding:12px 14px 8px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
+                        <div style="font-size:15px; font-weight:700; color:var(--lt-text-1, #0f172a);">${this._escapeHtml(title)}</div>
+                        <div style="font-size:11px; line-height:1.45; color:var(--lt-text-2, #3f4d63); margin-top:4px;">${this._escapeHtml(desc)}</div>
                     </div>
-                    <textarea id="phone-image-preset-share-text" spellcheck="false" style="${textareaSizeStyle} width:100%; border:none; outline:none; padding:10px 12px; box-sizing:border-box; line-height:1.45; font-family:Consolas, Monaco, monospace; color:#111; background:#fbfbfb; touch-action:pan-y; overscroll-behavior:contain;">${this._escapeHtml(value)}</textarea>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 12px; border-top:1px solid #eee; background:#fff;">
-                        <button type="button" id="phone-image-preset-share-cancel" style="height:32px; border:1px solid #ddd; border-radius:8px; background:#fff; color:#333; font-size:12px; cursor:pointer;">取消</button>
-                        <button type="button" id="phone-image-preset-share-confirm" style="height:32px; border:none; border-radius:8px; background:${mode === 'import' ? '#f59e0b' : '#2563eb'}; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">${this._escapeHtml(confirmText || (mode === 'import' ? '导入' : '复制'))}</button>
+                    <textarea id="phone-image-preset-share-text" spellcheck="false" style="${textareaSizeStyle} width:100%; border:none; outline:none; padding:10px 12px; box-sizing:border-box; line-height:1.45; font-family:Consolas, Monaco, monospace; color:var(--lt-text-1, #0f172a); background:var(--lt-surface-1, #ffffff); touch-action:pan-y; overscroll-behavior:contain;">${this._escapeHtml(value)}</textarea>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 12px; border-top:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); background:var(--lt-surface-1, #ffffff);">
+                        <button type="button" id="phone-image-preset-share-cancel" style="height:32px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a); font-size:12px; cursor:pointer;">取消</button>
+                        <button type="button" id="phone-image-preset-share-confirm" style="height:32px; border:none; border-radius:8px; background:${mode === 'import' ? '#f59e0b' : '#2563eb'}; color:var(--lt-on-accent, #ffffff); font-size:12px; font-weight:700; cursor:pointer;">${this._escapeHtml(confirmText || (mode === 'import' ? '导入' : '复制'))}</button>
                     </div>
                 </div>
             `;
@@ -11853,7 +11853,7 @@ export class SettingsApp {
                     // 更新勾选标记
                     const checkMark = iconBox.querySelector('span');
                     if (isNowSelected && !checkMark) {
-                        iconBox.insertAdjacentHTML('beforeend', '<span style="position: absolute; bottom: -2px; right: -2px; background: #07c160; color: #fff; width: 14px; height: 14px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center;">✓</span>');
+                        iconBox.insertAdjacentHTML('beforeend', '<span style="position: absolute; bottom: -2px; right: -2px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); width: 14px; height: 14px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center;">✓</span>');
                     } else if (!isNowSelected && checkMark) {
                         checkMark.remove();
                     }

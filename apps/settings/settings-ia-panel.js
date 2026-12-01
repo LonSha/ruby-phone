@@ -101,7 +101,7 @@ function injectStyle(doc) {
         '#' + IA_PANEL_ID + ' .r25-ia-hit{display:flex;gap:6px;align-items:baseline;justify-content:space-between;border:1px solid #e6e6e6;background:#fff;border-radius:8px;padding:5px 8px;font-size:11px;color:#222;cursor:pointer;text-align:left;}',
         '#' + IA_PANEL_ID + ' .r25-ia-hit span.r25-ia-route{color:#8a8a8a;font-size:10px;white-space:nowrap;}',
         '#' + IA_PANEL_ID + ' .r25-ia-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:7px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-status{font-size:11px;color:#666;min-height:15px;flex:1;min-width:0;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-status{font-size:11px;color:var(--lt-text-2, #3f4d63);min-height:15px;flex:1;min-width:0;}',
         '#' + IA_PANEL_ID + ' .r25-ia-reset{border:1px solid #d8d8d8;background:#fff;border-radius:8px;padding:5px 9px;font-size:11px;color:#333;cursor:pointer;white-space:nowrap;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet{position:fixed;left:8%;right:8%;top:12%;max-height:70%;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;z-index:9999;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet h4{margin:0 0 4px;font-size:13px;}',

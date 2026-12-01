@@ -223,8 +223,23 @@ export function createFontScaleManager(deps) {
         requestGlobalPhoneFontScaleRender();
     }
 
+    /** [v4.220.0] 全局文字色的解析口：未自定义时跟随主题 token。
+     *  这条线过去一律落 `#000000`：浅档下看着正常，深档下字与面同黑，等于把文字抹掉。
+     *  历史默认值就是纯黑（'#000000'），所以「存储里是纯黑」与「没设过」在这里等价处理：
+     *  用户主动选纯黑会得到跟随主题的文字色，这是取舍，但换来的是深档下整片文字可读。
+     *  自定义了其它颜色的人完全不受影响。 */
+    const GLOBAL_TEXT_FOLLOW_THEME = 'var(--lt-text-1, #0f172a)';
+    function resolveGlobalTextColor(color = null) {
+        const raw = String(color || storage.get('phone-global-text') || '').trim();
+        if (!raw) return GLOBAL_TEXT_FOLLOW_THEME;
+        if (/^#000000(00)?$|^#000$/i.test(raw)) return GLOBAL_TEXT_FOLLOW_THEME;
+        if (/^black$/i.test(raw)) return GLOBAL_TEXT_FOLLOW_THEME;
+        if (/^rgba?\(\s*0\s*,\s*0\s*,\s*0\s*[,)]/i.test(raw)) return GLOBAL_TEXT_FOLLOW_THEME;
+        return raw;
+    }
+
     function ensureGlobalTextColorOverrideStyle(color = null) {
-        const safeColor = String(color || storage.get('phone-global-text') || '#000000').trim() || '#000000';
+        const safeColor = resolveGlobalTextColor(color);
         const styleId = 'st-phone-global-text-color-override';
         const existing = document.getElementById(styleId);
         const style = existing || document.createElement('style');
@@ -272,7 +287,7 @@ export function createFontScaleManager(deps) {
     }
 
     function applyGlobalTextColor(color = null) {
-        const safeColor = String(color || storage.get('phone-global-text') || '#000000').trim() || '#000000';
+        const safeColor = resolveGlobalTextColor(color);
         document.documentElement.style.setProperty('--phone-global-text', safeColor);
         document.querySelectorAll('#phone-panel-content, #phone-panel-content .phone-screen, .phone-body-panel, .settings-app').forEach((root) => {
             root.style.setProperty('--phone-global-text', safeColor);
@@ -286,7 +301,8 @@ export function createFontScaleManager(deps) {
     // 🎨 初始化颜色设置（新版：统一全局文字颜色）
     function initColors() {
         // 只读取全局文字颜色（默认黑色）
-        const globalTextColor = storage.get('phone-global-text') || '#000000';
+        // 不在这里塞默认值：交给 resolveGlobalTextColor 判断「没设过 / 是历史默认纯黑 ⇒ 跟随主题」
+        const globalTextColor = storage.get('phone-global-text') || '';
         const phoneFrameColor = storage.get('phone-frame-color') || '#1a1a1a';
         // [v2.19.0] 显示缩放单一真源：新键 sys_shell_scale 优先、旧键 phone-shell-scale 回落
         const _sysScaleRaw = storage.get('sys_shell_scale');

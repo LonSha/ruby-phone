@@ -1,0 +1,111 @@
+/* ============================================================
+ * apps/settings/settings.v4.css — 设置 · 分层样式 v4
+ *
+ * 一、为什么必须另开一份：设置页的 token 化早就做完了（settings.v3.css 里 192 处
+ *     var(--lt-*)/--rp33-*），但那批规则全部写在 @layer 里，而 @layer 的声明对
+ *     **未分层**样式无条件让位 —— legacy-phone.css / phone.css / settings-app.js
+ *     注入的 <style> 全是未分层的，皮肤层再正确也压不过去。
+ *
+ * 二、为什么前缀不用 [data-rp-refresh="4"]：实测打开 App 之后 #phone-panel 上的
+ *     该属性会变成 null（重渲染时序），拿它当作用域会时灵时不灵。这里统一锚在
+ *     稳定存在的 id 上：#phone-screen #yzp-settings-app（两个 id，特异性 (2,0,0)，
+ *     压得过 phone.css 的 .settings-app 与 settings-directory.css 的
+ *     #yzp-settings-app[data-settings-view] xxx）。
+ *
+ * 三、本文件纪律：不进 @layer、不带 !important、不写死颜色，一律 --lt-* 双档 token。
+ *     字色由 font-scale.js 的全局文字色接管（同批改动），这里只管面与描边。
+ * ============================================================ */
+
+/* ---------- 根面 ---------- */
+#phone-screen #yzp-settings-app.settings-app,
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+}
+
+/* 滚动容器不铺色，避免盖住根面 */
+#phone-screen #yzp-settings-app.settings-app .app-body {
+  background: transparent;
+}
+
+/* ---------- 顶栏 ---------- */
+#phone-screen #yzp-settings-app.settings-app :is(.app-header, .settings-app-header, .yzp-settings-header) {
+  background: var(--lt-bg, #f5f7fb);
+  color: var(--lt-text-1, #0f172a);
+  border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.1));
+  box-shadow: none;
+}
+
+#phone-screen #yzp-settings-app.settings-app :is(.app-header, .settings-app-header, .yzp-settings-header) :is(h1, h2, h3) {
+  color: var(--lt-text-1, #0f172a);
+}
+
+/* ---------- 分组卡与行 ---------- */
+#phone-screen #yzp-settings-app.settings-app .setting-section {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-section-title {
+  background: transparent;
+  color: var(--lt-text-3, #5b6a80);
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-item {
+  border-bottom: 0.5px solid var(--lt-line, rgba(15, 23, 42, 0.1));
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-item:active {
+  background: var(--lt-surface-2, #f1f5f9);
+}
+
+/* 说明块：浅灰底 → 深档可读的次级面 */
+#phone-screen #yzp-settings-app.settings-app .setting-info {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-2, #3f4d63);
+}
+
+/* ---------- 页签 ---------- */
+#phone-screen #yzp-settings-app.settings-app :is(.settings-tabs, .yzp-settings-tabs) {
+  background: var(--lt-surface-2, #f1f5f9);
+}
+
+#phone-screen #yzp-settings-app.settings-app :is(.settings-tab-btn, .yzp-settings-tab-button) {
+  background: transparent;
+  color: var(--lt-text-2, #3f4d63);
+}
+
+#phone-screen #yzp-settings-app.settings-app :is(.settings-tab-btn, .yzp-settings-tab-button).active {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+/* ---------- 设置目录 / 索引面板 ---------- */
+#phone-screen #yzp-settings-app.settings-app .rp-settings-directory,
+#phone-screen #yzp-settings-app.settings-app :is(.r25-ia-panel, .r25-ia-sheet) {
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+#phone-screen #yzp-settings-app.settings-app :is(.r25-ia-groups, .r25-ia-group) {
+  background: transparent;
+  color: var(--lt-text-1, #0f172a);
+}
+
+#phone-screen #yzp-settings-app.settings-app :is(.r25-ia-foot, .r25-ia-reset) {
+  background: transparent;
+  color: var(--lt-text-2, #3f4d63);
+}
+
+/* ---------- 玻璃按钮：白玻璃在深档等于白底白字，换成双档面 ---------- */
+#phone-screen #yzp-settings-app.settings-app button:not(.settings-tab-btn):not(.settings-tab):not(.yzp-settings-tab-button) {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.1));
+}
+
+/* ---------- 悬浮入口选样式 ---------- */
+#phone-screen #yzp-settings-app.settings-app :is(.phone-floating-entry-style-option, .phone-floating-entry-style-name) {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
