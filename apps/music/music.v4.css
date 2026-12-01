@@ -1,0 +1,14 @@
+/* Settings use the phone palette without changing custom player artwork. */
+[data-rp-refresh="4"] .music-app .music-settings {
+  color: var(--lt-text-1);
+  background: var(--lt-bg);
+}
+[data-rp-refresh="4"] .music-settings .music-settings-header,
+[data-rp-refresh="4"] .music-settings .music-settings-group {
+  color: var(--lt-text-1);
+  background: var(--lt-surface-1);
+  border-color: var(--lt-line);
+}
+[data-rp-refresh="4"] .music-settings .music-settings-item { min-height: 48px; gap: 8px; border-color: var(--lt-line); }
+[data-rp-refresh="4"] .music-settings .music-settings-item-label { color: var(--lt-text-1); overflow-wrap: anywhere; }
+[data-rp-refresh="4"] .music-settings .music-settings-item-desc { color: var(--lt-text-2); line-height: 1.5; }

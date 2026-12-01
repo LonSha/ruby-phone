@@ -1,0 +1,13 @@
+/* Keep the calendar's own day/night palette and seven-column grid. */
+[data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-header {
+  min-height: 48px;
+  border-bottom: 1px solid var(--yzp-cal-line);
+}
+[data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-month-btn { font-variant-numeric: tabular-nums; }
+[data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-settings-section {
+  background-color: var(--yzp-cal-panel);
+  color: var(--yzp-cal-text);
+  border-radius: 8px;
+}
+[data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-setting-row { min-height: 48px; gap: 8px; }
+[data-rp-refresh="4"] .yzp-calendar-app .yzp-calendar-settings-desc { line-height: 1.5; overflow-wrap: anywhere; }

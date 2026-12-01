@@ -56,6 +56,11 @@
    不分层（App 旧样式是未分层 inline <style>，进层就被压死，见文件头）；
    空态是属性驱动（data-face-why），102 个 App 不改标记也能吃到。 */
 @import url("./rp-app-shell.css");
+@import url("../../apps/diary/diary.v4.css");
+@import url("../../apps/reading/reading.v4.css");
+@import url("../../apps/music/music.v4.css");
+@import url("../../apps/calendar/calendar.v4.css");
+@import url("../../apps/phone/phone.v4.css");
 @import url("../../apps/wechat/wechat.v4.css");   /* 微信·照现实（v4）：仅 [data-rp-refresh="4"] .wechat-app 命中 */
 @import url("../../apps/bilibili/bilibili.v4.css"); /* B站·照现实重写：作用域 .bl-app（App 自己的样式表，不挂 v4 开关——理由见文件头） */
 @import url("../../apps/tieba/tieba.v4.css");    /* 贴吧·照现实重写：作用域 .tb-app（同上，不挂 v4 开关） */

@@ -31,6 +31,16 @@
     pointer-events: auto;
   }
 
+  /* Inline top belongs to the user's dragged position. */
+  @media (max-width: 600px) {
+    body:has(#phone-panel.phone-panel-open) #phone-floating-entry-root > .phone-pet-root:not([style*="top:"]) {
+      bottom: max(4px, env(safe-area-inset-bottom));
+      left: 4px;
+      max-width: 48px;
+      max-height: 48px;
+    }
+  }
+
   /* 一、把 .home-screen 变成纵向 flex：时间/搜索固定，图标区吃剩余高度。
         图标区一旦吃满高度，就不再有「内容比容器高、溢出压住 dock」这件事。 */
   .phone-screen .home-screen.home-layout-icons {

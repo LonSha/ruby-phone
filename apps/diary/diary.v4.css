@@ -1,0 +1,17 @@
+/* Keep user-selected cover art and page paper outside the directory skin. */
+[data-rp-refresh="4"] .diary-app .diary-toc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+[data-rp-refresh="4"] .diary-app .diary-toc-item {
+  min-width: 0;
+  background-color: var(--lt-surface-1);
+  color: var(--lt-text-1);
+  border: 1px solid var(--lt-line);
+  border-radius: 8px;
+}
+[data-rp-refresh="4"] .diary-app .diary-toc-item-info { min-width: 0; }
+[data-rp-refresh="4"] .diary-app .diary-toc-item-title { color: var(--lt-text-1); overflow-wrap: anywhere; }
+[data-rp-refresh="4"] .diary-app .diary-toc-item-preview { color: var(--lt-text-2); }

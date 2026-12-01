@@ -1,0 +1,28 @@
+/* The tabs sit on an opaque surface even when a custom call wallpaper is used. */
+[data-rp-refresh="4"] .phone-call-hub-header {
+  background: var(--lt-surface-1);
+  color: var(--lt-text-1);
+  border-bottom: 1px solid var(--lt-line);
+}
+[data-rp-refresh="4"] .phone-call-hub-header .phone-call-main-title { color: var(--lt-text-1); }
+[data-rp-refresh="4"] .phone-call-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--lt-surface-2);
+  padding: 4px;
+  border-radius: 8px;
+}
+@layer rp.apps {
+  [data-rp-refresh="4"] .phone-call-mode-switch .phone-call-mode-tab {
+    min-height: 44px;
+    color: var(--lt-text-2);
+    background: transparent;
+    border-radius: 6px;
+  }
+  [data-rp-refresh="4"] .phone-call-mode-switch .phone-call-mode-tab[aria-selected="true"] {
+    color: var(--lt-text-1);
+    background: var(--lt-surface-1);
+    font-weight: 700;
+  }
+}
