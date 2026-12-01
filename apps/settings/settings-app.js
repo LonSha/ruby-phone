@@ -1497,7 +1497,7 @@ export class SettingsApp {
                         display: flex !important;
                         flex-direction: column !important;
                         overflow: hidden !important;
-                        --settings-text-color: var(--phone-global-text, #000000);
+                        --settings-text-color: var(--rp-settings-text, var(--lt-text-1, #0f172a));
                         color: var(--settings-text-color) !important;
                     }
                     .settings-app .app-body {

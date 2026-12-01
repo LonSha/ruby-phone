@@ -109,3 +109,10 @@
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* ---------- 两处小控件：深档下曾是浅字落浅底 ---------- */
+#phone-screen #yzp-settings-app.settings-app :is(.phone-image-comfyui-lora-count, .yzp-frame-color-control-value) {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.1));
+}

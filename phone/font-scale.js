@@ -223,21 +223,27 @@ export function createFontScaleManager(deps) {
         requestGlobalPhoneFontScaleRender();
     }
 
-    /** [v4.220.0] 全局文字色的解析口：未自定义时跟随主题 token。
-     *  这条线过去一律落 `#000000`：浅档下看着正常，深档下字与面同黑，等于把文字抹掉。
-     *  历史默认值就是纯黑（'#000000'），所以「存储里是纯黑」与「没设过」在这里等价处理：
-     *  用户主动选纯黑会得到跟随主题的文字色，这是取舍，但换来的是深档下整片文字可读。
-     *  自定义了其它颜色的人完全不受影响。 */
+    /** [v4.220.1] 全局文字色：区分「用户自定义过」与「没设过」。
+     *  为什么要区分：过去这条线一律落 `#000000`，浅档正常、深档字与面同黑。
+     *  但也不能一刀切让它跟随主题 —— 实测那样会把「浅色纸面身份」的 App（阅读、杂志、
+     *  微信、相册…）变成浅字落浅底（对比度 1.08）。所以：
+     *   · 自定义过：原样用用户的颜色，全机不动；
+     *   · 没设过（含历史默认纯黑）：非设置页仍按旧行为落 #000000（不动现有观感），
+     *     设置页单独走 --lt-text-1（那一页的面已经接 token，必须成对）。 */
     const GLOBAL_TEXT_FOLLOW_THEME = 'var(--lt-text-1, #0f172a)';
-    function resolveGlobalTextColor(color = null) {
+    const GLOBAL_TEXT_LEGACY_DEFAULT = '#000000';
+    function isGlobalTextFollowTheme(color = null) {
         const raw = String(color || storage.get('phone-global-text') || '').trim();
-        if (!raw) return GLOBAL_TEXT_FOLLOW_THEME;
-        if (/^#000000(00)?$|^#000$/i.test(raw)) return GLOBAL_TEXT_FOLLOW_THEME;
-        if (/^black$/i.test(raw)) return GLOBAL_TEXT_FOLLOW_THEME;
-        if (/^rgba?\(\s*0\s*,\s*0\s*,\s*0\s*[,)]/i.test(raw)) return GLOBAL_TEXT_FOLLOW_THEME;
-        return raw;
+        if (!raw) return true;
+        if (/^#000000(00)?$|^#000$/i.test(raw)) return true;
+        if (/^black$/i.test(raw)) return true;
+        if (/^rgba?\(\s*0\s*,\s*0\s*,\s*0\s*[,)]/i.test(raw)) return true;
+        return false;
     }
-
+    function resolveGlobalTextColor(color = null) {
+        if (isGlobalTextFollowTheme(color)) return GLOBAL_TEXT_LEGACY_DEFAULT;
+        return String(color || storage.get('phone-global-text') || '').trim();
+    }
     function ensureGlobalTextColorOverrideStyle(color = null) {
         const safeColor = resolveGlobalTextColor(color);
         const styleId = 'st-phone-global-text-color-override';
@@ -255,7 +261,7 @@ export function createFontScaleManager(deps) {
                 --settings-muted-text-color: ${safeColor} !important;
             }
 
-            #phone-panel-content .phone-screen:not(:has(.honey-app)):not(:has(.games-app)):not(:has(.music-app)) :is(
+            #phone-panel-content .phone-screen:not(:has(.honey-app)):not(:has(.games-app)):not(:has(.music-app)):not(:has(#yzp-settings-app)) :is(
                 .app-name, .home-social-name, .home-mini-name,
                 .home-card-title, .home-card-desc, .home-settings-title, .home-settings-chevron,
                 .home-time, .time-large, .date, .home-time-date, .home-time-weekday,
@@ -281,6 +287,27 @@ export function createFontScaleManager(deps) {
                 color: ${safeColor} !important;
                 text-shadow: none !important;
             }
+            ${isGlobalTextFollowTheme(color) ? `
+            /* 设置页的面已经接 --lt-* token，字必须跟着一起走；这一条只作用于设置页，
+             * 不影响任何「浅色纸面身份」的 App。 */
+            #phone-panel-content #yzp-settings-app,
+            #phone-panel-content #yzp-settings-app :is(
+                .settings-app-header, .settings-app-header h2, .yzp-settings-header,
+                .setting-label, .setting-desc, .setting-value, .setting-info,
+                .setting-info :is(div, span, strong, b, p, small, li),
+                .setting-section-title, .settings-subsection-title,
+                .settings-tab-btn, .yzp-settings-tab-button,
+                .r25-ia-panel, .r25-ia-groups, .r25-ia-group, .r25-ia-foot, .r25-ia-status,
+                .rp-settings-directory
+            ) {
+                color: var(--lt-text-1, #0f172a) !important;
+            }
+            /* 设置页里还有一批渲染时就写死 color:#000 的行内样式（模板里带插值，
+             * 机械替换够不到）。这里在设置页范围内统一收口；语义色（危险/成功/删除）让开。 */
+            #phone-panel-content #yzp-settings-app :where(div, span, summary, label, p, small, b, strong, li, button, h1, h2, h3, h4):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]):not([class*="warn"]) {
+                color: var(--lt-text-1, #0f172a) !important;
+            }
+            ` : ''}
         `;
         if (existing) existing.remove();
         document.head.appendChild(style);
@@ -289,10 +316,16 @@ export function createFontScaleManager(deps) {
     function applyGlobalTextColor(color = null) {
         const safeColor = resolveGlobalTextColor(color);
         document.documentElement.style.setProperty('--phone-global-text', safeColor);
+        const followTheme = isGlobalTextFollowTheme(color);
+        const settingsColor = followTheme ? GLOBAL_TEXT_FOLLOW_THEME : safeColor;
         document.querySelectorAll('#phone-panel-content, #phone-panel-content .phone-screen, .phone-body-panel, .settings-app').forEach((root) => {
             root.style.setProperty('--phone-global-text', safeColor);
-            root.style.setProperty('--settings-text-color', safeColor);
-            root.style.setProperty('--settings-muted-text-color', safeColor);
+            root.style.setProperty('--settings-text-color', settingsColor);
+            root.style.setProperty('--settings-muted-text-color', settingsColor);
+            // 设置页的字色兜底写在 settings-app.js 的 --rp-settings-text：
+            // 只有用户真的自定义过颜色才赋值，否则移除，回落到 --lt-text-1。
+            if (followTheme) root.style.removeProperty('--rp-settings-text');
+            else root.style.setProperty('--rp-settings-text', safeColor);
         });
         ensureGlobalTextColorOverrideStyle(safeColor);
         return safeColor;
