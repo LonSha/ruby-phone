@@ -130,7 +130,11 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   干净快照 `git archive HEAD` 上现读就是 12809）。判据钉的是「台账是快照」，故跟着真读数走。 */
   /* [v4.199.0] 12809 → 12750：配色纯函数族搬到 config/phone-color-face.js（−59），天花板跟着压下来。 */
   // 设置目录接线、重置确认与结果回读净增 18 行。
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 12768);
+  /* [v4.219.0] 12768 → 12806：设置页按 iOS 列表重构（+38 行）。增量都在**既有行内 <style>
+   *   块与两个徽章/搜索框函数**里：折叠节几何（46→52 行高、去渐变/描边/投影）、分组标题
+   *   与说明文字号下限、搜索框 iOS 形态、生效时机徽章只对「延后生效 / 未登记」上屏。
+   *   没有新模块、没有新导出；棘轮方向不变（下次降下来要跟着重压）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 12806);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 
