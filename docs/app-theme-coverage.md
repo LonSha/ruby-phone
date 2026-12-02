@@ -244,3 +244,22 @@ wechat 4/4（身份，记录不修）
 （本轮试过一版，深色档归零但浅色档反而从 1.88 掉到 1.04 —— 值要按 App 的实际底色定，不能一把梭，故已回滚，留作下一轮的做法。）
 
 **下一轮清单**：clock(10/0) music(5/9) affairs(0/7) recall(0/6) notifications(5/1) place(5/1) pvdesk(0/5) honey(4/0) magazine(3/3)；wechat(4/4) 是复刻身份，不修。
+
+### 2026-12 第三轮：9 个残留里 6 个归零，并追加一道括号门
+
+**新增门 `npm run css-brace-check`**（`scripts/css-brace-check.mjs`）：
+79 份 App 级 v4 样式表去掉注释后花括号必须平衡、不得提前闭合。
+起因是本轮批量出层时，`@layer rp.apps` 嵌在 `@layer rp.skins` 里的写法被多删了一个 `}`，
+clock.v4.css 的 `.cl-root.cl-app { … }` 从此吞掉后面全部规则 —— 整份 v4 静默失效，
+不报错、不 404，字色停在 1.88:1，改什么规则都不动。补回括号后 clock 从 10 处降到 0。
+
+**字色的两条线（这轮才摸清）**：
+1. App 自己的 `color`；
+2. `--phone-global-text`（`phone/font-scale.js` 那条全局文字色线）；
+3. `rp.skins.curated` 的 `--rf-ink / --rf-ink2 / --rf-ink3`。
+
+固定底色的 App（clock 深底、music 浅灰、place 暖白、pvdesk 深蓝）必须在根上换掉这组令牌，
+写 `color` 会被层内规则压回去（clock/music/place 都验过）。
+
+**结果**：9 个里 6 个归零（clock / recall / pvdesk / honey / magazine + place 浅色档）；
+剩 music 0/5、affairs 1/6、notifications 2/0、place 0/6。
