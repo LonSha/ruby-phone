@@ -216,3 +216,31 @@ wechat 4/4（身份，记录不修）
    `[data-lonsha-theme="dark"][data-rp-refresh="4"]`，写成后代选则永不命中（socialguard 实测）。
 6. **App 级 v4 不许进 `@layer`**：`rp.apps` 层对未分层的 `rp.legacy` 无条件让位，
    traveldesk 整份写在层里导致底栏字色被冻结（1.2:1），已出层并补入 `rp-entry.css` 导入表。
+
+### 2026-12 第二轮：22 → 10，并定位剩余项的真因
+
+批量出层 35 份 `apps/*/*.v4.css`（`@layer rp.apps {}` 壳按大括号配对删除，实际出现 0 处），
+再按实测读数给 15 个 App 补点（不重写样式，只改实测读到的类）。
+27 个重点 App 里 17 个已归零。
+
+**剩余 10 个的真因（已用 CDP matched styles 验到）**：
+`phone/design/rp-refresh-v4.css` 在 `[data-rp-refresh="4"]` 根上定义了 `--rf-ink / --rf-ink2 / --rf-ink3`，
+`rp.skins.curated` 层用它统管 `[class$="-header"] / [class$="-nav"]` 下的 `h1/h2/h3` 字色：
+
+```css
+[data-rp-refresh="4"] :is([class$="-header"], [class$="-nav"]) :is(h1, h2, h3, ...) { color: var(--rf-ink); }
+```
+
+`--rf-ink` 兜底是 `currentColor`（= 外壳 `--lt-text-1`），所以**固定深色底**的 App（clock / shop / gacha 这类）
+在浅色档会拿到深字落深底（clock 实测 1.04:1）。给这些 App 写 `color` 不管用（层内规则的特异性与顺序都压着它），
+正确做法是在 **App 根上覆盖 `--rf-ink` 这组令牌**：
+
+```css
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root {
+  --rf-ink: #cfd8e3; --rf-ink2: rgba(207,216,227,.72); --rf-ink3: rgba(207,216,227,.46);
+}
+```
+
+（本轮试过一版，深色档归零但浅色档反而从 1.88 掉到 1.04 —— 值要按 App 的实际底色定，不能一把梭，故已回滚，留作下一轮的做法。）
+
+**下一轮清单**：clock(10/0) music(5/9) affairs(0/7) recall(0/6) notifications(5/1) place(5/1) pvdesk(0/5) honey(4/0) magazine(3/3)；wechat(4/4) 是复刻身份，不修。
