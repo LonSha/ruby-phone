@@ -280,9 +280,11 @@ test('探针·漂移自检：括号账本对不上的方法必须盖 unreliable 
   const setClean = scrub(setText).split('\n');
   const big = analyzeMethod({ lines: setLines, cleanLines: setClean, method: 'bindEvents' });
   assert.equal(big.found, true, 'settings-app.bindEvents 应找得到');
-  /* 这里钉当前源码的真读数。设置导航及重置回执接入后，bindEvents 从 5382 增至 5394 行。
-     行数是快照，不是解析正确性的证据；下方仍须独立核对括号漂移。 */
-  assert.equal(big.method_lines, 5394, 'settings-app.bindEvents 应是 5394 行');
+  /* 这里钉当前源码的真读数。行数是快照，不是解析正确性的证据；下方仍须独立核对括号漂移。
+     演进轨迹：5382（原始）→ 5394（R25-O5 设置导航 + 重置回执接入）
+               → 5402（设置页 iOS 列表化：生效时机徽章扫描加 closest 白名单 +8 行，
+                 搜索框改 iOS 形态）。改动一律按真读数重钉，不用放宽判据换绿。 */
+  assert.equal(big.method_lines, 5402, 'settings-app.bindEvents 应是 5402 行');
   assert.equal(big.unreliable, true, '已知漂移 -2；修好后这条会红，请更新本判据');
   assert.ok(big.drift !== 0, '漂移量应为非 0：' + big.drift);
 });
