@@ -285,7 +285,14 @@ export class SettingsApp {
             if (!el) return;
             const at = effectAtOf(key);
             const line = at === null ? '时机未声明' : effectLine(key);
-            const why = at === null ? '这一项还没登记生效时机（见 config/setting-effect.js）' : effectWhyOf(key);
+            /* [iOS 观感 · 去工程残留] 未登记项不再把模块路径摆给用户看：
+             *   用户界面里出现 `config/setting-effect.js` 这种源码路径，是工程自检面的产物，
+             *   iOS 设置项旁不会有「见某某文件」。路径改为只进控制台（开发者要看得到），
+             *   界面上只留人话。 */
+            const why = at === null ? '这一项还没登记生效时机' : effectWhyOf(key);
+            if (at === null && typeof console !== 'undefined' && console.warn) {
+                console.warn('[settings] 生效时机未登记：' + key + '（补 config/setting-effect.js 的 SETTING_EFFECT 表）');
+            }
             const sel = '.setting-effect-badge[data-for="' + key + '"]';
             /* 挂在**整行之后**，不塞进控件所在的 flex 行。
              *   塞进行里会成为第三个 flex 子项，宽度被压到最小内容宽，
@@ -302,8 +309,16 @@ export class SettingsApp {
                 else (el.parentElement || el).appendChild(badge);
             }
             badge.setAttribute('data-at', at === null ? 'unknown' : String(at));
-            badge.style.cssText = 'display:block;margin-top:4px;font-size:11px;line-height:1.4;'
-                + (at === null ? 'color:#b8860b;' : 'color:#8a8a8a;');
+            /* [iOS 观感 · 只有「不是马上生效」才配一行说明] 修前每一行设置下面都有一句
+             *   「生效时机：立即生效」，一页十几条同样的灰字 —— iOS 设置项不会告诉你
+             *   「这个开关一拨就生效，因为它只改一个变量」。真正需要提示的是**延后**生效
+             *   （下一轮 / 重开手机）与**未登记**（漏登记要看得见，判据 F3 的出口就在这条）
+             *   两种；immediate 与它同义，删掉即可，判据与登记表一个字都不用动。 */
+            if (at === 'immediate') badge.style.display = 'none';
+            badge.style.cssText = 'margin-top:2px;font-size:13px;line-height:1.3;display:' + (at === 'immediate' ? 'none;' : 'block;')
+                /* [iOS 观感] 从「金色警告条」降为次级说明文：iOS 设置项的辅助说明是 13px 灰字、
+                 *   行高 1.3、没有任何背景与边框；金色是运维告警色，摆在用户脸上像报错。 */
+                + (at === null ? 'color:var(--lt-text-3, #8a8a8a);' : 'color:var(--lt-text-3, #8a8a8a);');
             badge.textContent = '生效时机：' + line + (why ? '　·　' + why : '');
         } catch (_e) { /* 提示挂不上不能影响设置本身 */ }
     }
@@ -1820,26 +1835,32 @@ export class SettingsApp {
                         padding: 0 8px;
                         background: var(--lt-surface-1, #ffffff);
                     }
+                    /* [iOS 观感 · 折叠节就是一张分组卡] 原先是 margin 10px 0 + 1px 描边 + 14px 圆角 + 两层投影，
+                        *   叠在本来就有的分组卡里，于是「卡里有卡、边上有边」，页面上全是描边与阴影。
+                        *   iOS 的分组卡没有描边、没有投影，圆角 12px，左右与页面留 16px。 */
                     #tab-general > details[data-settings-fold-key] {
-                        margin: 10px 0 !important;
-                        border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
-                        border-radius: 14px !important;
+                        margin: 0 16px 22px !important;
+                        border: 0 !important;
+                        border-radius: 12px !important;
                         background: var(--lt-surface-1, #ffffff) !important;
-                        box-shadow: 0 8px 24px rgba(18, 24, 38, 0.06), 0 1px 2px rgba(18, 24, 38, 0.04) !important;
+                        box-shadow: none !important;
                         overflow: hidden !important;
                     }
+                    /* [iOS 观感 · 折叠节的标题行] 修前是「46px + 上下渐变 + 13px 粗体」的小标题条，
+                        *   收起时像一枚被压扁的按钮。iOS 里折叠节的一级行与普通行同高同字号
+                        *   （52px / 17px / 常规字重），箭头在行末，没有渐变也没有分隔线。 */
                     #tab-general > details[data-settings-fold-key] > summary {
-                        min-height: 46px !important;
+                        min-height: 52px !important;
                         height: auto !important;
-                        padding: 0 12px 0 14px !important;
+                        padding: 0 16px !important;
                         display: flex !important;
                         align-items: center !important;
                         justify-content: space-between !important;
                         gap: 10px !important;
-                        background: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%) !important;
-                        border-bottom: 1px solid transparent !important;
-                        font-size: 13px !important;
-                        font-weight: 700 !important;
+                        background: transparent !important;
+                        border-bottom: 0 !important;
+                        font-size: 17px !important;
+                        font-weight: 400 !important;
                         color: var(--settings-text-color) !important;
                     }
                     #tab-general > details[data-settings-fold-key][open] > summary {
@@ -1855,13 +1876,13 @@ export class SettingsApp {
                         white-space: nowrap !important;
                     }
                     #tab-general > details[data-settings-fold-key] > div {
-                        padding: 6px 10px 10px !important;
+                        padding: 0 !important;
                         background: var(--lt-surface-1, #ffffff) !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-item {
-                        min-height: 44px;
-                        padding: 11px 2px !important;
-                        border-bottom: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
+                        min-height: 52px;
+                        padding: 10px 16px !important;
+                        border-bottom: 0.5px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
                         background: transparent !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-item:last-child {
@@ -1871,14 +1892,16 @@ export class SettingsApp {
                     #tab-general > details[data-settings-fold-key] .setting-info:has(+ .settings-subsection-title) {
                         border-bottom-color: transparent !important;
                     }
+                    /* [iOS 观感 · 小节标题] 12px 粗体 + 顶部分隔线 = 表头那套；iOS 的小节标题是 13px 灰字，
+                        *   没有分隔线、没有加粗。 */
                     #tab-general .settings-subsection-title {
                         margin: 0 !important;
-                        padding: 12px 0 8px !important;
-                        border-top: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)) !important;
-                        color: var(--settings-text-color) !important;
-                        font-size: 12px !important;
-                        font-weight: 700 !important;
-                        line-height: 1.35 !important;
+                        padding: 12px 16px 6px !important;
+                        border-top: 0 !important;
+                        color: var(--lt-text-3, #8a8a8e) !important;
+                        font-size: 13px !important;
+                        font-weight: 400 !important;
+                        line-height: 1.3 !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-toggle {
                         display: flex !important;
@@ -1891,15 +1914,15 @@ export class SettingsApp {
                         min-width: 0;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-label {
-                        font-size: 13px !important;
-                        font-weight: 650 !important;
+                        font-size: 17px !important;
+                        font-weight: 400 !important;
                         color: var(--settings-text-color) !important;
                         line-height: 1.3 !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-desc {
-                        margin-top: 4px !important;
+                        margin-top: 3px !important;
                         color: color-mix(in srgb, var(--settings-text-color) 68%, transparent) !important;
-                        font-size: 11px !important;
+                        font-size: 13px !important;
                         line-height: 1.45 !important;
                     }
                     #tab-general > details[data-settings-fold-key] .setting-info {
@@ -2023,7 +2046,8 @@ export class SettingsApp {
                             column-gap: 8px !important;
                         }
                         .settings-app .setting-label { font-size: 12px !important; }
-                        .settings-app .setting-desc { font-size: 10px !important; }
+                        /* [iOS 观感 · 字号下限] 说明文 10px → 13px（iOS 的次级说明是 13px Footnote；10px 是台账字号） */
+                    .settings-app .setting-desc { font-size: 13px !important; }
                         #tab-general > details[data-settings-fold-key] > summary {
                             min-height: 44px !important;
                             padding-left: 12px !important;
@@ -3524,11 +3548,14 @@ export class SettingsApp {
                 wrap.className = 'r22-settings-filter-wrap';
                 wrap.setAttribute('role', 'search');
                 wrap.setAttribute('aria-label', '搜索设置');
-                wrap.style.cssText = 'display:flex;gap:6px;align-items:center;margin:8px 10px 4px;';
-                _r22Search = document.createElement('input'); _r22Search.type = 'search'; _r22Search.id = 'r22-settings-filter'; _r22Search.placeholder = '搜索设置（如：头像、API、微信）'; _r22Search.setAttribute('aria-label', '搜索设置');
-                _r22Search.style.cssText = 'flex:1;min-width:0;padding:8px 10px;border:1px solid var(--rp34-js-sep, #ddd);border-radius:9px;box-sizing:border-box;';
-                _r22SearchClear = document.createElement('button'); _r22SearchClear.type = 'button'; _r22SearchClear.id = 'r22-settings-filter-clear'; _r22SearchClear.textContent = '清空'; _r22SearchClear.setAttribute('aria-label', '清空设置搜索');
-                _r22SearchClear.style.cssText = 'flex:0 0 auto;padding:8px 10px;border:1px solid var(--rp34-js-sep, #ddd);border-radius:9px;background:var(--rp34-js-surface, #fff);color:var(--rp34-js-label-2, #555);cursor:pointer;';
+                /* [iOS 观感 · 搜索框] iOS 的搜索框是「浅灰底胶囊 + 放大镜 + 占位文字」，
+                 *   没有 1px 深色描边、没有一块「清空」方按钮（清空是输入框右侧的「取消」，
+                 *   只在有字时出现）。原来那版是描边输入框 + 描边方按钮，摆在一起像表单。 */
+                wrap.style.cssText = 'display:flex;gap:8px;align-items:center;margin:8px 16px 12px;';
+                _r22Search = document.createElement('input'); _r22Search.type = 'search'; _r22Search.id = 'r22-settings-filter'; _r22Search.placeholder = '搜索'; _r22Search.setAttribute('aria-label', '搜索设置');
+                _r22Search.style.cssText = 'flex:1;min-width:0;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--lt-surface-2, #e9e9ec);color:var(--lt-text-1, #0f172a);font-size:15px;box-sizing:border-box;-webkit-appearance:none;';
+                _r22SearchClear = document.createElement('button'); _r22SearchClear.type = 'button'; _r22SearchClear.id = 'r22-settings-filter-clear'; _r22SearchClear.textContent = '取消'; _r22SearchClear.setAttribute('aria-label', '清空设置搜索');
+                _r22SearchClear.style.cssText = 'flex:0 0 auto;height:36px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--lt-accent, #007aff);font-size:15px;cursor:pointer;';
                 wrap.append(_r22Search, _r22SearchClear);
                 _r22SearchStatus = document.createElement('div'); _r22SearchStatus.id = 'r22-settings-filter-status'; _r22SearchStatus.setAttribute('role', 'status'); _r22SearchStatus.setAttribute('aria-live', 'polite'); _r22SearchStatus.style.cssText = 'min-height:18px;margin:0 12px 6px;color:var(--rp34-js-label-2, #777);font-size:11px;';
                 const _r22Tabs = _r22Root.querySelector('.settings-tabs'); if (_r22Tabs) { _r22Tabs.insertAdjacentElement('afterend', wrap); wrap.insertAdjacentElement('afterend', _r22SearchStatus); }
@@ -3541,7 +3568,8 @@ export class SettingsApp {
                 _r22Items.forEach((el, i) => { el.hidden = r.face === 'results' ? !hit.has(i) : r.face === 'noMatch'; });
                 _r22Containers.forEach((el) => { el.hidden = !!_r22Search.value.trim() && !el.querySelector('.setting-item:not([hidden])'); });
                 if (_r22SearchStatus) _r22SearchStatus.textContent = settingsFilterNote(r);
-                if (_r22SearchClear) _r22SearchClear.disabled = !_r22Search.value;
+                /* 「取消」只在有字时出现（iOS 行为）：没字时它只是个占位死按钮。 */
+                if (_r22SearchClear) { _r22SearchClear.disabled = !_r22Search.value; _r22SearchClear.style.visibility = _r22Search.value ? 'visible' : 'hidden'; }
                 this._r22SettingsFilterFace = { face: r.face, matched: r.matched, note: settingsFilterNote(r) };
             };
             _r22Search.addEventListener('input', applyFilter);
@@ -4959,9 +4987,9 @@ export class SettingsApp {
                     <div class="setting-desc">蜜语默认使用 NAI 竖图；微信和日记默认小方图；微博默认方图。</div>
                     <button type="button" id="phone-image-reset-app-sizes" class="setting-btn" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">恢复默认尺寸</button>
                     <div style="display: grid; grid-template-columns: 72px 1fr 1fr; gap: 8px; align-items: center; margin-top: 8px;">
-                        <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63);">App</div>
-                        <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63);">宽度</div>
-                        <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63);">高度</div>
+                        <div style="font-size: 13px; color: var(--lt-text-3, #8a8a8e);">App</div>
+                        <div style="font-size: 13px; color: var(--lt-text-3, #8a8a8e);">宽度</div>
+                        <div style="font-size: 13px; color: var(--lt-text-3, #8a8a8e);">高度</div>
 
                         <div style="font-size: 12px; color: var(--lt-text-1, #0f172a);">蜜语</div>
                         <input type="number" id="phone-image-honey-width" min="64" max="2048" step="64" value="${honeyWidth}" style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
@@ -5089,7 +5117,8 @@ export class SettingsApp {
                                     font-size: 20px;">
                             ${iconImage ? '' : app.icon}
                         </div>
-                        <div style="font-size: 9px; margin-top: 3px; color: var(--lt-text-2, #3f4d63);">${this._escapeHtml(displayName)}</div>
+                        /* [iOS 观感 · 字号下限] 图标下的 App 名是正文的一部分，不是标注：9px 在任何机型上都读不清。 */
+                                                    <div style="font-size: 12px; margin-top: 4px; color: var(--lt-text-2, #3f4d63);">${this._escapeHtml(displayName)}</div>
                     </div>
                     <input type="file" id="upload-icon-${app.id}" accept="image/png, image/jpeg, image/gif, image/webp, image/svg+xml, image/*" style="position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0;" class="app-icon-upload" data-app-id="${app.id}" tabindex="-1">
                 </div>
@@ -5372,7 +5401,8 @@ export class SettingsApp {
                         ${iconImage ? '' : app.icon}
                         ${isSelected ? '<span style="position: absolute; bottom: -2px; right: -2px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); width: 14px; height: 14px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center;">✓</span>' : ''}
                     </div>
-                    <div style="font-size: 9px; margin-top: 3px; color: var(--lt-text-2, #3f4d63);">${this._escapeHtml(displayName)}</div>
+                    /* [iOS 观感 · 字号下限] 图标下的 App 名是正文的一部分，不是标注：9px 在任何机型上都读不清。 */
+                                                    <div style="font-size: 12px; margin-top: 4px; color: var(--lt-text-2, #3f4d63);">${this._escapeHtml(displayName)}</div>
                 </div>
             `;
         }).join('');
@@ -5448,7 +5478,7 @@ export class SettingsApp {
                     <label for="setting-a11y-high-contrast" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">高对比</label>
                     <input type="checkbox" id="setting-a11y-high-contrast" data-a11y-axis="contrast" ${p.highContrast ? 'checked' : ''}>
                 </div>
-                <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); line-height: 1.5;">改完立即写到界面；诊断中心「无障碍三档」卡片会把**写入值**与**读回值**逐轴对拍。</div>
+                <div style="font-size: 13px; color: var(--lt-text-3, #8a8a8e); line-height: 1.4;">改完立即生效。诊断中心的「无障碍三档」卡片会核对写入值与读回值。</div>
             </div>`;
     }
 
@@ -11877,6 +11907,14 @@ export class SettingsApp {
             badgeDoc.querySelectorAll('input[id], select[id], textarea[id]').forEach((el) => {
                 if (!el || !el.id) return;
                 if (String(el.type || '') === 'file') return;
+                /* [iOS 观感 · 只给「设置项」挂时机] `#r22-settings-filter` 是 R22 的搜索输入框，
+                 *   它也带 id，于是被这条「扫全部带 id 控件」的正则一并扫到，当成一个设置项挂上
+                 *   「生效时机：时机未声明」。徽章被插进 `.r22-settings-filter-wrap` 这行 flex 里，
+                 *   输入框被挤到 22px（真机读数），整页最上面于是横着一条谁也读不懂的灰字。
+                 *   iOS 的搜索框旁不会有任何设置说明 —— 判据收紧为：控件必须落在设置内容区里
+                 *   （.setting-item / .setting-section / details / tab 内容）。真设置项一个不落，
+                 *   漏登记的黄标出口照旧（判据 F3 要的正是「所有设置控件都扫」）。 */
+                if (!(el.closest && el.closest('.setting-item, .setting-section, details, .phone-settings-tab-content'))) return;
                 this._renderEffectBadge(el.id);
             });
         } catch (_e) { /* 提示挂不上不能影响设置本身 */ }

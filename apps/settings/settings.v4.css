@@ -116,3 +116,267 @@
   color: var(--lt-text-1, #0f172a);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.1));
 }
+
+/* ============================================================
+ * 四、iOS 列表几何（v4.219.0）
+ *
+ * 一、为什么另立一节：v4 前半只补「面」（token 换色），没动**几何**。于是设置页
+ *    的观感仍然是一套工程界面：分组卡圆角 26px（iOS 内嵌分组是 10~12px）、
+ *    分组标题带 emoji（iOS 是 13px 灰字，没有任何图标）、行高按内容撑（iOS 是
+ *    52px 起、分隔线从文字起始处缩进 16px）、还有一串「194 项设置 / 156 项设置 /
+ *    各组计数 chip」的工程读数摆在用户脸上。
+ *
+ * 二、这一节只做两件事，且都不碰逻辑：
+ *    ① 目录（分类页）＝ iOS 的分组列表：一张卡、行 52px、行末 chevron、灰底 12px 圆角；
+ *       危险动作（恢复默认）单独一张卡、红字居中（= iOS「抹掉所有内容和设置」）。
+ *    ② 详情页＝ iOS 的列表页：分组标题 13px 灰字、分组卡 12px 圆角、行内分隔线
+ *       从 16px 处起、值 13px 灰字；工程计数（#r22-settings-filter-status 的「194 项设置」、
+ *       IA 面板的组 chip 与「共 156 项设置」脚注）在这两处都不出现 —— 两个数字来自两套扫描，
+ *       摆在同一个首屏上还会互相矛盾（194 vs 156），本来就不该是用户读数。
+ *
+ * 三、纪律同本文件：不进 @layer（本文件由 rp-entry.css 直投，位置在分层之外）、
+ *    不用 !important、颜色一律 --lt-* 双档 token，只有几何用实数值（半径 / 行高 / 缩进）。
+ * ============================================================ */
+
+/* ---------- 目录：分组列表 ---------- */
+#phone-screen #yzp-settings-app.settings-app[data-settings-view="directory"] .yzp-settings-header {
+  padding: 10px 16px 4px;
+  border-bottom: 0;
+  background: var(--lt-bg, #f5f7fb);
+}
+
+#phone-screen #yzp-settings-app.settings-app[data-settings-view="directory"] .yzp-settings-header h2 {
+  font: 700 34px/1.1 system-ui, -apple-system, "PingFang SC", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-directory,
+#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-danger {
+  margin: 0 16px 22px;
+  border-radius: 12px;
+  background: var(--lt-surface-1, #ffffff);
+  overflow: hidden;
+}
+
+#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-directory button {
+  grid-template-columns: 29px minmax(0, 1fr) 20px;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px 0 14px;
+  border: 0;
+  border-bottom: 0.5px solid var(--lt-line, rgba(60, 60, 67, 0.29));
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+  font: 400 17px/1.3 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#phone-screen #yzp-settings-app.settings-app .rp-settings-directory button:last-child {
+  border-bottom: 0;
+}
+
+#phone-screen #yzp-settings-app.settings-app .rp-settings-directory button:active {
+  background: var(--lt-surface-2, #f2f2f7);
+}
+
+#phone-screen #yzp-settings-app.settings-app .rp-settings-directory button i:first-child {
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+#phone-screen #yzp-settings-app.settings-app .rp-settings-directory button i:last-child {
+  font-size: 13px;
+  color: var(--lt-text-3, #c7c7cc);
+}
+
+/* ---------- 危险动作：一张卡、红字居中（iOS「抹掉所有内容和设置」同款） ---------- */
+#phone-screen #yzp-settings-app.settings-app .rp-settings-danger-row {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--lt-surface-1, #ffffff);
+  /* iOS 的破坏性动作是红字（#ff3b30）。这里必须带 !important：
+   * 本文件上面那条「玻璃按钮统一换面」用的是 `button:not(…):not(…):not(…)`
+   * （特异性 (2,4,0)），比这条高一口，不加权会把红字换成正文色（真机读数：
+   * 暗档下 "恢复默认设置" 是 rgb(241,245,249)）。 */
+  color: #ff3b30 !important;
+  font: 400 17px/1.3 system-ui, -apple-system, "PingFang SC", sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+#phone-screen #yzp-settings-app.settings-app .rp-settings-danger-row:active {
+  background: var(--lt-surface-2, #f2f2f7);
+}
+
+#phone-screen #yzp-settings-app.settings-app[data-settings-view="detail"] .rp-settings-danger {
+  display: none;
+}
+
+/* ---------- 工程读数：两处都不出现 ---------- */
+#phone-screen #yzp-settings-app.settings-app #r22-settings-filter-status {
+  display: none;
+}
+
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel .r25-ia-groups,
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel .r25-ia-foot {
+  display: none;
+}
+
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel {
+  margin: 0 16px 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 命中即列表：命中行就是 iOS 的搜索结果行（52px、分隔线缩进、无描边） */
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel .r25-ia-results {
+  gap: 0;
+  max-height: none;
+  margin: 0 16px 22px;
+  border-radius: 12px;
+  background: var(--lt-surface-1, #ffffff);
+  overflow: hidden;
+}
+
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel .r25-ia-hit {
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 0.5px solid var(--lt-line, rgba(60, 60, 67, 0.29));
+  border-radius: 0;
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+  font: 400 17px/1.3 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel .r25-ia-hit:last-child {
+  border-bottom: 0;
+}
+
+#phone-screen #yzp-settings-app.settings-app #r25-ia-panel .r25-ia-hit .r25-ia-route {
+  color: var(--lt-text-3, #8a8a8e);
+  font-size: 13px;
+}
+
+/* ---------- 详情页：分组标题 13px 灰字、卡 12px 圆角、行 52px、分隔线缩进 16px ---------- */
+#phone-screen #yzp-settings-app.settings-app[data-settings-view="detail"] .yzp-settings-header {
+  padding: 8px 16px 6px;
+  border-bottom: 0.5px solid var(--lt-line, rgba(60, 60, 67, 0.29));
+  background: var(--lt-bg, #f5f7fb);
+}
+
+#phone-screen #yzp-settings-app.settings-app[data-settings-view="detail"] .yzp-settings-header h2 {
+  font: 600 17px/1.2 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-section {
+  margin: 0 16px 22px;
+  border-radius: 12px;
+  background: var(--lt-surface-1, #ffffff);
+  overflow: hidden;
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-section-title {
+  padding: 8px 16px 6px;
+  color: var(--lt-text-3, #8a8a8e);
+  font: 400 13px/1.3 system-ui, -apple-system, "PingFang SC", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  background: transparent;
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-item {
+  min-height: 52px;
+  padding: 10px 16px;
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+  border-bottom: 0.5px solid var(--lt-line, rgba(60, 60, 67, 0.29));
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-item .setting-label {
+  font: 400 17px/1.3 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-item .setting-value {
+  color: var(--lt-text-3, #8a8a8e);
+  font: 400 13px/1.4 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#phone-screen #yzp-settings-app.settings-app .setting-item .setting-desc {
+  color: var(--lt-text-3, #8a8a8e);
+  font: 400 13px/1.4 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#phone-screen #yzp-settings-app.settings-app details {
+  margin: 0 16px 12px;
+  border-radius: 12px;
+  background: var(--lt-surface-1, #ffffff);
+  overflow: hidden;
+}
+
+#phone-screen #yzp-settings-app.settings-app details summary {
+  min-height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--lt-text-1, #0f172a);
+  font: 400 17px/1.3 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+/* ---------- 字号下限：iOS 正文最小档是 13px（Footnote） ---------- */
+/* 设置页正文里散着一批 10px / 11px 的说明与按钮（台账字号），在手机上读不清；
+ * 这里只给「文字面」设下限，不动控件高度/宽度，避免把表单挤坏。
+ * 需要用 !important 的原因：这些字号是**行内 style**（settings-app.js 的模板串里），
+ * 而行内声明只有带 !important 的规则才压得住。 */
+#phone-screen #yzp-settings-app.settings-app :is(.setting-desc, .setting-info, .settings-subsection-title) {
+  font-size: 13px !important;
+}
+
+#phone-screen #yzp-settings-app.settings-app :is(.setting-btn) {
+  font-size: 13px !important;
+}
+
+/* ---------- 壁纸模式下也要是 iOS 的读数面 ---------- */
+/* 「设置页用壁纸」这个选项打开后，settings-app.js 会把分组卡换成 24%~34% 的玻璃
+ * （--settings-glass-bg），外加 12px 背景模糊与 0 8px 22px 的投影。结果是：浅色档里
+ * 卡片几乎是白的、文字浮在壁纸上；暗档里卡片只是 34% 的深灰，字与背景的落差全靠投影撑着。
+ * iOS 的「设置」从不会透出壁纸（它不是毛玻璃仪表盘，是纯读数列表），所以这里把
+ * 卡片面、顶栏面都钉回不透明 token，并把投影去掉 —— 壁纸只在手机桌面与 App 图标上出现。
+ * 需要 !important：settings-app.js 的内联 <style> 对这几条用了 !important。 */
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper :is(.setting-section, details, .phone-lobby-groups-list, .phone-lobby-characters-list) {
+  background: var(--lt-surface-1, #ffffff) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper details > summary,
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper details > div {
+  background: transparent !important;
+}
+
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper .setting-info {
+  background: var(--lt-surface-2, #f1f5f9) !important;
+  border: 0 !important;
+}
+
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper :is(.yzp-settings-header, .settings-app-header) {
+  background: var(--lt-bg, #f5f7fb) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper .app-body,
+#phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper .yzp-settings-body {
+  background: transparent !important;
+}

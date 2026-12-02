@@ -254,10 +254,13 @@
     #phone-panel-content .phone-screen [data-rp-desktop="2"] .home-time .time-large { font-size: 54px; }
     #phone-panel-content .phone-screen [data-rp-desktop="2"] .app-icon .app-icon-bg { width: 52px; height: 52px; border-radius: 15px; }
     #phone-panel-content .phone-screen [data-rp-desktop="2"] .app-icon .app-icon-emoji { font-size: 24px; }
-    #phone-panel-content .phone-screen [data-rp-desktop="2"] .app-icon .app-badge { transform: translate(21px, -27px); }
-    #phone-panel-content .phone-screen [data-rp-desktop="2"] .dock { height: 70px; border-radius: 23px; }
+    #phone-panel-content .phone-screen [data-rp-desktop="2"] .app-icon .app-badge { transform: translate(26px, -27px); }
+    #phone-panel-content .phone-screen [data-rp-desktop="2"] .dock { height: 78px; border-radius: 26px; }
+    /* [iOS 观感] Dock 图标与网格图标**同尺寸**（iOS 里两者都是 60pt 同一栅格；
+     *   这里原是 46px，比网格的 52px 小一圈，整条底栏看着像「缩小版」，
+     *   也是「杂七杂八」观感的一部分）。圆角同步 15px = 52 的 28.8%→ 与网格一致。 */
     #phone-panel-content .phone-screen [data-rp-desktop="2"] .dock .dock-app,
-    #phone-panel-content .phone-screen [data-rp-desktop="2"] .dock .dock-app .px-dock-icon { width: 46px; height: 46px; border-radius: 13px; }
+    #phone-panel-content .phone-screen [data-rp-desktop="2"] .dock .dock-app .px-dock-icon { width: 52px; height: 52px; border-radius: 15px; }
 }
 
 } /* @layer rp.components */

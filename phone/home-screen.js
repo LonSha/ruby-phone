@@ -202,18 +202,14 @@ export class HomeScreen {
     }
 
     renderIconLayout() {
-        const dateInfo = this.getCurrentDateParts();
+        /* [iOS 观感 · 去桌面残留] 删掉「时间 + 日期」块。
+         *   依据：iOS 桌面（SpringBoard）在图标之上**只有一个状态栏**（时间在左上角、
+         *   电量在右上角），没有第二份大时间、也没有「2026年12月2日 星期三」这种日期行；
+         *   真机上这里会和时间戳重复渲染两次时钟，读起来像两块自绘面板叠在桌面上。
+         *   时间与日期本身的载体是**锁屏**（lock-screen.js）与状态栏，桌面不再抄一份。 */
         const pages = this.buildIconPages();
         const dots = this.renderIconPageDots(pages.length);
         return `
-            <div class="home-time yzp-home-time${dateInfo.isAncient ? ' is-ancient' : ''}">
-                <div class="time-large yzp-home-time-large">${this.getCurrentTime()}</div>
-                <div class="date yzp-home-date">${this._escapeHtml(dateInfo.date)}${dateInfo.weekday ? ` ${this._escapeHtml(dateInfo.weekday)}` : ''}</div>
-            </div>
-            <button type="button" class="rp-home-search" id="rp-home-search" aria-label="打开应用库">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <span>应用库</span>
-            </button>
             <div class="app-grid-pager yzp-home-app-grid-pager" data-page-count="${pages.length}" style="--rp-page-cols:${this._iconColumns()}">
                 ${pages.map((apps, index) => `
                     <div class="app-grid yzp-home-app-grid app-grid-page yzp-home-app-grid-page" data-page-index="${index}">
@@ -222,6 +218,12 @@ export class HomeScreen {
                 `).join('')}
             </div>
             ${dots}
+            <!-- [iOS 观感] 搜索胶囊在**底部 Dock 上方居中**（iOS 15+ 桌面就这一处），不在顶部；
+                 DOM 放最后 + CSS 绝对定位贴底，所以它不占图标页的流空间，也不压状态栏。 -->
+            <button type="button" class="rp-home-search" id="rp-home-search" aria-label="打开应用库">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <span>搜索</span>
+            </button>
         `;
     }
 
