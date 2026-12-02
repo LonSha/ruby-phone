@@ -86,3 +86,23 @@
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root { background: var(--lt-bg, #f5f7fb); color: var(--lt-text-1, #0f172a); }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root :is(h3, p, label, legend, button) { color: var(--lt-text-1, #0f172a); }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-primary { color: #082f49; }
+
+/* 深色档白卡没接 token；浅色档的字又用了深色档的浅灰 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root {
+  --rf-ink: #0f172a; --rf-ink2: rgba(15, 23, 42, .74); --rf-ink3: rgba(15, 23, 42, .54);
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-lonsha-theme="dark"] .af-root {
+  --rf-ink: #f1f5f9; --rf-ink2: rgba(241, 245, 249, .76); --rf-ink3: rgba(241, 245, 249, .56);
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-lonsha-theme="dark"] .af-root section { background: transparent; }
+
+/* 深色档内容区还有一块 248,250,252 的白面 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"][data-lonsha-theme="dark"] .af-root { color: #e2e8f0; }
+#phone-panel[data-rp-ios="3"][data-lonsha-theme="dark"][data-rp-refresh="4"][data-rp-ds="2"] .af-root :is(h1,h2,h3,p,label,legend,button,section,div) { background-color: transparent; color: #e2e8f0; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .af-primary { color: #082f49; }
+
+/* 同一组变量：内容区字色走 --phone-global-text，深色档它还是黑的/浅的，与卡面不成对。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root { --phone-global-text: var(--lt-text-1, #0f172a); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .af-root { --phone-global-text: #f1f5f9; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root .af-sec, #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root > section { background: var(--lt-surface-1, #fff); color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .af-root :is(.af-sec, section) { background: var(--lt-surface-1, #111827); color: #f1f5f9; }

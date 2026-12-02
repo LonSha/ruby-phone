@@ -60,6 +60,7 @@
   display: flex;
   flex-direction: column;
   position: relative;         /* v4.209.0：提示条以它为定位锚，不用 position:fixed */
+}
 
 
 .cl-app .cl-scroll {
@@ -196,3 +197,20 @@
 /* 时计是固定深底 App（根 15,19,25 两档不变），字不能用会翻成深色的 --lt-text-2 */
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root { color: #cfd8e3; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root :is(h1, h2, h3, .cl-src-row, .cl-tabbar-item, .cl-tabbar-item span) { color: #cfd8e3; }
+
+/* [令牌层] 字色由 rp.skins.curated 的 --rf-ink 派生；header/nav/today 是固定深底，只能在这里换令牌 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root :is(.cl-header, .cl-nav, .cl-tabbar, .cl-today, .cl-today-srcs) {
+  --rf-ink: #cfd8e3; --rf-ink2: rgba(207, 216, 227, .78); --rf-ink3: rgba(207, 216, 227, .56);
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root .cl-src-row { color: #cfd8e3; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .cl-app .cl-tabbar-item { color: var(--lt-text-2, #3f4d63); }
+
+/* [提权] 上面 (1,3,0) 的 color 仍被 App/v3 皮肤压着，这里用 (1,6,0) 的整链选择器 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .cl-root .cl-app .cl-header :is(h1, h2, h3) { color: #cfd8e3; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .cl-root .cl-app .cl-src-row { color: #cfd8e3; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .cl-app .cl-tabbar-item { color: var(--lt-text-2, #3f4d63); }
+
+/* 实测字色是 --rf-ink3（46% currentColor）派生的；直接换掉根上的三档令牌 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .cl-app {
+  --rf-ink: #dbe5ef; --rf-ink2: rgba(219, 229, 239, .78); --rf-ink3: rgba(219, 229, 239, .62);
+}

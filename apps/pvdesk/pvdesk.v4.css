@@ -57,3 +57,12 @@
 /* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
 /* 页签 169,184,200 落在 236,237,237 上（1.72:1） */
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pvd-tab { color: var(--lt-text-2, #3f4d63); }
+
+/* 底是固定深 17,24,32；页签底还写了 92% 白 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pvd-root {
+  --rf-ink: #f1f5f9; --rf-ink2: #c7d2e0; --rf-ink3: #a8b6c7;
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pvd-root .pvd-tabs { background: rgba(255, 255, 255, .10); }
+
+/* 页签字 63,77,99 落深底 31~41 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .pvd-root .pvd-tabs .pvd-tab { color: #cfd8e3; }

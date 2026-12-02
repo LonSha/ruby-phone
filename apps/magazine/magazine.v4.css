@@ -53,3 +53,8 @@
   .mgz-tab[aria-current="page"] { color: var(--rp-accent, #1677ff); }
   .mgz-tab[aria-disabled="true"] { opacity: .38; cursor: default; }
 
+
+/* 纸底 250,246,240 两档不变，次级棕灰 2.6:1 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .mgz-root {
+  --rf-ink: #3a2a0a; --rf-ink2: #5c4a2e; --rf-ink3: #6b5940;
+}

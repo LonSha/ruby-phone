@@ -57,3 +57,13 @@
 /* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
 /* 三级灰字全部偏浅（2.5~2.7:1） */
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.rcl-ch-count, .rcl-header-sub, .rcl-face-sub) { color: var(--lt-text-2, #3f4d63); }
+
+/* 底是固定 244,246,249；次级灰都要压到能读 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .rcl-root {
+  --rf-ink: #1f2a36; --rf-ink2: #46586b; --rf-ink3: #5b6d80;
+}
+
+/* 深色档次级字读了 --lt-text-2 的浅值，落在固定浅底上 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .rcl-root .rcl-header .rcl-header-sub { color: #46586b; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .rcl-root .rcl-face .rcl-face-sub { color: #46586b; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .rcl-root .rcl-ch .rcl-ch-top .rcl-ch-count { color: #46586b; }

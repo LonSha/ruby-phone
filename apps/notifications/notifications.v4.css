@@ -54,3 +54,21 @@
   border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
   border-radius: 8px;
 }
+/* 跟主题；浅档的提示区灰字太浅（1.6:1） */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .nc-wrap {
+  --rf-ink3: rgba(15, 23, 42, .62);
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-lonsha-theme="dark"] .nc-wrap {
+  --rf-ink3: rgba(241, 245, 249, .62);
+}
+
+/* 提示区灰字两档都太浅 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .nc-wrap .nc-empty .nc-empty-title { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .nc-wrap .nc-empty .nc-empty-sub { color: var(--lt-text-2, #3f4d63); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .nc-wrap .nc-action .nc-ac-head { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .nc-wrap .nc-action .nc-ac-note { color: var(--lt-text-2, #3f4d63); }
+
+/* 头部硬编码 #9dc0ff 落在浅蓝底上（1.58:1）；浅档给深蓝、深档跟主题 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .nc-wrap .nc-ac-head { color: #1e40af; }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .nc-wrap .nc-ac-head { color: var(--lt-text-1, #f1f5f9); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .nc-wrap { --phone-global-text: var(--lt-text-1, #0f172a); }

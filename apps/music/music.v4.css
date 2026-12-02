@@ -12,3 +12,22 @@
 [data-rp-refresh="4"] .music-settings .music-settings-item { min-height: 48px; gap: 8px; border-color: var(--lt-line); }
 [data-rp-refresh="4"] .music-settings .music-settings-item-label { color: var(--lt-text-1); overflow-wrap: anywhere; }
 [data-rp-refresh="4"] .music-settings .music-settings-item-desc { color: var(--lt-text-2); line-height: 1.5; }
+
+/* 底是固定浅灰 237,237,237（两档不变），字不能跟主题走 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app {
+  --rf-ink: #1f2937; --rf-ink2: rgba(31, 41, 55, .74); --rf-ink3: rgba(31, 41, 55, .52);
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app :is(.music-settings-group-title, .music-ambience-chip) { color: #374151; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .music-settings-btn.danger { color: #b91c1c; background: #fee2e2; }
+
+/* 深色档标题写了纯黑、次级 55,65,81 落深底 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .music-app .music-settings .music-settings-header-title { color: var(--lt-text-1, #f1f5f9); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .music-app .music-settings .music-settings-group-title { color: var(--lt-text-2, #a3b1c6); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .music-app .music-settings .music-ambience-chip { color: var(--lt-text-2, #a3b1c6); }
+
+/* 标题颜色走的是 --phone-global-text（全局文字色那条线），固定值 #000；
+   本 App 底色是固定浅灰 237,237,237，所以这组要固定深色而不是跟主题。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app { --phone-global-text: #1f2937; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .music-settings-header-title { color: #1f2937; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .phone-prompt-fold-title { color: #1f2937; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .phone-prompt-fold-desc { color: #3f4956; }

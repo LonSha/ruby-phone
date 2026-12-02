@@ -80,3 +80,12 @@
 
 /* 文本节点在 .honey-tab 的 span 里，字色被更内层覆盖 */
 #phone-panel[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab > span { color: inherit; }
+
+/* 紫底 181,138,255 两档不变，字是浅粉 1.12:1 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .honey-app {
+  --rf-ink: #2a1140; --rf-ink2: rgba(42, 17, 64, .82); --rf-ink3: rgba(42, 17, 64, .64);
+}
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab { color: #3b1d5e; }
+
+/* 底栏 span 字仍浅粉 */
+#phone-panel[data-rp-ios="3"][data-lonsha-theme="light"][data-rp-refresh="4"][data-rp-ds="2"] .honey-app > .honey-bottomnav > .honey-tab > span { color: #3b1d5e; }
