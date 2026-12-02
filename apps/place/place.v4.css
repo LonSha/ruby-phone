@@ -12,7 +12,7 @@
      · 滚动层自己写 min-height: 0（父是 flex 列时不写就压不下去）；
      · 热区下限写在 CSS 里（.pl-btm-btn min-height 48 / min-width 44），不靠内联。
    ============================================================ */
-@layer rp.apps {
+
   /* ---------- 外壳三行：顶栏 / 内容（可滚） / 底栏 ---------- */
   .pl-root {
     display: flex;
@@ -99,4 +99,10 @@
     color: #8a8794;
     line-height: 1.5;
   }
-}
+
+
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 卡片面是暖白，字却是纯白（1.02:1）；标题与源行同理 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pl-root { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pl-card { background: var(--lt-surface-1, #fff); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.pl-card-title, .pl-reason-head, .pl-src-line, .pl-reason-hint, .pl-root h1, .pl-root h2) { color: var(--lt-text-1, #0f172a); }

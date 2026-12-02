@@ -10,7 +10,7 @@
     background: #0d151a;
 }
 
-@layer rp.apps {
+
     .pm-tab {
         flex: 1 1 0;
         display: flex;
@@ -27,4 +27,3 @@
         -webkit-tap-highlight-color: transparent;
     }
     .pm-tab.is-on { color: #7dd3fc; }
-}

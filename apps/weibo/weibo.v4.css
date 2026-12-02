@@ -25,7 +25,7 @@
 }
 
 /* 按钮：进 rp.apps 层，保证不被宿主 revert-layer 回滚 */
-@layer rp.apps {
+
     .weibo-navitem {
         flex: 1 1 0;
         display: flex;
@@ -50,4 +50,4 @@
     .weibo-navitem:active { opacity: .6; }
     /* 本仓未实现的入口：视频 / 发现 / 消息，照官方位置列出但明确不可用 */
     .weibo-navitem.is-disabled { opacity: .38; cursor: default; }
-}
+

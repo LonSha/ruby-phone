@@ -10,7 +10,7 @@
     background: rgba(15,23,42,.5);
 }
 
-@layer rp.apps {
+
     .ga-tab {
         flex: 1 1 0;
         display: flex;
@@ -27,7 +27,7 @@
         -webkit-tap-highlight-color: transparent;
     }
     .ga-tab.is-on { color: #fbbf24; }
-}
+
 
 /* [根面兜底] 实测根元素是 .ga-root，而旧样式把颜色写在 .inner 内层、根上一层什么都不写 →
  * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
@@ -35,3 +35,11 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 卡池是深色身份：半透明深底叠在浅根上会得到灰底，字正好也是灰（1.05:1）。
+   把根面固定深，内部半透明叠完仍然深，字保持浅色。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .ga-root { background: #0f172a; color: #e2e8f0; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.ga-empty, .ga-tab, .ga-sec-title, .ga-face) { color: #cbd5e1; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .ga-btn { color: #3a2500; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .ga-cost { color: #3a2500; }

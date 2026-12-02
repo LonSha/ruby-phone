@@ -1,4 +1,4 @@
-@layer rp.apps {
+
   .sbr-tabs > .sbr-tab {
     min-height: 44px;
     min-width: 0;
@@ -7,4 +7,4 @@
     outline: 2px solid currentColor;
     outline-offset: -2px;
   }
-}
+

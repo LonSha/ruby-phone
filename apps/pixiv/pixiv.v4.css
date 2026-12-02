@@ -14,7 +14,7 @@
     background: rgba(20, 20, 22, 0.96);
 }
 
-@layer rp.apps {
+
     .pxv-navitem {
         flex: 1 1 0;
         display: flex;
@@ -39,4 +39,3 @@
     .pxv-navitem.is-on { color: #0096fa; }
     .pxv-navitem:active { opacity: .6; }
     .pxv-navitem.is-disabled { opacity: .38; cursor: default; }
-}

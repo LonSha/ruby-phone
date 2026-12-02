@@ -166,7 +166,7 @@
 .wl-switch { font-size: 12px; color: var(--wl-text-2); }
 
 /* ---------- ③ 按钮：必须进 @layer rp.apps（否则被 revert-layer 打回 UA） ---------- */
-@layer rp.apps {
+
   .wl-nav,
   .wl-act,
   .wl-act-undo,
@@ -211,7 +211,7 @@
     color: var(--wl-text-2);
   }
   .wl-f-go:disabled { opacity: .5; cursor: default; }
-}
+
 
 /* ---------- ④ 深色档显式补：金币在深底上要更亮 ---------- */
 [data-lonsha-theme="dark"] .wl-root {

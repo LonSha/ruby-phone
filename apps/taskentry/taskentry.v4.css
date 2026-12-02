@@ -203,7 +203,7 @@
 }
 
 /* ---------- ③ 按钮：必须进 @layer rp.apps（否则被 revert-layer 打回 UA） ---------- */
-@layer rp.apps {
+
   .te-cap,
   .te-pin,
   .te-unpin,
@@ -238,7 +238,7 @@
   }
   .te-pin,
   .te-unpin { min-width: 44px; }
-}
+
 
 /* ---------- ④ 唯一需要显式补的：深色下的对比度 ---------- */
 /* token 已自动镜像，这里只把三处旧写死的浅色专属值加深一档，

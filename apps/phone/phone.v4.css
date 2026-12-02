@@ -13,7 +13,7 @@
   padding: 4px;
   border-radius: 8px;
 }
-@layer rp.apps {
+
   [data-rp-refresh="4"] .phone-call-mode-switch .phone-call-mode-tab {
     min-height: 44px;
     color: var(--lt-text-2);
@@ -25,4 +25,4 @@
     background: var(--lt-surface-1);
     font-weight: 700;
   }
-}
+

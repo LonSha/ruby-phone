@@ -256,3 +256,8 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 亮蓝强调底上跟了浅字（1.96:1） */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .lov-btn-primary { color: #ffffff; }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .lov-btn-primary { color: #082f49; }

@@ -10,7 +10,7 @@
     background: #0d1218;
 }
 
-@layer rp.apps {
+
     .tbo-tab {
         position: relative;
         flex: 1 1 0;
@@ -31,4 +31,3 @@
     }
     .tbo-tab.is-on { color: #ff6a00; }
     .tbo-tab.is-disabled { opacity: .38; cursor: default; }
-}

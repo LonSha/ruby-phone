@@ -164,7 +164,7 @@
 .uq-pg-fail { font-size: 12px; }
 
 /* ---------- ③ 按钮：必须进 @layer rp.apps（否则被 revert-layer 打回 UA） ---------- */
-@layer rp.apps {
+
   .uq-root > .uq-tabs > .uq-tab,
   .uq-pg-btn,
   .uq-pg-copy-btn,
@@ -249,10 +249,15 @@
     font-size: 12px;
     padding: 6px 0;
   }
-}
+
 
 /* ---------- ④ 深色里唯一需要显式补的：accent 对比度 ---------- */
 /* token 已自动镜像，这里只把粉色在深底下提亮一档，保证 4.5:1 */
 [data-lonsha-theme="dark"] .uq-root {
   --uq-accent: #f9a8d4;
 }
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 粉色强调的三种用法都翻车：粉字落浅粉、白字落粉、轴标 2.3~2.6:1 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.uq-pg-state, .uq-root h2) { color: #9d174d; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .uq-pg-copy-btn { color: #3b0a1e; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .uq-heat-axis span { color: var(--lt-text-2, #3f4d63); }

@@ -3,7 +3,7 @@
  * 纪律：真源单一（SND_FACES=TABS）、按钮热区稳定、禁用/当前态明确、
  *       不 fixed、不改旧 class、不用 !important。
  * ============================================================ */
-@layer rp.apps {
+
   .snd-tabs {
     display: flex;
     align-items: stretch;
@@ -52,4 +52,4 @@
   }
   .snd-tab[aria-current="page"] { color: var(--rp-accent, #1677ff); }
   .snd-tab[aria-disabled="true"] { opacity: .38; cursor: default; }
-}
+

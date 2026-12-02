@@ -12,7 +12,7 @@
     background: #0d1524;
 }
 
-@layer rp.apps {
+
     .mood-tab {
         flex: 1 1 0;
         display: flex;
@@ -32,4 +32,3 @@
     }
     .mood-tab.is-on { color: #f472b6; }
     .mood-tab-label { line-height: 1.1; }
-}

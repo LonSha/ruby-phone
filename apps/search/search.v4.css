@@ -58,3 +58,7 @@
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   font-weight: 600;
 }
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 搜索页的面是半透明白叠在根上，字却用了“浅色主题的白字”：选中态 1.08:1、提示区 1.5~1.6:1 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.gs-mode, .gs-hint-title, .gs-hint-sub, .gs-hint-chip, .gs-spot-line, .gs-spot-note, .gs-dom) { color: var(--lt-text-2, #3f4d63); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .gs-dom.is-on { color: var(--lt-text-1, #0f172a); }

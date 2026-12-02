@@ -16,7 +16,7 @@
     background: rgba(20, 20, 22, 0.96);
 }
 
-@layer rp.apps {
+
     .lof-navitem {
         flex: 1 1 0;
         display: flex;
@@ -41,4 +41,3 @@
     .lof-navitem.is-on { color: #12b5a5; }
     .lof-navitem:active { opacity: .6; }
     .lof-navitem.is-disabled { opacity: .38; cursor: default; }
-}

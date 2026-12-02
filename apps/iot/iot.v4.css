@@ -74,3 +74,25 @@
   min-height: 44px;
 }
 [data-rp-refresh="4"] .iot-root .iot-step { min-width: 44px; }
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 深色档卡片面没接 token，浅字落在白卡上；浅色档 .iot-face 是浅绿落浅绿 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-card { background: var(--lt-surface-1, #111827); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-root { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-face { color: #047857; }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-face { color: #6ee7b7; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-switch.is-on { color: #082f49; }
+
+/* [二刷] 深色档面/字成对 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-root { color: #e2e8f0; }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-head, .iot-title, .iot-hero, .iot-panel) { background: transparent; color: #e2e8f0; }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-face { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.iot-switch.on, .iot-switch.is-on) { color: #082f49; }
+
+/* [三刷] 白面不在 head 上，在更外的一层；开关是 .iot-switch 自带 on 态 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-root { background: var(--lt-bg, #0a0f18); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-cards { background: transparent; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-card .iot-switch { color: #082f49; }
+
+/* 同上：v3 皮肤的字色特异性更高 */
+#phone-panel#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-back, .iot-title) { color: var(--lt-text-1, #0f172a); }
+#phone-panel#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-back, .iot-title) { color: #e2e8f0; }

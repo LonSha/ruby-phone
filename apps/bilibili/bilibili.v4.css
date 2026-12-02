@@ -24,7 +24,7 @@
  *   也不新增门禁面；暂停时用 `animation-play-state: paused` 把飞行中的弹幕停住。
  *   本文件零 `!important`（层序已经够用，加感叹号会压住皮肤与用户 CSS）。
  * ============================================================ */
-@layer rp.apps {
+
 
 /* ---------- 0. 画布 ---------- */
 .bl-app {
@@ -962,4 +962,4 @@
 .bl-tone6 { background: linear-gradient(135deg, #4A3A2B, #2B221A); }
 .bl-tone7 { background: linear-gradient(135deg, #2B4A4A, #1A2B2B); }
 
-}
+

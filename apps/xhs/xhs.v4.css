@@ -95,7 +95,7 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 /* ---------- ② 按钮规则 → 必须进 rp.apps 层（理由见文件头①） ---------- */
-@layer rp.apps {
+
   .xhs-root.xhs-app .xhs-tabbar-cell {
     flex: 1 1 0;
     /* 48 = 本 App 的底栏热区口径（来源见文件头 token 处注释）；border-box 让 48 是**总高**，
@@ -142,7 +142,7 @@
   .xhs-root.xhs-app .xhs-tabbar-pub:active {
     transform: translateY(1px);
   }
-}
+
 /* ---------- ③ v3 皮肤下的按钮修正 → 同层抢特异性（rp.skins） ---------- */
 @layer rp.skins {
   /* [v4.210.0 本版自己抓到的缺陷] 这里原先写的是 min-block-size: var(--rp33-tab-h, 44px)。

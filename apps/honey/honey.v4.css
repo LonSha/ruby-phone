@@ -41,7 +41,7 @@
   background: var(--rp-bg, #fff);
   box-sizing: border-box;
 }
-@layer rp.apps {
+
   .honey-app > .honey-bottomnav > .honey-tab {
     flex: 1 1 0;
     min-height: 48px;
@@ -70,4 +70,13 @@
   .honey-app > .honey-bottomnav > .honey-tab:active {
     opacity: 0.7;
   }
-}
+
+/* 底栏两档都是纯白，而页签字是浅粉（1.12:1）：面接 token、字给一级灰 */
+[data-rp-refresh="4"] .honey-app > .honey-bottomnav { background: var(--lt-surface-1, #ffffff); }
+[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab { color: var(--lt-text-2, #3f4d63); }
+
+/* v3 皮肤用 #phone-panel[data-rp-ios] 压着底栏字色（(1,2,0) > 上面的 (0,3,0)），这里提到同级 */
+#phone-panel[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab { color: var(--lt-text-2, #3f4d63); }
+
+/* 文本节点在 .honey-tab 的 span 里，字色被更内层覆盖 */
+#phone-panel[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab > span { color: inherit; }

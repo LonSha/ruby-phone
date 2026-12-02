@@ -3,7 +3,7 @@
  * 纪律：真源单一（SHP_FACES=TABS）、按钮热区稳定、禁用/当前态明确、
  *       不 fixed、不改旧 class、不用 !important。
  * ============================================================ */
-@layer rp.apps {
+
   .shp-navbar {
     display: flex;
     align-items: stretch;
@@ -52,4 +52,11 @@
   }
   .shp-nav[aria-current="page"] { color: var(--rp-accent, #1677ff); }
   .shp-nav[aria-disabled="true"] { opacity: .38; cursor: default; }
-}
+
+
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 商铺是深色身份（底色两档都深）；字不能用会翻成深色的 --lt-text-2，
+   强调底的页签/按钮要 on-accent 深字。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .shp-root { color: #e8eaed; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.shp-head-meta, .shp-tab, .shp-tab-n, .shp-mini) { color: #cfd8e3; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.shp-tab.is-on, .shp-btn) { color: #3a1a00; }

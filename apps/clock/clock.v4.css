@@ -24,7 +24,7 @@
  *   它把**按钮等元素的全部声明回滚到上一层**。本 App 的底栏格是 <button>，
  *   若本文件是「无层」的，这些规则与那条重置规则同层竞争 ⇒ 全部失效，
  *   元素落回 UA 默认（color:#000 / padding:0 / min-height:44px / opacity:1）。
- *   贴吧 tieba.v4.css:18 与 B 站 bilibili.v4.css:27 都是 `@layer rp.apps {` 包全文，
+ *   贴吧 tieba.v4.css:18 与 B 站 bilibili.v4.css:27 都是 `` 包全文，
  *   本文件此前漏了，于是 v4.208.0 的「全绿」是判据太松造成的假绿（nav ≥44 被 UA 的 44 满足）。
  * ------------------------------------------------------------------ */
 /* ---------- 分层策略（v4.209.0 实测修，写在这里不靠记忆） ----------
@@ -60,7 +60,7 @@
   display: flex;
   flex-direction: column;
   position: relative;         /* v4.209.0：提示条以它为定位锚，不用 position:fixed */
-}
+
 
 .cl-app .cl-scroll {
   flex: 1 1 auto;
@@ -89,7 +89,7 @@
 }
 
 /* ---------- 按钮规则开始入层（理由见上文 ②）：躲开 all: revert-layer ---------- */
-@layer rp.apps {
+
 
 .cl-app .cl-tabbar-item {
   flex: 1 1 0;
@@ -122,7 +122,7 @@
   background: #60a5fa;
 }
 
-} /* @layer rp.apps —— 按钮规则到此为止 */
+ /* @layer rp.apps —— 按钮规则到此为止 */
 
 /* 「官方有、本机没有」的如实说明（页脚一行，不伪装成控件）。 */
 .cl-absent {
@@ -191,3 +191,8 @@
 }
 
 } /* @layer rp.skins */
+
+/* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
+/* 时计是固定深底 App（根 15,19,25 两档不变），字不能用会翻成深色的 --lt-text-2 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root { color: #cfd8e3; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .cl-root :is(h1, h2, h3, .cl-src-row, .cl-tabbar-item, .cl-tabbar-item span) { color: #cfd8e3; }
