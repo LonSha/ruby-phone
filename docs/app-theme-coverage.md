@@ -173,3 +173,46 @@
    `#yzp-settings-app`）。
 3. **外壳不要设 `color`**：`#phone-screen` 一旦设字色，「根上不写字色」的纸面 App 会全盘继承，
    实测阅读页对比度掉到 1.08。屏幕底只管底。
+
+
+## 十一、真机复验（2026-12）：v4 规则到底有没有生效
+
+前面十节的读数是「根元素背景色」，只证明根面跟随，不能证明**内部文字读得清**。
+这一节换成逐元素扫描：打开 App 后遍历层内每个可见文本节点，取最近的不透明背景（含半透明合成），
+算 WCAG 对比度，低于 3:1 的逐条列出。同一套探针跑两档主题。
+
+### 复验挖出的两个系统级断点
+
+| 断点 | 现象 | 读数 | 修法 |
+|---|---|---|---|
+| 外壳懒建，`theme.start()` 早于 `createTopPanel()` | `data-rp-refresh` / `data-rp-ds` / `data-lonsha-theme` 一个都没挂上 | `#phone-panel` 只有 id/class/data-layout；`[data-rp-refresh="4"]` 规则命中 0（ledger 25 条全落空） | `theme-controller.start()` 加「根从无到有」观察，面板插入 body 就补一次 apply |
+| 宿主护盾 `all: revert-layer` 也作用于 `button/a/label` | 撤销的是整份未分层声明 → App 自己的按钮底色与 v4 一起失效，冻结在 `rp.legacy` 旧拷贝 | 深色档 backupdesk 120 处 / creationdesk 33 处 / workflow 12 处「浅字落白底」(1.03~1.1:1) | 护盾拆两组：表单类继续 revert-layer；按钮/链接/标签改 `:where()` 的 `color:inherit` |
+
+修后同一批读数：12 个代表 App 两档只剩 wechat 4 处（微信绿 1.88:1，复刻身份，保留）。
+
+### 78 个带 v4 的 App 全扫（每档 78 次）
+
+- 完全干净（≤2 处）：**56 / 78**
+- 仍有局部问题：**22 个**，浅色档 185 处 + 深色档 121 处
+
+待修清单（按严重度）：
+
+```
+search 52/1  place 16/16  shop 13/6  gacha 22/0  music 5/9  affairs 0/7
+usage 7/6   recall 6/6  annidate 5/5  clock 5/0  focus 5/1  iot 0/5
+notifications 5/1  pvdesk 5/5  loverspace 0/4  wallet 0/4
+chars 3/3  honey 3/3  magazine 3/3  musicdesk 3/3  tieba 3/3
+wechat 4/4（身份，记录不修）
+```
+
+共性：这些 App 的 v4 只覆盖了根面与少数控件，内部胶囊/页签/空态仍在用旧写死值；
+其中 search 的选中态是「浅蓝字落浅蓝底」（1.08:1），place 的 `pl-reason-head` 是「浅字落白」（1.15:1）。
+
+### 追加三条硬约束（与第十节并列）
+
+4. **按钮/链接/标签的样式会被宿主护盾回滚**：写在这几类标签上的面与字，必须同时确认
+   「护盾是否会 revert」。护盾收窄后不再影响它们，但任何新增的 `all: revert-layer` 选择器都要避开这三类。
+5. **`data-lonsha-theme` 与 `data-rp-refresh` 挂在同一个节点上**：写白名单组合时必须用复合选择器
+   `[data-lonsha-theme="dark"][data-rp-refresh="4"]`，写成后代选则永不命中（socialguard 实测）。
+6. **App 级 v4 不许进 `@layer`**：`rp.apps` 层对未分层的 `rp.legacy` 无条件让位，
+   traveldesk 整份写在层里导致底栏字色被冻结（1.2:1），已出层并补入 `rp-entry.css` 导入表。
