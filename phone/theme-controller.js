@@ -130,6 +130,7 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
     const roots = () => (typeof getRoots === 'function' ? getRoots() : []).filter(Boolean);
     let observers = [];
     let characterVars = null;
+    let rootSeen = 0;   // 「根已挂载」的上一轮读数：只在 0→非 0 时补 apply（外壳是懒建的）
 
     /* 默认值 '1' -> '2'：isIosV3 早已默认 '3'，却卡在这道老闸上，
      * 全新安装时整条 v3 链路（图标桥 / 图标遮罩 / App 皮肤）压根不启动。
@@ -273,6 +274,21 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
         stop();
         apply();
         if (!doc || typeof MutationObserver === 'undefined') return;
+        /* 外壳是懒创建的：`createTopPanel()` 跑在 start() 之后，此刻 roots() 恒为空 ——
+         *   data-rp-refresh / data-rp-ds / data-lonsha-theme 一个都没挂上，
+         *   于是全部以 `[data-rp-refresh="4"]` 为作用域的 v4 规则命中 0（真机 v4.218.0 实测）。
+         *   这里只守一件事：根从无到有就补一次 apply。看 body 的直接子节点（面板是 beforeend 插入），
+         *   不看子树、不重复跑，避免每次面板内部更新都重算一遍主题。 */
+        if (doc.body) {
+            rootSeen = roots().length;
+            const ro = new MutationObserver(() => {
+                const n = roots().length;
+                if (n > 0 && rootSeen === 0) { rootSeen = n; apply(); }
+                else if (n === 0 && rootSeen !== 0) { rootSeen = 0; }
+            });
+            ro.observe(doc.body, { childList: true });
+            observers.push(() => ro.disconnect());
+        }
         // ① <html data-lonsha-theme> 被记忆引擎改写；② ST 切主题改 body/html 的 style/class
         const mo = new MutationObserver(() => { if (getScheme() === 'auto') apply(); });
         mo.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-lonsha-theme', 'style', 'class'] });

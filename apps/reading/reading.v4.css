@@ -16,3 +16,21 @@
 [data-rp-refresh="4"] .rd-book .rd-book-info { min-width: 0; }
 [data-rp-refresh="4"] .rd-book .rd-book-title { color: var(--lt-text-1); overflow-wrap: anywhere; }
 [data-rp-refresh="4"] .rd-book .rd-book-meta { color: var(--lt-text-2); }
+
+/* 书架跟主题、阅读器守纸：两组分开写，别让墨色跑到深色书架上（实测深色 1.7:1）。
+ * 书架组：.rd-shelf 内（空态 / 粘贴入口 / 摘录空态）→ 走 --lt-text-2。
+ * 纸面组：阅读器工具条与摘录正文 → 固定墨色 #3d3a35（纸没变暗，字也不能变浅）。 */
+[data-rp-refresh="4"] :is(.rd-empty, .rd-empty-icon, .rd-paste-label, .rd-excerpt-empty) {
+  color: var(--lt-text-2, #3f4d63);
+}
+[data-rp-refresh="4"] :is(.rd-mini, .rd-excerpt-text) {
+  color: #3d3a35;
+}
+/* 查找进度条不在纸上（深色档实测落在 --lt-bg 深底上，1.7:1） */
+[data-rp-refresh="4"] .rd-find-progress {
+  color: var(--lt-text-2, #3f4d63);
+}
+[data-rp-refresh="4"] :is(.rd-btn-import, .rd-btn-pick) {
+  background: #6b5c48;
+  color: #fdfaf3;
+}

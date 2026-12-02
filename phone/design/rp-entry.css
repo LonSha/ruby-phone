@@ -96,6 +96,7 @@
 @import url("../../apps/cardtable/cardtable.v4.css");
 @import url("../../apps/socialguard/socialguard.v4.css");
 @import url("../../apps/workflow/workflow.v4.css");
+@import url("../../apps/traveldesk/traveldesk.v4.css");   /* 旅行记账·照现实：底栏四格（原先写在 @layer rp.apps 里，层内输给 rp.legacy，且未入入口表） */
 @import url("../../apps/backupdesk/backupdesk.v4.css");
 @import url("../../apps/creationdesk/creationdesk.v4.css");
 @import url("../../apps/comms/comms.v4.css");
@@ -135,7 +136,21 @@
    计算值回到 rp.* 各层。特异性 (2,1,0)，高于 ST 常见的 #chat button / body.xxx button。
    · 只覆盖宿主最常改的几类标签，div / span 不碰，避免误伤其他运行时注入的样式；
    · all 不包含自定义属性，token 不受影响；元素的 style 属性（JS 写的位置、缩放）仍然最高；
-   · 只在 data-rp-ds="2"（新设计系统开关打开）时生效。 */
-:is(#phone-panel, #phone-floating-entry-root, #phone-sms-popup-root)[data-rp-ds="2"] :is(button, input, select, textarea, a, label, hr, code, #rp-scope-anchor) {
+   · 只在 data-rp-ds="2"（新设计系统开关打开）时生效。
+   ------------------------------------------------------------
+   【按钮 / 链接 / 标签不再进 all: revert-layer —— 2026-12 真机实测】
+   `all: revert-layer` 对**未分层**作者声明是「把这一份整体作废」，于是 App 自己
+   runtime 注入的 `.bk-chip{background:#fff}` 与 apps/*/*.v4.css 里的
+   `[data-rp-refresh="4"] .bk-chip{background:var(--lt-surface-1)}` 一起失效，
+   按钮底色被冻结在 rp.legacy 那份拷贝上（exactly 是 v4 之前的老值）。
+   读数：深色档 backupdesk 120 处 / creationdesk 33 处「浅字落在白底」。
+   故 button / a / label 改为「只中和宿主字色」——用 :where() 压到 (0,0,1)：
+   与 ST 的 `input,select,button{color:var(--SmartThemeBodyColor)}` 同特异性，
+   靠加载顺序赢过它；又低于 App 的 `.cls` (0,1,0) 与 v4 的 `[data-rp-refresh] .cls`
+   (0,2,0)，App 自己的字色照旧生效。背景/描边/字体交还给 App 与 v4。 */
+:is(#phone-panel, #phone-floating-entry-root, #phone-sms-popup-root)[data-rp-ds="2"] :is(input, select, textarea, hr, code, #rp-scope-anchor) {
     all: revert-layer;
+}
+:where(:is(#phone-panel, #phone-floating-entry-root, #phone-sms-popup-root)[data-rp-ds="2"]) :is(button, a, label) {
+    color: inherit;
 }

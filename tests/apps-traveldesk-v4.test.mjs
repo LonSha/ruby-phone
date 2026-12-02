@@ -4,8 +4,11 @@ import { readFileSync } from 'node:fs';
 import { TraveldeskView, TV_FACES } from '../apps/traveldesk/traveldesk-view.js';
 
 const css = readFileSync(new URL('../apps/traveldesk/traveldesk.v4.css', import.meta.url), 'utf8');
-test('traveldesk: layered styles, navigation stays in flow', () => {
-  assert.ok(css.includes('@layer rp.apps'));
+test('traveldesk: styles ship unlayered, navigation stays in flow', () => {
+  /* 曾经断言 `@layer rp.apps` —— 那是错的：层内规则对未分层的 rp.legacy 无条件让位，
+     真机上 .tv-nav 的 background/color 全被旧值压住（深色档白字落在 rgb(235,235,235) 上，1.2:1）。
+     2026-12 实测后出层，改为断言「必须在层外」。 */
+  assert.ok(!css.includes('@layer'), 'App 级 v4 不许进 @layer：层内会输给未分层的 legacy');
   assert.ok(css.includes('min-height: 44px'));
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /position\s*:\s*fixed|!important/);
 });

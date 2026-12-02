@@ -34,7 +34,9 @@
 
 [data-rp-refresh="4"] .sg-tab-on {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
+  /* 强调底上的字必须跟强调色成对：浅色档 accent 是深蓝→白字；深色档 accent 是亮蓝→深字。
+     跟着 --lt-text-1 走会两头都翻车（实测浅 2.34:1 / 深 1.96:1）。 */
+  color: #ffffff;
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
@@ -87,4 +89,9 @@
 [data-rp-refresh="4"] .sg-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
+}
+
+/* 两个属性挂在同一个 #phone-panel 上，必须是同一复合选择器（写成后代选则永不命中） */
+[data-lonsha-theme="dark"][data-rp-refresh="4"] .sg-tab-on {
+  color: #082f49;
 }
