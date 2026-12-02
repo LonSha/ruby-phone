@@ -88,16 +88,66 @@ const isCurrentPage = (el) => {
 };
 const iconEls = [...document.querySelectorAll('.home-screen .app-icon, .home-screen .dock-app, .home-screen .home-widget-card')];
 const currentIcons = iconEls.filter(isCurrentPage);
+/* ★ 第 3 处判据缺陷（本版真跑抓到的）：矮视口（320x568）下当前页有 13 个 tile、
+ *   一页容量是「列数 x 5 行」= 15 格，而可用高度只够 2 行 ⇒ pager 自己开了纵向滚动
+ *   （rp-home-fix.css 的既定兜底，见该文件「几何契约」段）。
+ *   旧写法把「滚出可见区的图标」也送进命中测试，`elementFromPoint` 当然命中 dock/父层 ⇒
+ *   报「未命中 phone/diary/album」，而它们**既没被遮挡也不在任何错误位置**，只是需要滚动。
+ *   这不是「入口被遮挡」—— 判据把「滚动出去」与「被压住」压成了一态。
+ *   修法（收紧，不是放宽）：
+ *     ① icon-hit-test 只测**可见区内**的图标（中心点落在 pager 的盒内）；
+ *     ② 另加 icon-scroll-reach —— 把 pager 滚到底，那些刚才滚出去的图标必须
+ *        既进到可见区、又真可命中；且滚动本身必须真发生（scrollTop 真变）。
+ *   这样「真的被遮挡」仍红（在可见区里还是没命中），「只是要滚动」不再假红，
+ *   而「滚动是假的 / 滚到底也点不到」照样红。 */
+const pagerEl0 = document.querySelector('.home-screen .app-grid-pager');
+const pagerBox = pagerEl0 ? pagerEl0.getBoundingClientRect() : null;
+const inViewBand = (r) => {
+  if (!pagerBox) return true;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  return cy >= pagerBox.top && cy <= pagerBox.bottom && cx >= pagerBox.left && cx <= pagerBox.right;
+};
+const hitOk = (el, r) => {
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !!(hit && (hit === el || el.contains(hit) || hit.contains(el)));
+};
 let iconZero = [];
 let iconHitFail = [];
+let iconOutOfView = [];
 for (const el of currentIcons) {
   const r = el.getBoundingClientRect();
   if (r.width <= 0 || r.height <= 0) { iconZero.push(el.dataset.app || el.className.slice(0, 20)); continue; }
-  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  if (!(hit && (hit === el || el.contains(hit) || hit.contains(el)))) iconHitFail.push(el.dataset.app || el.className.slice(0, 20));
+  /* 只有**在 pager 里**的图标才谈得上「滚出去」；dock 图标与桌面小组件不在 pager 里，
+     它们恒在可见区（上一版把 dock 也算进滚出区，5 个 dock 图标被判成「滚到底仍不见」）*/
+  if (el.closest('.app-grid-pager') && !inViewBand(r)) { iconOutOfView.push(el); continue; }
+  if (!hitOk(el, r)) iconHitFail.push(el.dataset.app || el.className.slice(0, 20));
 }
 report({ name: 'icon-has-box', ok: iconZero.length === 0, detail: '当前页图标=' + currentIcons.length + ' / 全部=' + iconEls.length + ' 零盒=' + JSON.stringify(iconZero) });
-report({ name: 'icon-hit-test', ok: iconHitFail.length === 0, detail: '未命中=' + JSON.stringify(iconHitFail) });
+report({ name: 'icon-hit-test', ok: iconHitFail.length === 0, detail: '未命中=' + JSON.stringify(iconHitFail) + '（可见区内 ' + (currentIcons.length - iconOutOfView.length) + ' 个；滚出可见区 ' + iconOutOfView.length + ' 个另判）' });
+if (iconOutOfView.length) {
+  const pager = pagerEl0;
+  const before = pager ? pager.scrollTop : 0;
+  if (pager) pager.scrollTop = pager.scrollHeight;
+  await new Promise((r) => setTimeout(r, 160));
+  const after = pager ? pager.scrollTop : 0;
+  const stillOut = [];
+  const unreachable = [];
+  for (const el of iconOutOfView) {
+    const r = el.getBoundingClientRect();
+    const id = el.dataset.app || el.className.slice(0, 20);
+    if (!inViewBand(r)) { stillOut.push(id); continue; }
+    if (!hitOk(el, r)) unreachable.push(id);
+  }
+  report({
+    name: 'icon-scroll-reach',
+    ok: after > before && stillOut.length === 0 && unreachable.length === 0,
+    detail: '滚动前=' + Math.round(before) + ' 后=' + Math.round(after) + ' · 滚到底仍不见=' + JSON.stringify(stillOut) + ' · 滚到底仍点不到=' + JSON.stringify(unreachable),
+  });
+  if (pager) pager.scrollTop = before;
+  await new Promise((r) => setTimeout(r, 120));
+} else {
+  report({ name: 'icon-scroll-reach', ok: true, detail: '当前页全部图标都在可见区内（本视口无需滚动）' });
+}
 report({ name: 'home-paged', ok: pages.length >= 1 && (pages.length > 1 || document.querySelectorAll("[data-cluster]").length === 7), detail: '页数=' + pages.length });
 /* 翻页可用性：点第 2 页页码后，该页图标必须真可命中（守「分页不是把图标藏死」） */
 /* ★ 本版自己抓到的第 2 处判据缺陷（首版写法错）：
