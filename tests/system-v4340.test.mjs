@@ -610,6 +610,13 @@ test('E2 基线计数段与现场复跑**逐项一致**（读数不得手抄、�
     const live = JSON.parse(rep.stdout);
     assert.deepEqual(live.readings, base.readings, '★ 计数段必须与基线逐项一致（漂移即红）');
     for (const c of live.criteria) {
+        /* ★ 提示项（advisory）不做硬判据：R6 是首查/续查的耗时比，而时间真的会被调度与 GC 拉掰
+         *   （本格在整仓全量跑时真的转过红）。但「不判 pass」不等于「可以拿 null 蒙混」：
+         *   读数必须在场且为有限数，否则就是「没量到也当没事」。结构保证仍在 R4/R5（建数 1、复用序列 false/true/true）。 */
+        if (c.advisory) {
+            assert.ok(Number.isFinite(c.got), '提示项也必须给有限读数（不许以 null 示人）：' + c.id);
+            continue;
+        }
         assert.equal(c.pass, true, '现场复跑判据必须全绿：' + c.id);
     }
     /* 计时面只判**在场且为有限数**：进程调度与 GC 会动它，比绝对值就是自造假红。 */

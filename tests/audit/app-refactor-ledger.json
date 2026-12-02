@@ -1508,7 +1508,7 @@
     {
       "dir": "wechat",
       "js_files": 25,
-      "js_lines": 42577,
+      "js_lines": 42581,
       "core_files": [
         "chat-call-core.js",
         "chat-render-core.js",

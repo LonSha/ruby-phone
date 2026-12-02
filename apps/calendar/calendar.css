@@ -80,7 +80,8 @@
     color: var(--yzp-cal-text) !important;
     font-size: 13px !important;
     line-height: 1 !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+    /* [iOS 观感收口] 0 8px 20px 的外投影在深色壁纸上是一块脏斑；iOS 的分层靠底色与发丝线，不靠外投影。 */
+    box-shadow: none !important;
     cursor: pointer !important;
 }
 
@@ -495,7 +496,8 @@
     align-items: center !important;
     justify-content: center !important;
     color: var(--yzp-cal-text) !important;
-    font-size: 10px !important;
+    /* [iOS 字号阶] 10px → 11px：iOS 日历的星期头约 11pt，10px 是全屏最小的一处。 */
+    font-size: 11px !important;
     font-weight: 700 !important;
     line-height: 1 !important;
 }
@@ -1346,8 +1348,12 @@
 }
 /* [v4.99.4 · R11-X3] 今日视图的生活流条：三档状态不同形（读到/未装配），
  *   不把「没装配」画得像「没推进」。 */
-.yzp-calendar-lifeclock{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 10px 2px;padding:6px 8px;border-radius:8px;font-size:11px;line-height:1.4;background:rgba(0,0,0,.28);}
-.yzp-calendar-lifeclock.is-unknown{opacity:.62;border:1px dashed currentColor;}
+/* [iOS 观感收口] 原写法是一条「壳黑底 + 11px」的读数条（rgba(0,0,0,.28)，深底嵌在日历顶部）——
+   它看起来像调试面板而不像 iOS 日历的一部分；11px 又是全屏最小的一处。
+   改成：极淡墨色面沙（5% currentColor，深浅色主题自动跟随）、无描边、正文字号 13px；
+   「未装配」靠降对比而不是画虚线框区分。 */
+.yzp-calendar-lifeclock{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 16px 2px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.4;background:color-mix(in srgb, currentColor 5%, transparent);}
+.yzp-calendar-lifeclock.is-unknown{opacity:.55;}
 .yzp-calendar-lifeclock .yzp-lifeclock-line{font-weight:600;}
 .yzp-calendar-lifeclock .yzp-lifeclock-why{opacity:.8;}
 .yzp-calendar-lifeclock .yzp-lifeclock-src{opacity:.72;}

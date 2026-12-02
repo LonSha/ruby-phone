@@ -6666,7 +6666,7 @@ renderChatRoom(chat) {
                         <span style="width:32px; height:32px; border-radius:10px; background:${item.key === active.key ? 'rgba(31,122,255,0.1)' : 'rgba(255,255,255,0.9)'}; border:${item.key === active.key ? '0.5px solid rgba(31,122,255,0.65)' : '0.5px solid rgba(255,255,255,0.7)'}; box-shadow:0 1px 5px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center;">
                             <i class="${item.icon}" style="font-size:13px;"></i>
                         </span>
-                        <span style="font-size:9px; line-height:1.05; color:${item.key === active.key ? '#1f7aff' : '#666'}; white-space:nowrap;">${item.label}</span>
+                        <span style="font-size:10px; line-height:1.1; color:${item.key === active.key ? '#1f7aff' : '#666'}; white-space:nowrap;">${item.label}</span>
                     </button>
                 `).join('')}
             </div>

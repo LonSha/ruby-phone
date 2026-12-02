@@ -81,7 +81,8 @@
 .diary-cover-decoration {
     width: 60px;
     height: 2px;
-    background: linear-gradient(to right, transparent, #c8b8a0, transparent);
+    /* [iOS 观感收口] 两端透明的渐变在深色主题下会变成一条白光带；换成墨色 12% 的实色发丝线。 */
+    background: color-mix(in srgb, currentColor 12%, transparent);
     margin: 16px 0;
 }
 
@@ -112,10 +113,10 @@
     background: rgba(255, 255, 255, 0.5);
     backdrop-filter: blur(10px);
     border-radius: 21px 0 0 21px; /* 🌟 配合42px的高度，完美半圆形包边 */
-    box-shadow:
-        -4px 4px 10px rgba(0, 0, 0, 0.15),
-        inset 1px 2px 2px rgba(255, 255, 255, 0.8),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.05);
+    /* [iOS 观感收口] 原写法是「-4px 4px 硬投影 + 两层 inset」的拟物金属感：
+       它在深色主题下会在搭带下方留一道灰影，而 iOS 的分层只用一层极淡暗影。
+       改成：单层 0 1px 3px + 实色描边（深浅色主题都成立）。 */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.4);
     border-right: none;
 }
@@ -131,10 +132,9 @@
     height: 26px; /* 🌟 圆扣加大 */
     background: rgba(255, 255, 255, 0.8);
     border-radius: 50%;
-    box-shadow:
-        1px 2px 5px rgba(0, 0, 0, 0.2),
-        inset -1px -2px 2px rgba(0, 0, 0, 0.05),
-        inset 1px 1px 2px #ffffff;
+    /* [iOS 观感收口] 按钮的三层拟物影（1 层外影 + 2 层 inset）压成一层；
+       iOS 的圆按钮只靠底色与一层极淡暗影分层。 */
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 /* 🌟 核心魔法：使用带圆角的纯线条画出的实体 X */

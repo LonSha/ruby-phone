@@ -341,7 +341,8 @@
     flex: 1;
     text-align: center;
     padding: 8px 0;
-    font-size: 11px;
+    /* [iOS 字号阶] 11px → 12px：iOS 顶部页签/分段控件最小 12pt，11px 在 390 宽上偏小。 */
+    font-size: 12px;
     font-weight: 500;
     color: var(--phone-global-text, #333333) !important;
     cursor: pointer;
@@ -855,11 +856,13 @@
 
 .weibo-empty p {
     margin: 2px 0;
-    font-size: 11px;
+    /* [iOS 字号阶] 空态正文按 iOS 正文下限 13px 走（11px 是注释字号，不该用来写一句话）。 */
+    font-size: 13px;
 }
 
 .weibo-empty-sub {
-    font-size: 10px !important;
+    /* [iOS 字号阶] 10px → 12px：这一行是「怎么让这屏有内容」的下一步指引，不是装饰注脚。 */
+    font-size: 12px !important;
     color: #ccc;
 }
 

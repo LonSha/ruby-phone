@@ -536,13 +536,16 @@ export class WechatApp {
 
 /* 聊天列表页专用：让外层顶部观感接近聊天内页的玻璃质感 */
 .wechat-header-chatlist-glass {
-    background:
-        linear-gradient(160deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.46) 58%, rgba(255, 255, 255, 0.38) 100%),
-        linear-gradient(120deg, rgba(225, 233, 244, 0.34) 0%, rgba(243, 238, 230, 0.26) 52%, rgba(224, 235, 245, 0.3) 100%);
-    backdrop-filter: blur(28px) saturate(170%);
-    -webkit-backdrop-filter: blur(28px) saturate(170%);
-    border-bottom: 0.5px solid rgba(255, 255, 255, 0.62);
-    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+    /* [iOS 观感收口] 原写法是「两层渐变 + 白色发丝线 + inset 内阴影」拼出的假玻璃：
+       渐变在深色壁纸上会显出一条对角亮带，白线落在浅色内容上又整条消失 —— 两头都不像 iOS。
+       真 iOS 导航栏 = 半透明材质 + backdrop blur，没有渐变、没有内阴影，
+       发丝线用**墨色**（深色主题自动反过来）而不是永远白色。
+       故：极薄墨色面纱(color-mix currentColor 4%) + blur(24px) + 0.5px 墨色底线。 */
+    background: color-mix(in srgb, currentColor 4%, transparent);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 0.5px solid color-mix(in srgb, currentColor 12%, transparent);
+    box-shadow: none;
 }
     
 .wechat-header-left {
@@ -739,7 +742,8 @@ export class WechatApp {
     cursor: pointer;
     position: relative;
     color: #999;
-    font-size: 9px;
+    /* [iOS 字号阶] 9px → 10px：iOS UITabBar 标签是 10pt；9px 比任何真机 App 都细一档。 */
+    font-size: 10px;
     height: 100%;
 }
 
