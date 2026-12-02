@@ -13,246 +13,246 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .lov-header h2 {
+#phone-panel[data-rp-refresh="4"] .lov-header h2 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-header-day {
+#phone-panel[data-rp-refresh="4"] .lov-header-day {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-face-ok {
+#phone-panel[data-rp-refresh="4"] .lov-face-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .lov-face-warn {
+#phone-panel[data-rp-refresh="4"] .lov-face-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .lov-face-err {
+#phone-panel[data-rp-refresh="4"] .lov-face-err {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .lov-flash {
+#phone-panel[data-rp-refresh="4"] .lov-flash {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-tab.is-on {
+#phone-panel[data-rp-refresh="4"] .lov-tab.is-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-tab-label {
+#phone-panel[data-rp-refresh="4"] .lov-tab-label {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-tab-sub {
+#phone-panel[data-rp-refresh="4"] .lov-tab-sub {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-list-title {
+#phone-panel[data-rp-refresh="4"] .lov-list-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-empty {
+#phone-panel[data-rp-refresh="4"] .lov-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-hint {
+#phone-panel[data-rp-refresh="4"] .lov-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-note {
+#phone-panel[data-rp-refresh="4"] .lov-note {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-warn {
+#phone-panel[data-rp-refresh="4"] .lov-warn {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .lov-bigday-num {
+#phone-panel[data-rp-refresh="4"] .lov-bigday-num {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-bigday-unit {
+#phone-panel[data-rp-refresh="4"] .lov-bigday-unit {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-bigday-from {
+#phone-panel[data-rp-refresh="4"] .lov-bigday-from {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-input {
+#phone-panel[data-rp-refresh="4"] .lov-input {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-btn {
+#phone-panel[data-rp-refresh="4"] .lov-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-btn-primary {
+#phone-panel[data-rp-refresh="4"] .lov-btn-primary {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .lov-mini {
+#phone-panel[data-rp-refresh="4"] .lov-mini {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-mini-armed {
+#phone-panel[data-rp-refresh="4"] .lov-mini-armed {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-next {
+#phone-panel[data-rp-refresh="4"] .lov-next {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-next-when {
+#phone-panel[data-rp-refresh="4"] .lov-next-when {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-foot-time {
+#phone-panel[data-rp-refresh="4"] .lov-foot-time {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-foot-desc {
+#phone-panel[data-rp-refresh="4"] .lov-foot-desc {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-foot-dur {
+#phone-panel[data-rp-refresh="4"] .lov-foot-dur {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-snippet summary {
+#phone-panel[data-rp-refresh="4"] .lov-snippet summary {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-snippet-body {
+#phone-panel[data-rp-refresh="4"] .lov-snippet-body {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-month-label {
+#phone-panel[data-rp-refresh="4"] .lov-month-label {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-month-stat {
+#phone-panel[data-rp-refresh="4"] .lov-month-stat {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-week-cell {
+#phone-panel[data-rp-refresh="4"] .lov-week-cell {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-cell.has-diary {
+#phone-panel[data-rp-refresh="4"] .lov-cell.has-diary {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-cell.is-today {
+#phone-panel[data-rp-refresh="4"] .lov-cell.is-today {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .lov-cell-num {
+#phone-panel[data-rp-refresh="4"] .lov-cell-num {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-jar {
+#phone-panel[data-rp-refresh="4"] .lov-jar {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-jar-title {
+#phone-panel[data-rp-refresh="4"] .lov-jar-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-jar-empty {
+#phone-panel[data-rp-refresh="4"] .lov-jar-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-dayentry-who {
+#phone-panel[data-rp-refresh="4"] .lov-dayentry-who {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-dayentry-txt {
+#phone-panel[data-rp-refresh="4"] .lov-dayentry-txt {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-letter-who {
+#phone-panel[data-rp-refresh="4"] .lov-letter-who {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-letter-when {
+#phone-panel[data-rp-refresh="4"] .lov-letter-when {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-letter-body {
+#phone-panel[data-rp-refresh="4"] .lov-letter-body {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-letter-rep {
+#phone-panel[data-rp-refresh="4"] .lov-letter-rep {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-repin {
+#phone-panel[data-rp-refresh="4"] .lov-repin {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-qstat {
+#phone-panel[data-rp-refresh="4"] .lov-qstat {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .lov-qstat strong {
+#phone-panel[data-rp-refresh="4"] .lov-qstat strong {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-q-by {
+#phone-panel[data-rp-refresh="4"] .lov-q-by {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-q-when {
+#phone-panel[data-rp-refresh="4"] .lov-q-when {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-q-text {
+#phone-panel[data-rp-refresh="4"] .lov-q-text {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-q-ans {
+#phone-panel[data-rp-refresh="4"] .lov-q-ans {
   color: var(--lt-text-1, #0f172a);
   background: var(--lt-surface-1, #ffffff);
 }
 
-[data-rp-refresh="4"] .lov-q-ansby {
+#phone-panel[data-rp-refresh="4"] .lov-q-ansby {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-q-wait {
+#phone-panel[data-rp-refresh="4"] .lov-q-wait {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .lov-toggle,
-[data-rp-refresh="4"] .lov-field {
+#phone-panel[data-rp-refresh="4"] .lov-toggle,
+#phone-panel[data-rp-refresh="4"] .lov-field {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .lov-field input[type="number"] {
+#phone-panel[data-rp-refresh="4"] .lov-field input[type="number"] {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .lov-root {
+#phone-panel[data-rp-refresh="4"] .lov-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

@@ -38,10 +38,13 @@
       "declared_only": [
         "coverage-report.mjs"
       ],
-      "convention_only": []
+      "convention_only": [
+        "css-brace-check.mjs"
+      ]
     },
     "check_chain": [
       "syntax",
+      "css-brace-check",
       "import-resolve",
       "test",
       "dead-exports",
@@ -63,7 +66,7 @@
       "browser",
       "upstream-face"
     ],
-    "check_chain_len": 21
+    "check_chain_len": 22
   },
   "tests": {
     "test_files": 596,
@@ -121,7 +124,7 @@
   "scale": {
     "app_dirs": 102,
     "apps_ids": 106,
-    "index_lines": 15613,
+    "index_lines": 15615,
     "css_bytes": 673343,
     "crossrepo": {
       "produced_faces": 30
@@ -172,8 +175,10 @@
       "manifest.json",
       "update-log.json"
     ],
-    "sha256_16": "16b6d34214a78575"
+    "sha256_16": "2a96aa9d380dbf04"
   },
-  "unknown": [],
-  "unknown_count": 0
+  "unknown": [
+    "静态门枚举口径分叉：按命名约定多出 1 件未被 config/gate-tiers.json 声明（css-brace-check.mjs）—— 它们像门却不是门，或者该登记而未登记"
+  ],
+  "unknown_count": 1
 }

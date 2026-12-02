@@ -263,3 +263,78 @@ clock.v4.css 的 `.cl-root.cl-app { … }` 从此吞掉后面全部规则 ——
 
 **结果**：9 个里 6 个归零（clock / recall / pvdesk / honey / magazine + place 浅色档）；
 剩 music 0/5、affairs 1/6、notifications 2/0、place 0/6。
+
+### 2026-12 第四轮：改测法之后，77/78 干净（只剩 wechat 身份保留）
+
+**测法变了，结论才变**：上一轮的扫法是「先开 App，再在 App 开着的时候切主题」，
+读到的其实是「切主题的瞬时态」——但如果 App 自己被 inline 写死了底色，切主题时它并不重渲染，
+于是扫出一批**假的**「深底配深字」。这轮改成两个**固定主题会话**：
+一个会话里 setScheme(light) 只调一次，然后逐个 App「goHome → openApp → 扫」；深色同理另起一轮。
+每个 App 只打开一次，主题不变 —— 这才是用户「主题已定、打开 App」看到的常态。
+
+同一套 78 个 App，测法一换，基线从 69 → 71，再经过下列五个断点修完 → **77/78**。
+
+#### 断点 ④：深色档的 `--lt-on-accent` 写成了白色
+
+`lonsha-tokens.css` 深色块里 `--lt-accent: #38bdf8`（亮蓝），而 `--lt-on-accent: #ffffff` ——
+亮色底上白字只有 **1.9:1**。pack 版本（`[data-lt-accent="ice"]` 等）早就写成
+`light-dark(#ffffff, #04121e)`，只有基础块漏了。改成 `#04121e` 后，
+所有「accent 实底 + on-accent 字」的按钮一次过全好。
+
+#### 断点 ⑤：批量生成的 accent 块把背景和字色写成同一个 token
+
+28 个规则块是 `background: var(--lt-accent, #2563eb); color: var(--lt-accent, #2563eb)` 的同色写法，
+对比度恒为 **1.00**（asset 的 .as-btn 实测「开始」两个字完全看不见）。
+统一脚本改成：**同一块里 background 用 accent 时，color 一律 `var(--lt-on-accent)`**。
+（口径注意：`--lt-accent-soft` / `-line` / `-strong` 的浅底是**对的**，必须排除，否则会把好的一起改坏。）
+
+#### 断点 ⑥：20 份 App 级 v4 从来没被投递过（只在门禁账面上「已投递」）
+
+`registry-audit.mjs` 的投递判定有三档：bundle（phone.css 里有同类前缀族）> link（JS 引用文件名字面量）> import（@import 链）。
+**bundle 判定优先，于是那些历史上被合进 phone.css 的 App 全部标成「已投递」**，
+而它们的 `apps/<id>/<id>.v4.css` 在运行时根本没人加载 —— 文件里写什么都不会生效，也不报错。
+实测证据：lofter 的 `.lof-tab-sub` 命中链里找不到 v4 的规则，只有 App 自己的 `.lof-tab-sub{color:#94a3b8}`
+和通用层的 `[data-rp-refresh="4"] :is([class*="-sub"])`。
+修法：在 `rp-entry.css` 的 @import 区块内补 9 条（doujin / kettle / lofter / musicdesk / needsim / pixiv / pvdesk / sourcebook / weibo）。
+lofter 一处补完，28 处问题直接归零。
+
+#### 断点 ⑦：图层底板是「按 App 分类的固定色」，不跟主题
+
+`phone-shell.js` 的 `layerHost()` 在**创建图层时**把 `appSurfaceColor(id)` 算成 inline `background`，
+之后主题怎么切都不改。于是「内容直接挂在图层上、没套 App 根」的那部分（实测 affairs 的「事件实况」区）
+在深色档落成浅面配浅字 **1.05:1**。
+试过改成 `background: var(--lt-bg, …)` 让底板跟主题 —— **反噬**：piggy / punchcard / pixiv 这一批
+「根是透明、身份完全靠固定深底板撑着」的 App 立刻变成浅底配浅字（11/2、17/0、44/0）。已回滚。
+结论：这批 App 的身份就是**固定深底**，正确修法是在它们根上无条件锁浅字（见下条），不是改底板。
+
+#### 断点 ⑧（新写的规则自己造成的）：全局锚点污染
+
+给 affairs 的裸内容补规则时用了
+`.phone-view-layer.phone-view-current > div > :is(section, .er-root) :is(…button)` —— 不带任何 App 指纹，
+特异性 (1,4,0) 压在所有 App 的按钮上，piggy 的橙底按钮字被打回 `#e2e8f0`（2.47:1）。
+改成 `:has(.af-root)` 限定后归零。**新规则必须带 App 指纹**，这条要进纪律。
+
+#### 纪律增补（在第十一节六条之上）
+
+7. **固定底色的 App 一律在根上无条件锁字色**：`color` / `--rf-ink1-3` / `--phone-global-text` 四件套写齐，
+   不写主题分支 —— 底色两档相同，字色就不该跟主题走。（lofter / weather / piggy / punchcard / pixiv 都是这套）
+8. **新规则必须带 App 指纹**（`:has(.af-root)` / `.af-root` / `#af-errand-slot`…），
+   裸 `view-current > div > section` 这种写法会跨 App 生效。
+9. **属性作用域要能被重新补挂**：`theme-controller` 的 MutationObserver 原来只守「根从无到有」，
+   重渲染把根**换掉**时不补 —— 于是「单测 0/0 的 App 在第 N 个打开时又回到 5~21 处」。
+   判据改成「有根但有人缺 `data-rp-refresh` / `data-lonsha-theme` 就补一次」（加锁防自触发）。
+
+#### 最终读数（本机 8123 · Chromium 1148 · 420×900 · 两个固定主题会话）
+
+| 项 | 值 |
+| --- | --- |
+| App 总数 | 78 |
+| 干净（两档合计 ≤2 处 <3.0:1） | **77** |
+| 浅色档合计 | 18 |
+| 深色档合计 | 14 |
+| 唯一未修 | **wechat 4/4** —— 微信绿 1.88:1 属复刻身份，按约定不修 |
+
+另有一个**已知遗留**（不在 App 范围）：`--phone-global-text` 在「用户没自定义过颜色」时仍落 `#000000`，
+深色档首页的 `time-large` / `app-name` 就是黑字落深底（1.09:1）。
+`font-scale.js` v4.220.1 的注释已写明这是**有意保留**（一刀切跟主题会让浅色纸面 App 变浅字落浅底），
+故本轮未动，留作后续单独决策。

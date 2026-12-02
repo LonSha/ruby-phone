@@ -72,8 +72,8 @@
   }
 
 /* 底栏两档都是纯白，而页签字是浅粉（1.12:1）：面接 token、字给一级灰 */
-[data-rp-refresh="4"] .honey-app > .honey-bottomnav { background: var(--lt-surface-1, #ffffff); }
-[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab { color: var(--lt-text-2, #3f4d63); }
+#phone-panel[data-rp-refresh="4"] .honey-app > .honey-bottomnav { background: var(--lt-surface-1, #ffffff); }
+#phone-panel[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab { color: var(--lt-text-2, #3f4d63); }
 
 /* v3 皮肤用 #phone-panel[data-rp-ios] 压着底栏字色（(1,2,0) > 上面的 (0,3,0)），这里提到同级 */
 #phone-panel[data-rp-refresh="4"] .honey-app > .honey-bottomnav > .honey-tab { color: var(--lt-text-2, #3f4d63); }

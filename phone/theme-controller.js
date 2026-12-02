@@ -281,10 +281,23 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
          *   不看子树、不重复跑，避免每次面板内部更新都重算一遍主题。 */
         if (doc.body) {
             rootSeen = roots().length;
+            let applying = false;
             const ro = new MutationObserver(() => {
-                const n = roots().length;
-                if (n > 0 && rootSeen === 0) { rootSeen = n; apply(); }
-                else if (n === 0 && rootSeen !== 0) { rootSeen = 0; }
+                if (applying) return;
+                const els = roots();
+                const n = els.length;
+                /* [v5] 不只守「从无到有」：重渲染会把某个根**换掉**（旧节点带走属性、新节点还没挂上），
+                 *   这时 n 没变化但它们都不带 data-rp-refresh / data-lonsha-theme ——
+                 *   于是「以这两个属性为作用域」的 v4 规则整片命中 0（本轮全量复扫实测：
+                 *   单测 0/0 的 App 在批内第 N 个打开时又回到 5~21 处问题）。
+                 *   判据改成「有根，但有人缺属性」就补一次，补的时候加锁防自触发。 */
+                const missing = els.some((el) => !el.getAttribute('data-rp-refresh') || !el.getAttribute('data-lonsha-theme'));
+                if (!n) { rootSeen = 0; return; }
+                if (missing || rootSeen !== n) {
+                    rootSeen = n;
+                    applying = true;
+                    try { apply(); } finally { applying = false; }
+                }
             });
             ro.observe(doc.body, { childList: true });
             observers.push(() => ro.disconnect());

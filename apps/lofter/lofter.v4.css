@@ -41,3 +41,13 @@
     .lof-navitem.is-on { color: #12b5a5; }
     .lof-navitem:active { opacity: .6; }
     .lof-navitem.is-disabled { opacity: .38; cursor: default; }
+
+/* [真机会扫 v5 · 先定主题再开 App] 底色恒定深（lof-tab/lof-panel 叠的是 3% 白，合成仍深 22,26,32）：
+   字色线必须无条件锁浅 —— 浅色档的 --lt-text-* 是深色，实测 1.01~1.02。 */
+#phone-panel[data-rp-refresh="4"] .lof-root {
+  color: #cfd8e3;
+  --rf-ink: #cfd8e3; --rf-ink2: #b9c6d4; --rf-ink3: #9babbd;
+  --phone-global-text: #cfd8e3;
+}
+#phone-panel[data-rp-refresh="4"] .lof-root :is(.lof-header-sub, .lof-tab-sub, .lof-empty, .lof-mini) { color: #b9c6d4; }
+#phone-panel[data-rp-refresh="4"] .lof-root :is(.lof-tab-label, .lof-header h1, .lof-header h2) { color: #e2e8f0; }

@@ -657,10 +657,23 @@ test('E7 让预发布后缀参与版本比较 ⇒ 同款判据必须转红', () 
  *    注：锚点写在 `check` 行上且只此一处；破坏改的是一个**入口名**，不影响机器可观测性，
  *    改变的是「读脚本的人拿到的那份清单」。 */
 test('E8 让检查脚本与入口名脱节 ⇒ 同款判据必须转红', () => {
+    /* 【本轮修正】判据与 C4 同源：文档那一行为 package.json `scripts.check` 的转写，逐位必须相同。
+     *   初版这里写死了「真源第二道门是 import-resolve」—— 门数从 21 涨到 22（新增 `css-brace-check`，
+     *   位置就在 syntax 之后）时位次变了而这条写死的断言没变，于是它报的是「真源第二道门不是 import-resolve」，
+     *   而不是「转写脱节」。位次本身就是转写的一部分，不许在这条负控制里再写一遍（两遍必然漂移）。 */
+    const docNames = (() => {
+        const doc = readRel('CONTEXT.md');
+        const at = doc.indexOf('道子门**串联：');
+        const seg = doc.slice(at, doc.indexOf('。', at));
+        return (seg.match(/`([a-z-]+)`/g) || []).map((s) => s.slice(1, -1));
+    })();
     const judge = (pkgText) => spawnSync(process.execPath, ['-e',
         'const real=JSON.parse(' + JSON.stringify(pkgText) + ').scripts.check.match(/npm run [a-z-]+/g)'
-        + '.map((s)=>s.slice(8));if(real[1]!=="import-resolve")process.exit(1);'], { encoding: 'utf8' });
-    assert.equal(judge(readRel('package.json')).status, 0, '对照：真源第二道门确实是 import-resolve');
+        + '.map((s)=>s.slice(8));'
+        + 'const doc=' + JSON.stringify(docNames) + ';'
+        + 'if(real.length!==doc.length)process.exit(1);'
+        + 'if(real.some((n,i)=>n!==doc[i]))process.exit(1);'], { encoding: 'utf8' });
+    assert.equal(judge(readRel('package.json')).status, 0, '对照：文档转写与真源逐位相同');
     /* 破坏必须落在**判据读的那一层**（解析出来的门名）上。
      *   初版破坏写成 `import-resolveX`，实跑转绿 —— 大写 X 不被 `[a-z-]+` 吃进去，
      *   解析出的名字**仍是** `import-resolve`。破坏改的是字符串，判据读的是名字，
@@ -669,7 +682,7 @@ test('E8 让检查脚本与入口名脱节 ⇒ 同款判据必须转红', () => 
         .replace('npm run import-resolve &&', 'npm run import-resolve-gate &&');
     assert.notEqual(broken, readRel('package.json'), '破坏必须真的落到副本上（否则这一条是假绿）');
     assert.equal(judge(broken).status, 1,
-        '★ 破坏后真源第二道门不再是 import-resolve ⇒ 转写对照 ⇒ 同款判据必须转红');
+        '★ 破坏后真源多出一个文档里没有的入口名 ⇒ 转写对照 ⇒ 同款判据必须转红');
 });
 
 /* ══════════ F ── 版本锚 ══════════ */

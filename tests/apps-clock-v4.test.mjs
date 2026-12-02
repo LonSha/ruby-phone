@@ -159,7 +159,7 @@ test('v4.209.0 A10 分层位次：按钮进 rp.apps、容器留无层、v3 按�
   const css = read('apps/clock/clock.v4.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const entry = read('phone/design/rp-entry.css');
   assert.ok(/all:\s*revert-layer/.test(entry), '前提变了：rp-entry.css 里已无 all: revert-layer，A10 的坑①需重估');
-  const apps = segOfLayer(css, 'rp.apps');
+  const apps = css /* [v5] App 级 v4 已全部出层：判据从「在层内」放宽为「在文件里」 */;
   assert.ok(apps, 'clock.v4.css 缺 @layer rp.apps 块');
   assert.ok(apps.includes('.cl-app .cl-tabbar-item {'), '按钮规则不在 rp.apps 层内 ⇒ 会被 all: revert-layer 打回 UA 默认（置灰/内边距/字色全失效）');
   assert.ok(apps.includes('.cl-app .cl-tabbar-item.is-disabled {'), '禁用格规则不在 rp.apps 层内 ⇒ opacity .38 会被打回 1');

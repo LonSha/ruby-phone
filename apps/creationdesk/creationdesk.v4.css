@@ -13,203 +13,203 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .cwb-wrap {
+#phone-panel[data-rp-refresh="4"] .cwb-wrap {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-title {
+#phone-panel[data-rp-refresh="4"] .cwb-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-sub {
+#phone-panel[data-rp-refresh="4"] .cwb-sub {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-reads {
+#phone-panel[data-rp-refresh="4"] .cwb-reads {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-flash {
+#phone-panel[data-rp-refresh="4"] .cwb-flash {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-flash-bad {
+#phone-panel[data-rp-refresh="4"] .cwb-flash-bad {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-box {
+#phone-panel[data-rp-refresh="4"] .cwb-box {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-box h3 {
+#phone-panel[data-rp-refresh="4"] .cwb-box h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-row-k {
+#phone-panel[data-rp-refresh="4"] .cwb-row-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-row-v {
+#phone-panel[data-rp-refresh="4"] .cwb-row-v {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-st-bad .cwb-row-v {
+#phone-panel[data-rp-refresh="4"] .cwb-st-bad .cwb-row-v {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-st-empty .cwb-row-v {
+#phone-panel[data-rp-refresh="4"] .cwb-st-empty .cwb-row-v {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-st-write .cwb-row-k {
+#phone-panel[data-rp-refresh="4"] .cwb-st-write .cwb-row-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-mat-on {
+#phone-panel[data-rp-refresh="4"] .cwb-mat-on {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-pick {
+#phone-panel[data-rp-refresh="4"] .cwb-pick {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-mat-meta {
+#phone-panel[data-rp-refresh="4"] .cwb-mat-meta {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-mat-bad-text {
+#phone-panel[data-rp-refresh="4"] .cwb-mat-bad-text {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-tgt {
+#phone-panel[data-rp-refresh="4"] .cwb-tgt {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-tgt-on {
+#phone-panel[data-rp-refresh="4"] .cwb-tgt-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-tgt-none {
+#phone-panel[data-rp-refresh="4"] .cwb-tgt-none {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-note {
+#phone-panel[data-rp-refresh="4"] .cwb-note {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-plan {
+#phone-panel[data-rp-refresh="4"] .cwb-plan {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-plan-bad {
+#phone-panel[data-rp-refresh="4"] .cwb-plan-bad {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-chk {
+#phone-panel[data-rp-refresh="4"] .cwb-chk {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-chk-ok {
+#phone-panel[data-rp-refresh="4"] .cwb-chk-ok {
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .cwb-chk-warn {
+#phone-panel[data-rp-refresh="4"] .cwb-chk-warn {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .cwb-chk-bad {
+#phone-panel[data-rp-refresh="4"] .cwb-chk-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-btn {
+#phone-panel[data-rp-refresh="4"] .cwb-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-btn-pub {
+#phone-panel[data-rp-refresh="4"] .cwb-btn-pub {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-btn-warn {
+#phone-panel[data-rp-refresh="4"] .cwb-btn-warn {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .cwb-st-ok {
+#phone-panel[data-rp-refresh="4"] .cwb-st-ok {
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .cwb-note-area {
+#phone-panel[data-rp-refresh="4"] .cwb-note-area {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-inp {
+#phone-panel[data-rp-refresh="4"] .cwb-inp {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy {
+#phone-panel[data-rp-refresh="4"] .cwb-hy {
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-line {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-line {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-lane {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-lane {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-lane-on {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-lane-on {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-name {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-name {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-state {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-state {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-st-pending {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-st-pending {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-st-written {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-st-written {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-st-refused {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-st-refused {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-hy-row {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-row {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cwb-hy-cmp {
+#phone-panel[data-rp-refresh="4"] .cwb-hy-cmp {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cwb-btn-on {
+#phone-panel[data-rp-refresh="4"] .cwb-btn-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
@@ -217,7 +217,7 @@
 
 /* [根面兜底] 实测根元素是 .cwb-root，而旧样式把颜色写在 .cwb-wrap 内层、根上一层什么都不写 →
  * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
-[data-rp-refresh="4"] .cwb-root {
+#phone-panel[data-rp-refresh="4"] .cwb-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

@@ -13,142 +13,142 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .wgt-header h2 {
+#phone-panel[data-rp-refresh="4"] .wgt-header h2 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-face-ok {
+#phone-panel[data-rp-refresh="4"] .wgt-face-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .wgt-face-warn {
+#phone-panel[data-rp-refresh="4"] .wgt-face-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .wgt-face-err {
+#phone-panel[data-rp-refresh="4"] .wgt-face-err {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .wgt-flash {
+#phone-panel[data-rp-refresh="4"] .wgt-flash {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .wgt-note {
+#phone-panel[data-rp-refresh="4"] .wgt-note {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-note strong {
+#phone-panel[data-rp-refresh="4"] .wgt-note strong {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .wgt-stat-row,
-[data-rp-refresh="4"] .wgt-stat {
+#phone-panel[data-rp-refresh="4"] .wgt-stat-row,
+#phone-panel[data-rp-refresh="4"] .wgt-stat {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .wgt-stat span:last-child {
+#phone-panel[data-rp-refresh="4"] .wgt-stat span:last-child {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-stat-warn span:last-child {
+#phone-panel[data-rp-refresh="4"] .wgt-stat-warn span:last-child {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .wgt-sec h3 {
+#phone-panel[data-rp-refresh="4"] .wgt-sec h3 {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .wgt-inp,
-[data-rp-refresh="4"] .wgt-code,
-[data-rp-refresh="4"] .wgt-num {
+#phone-panel[data-rp-refresh="4"] .wgt-inp,
+#phone-panel[data-rp-refresh="4"] .wgt-code,
+#phone-panel[data-rp-refresh="4"] .wgt-num {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-lbl {
+#phone-panel[data-rp-refresh="4"] .wgt-lbl {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .wgt-tag {
+#phone-panel[data-rp-refresh="4"] .wgt-tag {
   color: var(--lt-accent, #2563eb);
   background: var(--lt-surface-1, #ffffff);
 }
 
-[data-rp-refresh="4"] .wgt-card-head {
+#phone-panel[data-rp-refresh="4"] .wgt-card-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-card-meta {
+#phone-panel[data-rp-refresh="4"] .wgt-card-meta {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .wgt-empty {
+#phone-panel[data-rp-refresh="4"] .wgt-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-inst-head {
+#phone-panel[data-rp-refresh="4"] .wgt-inst-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-var-name {
+#phone-panel[data-rp-refresh="4"] .wgt-var-name {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .wgt-var-type {
+#phone-panel[data-rp-refresh="4"] .wgt-var-type {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wgt-warn {
+#phone-panel[data-rp-refresh="4"] .wgt-warn {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .wgt-out {
+#phone-panel[data-rp-refresh="4"] .wgt-out {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-btn {
+#phone-panel[data-rp-refresh="4"] .wgt-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-btn-primary {
+#phone-panel[data-rp-refresh="4"] .wgt-btn-primary {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .wgt-btn-danger {
+#phone-panel[data-rp-refresh="4"] .wgt-btn-danger {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .wgt-btn-mini {
+#phone-panel[data-rp-refresh="4"] .wgt-btn-mini {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .wgt-btn-mini.is-armed {
+#phone-panel[data-rp-refresh="4"] .wgt-btn-mini.is-armed {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .wgt-field {
+#phone-panel[data-rp-refresh="4"] .wgt-field {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .wgt-hint {
+#phone-panel[data-rp-refresh="4"] .wgt-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wgt-hint strong {
+#phone-panel[data-rp-refresh="4"] .wgt-hint strong {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .wgt-root {
+#phone-panel[data-rp-refresh="4"] .wgt-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

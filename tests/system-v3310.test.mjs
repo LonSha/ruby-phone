@@ -721,8 +721,13 @@ test('H4 前缀全仓唯一：.dat- 只出现在本 App 目录与 phone.css', ()
         || /\/tools\/iter\d+_(items\.json|seg\.md)$/.test(f);
     const users = files.filter((f) => fs.readFileSync(f, 'utf8').includes(CSS_PFX));
     assert.ok(users.length > 0, CSS_PFX + ' 必须在仓里被用到');
+    /* ③ 外壳打包面豁免（与 phone.css 同性质）：phone/design/rp-app-shell.css 是 v4.218.0 起的
+     *   外壳四件套（顶栏 / 列表行 / 卡片 / 空态），空态一族把各 App 的 .xxx-empty 收进同一套排版。
+     *   纳入它是「外壳统一收口」的合法产物，不是「别的 App 声明了这个前缀」—— 与 ② 段
+     *   「常量级唯一性」不冲突（本 App 目录仍是唯一声明处）。 */
+    const isShell = (f) => f.endsWith('phone/design/rp-app-shell.css');
     for (const f of users) {
-        assert.ok(f.includes('/apps/' + APP_ID + '/') || f.endsWith('phone.css') || isReleaseNotes(f),
+        assert.ok(f.includes('/apps/' + APP_ID + '/') || f.endsWith('phone.css') || isShell(f) || isReleaseNotes(f),
             CSS_PFX + ' 只应出现在 apps/' + APP_ID + '/ 与 phone.css（发行说明面除外），实测还有：' + f.replace(ROOT, ''));
     }
     /* ② 常量级唯一：除本 App 目录 / phone.css / 内置公告块外，全仓不得有第二个文件

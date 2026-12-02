@@ -1,17 +1,17 @@
 /* Settings use the phone palette without changing custom player artwork. */
-[data-rp-refresh="4"] .music-app .music-settings {
+#phone-panel[data-rp-refresh="4"] .music-app .music-settings {
   color: var(--lt-text-1);
   background: var(--lt-bg);
 }
-[data-rp-refresh="4"] .music-settings .music-settings-header,
-[data-rp-refresh="4"] .music-settings .music-settings-group {
+#phone-panel[data-rp-refresh="4"] .music-settings .music-settings-header,
+#phone-panel[data-rp-refresh="4"] .music-settings .music-settings-group {
   color: var(--lt-text-1);
   background: var(--lt-surface-1);
   border-color: var(--lt-line);
 }
-[data-rp-refresh="4"] .music-settings .music-settings-item { min-height: 48px; gap: 8px; border-color: var(--lt-line); }
-[data-rp-refresh="4"] .music-settings .music-settings-item-label { color: var(--lt-text-1); overflow-wrap: anywhere; }
-[data-rp-refresh="4"] .music-settings .music-settings-item-desc { color: var(--lt-text-2); line-height: 1.5; }
+#phone-panel[data-rp-refresh="4"] .music-settings .music-settings-item { min-height: 48px; gap: 8px; border-color: var(--lt-line); }
+#phone-panel[data-rp-refresh="4"] .music-settings .music-settings-item-label { color: var(--lt-text-1); overflow-wrap: anywhere; }
+#phone-panel[data-rp-refresh="4"] .music-settings .music-settings-item-desc { color: var(--lt-text-2); line-height: 1.5; }
 
 /* 底是固定浅灰 237,237,237（两档不变），字不能跟主题走 */
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app {
@@ -31,3 +31,8 @@
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .music-settings-header-title { color: #1f2937; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .phone-prompt-fold-title { color: #1f2937; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .music-app .phone-prompt-fold-desc { color: #3f4956; }
+
+/* [真机会扫 v5] 深色档 chip 是 60% 白叠深面（合成 160,163,169），字却跟着翻成浅灰 1.17:1。
+   底恒为浅灰面，字恒深即可两档都对。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .music-app .music-settings .music-ambience-chip { color: #1f2937; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .music-app .music-settings .music-ambience-chip.is-active { color: #f1f5f9; }

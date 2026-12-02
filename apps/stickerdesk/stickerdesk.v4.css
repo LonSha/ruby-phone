@@ -13,45 +13,45 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .sd-wrap {
+#phone-panel[data-rp-refresh="4"] .sd-wrap {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-head {
+#phone-panel[data-rp-refresh="4"] .sd-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-sec {
+#phone-panel[data-rp-refresh="4"] .sd-sec {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-sec h3 {
+#phone-panel[data-rp-refresh="4"] .sd-sec h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-btn {
+#phone-panel[data-rp-refresh="4"] .sd-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-intake {
+#phone-panel[data-rp-refresh="4"] .sd-intake {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-url {
+#phone-panel[data-rp-refresh="4"] .sd-url {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-empty {
+#phone-panel[data-rp-refresh="4"] .sd-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-dropped {
+#phone-panel[data-rp-refresh="4"] .sd-dropped {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sd-root {
+#phone-panel[data-rp-refresh="4"] .sd-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

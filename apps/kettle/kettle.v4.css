@@ -53,3 +53,6 @@
   .ktl-tab[aria-current="page"] { color: var(--rp-accent, #1677ff); }
   .ktl-tab[aria-disabled="true"] { opacity: .38; cursor: default; }
 
+
+/* [真机会扫 v5] 纸面固定 247,244,239、两档不变；次级字 160,151,133 只有 2.64:1，加深一档。 */
+#phone-panel[data-rp-refresh="4"] .ktl-root :is(.ktl-header-sub, .ktl-list-none) { color: #6f6759; }

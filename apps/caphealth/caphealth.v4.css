@@ -13,90 +13,90 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .cph-wrap {
+#phone-panel[data-rp-refresh="4"] .cph-wrap {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-title {
+#phone-panel[data-rp-refresh="4"] .cph-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-sub {
+#phone-panel[data-rp-refresh="4"] .cph-sub {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-reads {
+#phone-panel[data-rp-refresh="4"] .cph-reads {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-face-bad {
+#phone-panel[data-rp-refresh="4"] .cph-face-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cph-flash {
+#phone-panel[data-rp-refresh="4"] .cph-flash {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-flash-bad {
+#phone-panel[data-rp-refresh="4"] .cph-flash-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cph-box h3 {
+#phone-panel[data-rp-refresh="4"] .cph-box h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-ok {
+#phone-panel[data-rp-refresh="4"] .cph-ok {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .cph-part {
+#phone-panel[data-rp-refresh="4"] .cph-part {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cph-bad {
+#phone-panel[data-rp-refresh="4"] .cph-bad {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cph-un {
+#phone-panel[data-rp-refresh="4"] .cph-un {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-state {
+#phone-panel[data-rp-refresh="4"] .cph-state {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-why {
+#phone-panel[data-rp-refresh="4"] .cph-why {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-fb {
+#phone-panel[data-rp-refresh="4"] .cph-fb {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-note {
+#phone-panel[data-rp-refresh="4"] .cph-note {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-btn {
+#phone-panel[data-rp-refresh="4"] .cph-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-btn:hover {
+#phone-panel[data-rp-refresh="4"] .cph-btn:hover {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-pre {
+#phone-panel[data-rp-refresh="4"] .cph-pre {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cph-root {
+#phone-panel[data-rp-refresh="4"] .cph-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

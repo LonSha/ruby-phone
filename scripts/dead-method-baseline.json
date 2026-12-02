@@ -2977,7 +2977,7 @@
       "rel": "phone/phone-shell.js",
       "cls": "PhoneShell",
       "name": "updateBatteryDisplay",
-      "line": 398,
+      "line": 414,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2985,7 +2985,7 @@
       "rel": "phone/phone-shell.js",
       "cls": "PhoneShell",
       "name": "createBackupImage",
-      "line": 1090,
+      "line": 1106,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2993,7 +2993,7 @@
       "rel": "phone/phone-shell.js",
       "cls": "PhoneShell",
       "name": "evaluatePhysicalLimit",
-      "line": 1105,
+      "line": 1121,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -3045,5 +3045,6 @@
       "isStatic": false,
       "classInstantiated": true
     }
-  ]
+  ],
+  "generated_at_note": "行号按 tools/relocate_method_baseline.mjs 重定位（v4.95.0：源码插入导致其后行号整体后移）"
 }

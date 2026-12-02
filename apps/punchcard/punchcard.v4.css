@@ -28,3 +28,14 @@
     }
     .pch-tab.is-on { color: #86efac; }
 
+
+/* [真机会扫 v5] 同上：打卡是固定深底 App，字色线无条件锁浅（实测 1.02~1.37）。 */
+#phone-panel[data-rp-refresh="4"] .pch-root {
+  color: #cfd8e3;
+  --rf-ink: #cfd8e3; --rf-ink2: #b9c6d4; --rf-ink3: #9babbd;
+  --phone-global-text: #cfd8e3;
+}
+#phone-panel[data-rp-refresh="4"] .pch-root :is(.pch-head-meta, .pch-mini, .pch-empty) { color: #b9c6d4; }
+#phone-panel[data-rp-refresh="4"] .pch-root :is(h1, h2, h3) { color: #e2e8f0; }
+/* 紫底 124,58,237 上的字必须恒白（深字只有 1.74:1）。 */
+#phone-panel[data-rp-refresh="4"] .pch-root .pch-btn { color: #ffffff; }

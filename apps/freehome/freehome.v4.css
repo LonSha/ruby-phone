@@ -13,42 +13,42 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .fh-wrap {
+#phone-panel[data-rp-refresh="4"] .fh-wrap {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-face {
+#phone-panel[data-rp-refresh="4"] .fh-face {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-sec {
+#phone-panel[data-rp-refresh="4"] .fh-sec {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-sec h3 {
+#phone-panel[data-rp-refresh="4"] .fh-sec h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-btn {
+#phone-panel[data-rp-refresh="4"] .fh-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-prob {
+#phone-panel[data-rp-refresh="4"] .fh-prob {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .fh-empty {
+#phone-panel[data-rp-refresh="4"] .fh-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-dropped {
+#phone-panel[data-rp-refresh="4"] .fh-dropped {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .fh-root {
+#phone-panel[data-rp-refresh="4"] .fh-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

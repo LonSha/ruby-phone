@@ -116,6 +116,15 @@
 @import url("../../apps/chars/chars.v4.css");
 @import url("../../apps/affairs/affairs.v4.css");
 @import url("../../apps/daily/daily.v4.css");
+@import url("../../apps/doujin/doujin.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/kettle/kettle.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/lofter/lofter.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/musicdesk/musicdesk.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/needsim/needsim.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/pixiv/pixiv.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/pvdesk/pvdesk.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/sourcebook/sourcebook.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
+@import url("../../apps/weibo/weibo.v4.css");  /* [v5 投递修复] 原本只靠 bundle 判定"已投递"，运行时从未加载 → v4 规则一直不生效 */
 
 
 /* The host's unlayered drawer rules otherwise size the open overlay to its

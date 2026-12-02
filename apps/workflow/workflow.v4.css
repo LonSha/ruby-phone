@@ -13,132 +13,132 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .wfl-wrap {
+#phone-panel[data-rp-refresh="4"] .wfl-wrap {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-title {
+#phone-panel[data-rp-refresh="4"] .wfl-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-sub {
+#phone-panel[data-rp-refresh="4"] .wfl-sub {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-reads {
+#phone-panel[data-rp-refresh="4"] .wfl-reads {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-flash {
+#phone-panel[data-rp-refresh="4"] .wfl-flash {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-flash-bad {
+#phone-panel[data-rp-refresh="4"] .wfl-flash-bad {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-run {
+#phone-panel[data-rp-refresh="4"] .wfl-run {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-flow {
+#phone-panel[data-rp-refresh="4"] .wfl-flow {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-open {
+#phone-panel[data-rp-refresh="4"] .wfl-open {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-flow-hint {
+#phone-panel[data-rp-refresh="4"] .wfl-flow-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-flow-read {
+#phone-panel[data-rp-refresh="4"] .wfl-flow-read {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-step-lv {
+#phone-panel[data-rp-refresh="4"] .wfl-step-lv {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-step-meta {
+#phone-panel[data-rp-refresh="4"] .wfl-step-meta {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-step-faces {
+#phone-panel[data-rp-refresh="4"] .wfl-step-faces {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-step-bad {
+#phone-panel[data-rp-refresh="4"] .wfl-step-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wfl-btn {
+#phone-panel[data-rp-refresh="4"] .wfl-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-btn-run {
+#phone-panel[data-rp-refresh="4"] .wfl-btn-run {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wfl-box {
+#phone-panel[data-rp-refresh="4"] .wfl-box {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-box h3 {
+#phone-panel[data-rp-refresh="4"] .wfl-box h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-row-k {
+#phone-panel[data-rp-refresh="4"] .wfl-row-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wfl-row-v {
+#phone-panel[data-rp-refresh="4"] .wfl-row-v {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-cond,
-[data-rp-refresh="4"] .wfl-params,
-[data-rp-refresh="4"] .wfl-repeat {
+#phone-panel[data-rp-refresh="4"] .wfl-cond,
+#phone-panel[data-rp-refresh="4"] .wfl-params,
+#phone-panel[data-rp-refresh="4"] .wfl-repeat {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-pkey {
+#phone-panel[data-rp-refresh="4"] .wfl-pkey {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wfl-pstate {
+#phone-panel[data-rp-refresh="4"] .wfl-pstate {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-pstate-bad {
+#phone-panel[data-rp-refresh="4"] .wfl-pstate-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wfl-ptext {
+#phone-panel[data-rp-refresh="4"] .wfl-ptext {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .wfl-ptext-write {
+#phone-panel[data-rp-refresh="4"] .wfl-ptext-write {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .wfl-input {
+#phone-panel[data-rp-refresh="4"] .wfl-input {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
 /* [根面兜底] 实测根元素是 .wfl-root，而旧样式把颜色写在 .wfl-wrap 内层、根上一层什么都不写 →
  * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
-[data-rp-refresh="4"] .wfl-root {
+#phone-panel[data-rp-refresh="4"] .wfl-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

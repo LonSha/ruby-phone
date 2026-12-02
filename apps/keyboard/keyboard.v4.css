@@ -15,45 +15,45 @@
  * 注意：本文件所有规则**不进 @layer** —— 各 App 旧样式是 Runtime 注入的
  * 未分层 <style>，进层会排在它后面被压死（v4.218.0 真宿主踩过）。
  * ============================================================ */
-[data-rp-refresh="4"] .kb-root {
+#phone-panel[data-rp-refresh="4"] .kb-root {
   --rp-bg: var(--lt-bg, #f5f7fb);
   --rp-text: var(--lt-text-1, #0f172a);
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
   font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
 }
-[data-rp-refresh="4"] .kb-root .kb-flash {
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-flash {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-2, #3f4a5f);
 }
 /* 段落小标题原来是 opacity:.6 的正文色 —— 换二级字色，深浅两档都够对比 */
-[data-rp-refresh="4"] .kb-root .kb-sec-t {
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-sec-t {
   color: var(--lt-text-3, #64748b);
   opacity: 1;
 }
-[data-rp-refresh="4"] .kb-root .kb-face-ok { color: var(--lt-success, #15803d); }
-[data-rp-refresh="4"] .kb-root .kb-face-idle { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-face-ok { color: var(--lt-success, #15803d); }
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-face-idle { color: var(--lt-text-3, #64748b); }
 /* 白线部件改 token 线：浅色下不再是白描白 */
-[data-rp-refresh="4"] .kb-root :is(.kb-slang, .kb-reset) {
+#phone-panel[data-rp-refresh="4"] .kb-root :is(.kb-slang, .kb-reset) {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .kb-root :is(.kb-add, .kb-query) {
+#phone-panel[data-rp-refresh="4"] .kb-root :is(.kb-add, .kb-query) {
   border-color: var(--lt-accent-line, #93c5fd);
   background: var(--lt-accent-soft, #eff6ff);
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .kb-root .kb-cand {
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-cand {
   border-color: var(--lt-accent-line, #93c5fd);
   background: var(--lt-accent-soft, #eff6ff);
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .kb-root :is(.kb-none, .kb-del) {
+#phone-panel[data-rp-refresh="4"] .kb-root :is(.kb-none, .kb-del) {
   color: var(--lt-text-3, #64748b);
   opacity: 1;
 }
 /* 可点元素下限 44px：原来 .kb-back 是 20px 字的 2px 内边距按钮，拇指难点中 */
-[data-rp-refresh="4"] .kb-root :is(.kb-back, .kb-add, .kb-query, .kb-reset) {
+#phone-panel[data-rp-refresh="4"] .kb-root :is(.kb-back, .kb-add, .kb-query, .kb-reset) {
   min-height: 44px;
 }
-[data-rp-refresh="4"] .kb-root .kb-slang { min-height: 32px; }
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-slang { min-height: 32px; }

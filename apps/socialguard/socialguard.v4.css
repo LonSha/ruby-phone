@@ -13,26 +13,26 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .sg-wrap {
+#phone-panel[data-rp-refresh="4"] .sg-wrap {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-face {
+#phone-panel[data-rp-refresh="4"] .sg-face {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-kv span:first-child {
+#phone-panel[data-rp-refresh="4"] .sg-kv span:first-child {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-tab {
+#phone-panel[data-rp-refresh="4"] .sg-tab {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-tab-on {
+#phone-panel[data-rp-refresh="4"] .sg-tab-on {
   background: var(--lt-accent, #2563eb);
   /* 强调底上的字必须跟强调色成对：浅色档 accent 是深蓝→白字；深色档 accent 是亮蓝→深字。
      跟着 --lt-text-1 走会两头都翻车（实测浅 2.34:1 / 深 1.96:1）。 */
@@ -40,58 +40,58 @@
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .sg-sec {
+#phone-panel[data-rp-refresh="4"] .sg-sec {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-sec h3 {
+#phone-panel[data-rp-refresh="4"] .sg-sec h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-btn {
+#phone-panel[data-rp-refresh="4"] .sg-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-row-ok {
+#phone-panel[data-rp-refresh="4"] .sg-row-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-row-off {
+#phone-panel[data-rp-refresh="4"] .sg-row-off {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-row-kind {
+#phone-panel[data-rp-refresh="4"] .sg-row-kind {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-row-text {
+#phone-panel[data-rp-refresh="4"] .sg-row-text {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-row-badges {
+#phone-panel[data-rp-refresh="4"] .sg-row-badges {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-empty {
+#phone-panel[data-rp-refresh="4"] .sg-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .sg-dropped {
+#phone-panel[data-rp-refresh="4"] .sg-dropped {
   color: var(--lt-text-1, #0f172a);
 }
 
 /* [根面兜底] 实测根元素是 .sg-root，而旧样式把颜色写在 .sg-wrap 内层、根上一层什么都不写 →
  * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
-[data-rp-refresh="4"] .sg-root {
+#phone-panel[data-rp-refresh="4"] .sg-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
 /* 两个属性挂在同一个 #phone-panel 上，必须是同一复合选择器（写成后代选则永不命中） */
-[data-lonsha-theme="dark"][data-rp-refresh="4"] .sg-tab-on {
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .sg-tab-on {
   color: #082f49;
 }

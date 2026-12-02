@@ -8,7 +8,7 @@
    ============================================================ */
 @layer rp.skins.curated {
 
-[data-rp-refresh="4"] .wechat-app {
+#phone-panel[data-rp-refresh="4"] .wechat-app {
     background: #EDEDED;
     color: #111;
     font-size: 16px;
@@ -16,7 +16,7 @@
 }
 
 /* ---------- 1. \u9876\u680f ---------- */
-[data-rp-refresh="4"] .wechat-app .wechat-header {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-header {
     height: 44px;
     min-height: 44px;
     padding: 0 8px;
@@ -25,20 +25,20 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-header-title,
-[data-rp-refresh="4"] .wechat-app .wechat-header-title-text {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-header-title,
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-header-title-text {
     font-size: 17px;
     font-weight: 500;
     color: #111;
 }
-[data-rp-refresh="4"] .wechat-app :is(.wechat-back-btn, .wechat-header-btn, .wechat-header-left, .wechat-header-right) {
+#phone-panel[data-rp-refresh="4"] .wechat-app :is(.wechat-back-btn, .wechat-header-btn, .wechat-header-left, .wechat-header-right) {
     color: #111;
     font-size: 15px;
 }
 
 /* ---------- 2. \u4f1a\u8bdd\u5217\u8868 ---------- */
-[data-rp-refresh="4"] .wechat-app .wechat-chat-list { background: #FFF; }
-[data-rp-refresh="4"] .wechat-app .chat-item {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-chat-list { background: #FFF; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -50,8 +50,8 @@
     border-bottom: .5px solid #E5E5E5;
     box-shadow: none;
 }
-[data-rp-refresh="4"] .wechat-app .chat-item:active { background: #E5E5E5; }
-[data-rp-refresh="4"] .wechat-app .chat-avatar {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-item:active { background: #E5E5E5; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-avatar {
     width: 44px;
     height: 44px;
     flex: 0 0 44px;
@@ -59,9 +59,9 @@
     overflow: hidden;
     background: #D9D9D9;
 }
-[data-rp-refresh="4"] .wechat-app .chat-avatar > * { width: 100%; height: 100%; }
-[data-rp-refresh="4"] .wechat-app .chat-info { flex: 1 1 auto; min-width: 0; }
-[data-rp-refresh="4"] .wechat-app .chat-name {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-avatar > * { width: 100%; height: 100%; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-info { flex: 1 1 auto; min-width: 0; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-name {
     font-size: 16px;
     font-weight: 400;
     color: #111;
@@ -70,7 +70,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-[data-rp-refresh="4"] .wechat-app .chat-last-msg {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-last-msg {
     margin-top: 3px;
     font-size: 13px;
     color: #9A9A9A;
@@ -79,13 +79,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-[data-rp-refresh="4"] .wechat-app .chat-time {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-time {
     font-size: 11.5px;
     color: #B2B2B2;
     align-self: flex-start;
     margin-top: 2px;
 }
-[data-rp-refresh="4"] .wechat-app .chat-badge {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-badge {
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
@@ -98,47 +98,47 @@
 }
 
 /* ---------- 3. \u804a\u5929\u9875 ---------- */
-[data-rp-refresh="4"] .wechat-app .chat-room { background: #EDEDED; }
-[data-rp-refresh="4"] .wechat-app .chat-messages {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-room { background: #EDEDED; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-messages {
     padding: 12px;
     gap: 10px;
     background: #EDEDED;
 }
-[data-rp-refresh="4"] .wechat-app .chat-message { gap: 8px; margin: 0; }
-[data-rp-refresh="4"] .wechat-app .message-avatar {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-message { gap: 8px; margin: 0; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-avatar {
     width: 36px;
     height: 36px;
     flex: 0 0 36px;
     border-radius: 5px;
     overflow: hidden;
 }
-[data-rp-refresh="4"] .wechat-app .message-content > div > div,
-[data-rp-refresh="4"] .wechat-app .message-left .bubble,
-[data-rp-refresh="4"] .wechat-app .message-right .bubble {
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-content > div > div,
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-left .bubble,
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-right .bubble {
     padding: 8px 10px;
     border-radius: 6px;
     font-size: 15px;
     line-height: 1.45;
     box-shadow: none;
 }
-[data-rp-refresh="4"] .wechat-app .message-left .bubble { background: #FFF; color: #111; }
-[data-rp-refresh="4"] .wechat-app .message-right .bubble { background: #95EC69; color: #111; }
-[data-rp-refresh="4"] .wechat-app .message-sender { color: #576B95; font-size: 12px; }
-[data-rp-refresh="4"] .wechat-app :is(.chat-time-marker, .wechat-manual-time-marker) {
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-left .bubble { background: #FFF; color: #111; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-right .bubble { background: #95EC69; color: #111; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .message-sender { color: #576B95; font-size: 12px; }
+#phone-panel[data-rp-refresh="4"] .wechat-app :is(.chat-time-marker, .wechat-manual-time-marker) {
     font-size: 11px;
     color: #B2B2B2;
     text-align: center;
 }
 
 /* ---------- 4. \u8f93\u5165\u533a\uff08\u5185\u8054\u73bb\u7483\u6837\u5f0f\u5df2\u5728 chat-view.js \u4e2d\u62c6\u6389\uff09 ---------- */
-[data-rp-refresh="4"] .wechat-app .chat-input-area {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-input-area {
     background: #F7F7F7;
     border-top: .5px solid #D8D8D8;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-[data-rp-refresh="4"] .wechat-app .chat-input-bar { padding: 7px 8px; gap: 6px; background: #F7F7F7; }
-[data-rp-refresh="4"] .wechat-app .chat-input {
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-input-bar { padding: 7px 8px; gap: 6px; background: #F7F7F7; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .chat-input {
     height: 36px;
     border-radius: 4px;
     border: 0;
@@ -147,10 +147,10 @@
     font-size: 15px;
     padding: 0 10px;
 }
-[data-rp-refresh="4"] .wechat-app .input-btn { color: #555; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .input-btn { color: #555; }
 
 /* ---------- 5. \u5e95\u680f\uff084 \u9879\uff09 ---------- */
-[data-rp-refresh="4"] .wechat-app .wechat-tabbar {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-tabbar {
     height: 50px;
     padding: 4px 0 2px;
     background: #F7F7F7;
@@ -158,17 +158,17 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-tab {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-tab {
     font-size: 10px;
     color: #7A7A7A;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-tab.active,
-[data-rp-refresh="4"] .wechat-app .wechat-tab.is-on {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-tab.active,
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-tab.is-on {
     color: #07C160;
     font-weight: 400;
 }
 /* ---------- 朋友圈二级页的返回栏（官方形态：44px、左‹、居中标题） ---------- */
-[data-rp-refresh="4"] .wechat-app .moments-navbar {
+#phone-panel[data-rp-refresh="4"] .wechat-app .moments-navbar {
     display: flex;
     align-items: center;
     height: 44px;
@@ -180,7 +180,7 @@
     top: 0;
     z-index: 3;
 }
-[data-rp-refresh="4"] .wechat-app .moments-back-btn {
+#phone-panel[data-rp-refresh="4"] .wechat-app .moments-back-btn {
     width: 36px;
     height: 36px;
     display: flex;
@@ -194,31 +194,31 @@
     cursor: pointer;
     flex: 0 0 36px;
 }
-[data-rp-refresh="4"] .wechat-app .moments-back-btn:active { opacity: .5; }
-[data-rp-refresh="4"] .wechat-app .moments-navbar-title {
+#phone-panel[data-rp-refresh="4"] .wechat-app .moments-back-btn:active { opacity: .5; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .moments-navbar-title {
     flex: 1 1 auto;
     text-align: center;
     font-size: 17px;
     font-weight: 500;
     color: #111;
 }
-[data-rp-refresh="4"] .wechat-app .moments-navbar-spacer { flex: 0 0 36px; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .moments-navbar-spacer { flex: 0 0 36px; }
 
 /* ---------- 发现页（官方 8.0.80 结构：分组卡片 + 56px 行 + 右侧箭头） ---------- */
-[data-rp-refresh="4"] .wechat-app .wechat-discover {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover {
     padding: 10px 0 24px;
     background: #EDEDED;
     min-height: 100%;
     box-sizing: border-box;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-card {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-card {
     background: #FFF;
     margin: 0 0 10px;
     /* 官方是通栏白底、无圆角、无外边距；分组之间 10px 灰缝 */
     border-radius: 0;
     overflow: hidden;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-row {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-row {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -230,7 +230,7 @@
     -webkit-tap-highlight-color: transparent;
 }
 /* 分割线从图标右侧起（官方形态：不顶到左边缘） */
-[data-rp-refresh="4"] .wechat-app .wechat-discover-row + .wechat-discover-row::before {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-row + .wechat-discover-row::before {
     content: '';
     position: absolute;
     left: 52px;
@@ -239,8 +239,8 @@
     height: 0.5px;
     background: #E5E5E5;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-row:active { background: #E5E5E5; }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-icon {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-row:active { background: #E5E5E5; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-icon {
     width: 24px;
     height: 24px;
     flex: 0 0 24px;
@@ -250,20 +250,20 @@
     font-size: 17px;
     color: #505050;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-icon svg { width: 24px; height: 24px; }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-label {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-icon svg { width: 24px; height: 24px; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-label {
     flex: 1 1 auto;
     font-size: 16px;
     color: #111;
     text-align: left;
     line-height: 1;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-arrow {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-arrow {
     font-size: 13px;
     color: #C7C7C7;
     flex: 0 0 auto;
 }
-[data-rp-refresh="4"] .wechat-app .wechat-discover-dot {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
@@ -272,21 +272,21 @@
 }
 /* 本仓未实现的入口：文案与位置照官方，但视觉上明确「不可用」，
    避免用户以为点了能进（点了会给一句「本机未实现」提示）。 */
-[data-rp-refresh="4"] .wechat-app .wechat-discover-row.is-disabled .wechat-discover-label,
-[data-rp-refresh="4"] .wechat-app .wechat-discover-row.is-disabled .wechat-discover-icon,
-[data-rp-refresh="4"] .wechat-app .wechat-discover-row.is-disabled .wechat-discover-arrow {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-row.is-disabled .wechat-discover-label,
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-row.is-disabled .wechat-discover-icon,
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-discover-row.is-disabled .wechat-discover-arrow {
     opacity: .38;
 }
 
 /* ---------- 6. \u901a\u8baf\u5f55\uff08\u9996\u5b57\u6bcd\u5206\u7ec4\uff09 ---------- */
-[data-rp-refresh="4"] .wechat-app .contacts-group-title {
+#phone-panel[data-rp-refresh="4"] .wechat-app .contacts-group-title {
     padding: 6px 12px;
     font-size: 13px;
     color: #888;
     background: #EDEDED;
     font-weight: 400;
 }
-[data-rp-refresh="4"] .wechat-app .contact-item {
+#phone-panel[data-rp-refresh="4"] .wechat-app .contact-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -295,19 +295,19 @@
     background: #FFF;
     border-bottom: .5px solid #E5E5E5;
 }
-[data-rp-refresh="4"] .wechat-app .contact-item:active { background: #E5E5E5; }
-[data-rp-refresh="4"] .wechat-app .contact-avatar {
+#phone-panel[data-rp-refresh="4"] .wechat-app .contact-item:active { background: #E5E5E5; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .contact-avatar {
     width: 40px;
     height: 40px;
     flex: 0 0 40px;
     border-radius: 5px;
     overflow: hidden;
 }
-[data-rp-refresh="4"] .wechat-app .contact-name { font-size: 16px; color: #111; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .contact-name { font-size: 16px; color: #111; }
 
 /* ---------- 7. \u53d1\u73b0 / \u6211\uff08\u5206\u7ec4\u884c\uff09 ---------- */
-[data-rp-refresh="4"] .wechat-app .wechat-profile { background: #EDEDED; }
-[data-rp-refresh="4"] .wechat-app .msg-action-btn {
+#phone-panel[data-rp-refresh="4"] .wechat-app .wechat-profile { background: #EDEDED; }
+#phone-panel[data-rp-refresh="4"] .wechat-app .msg-action-btn {
     border-radius: 0;
     background: #FFF;
     border-bottom: .5px solid #E5E5E5;

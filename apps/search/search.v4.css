@@ -14,28 +14,28 @@
  *      并把它自己的内边距交还出来，避免第一片贴边被裁。
  * 零 !important、零写死颜色、不动 DOM。
  * ============================================================ */
-[data-rp-refresh="4"] .gs-wrap {
+#phone-panel[data-rp-refresh="4"] .gs-wrap {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
   font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
 }
-[data-rp-refresh="4"] .gs-wrap .gs-topbar {
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-topbar {
   min-height: 44px;
   background: var(--lt-surface-1, #ffffff);
   border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .gs-wrap .gs-title { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .gs-wrap .gs-sub { color: var(--lt-text-3, #64748b); }
-[data-rp-refresh="4"] .gs-wrap :is(.gs-searchbar, .gs-results, .gs-group) {
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-title { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-sub { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .gs-wrap :is(.gs-searchbar, .gs-results, .gs-group) {
   background: var(--lt-surface-1, #ffffff);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .gs-wrap .gs-input { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .gs-wrap .gs-input::placeholder { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-input { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-input::placeholder { color: var(--lt-text-3, #64748b); }
 /* 筛选片：横向滚动是既有行为，本层只补「还能往右滑」的可见信号与首片留白 */
-[data-rp-refresh="4"] .gs-wrap .gs-scopes {
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-scopes {
   padding-inline: 10px;
   scroll-padding-inline: 10px;
   -webkit-overflow-scrolling: touch;
@@ -45,14 +45,14 @@
 }
 /* 本文件所有规则**不进 @layer**：各 App 旧样式是 Runtime 注入的未分层 <style>，
  * 进层会排在它后面被压死（v4.218.0 真宿主踩过）。 */
-[data-rp-refresh="4"] .gs-wrap .gs-chip {
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-chip {
   min-height: 44px;
   color: var(--lt-text-2, #3f4a5f);
   background: var(--lt-surface-2, #f1f5f9);
   border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
   border-radius: 999px;
 }
-[data-rp-refresh="4"] .gs-wrap .gs-chip.gs-chip-on {
+#phone-panel[data-rp-refresh="4"] .gs-wrap .gs-chip.gs-chip-on {
   color: var(--lt-text-1, #0f172a);
   background: var(--lt-surface-1, #ffffff);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));

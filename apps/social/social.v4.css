@@ -13,39 +13,39 @@
  * 注：朋友圈另有一条从微信内进入的路径（apps/wechat/moments-view.js 的 .moments-*），
  *    那条路径的样式归 wechat.v4.css；本文件只管独立 App 面（.social-*）。
  * ============================================================ */
-[data-rp-refresh="4"] .social-root {
+#phone-panel[data-rp-refresh="4"] .social-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
   font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
 }
-[data-rp-refresh="4"] .social-root :is(.social-head, .social-foot) {
+#phone-panel[data-rp-refresh="4"] .social-root :is(.social-head, .social-foot) {
   background: var(--lt-surface-1, #ffffff);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .social-root .social-title { color: var(--lt-text-1, #0f172a); font-size: 17px; font-weight: 600; }
-[data-rp-refresh="4"] .social-root .social-head { min-height: 44px; }
-[data-rp-refresh="4"] .social-root .social-list { background: var(--lt-bg, #f5f7fb); }
+#phone-panel[data-rp-refresh="4"] .social-root .social-title { color: var(--lt-text-1, #0f172a); font-size: 17px; font-weight: 600; }
+#phone-panel[data-rp-refresh="4"] .social-root .social-head { min-height: 44px; }
+#phone-panel[data-rp-refresh="4"] .social-root .social-list { background: var(--lt-bg, #f5f7fb); }
 /* 卡片：面 + 线 + 圆角；卡片之间靠间距而不是靠更深的底色区分 */
-[data-rp-refresh="4"] .social-root .social-card {
+#phone-panel[data-rp-refresh="4"] .social-root .social-card {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
   border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
   border-radius: 12px;
   padding: 12px;
 }
-[data-rp-refresh="4"] .social-root .social-author { color: var(--lt-text-1, #0f172a); font-weight: 600; }
-[data-rp-refresh="4"] .social-root :is(.social-meta, .social-tag) { color: var(--lt-text-3, #64748b); }
-[data-rp-refresh="4"] .social-root .social-body { color: var(--lt-text-1, #0f172a); line-height: 1.6; overflow-wrap: anywhere; }
-[data-rp-refresh="4"] .social-root .social-empty { color: var(--lt-text-2, #3f4a5f); line-height: 1.6; }
-[data-rp-refresh="4"] .social-root .social-cmts {
+#phone-panel[data-rp-refresh="4"] .social-root .social-author { color: var(--lt-text-1, #0f172a); font-weight: 600; }
+#phone-panel[data-rp-refresh="4"] .social-root :is(.social-meta, .social-tag) { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .social-root .social-body { color: var(--lt-text-1, #0f172a); line-height: 1.6; overflow-wrap: anywhere; }
+#phone-panel[data-rp-refresh="4"] .social-root .social-empty { color: var(--lt-text-2, #3f4a5f); line-height: 1.6; }
+#phone-panel[data-rp-refresh="4"] .social-root .social-cmts {
   background: var(--lt-surface-2, #f1f5f9);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-2, #3f4a5f);
 }
 /* 本文件所有规则**不进 @layer**：各 App 旧样式是 Runtime 注入的未分层 <style>，
  * 进层会排在它后面被压死（v4.218.0 真宿主踩过）。 */
-[data-rp-refresh="4"] .social-root :is(.social-btn, .social-reset, .social-back) {
+#phone-panel[data-rp-refresh="4"] .social-root :is(.social-btn, .social-reset, .social-back) {
   min-height: 44px;
   color: var(--lt-text-1, #0f172a);
   background: var(--lt-surface-2, #f1f5f9);

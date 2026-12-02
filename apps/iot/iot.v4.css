@@ -13,67 +13,67 @@
  * 状态面（ok / warn / err）用语义 token 的 soft 底 + 实色字。零 !important。
  * 本文件所有规则**不进 @layer**（App 旧样式是未分层 runtime <style>）。
  * ============================================================ */
-[data-rp-refresh="4"] .iot-root {
+#phone-panel[data-rp-refresh="4"] .iot-root {
   color: var(--lt-text-1, #0f172a);
   font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
 }
-[data-rp-refresh="4"] .iot-root .iot-title { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-title { color: var(--lt-text-1, #0f172a); }
 /* 状态徽标：soft 底 + 实色字，深浅两档都不糊 */
-[data-rp-refresh="4"] .iot-root .iot-face-ok {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-face-ok {
   background: var(--lt-success-soft, #dcfce7);
   color: var(--lt-success, #15803d);
 }
-[data-rp-refresh="4"] .iot-root .iot-face-warn {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-face-warn {
   background: var(--lt-warn-soft, #fef3c7);
   color: var(--lt-warn, #a16207);
 }
-[data-rp-refresh="4"] .iot-root .iot-face-err {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-face-err {
   background: var(--lt-danger-soft, #fee2e2);
   color: var(--lt-danger, #b91c1c);
 }
-[data-rp-refresh="4"] .iot-root .iot-flash {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-flash {
   background: var(--lt-accent-soft, #eff6ff);
   color: var(--lt-accent-strong, #1d4ed8);
 }
 /* 卡片是主面：原来的纯白 #fff 在深色下与浅米正文互相压死 */
-[data-rp-refresh="4"] .iot-root .iot-card {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-card {
   background: var(--lt-surface-1, #ffffff);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .iot-root .iot-name { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .iot-root :is(.iot-k, .iot-range, .iot-scene-line) { color: var(--lt-text-3, #64748b); }
-[data-rp-refresh="4"] .iot-root .iot-v { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .iot-root .iot-scene {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-name { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .iot-root :is(.iot-k, .iot-range, .iot-scene-line) { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-v { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-scene {
   background: var(--lt-surface-1, #ffffff);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-1, #0f172a);
   border-radius: 12px;
 }
-[data-rp-refresh="4"] .iot-root .iot-step {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-step {
   background: var(--lt-surface-2, #f1f5f9);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .iot-root .iot-switch {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-switch {
   background: var(--lt-surface-3, #e2e8f0);
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .iot-root .iot-switch.is-on {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-switch.is-on {
   background: var(--lt-accent, #2563eb);
   color: var(--lt-on-accent, #ffffff);
 }
-[data-rp-refresh="4"] .iot-root .iot-notes { color: var(--lt-warn, #a16207); }
-[data-rp-refresh="4"] .iot-root .iot-reset {
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-notes { color: var(--lt-warn, #a16207); }
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-reset {
   background: var(--lt-surface-1, #ffffff);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-text-1, #0f172a);
 }
 /* 可点元素下限 44px：.iot-step 是 30x26、.iot-switch 高约 26、.iot-scene 7px 内边距 */
-[data-rp-refresh="4"] .iot-root :is(.iot-step, .iot-switch, .iot-scene, .iot-reset) {
+#phone-panel[data-rp-refresh="4"] .iot-root :is(.iot-step, .iot-switch, .iot-scene, .iot-reset) {
   min-height: 44px;
 }
-[data-rp-refresh="4"] .iot-root .iot-step { min-width: 44px; }
+#phone-panel[data-rp-refresh="4"] .iot-root .iot-step { min-width: 44px; }
 /* [真机会扫 2026-12] 逐文本节点对比度扫描结果，只补实测读到的点。 */
 /* 深色档卡片面没接 token，浅字落在白卡上；浅色档 .iot-face 是浅绿落浅绿 */
 #phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-card { background: var(--lt-surface-1, #111827); }
@@ -94,5 +94,5 @@
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-card .iot-switch { color: #082f49; }
 
 /* 同上：v3 皮肤的字色特异性更高 */
-#phone-panel#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-back, .iot-title) { color: var(--lt-text-1, #0f172a); }
-#phone-panel#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-back, .iot-title) { color: #e2e8f0; }
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-back, .iot-title) { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .iot-root :is(.iot-back, .iot-title) { color: #e2e8f0; }

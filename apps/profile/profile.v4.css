@@ -13,95 +13,95 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .pf-root {
+#phone-panel[data-rp-refresh="4"] .pf-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-nav {
+#phone-panel[data-rp-refresh="4"] .pf-nav {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-card {
+#phone-panel[data-rp-refresh="4"] .pf-card {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-card-title {
+#phone-panel[data-rp-refresh="4"] .pf-card-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .pf-count {
+#phone-panel[data-rp-refresh="4"] .pf-count {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-reason-head {
+#phone-panel[data-rp-refresh="4"] .pf-reason-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-reason-hint {
+#phone-panel[data-rp-refresh="4"] .pf-reason-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-field-key {
+#phone-panel[data-rp-refresh="4"] .pf-field-key {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-field-val {
+#phone-panel[data-rp-refresh="4"] .pf-field-val {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-field-note {
+#phone-panel[data-rp-refresh="4"] .pf-field-note {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .pf-age-line {
+#phone-panel[data-rp-refresh="4"] .pf-age-line {
   color: var(--lt-text-2, #3f4a5f);
   background: var(--lt-surface-1, #ffffff);
 }
 
-[data-rp-refresh="4"] .pf-tier-head {
+#phone-panel[data-rp-refresh="4"] .pf-tier-head {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .pf-tier-n {
+#phone-panel[data-rp-refresh="4"] .pf-tier-n {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-life {
+#phone-panel[data-rp-refresh="4"] .pf-life {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-life-text {
+#phone-panel[data-rp-refresh="4"] .pf-life-text {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-topic {
+#phone-panel[data-rp-refresh="4"] .pf-topic {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .pf-life-until {
+#phone-panel[data-rp-refresh="4"] .pf-life-until {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .pf-label {
+#phone-panel[data-rp-refresh="4"] .pf-label {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .pf-switch {
+#phone-panel[data-rp-refresh="4"] .pf-switch {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .pf-switch.on {
+#phone-panel[data-rp-refresh="4"] .pf-switch.on {
   background: var(--lt-accent, #2563eb);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
-  color: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .pf-empty {
+#phone-panel[data-rp-refresh="4"] .pf-empty {
   color: var(--lt-text-1, #0f172a);
 }

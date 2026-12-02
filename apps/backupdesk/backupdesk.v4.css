@@ -13,117 +13,117 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .bk-wrap {
+#phone-panel[data-rp-refresh="4"] .bk-wrap {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-title {
+#phone-panel[data-rp-refresh="4"] .bk-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-sub {
+#phone-panel[data-rp-refresh="4"] .bk-sub {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-reads {
+#phone-panel[data-rp-refresh="4"] .bk-reads {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-flash {
+#phone-panel[data-rp-refresh="4"] .bk-flash {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-flash-bad {
+#phone-panel[data-rp-refresh="4"] .bk-flash-bad {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-box {
+#phone-panel[data-rp-refresh="4"] .bk-box {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-box h3 {
+#phone-panel[data-rp-refresh="4"] .bk-box h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-dim-k {
+#phone-panel[data-rp-refresh="4"] .bk-dim-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .bk-dim-empty {
+#phone-panel[data-rp-refresh="4"] .bk-dim-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-chip {
+#phone-panel[data-rp-refresh="4"] .bk-chip {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-chip-on {
+#phone-panel[data-rp-refresh="4"] .bk-chip-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-plan {
+#phone-panel[data-rp-refresh="4"] .bk-plan {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-note {
+#phone-panel[data-rp-refresh="4"] .bk-note {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-row-k {
+#phone-panel[data-rp-refresh="4"] .bk-row-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .bk-row-v {
+#phone-panel[data-rp-refresh="4"] .bk-row-v {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-row-conflict .bk-row-k {
+#phone-panel[data-rp-refresh="4"] .bk-row-conflict .bk-row-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .bk-row-bad .bk-row-k {
+#phone-panel[data-rp-refresh="4"] .bk-row-bad .bk-row-k {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .bk-row-picked {
+#phone-panel[data-rp-refresh="4"] .bk-row-picked {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-btn {
+#phone-panel[data-rp-refresh="4"] .bk-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-btn-go {
+#phone-panel[data-rp-refresh="4"] .bk-btn-go {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .bk-share {
+#phone-panel[data-rp-refresh="4"] .bk-share {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .bk-share h3 {
+#phone-panel[data-rp-refresh="4"] .bk-share h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .bk-share .bk-row-hear {
+#phone-panel[data-rp-refresh="4"] .bk-share .bk-row-hear {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
 /* [根面兜底] 实测根元素是 .bk-root，而旧样式把颜色写在 .bk-wrap 内层、根上一层什么都不写 →
  * 深色档下根继承到 SillyTavern 的正文色 / 或落到黑字，与面不成对。补根面与一级字色。 */
-[data-rp-refresh="4"] .bk-root {
+#phone-panel[data-rp-refresh="4"] .bk-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

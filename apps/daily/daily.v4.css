@@ -13,31 +13,31 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .daily-face-ok {
+#phone-panel[data-rp-refresh="4"] .daily-face-ok {
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .daily-face-idle {
+#phone-panel[data-rp-refresh="4"] .daily-face-idle {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .daily-flash {
+#phone-panel[data-rp-refresh="4"] .daily-flash {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .daily-rule.is-on {
+#phone-panel[data-rp-refresh="4"] .daily-rule.is-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .daily-fire {
+#phone-panel[data-rp-refresh="4"] .daily-fire {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .daily-root {
+#phone-panel[data-rp-refresh="4"] .daily-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

@@ -2,15 +2,20 @@
   "_comment": "门禁逐门耗时预算（B3 下段「超阈值告警」的真源）。check-file.mjs 只读它、不自带阈值 —— 与「门清单真源是 package.json scripts.check」同款纪律。ms = 实测基线；limit_ms = 告警口径（ms × (1 + margin_pct/100)）。门不在本表 / 本文件不在场 ⇒ 只报耗时、不告警（fail-open：门慢不等于判据坏）。",
   "schema": "gate-budget@1",
   "margin_pct": 10,
-  "measured_at": "v4.114.0",
+  "measured_at": "v4.218.0",
   "measured_by": "npm run check:file（全链一次）",
   "measured_log": "/sdcard/rpwork/cf_baseline.txt",
-  "total_ms": 318119,
+  "total_ms": 318269,
   "gates": {
     "syntax": {
       "ms": 1052,
       "limit_ms": 1157,
       "why": "语法门只做 node --check，随文件数线性涨（当前 460 文件）—— 超预算通常意味着文件数暴涨"
+    },
+    "css-brace-check": {
+      "ms": 150,
+      "limit_ms": 165,
+      "why": "括号门对 79 份 App v4 样式表做括号平衡与悬空大括号扫描（纯文本，不做解析）—— 随 v4 样式表份数线性涨；它曾是「出层批量替换吃掉一个 } 却没人看得见」的直接对策，故与语法门并列放在第二道。"
     },
     "import-resolve": {
       "ms": 1376,

@@ -72,7 +72,7 @@ test('v4.215.0 A5 样式由 weibo.css @import 投递，底栏无 position:fixed�
   assert.ok(/flex:\s*0 0 auto/.test(nav[0]), '底栏必须 flex:0 0 auto 贴底');
   assert.ok(!/position:\s*fixed/.test(CSS), '底栏不许用 position:fixed');
   assert.ok(/min-height:\s*48px/.test(nav[0]), '底栏本身缺 48px 热区下限');
-  const appLayer = CSS.slice(CSS.indexOf('@layer rp.apps {'));
+  const appLayer = CSS; /* [v5] 已出层：整份样式表即判据面 */
   assert.ok(/\.weibo-navitem/.test(appLayer), '按钮规则必须进 @layer rp.apps（否则被 all:revert-layer 回滚）');
   assert.ok(/min-height:\s*48px/.test(appLayer) && /min-width:\s*44px/.test(appLayer), '格热区下限 48/44 必须在层内');
 });

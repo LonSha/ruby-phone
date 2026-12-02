@@ -13,71 +13,71 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .af-root {
+#phone-panel[data-rp-refresh="4"] .af-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-count {
+#phone-panel[data-rp-refresh="4"] .af-count {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .af-card {
+#phone-panel[data-rp-refresh="4"] .af-card {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-stage-tag {
+#phone-panel[data-rp-refresh="4"] .af-stage-tag {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-part {
+#phone-panel[data-rp-refresh="4"] .af-part {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .af-open {
+#phone-panel[data-rp-refresh="4"] .af-open {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .af-stage-btn {
+#phone-panel[data-rp-refresh="4"] .af-stage-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-stage-btn:active {
+#phone-panel[data-rp-refresh="4"] .af-stage-btn:active {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-warn {
+#phone-panel[data-rp-refresh="4"] .af-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .af-empty {
+#phone-panel[data-rp-refresh="4"] .af-empty {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .af-closed-head {
+#phone-panel[data-rp-refresh="4"] .af-closed-head {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .af-closed-row {
+#phone-panel[data-rp-refresh="4"] .af-closed-row {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-input {
+#phone-panel[data-rp-refresh="4"] .af-input {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .af-primary {
+#phone-panel[data-rp-refresh="4"] .af-primary {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .af-primary:active {
+#phone-panel[data-rp-refresh="4"] .af-primary:active {
   background: var(--lt-accent, #2563eb);
   color: var(--lt-on-accent, #ffffff);
 }
@@ -106,3 +106,48 @@
 #phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .af-root { --phone-global-text: #f1f5f9; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root .af-sec, #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-root > section { background: var(--lt-surface-1, #fff); color: var(--lt-text-1, #0f172a); }
 #phone-panel[data-lonsha-theme="dark"][data-rp-ios="3"][data-rp-refresh="4"] .af-root :is(.af-sec, section) { background: var(--lt-surface-1, #111827); color: #f1f5f9; }
+
+/* [真机会扫 v5] ① 主按钮是 accent 实底，字必须 on-accent（原先硬写 #082f49，浅档只有 2.34:1）。 */
+#phone-panel[data-rp-refresh="4"] .af-primary { color: var(--lt-on-accent, #04121e); }
+
+/* ② 深色档内容区仍是白面、字却是浅色（1.05:1）：去掉 ds="2" 限定，
+   让深色档整域透明化、字色与面成对。 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-root { background: var(--lt-bg, #0a0f18); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-root :is(h1, h2, h3, h4, p, span, div, label, legend, button, section, form, fieldset) {
+  background-color: transparent;
+  color: var(--lt-text-1, #f1f5f9);
+}
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-root .af-sec {
+  background: var(--lt-surface-1, #111827);
+  color: var(--lt-text-1, #f1f5f9);
+}
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-primary { color: var(--lt-on-accent, #04121e); }
+/* [提权] 既有 (1,2,0) 的 .af-primary 硬写 #082f49 在浅档只有 2.34:1；同特异性后写赢。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .af-primary { color: var(--lt-on-accent, #04121e); }
+#phone-panel[data-rp-ios="3"][data-lonsha-theme="dark"][data-rp-refresh="4"] .af-primary { color: var(--lt-on-accent, #04121e); }
+
+/* [真机会扫 v5 · 收口] 深色档内容区实测落在外壳的 248,250,252 浅底上（中间几层都是 transparent，
+   透传到底就变成浅面配浅字 1.05:1）。不再依赖"父层是深底"这个假设：
+   内容区自己铺深面，字色与面成对。 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-root :is(section, .er-root, form, fieldset) {
+  background-color: #111827;
+  color: #e2e8f0;
+}
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-root :is(section, .er-root, form, fieldset) :is(h1, h2, h3, h4, p, span, div, label, legend, button) {
+  color: #e2e8f0;
+}
+
+/* [真机会扫 v5 · 裸内容] 「事件实况」那一块直接挂在图层上（不在 af-root 里），
+   深色档只能靠图层底板吃字色；图层底板已改为跟随 --lt-bg。这里再给字段兜一层成对字色。 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .af-root :is(section, form, fieldset) :is(h1, h2, h3, p, label, legend, button) { color: #e2e8f0; }
+
+/* [真机会扫 v5 · 裸内容] 「事件实况」这一块直接挂在图层上（不在 af-root 里），
+   深色档下图层底板是 App 分类色，实测落成 248,250,252 浅面。就地铺深面，字面成对。 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .phone-view-layer.phone-view-current:has(.af-root) > div > :is(section, .er-root) {
+  background-color: #111827;
+  color: #e2e8f0;
+}
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .phone-view-layer.phone-view-current:has(.af-root) > div > :is(section, .er-root) :is(h1, h2, h3, p, span, label, legend, button) { color: #e2e8f0; }
+
+/* [收口] 与既有 (1,3,0) 的 ds="2" 硬写规则同级、后写赢。 */
+#phone-panel[data-rp-ios="3"][data-rp-refresh="4"][data-rp-ds="2"] .af-primary { color: var(--lt-on-accent, #04121e); }

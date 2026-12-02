@@ -28,3 +28,22 @@
     }
     .pg-tab.is-on { color: #f9a8d4; }
 
+
+/* [真机会扫 v5] 底色恒定深（pg-root 与内部卡面两档都不变），字色线必须无条件锁浅：
+   否则浅色档的 --lt-text-* 是深色，实测 1.02~1.22。 */
+#phone-panel[data-rp-refresh="4"] .pg-root {
+  color: #cfd8e3;
+  --rf-ink: #cfd8e3; --rf-ink2: #b9c6d4; --rf-ink3: #9babbd;
+  --phone-global-text: #cfd8e3;
+}
+#phone-panel[data-rp-refresh="4"] .pg-root :is(.pg-head-meta, .pg-radio, .pg-mini, .pg-empty) { color: #b9c6d4; }
+#phone-panel[data-rp-refresh="4"] .pg-root :is(h1, h2, h3) { color: #e2e8f0; }
+/* 橙底 234,88,12 上的字必须恒深（浅字只有 2.47:1；深墨字 6.4:1）。 */
+#phone-panel[data-rp-refresh="4"] .pg-root .pg-btn { color: #2a1500; }
+
+/* [收口] 主按钮同时带 .pg-btn 与 .pg-btn-primary，用 (1,3,0) 压住 App 与通用层的浅字。 */
+#phone-panel[data-rp-refresh="4"] .pg-root .pg-btn.pg-btn-primary { color: #2a1500; }
+
+/* [收口 2] 不再依赖 data-rp-refresh（它在重渲染时可能空一拍）：用 #phone-panel 锚点压住 .pg-btn 的浅字。 */
+#phone-panel .pg-root .pg-btn.pg-btn-primary { color: #2a1500; }
+#phone-panel .pg-root .pg-btn { color: #2a1500; }

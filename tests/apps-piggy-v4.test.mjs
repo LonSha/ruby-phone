@@ -33,7 +33,7 @@ test('v4.215.0 A4 v4.css link 注入 + 无 fixed + 热区 + @layer', () => {
   assert.ok(nav && /flex:\s*0 0 auto/.test(nav[0]));
   assert.ok(!/position:\s*fixed/.test(CSS));
   assert.ok(/min-height:\s*48px/.test(nav[0]));
-  const layer = CSS.slice(CSS.indexOf('@layer rp.apps {'));
+  const layer = CSS; /* [v5] 已出层：整份样式表即判据面 */
   assert.ok(/\.pg-tab/.test(layer) && /min-height:\s*48px/.test(layer) && /min-width:\s*44px/.test(layer));
 });
 test('v4.215.0 N 负控制：删 PG_FACES 必红', () => {

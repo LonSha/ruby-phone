@@ -39,3 +39,15 @@
     .pxv-navitem.is-on { color: #0096fa; }
     .pxv-navitem:active { opacity: .6; }
     .pxv-navitem.is-disabled { opacity: .38; cursor: default; }
+
+/* [真机会扫 v5] 同上：pxv-root 是固定深底，字色线无条件锁浅（实测 1.01~1.36）。 */
+#phone-panel[data-rp-refresh="4"] .pxv-root {
+  color: #cfd8e3;
+  --rf-ink: #cfd8e3; --rf-ink2: #b9c6d4; --rf-ink3: #9babbd;
+  --phone-global-text: #cfd8e3;
+}
+#phone-panel[data-rp-refresh="4"] .pxv-root :is(.pxv-header-sub, .pxv-tab-sub, .pxv-tab-label, .pxv-mini, .pxv-empty) { color: #b9c6d4; }
+#phone-panel[data-rp-refresh="4"] .pxv-root :is(h1, h2, h3) { color: #e2e8f0; }
+
+/* 建一篇 / 加一款：底是恒亮浅蓝 125,211,252，字必须恒深（浅字只有 1.5:1）。 */
+#phone-panel[data-rp-refresh="4"] .pxv-root .pxv-btn { color: #04121e; }

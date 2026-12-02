@@ -29,3 +29,12 @@
         -webkit-tap-highlight-color: transparent;
     }
     .wth-tab.is-on { color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
+
+/* [真机会扫 v5] 同上：wth-header 是固定深面，字色线无条件锁浅（实测 1.02~1.37）。 */
+#phone-panel[data-rp-refresh="4"] .wth-root {
+  color: #cfd8e3;
+  --rf-ink: #cfd8e3; --rf-ink2: #b9c6d4; --rf-ink3: #9babbd;
+  --phone-global-text: #cfd8e3;
+}
+#phone-panel[data-rp-refresh="4"] .wth-root :is(.wth-head-meta, .wth-mini) { color: #b9c6d4; }
+#phone-panel[data-rp-refresh="4"] .wth-root :is(h1, h2, h3) { color: #e2e8f0; }

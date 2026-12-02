@@ -111,3 +111,11 @@
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pl-header { --rf-ink: #1a1815; --phone-global-text: #1a1815; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pl-body { --rf-ink: #1a1815; --phone-global-text: #1a1815; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pl-root b, #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .pl-root .pl-badge { color: #0f766e; }
+
+
+/* [真机会扫 v5] header 是固定暖白面（247,245,242 两档不变），但深色档给了浅字 → 1.01:1。
+   这一域无条件锁深字。 */
+#phone-panel[data-rp-refresh="4"] .pl-root :is(.pl-header, .pl-body) :is(h1, h2, h3, .pl-header h2) { color: #1a1815; }
+
+/* 深色档统计条是 teal 8% 叠深卡（合成 17,37,49），深绿数字只有 2.88:1。 */
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .pl-root :is(b, .pl-stat b) { color: #5eead4; }

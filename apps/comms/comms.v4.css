@@ -13,125 +13,125 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .cm-root {
+#phone-panel[data-rp-refresh="4"] .cm-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cm-sub {
+#phone-panel[data-rp-refresh="4"] .cm-sub {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cm-new-name {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .cm-new-btn {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .cm-new-btn:active {
+#phone-panel[data-rp-refresh="4"] .cm-new-name {
   background: var(--lt-accent, #2563eb);
   color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .cm-pending {
-  color: var(--lt-accent, #2563eb);
-}
-
-[data-rp-refresh="4"] .cm-pending-none {
-  color: var(--lt-text-2, #3f4a5f);
-}
-
-[data-rp-refresh="4"] .cm-empty {
-  color: var(--lt-text-2, #3f4a5f);
-}
-
-[data-rp-refresh="4"] .cm-card {
+#phone-panel[data-rp-refresh="4"] .cm-new-btn {
   background: var(--lt-accent, #2563eb);
   color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .cm-attn-settled {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .cm-attn-unread {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-2, #3f4a5f);
-}
-
-[data-rp-refresh="4"] .cm-attn-unanswered {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-accent, #2563eb);
-}
-
-[data-rp-refresh="4"] .cm-counts {
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .cm-dangling {
-  color: var(--lt-text-2, #3f4a5f);
-}
-
-[data-rp-refresh="4"] .cm-wander {
-  color: var(--lt-accent, #2563eb);
-}
-
-[data-rp-refresh="4"] .cm-pt-kind {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .cm-k-missed {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-2, #3f4a5f);
-}
-
-[data-rp-refresh="4"] .cm-k-call {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .cm-pt-label {
-  color: var(--lt-text-1, #0f172a);
-}
-
-[data-rp-refresh="4"] .cm-pt-btn {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .cm-act {
-  background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-3, #64748b);
-}
-
-[data-rp-refresh="4"] .cm-reply {
+#phone-panel[data-rp-refresh="4"] .cm-new-btn:active {
   background: var(--lt-accent, #2563eb);
   color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .cm-reply-title {
-  color: var(--lt-text-3, #64748b);
+#phone-panel[data-rp-refresh="4"] .cm-pending {
+  color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cm-reply-sub {
+#phone-panel[data-rp-refresh="4"] .cm-pending-none {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cm-reply-who {
+#phone-panel[data-rp-refresh="4"] .cm-empty {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-card {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-attn-settled {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-attn-unread {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-attn-unanswered {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-counts {
+  color: var(--lt-text-3, #64748b);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-dangling {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-wander {
+  color: var(--lt-accent, #2563eb);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-pt-kind {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-k-missed {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-k-call {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-pt-label {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cm-pt-go {
+#phone-panel[data-rp-refresh="4"] .cm-pt-btn {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-act {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-reply {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-reply-title {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .cm-reply-btn {
-  background: var(--lt-accent, #2563eb);
+#phone-panel[data-rp-refresh="4"] .cm-reply-sub {
+  color: var(--lt-text-2, #3f4a5f);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-reply-who {
+  color: var(--lt-text-1, #0f172a);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-pt-go {
   color: var(--lt-text-3, #64748b);
+}
+
+#phone-panel[data-rp-refresh="4"] .cm-reply-btn {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }

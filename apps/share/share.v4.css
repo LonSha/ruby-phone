@@ -14,57 +14,57 @@
  * 零 !important、不改 share.css 一行。
  * 本文件所有规则**不进 @layer**（App 旧样式是未分层 runtime <style>）。
  * ============================================================ */
-[data-rp-refresh="4"] .share-root {
+#phone-panel[data-rp-refresh="4"] .share-root {
   --rp-bg: var(--lt-bg, #f5f7fb);
   --rp-text: var(--lt-text-1, #0f172a);
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
   font-family: var(--lt-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
 }
-[data-rp-refresh="4"] .share-root .share-head { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .share-root .share-flash {
+#phone-panel[data-rp-refresh="4"] .share-root .share-head { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .share-root .share-flash {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-2, #3f4a5f);
 }
-[data-rp-refresh="4"] .share-root .share-sec-t {
+#phone-panel[data-rp-refresh="4"] .share-root .share-sec-t {
   color: var(--lt-text-3, #64748b);
   opacity: 1;
 }
-[data-rp-refresh="4"] .share-root .share-face-ok { color: var(--lt-success, #15803d); }
-[data-rp-refresh="4"] .share-root .share-face-warn { color: var(--lt-warn, #a16207); }
-[data-rp-refresh="4"] .share-root .share-face-idle { color: var(--lt-text-3, #64748b); }
-[data-rp-refresh="4"] .share-root .share-card {
+#phone-panel[data-rp-refresh="4"] .share-root .share-face-ok { color: var(--lt-success, #15803d); }
+#phone-panel[data-rp-refresh="4"] .share-root .share-face-warn { color: var(--lt-warn, #a16207); }
+#phone-panel[data-rp-refresh="4"] .share-root .share-face-idle { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .share-root .share-card {
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
   border-radius: 12px;
 }
-[data-rp-refresh="4"] .share-root .share-name { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .share-root .share-signal { color: var(--lt-text-3, #64748b); opacity: 1; }
-[data-rp-refresh="4"] .share-root .share-btn {
+#phone-panel[data-rp-refresh="4"] .share-root .share-name { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .share-root .share-signal { color: var(--lt-text-3, #64748b); opacity: 1; }
+#phone-panel[data-rp-refresh="4"] .share-root .share-btn {
   border-color: var(--lt-accent-line, #93c5fd);
   background: var(--lt-accent-soft, #eff6ff);
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .share-root .share-btn-ghost {
+#phone-panel[data-rp-refresh="4"] .share-root .share-btn-ghost {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: transparent;
   color: var(--lt-text-2, #3f4a5f);
   opacity: 1;
 }
-[data-rp-refresh="4"] .share-root .share-empty {
+#phone-panel[data-rp-refresh="4"] .share-root .share-empty {
   color: var(--lt-text-3, #64748b);
   opacity: 1;
 }
-[data-rp-refresh="4"] .share-root .share-hrow {
+#phone-panel[data-rp-refresh="4"] .share-root .share-hrow {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-2, #3f4a5f);
 }
-[data-rp-refresh="4"] .share-root .share-reset {
+#phone-panel[data-rp-refresh="4"] .share-root .share-reset {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-text-1, #0f172a);
 }
 /* 可点元素下限 44px：.share-back 是 20px 字的 2px 内边距按钮，.share-btn 5px 内边距 */
-[data-rp-refresh="4"] .share-root :is(.share-back, .share-btn, .share-reset) {
+#phone-panel[data-rp-refresh="4"] .share-root :is(.share-back, .share-btn, .share-reset) {
   min-height: 44px;
 }

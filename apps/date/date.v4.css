@@ -13,238 +13,238 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .dat-header h2 {
+#phone-panel[data-rp-refresh="4"] .dat-header h2 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-header-day {
+#phone-panel[data-rp-refresh="4"] .dat-header-day {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-face-ok {
+#phone-panel[data-rp-refresh="4"] .dat-face-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .dat-face-warn {
+#phone-panel[data-rp-refresh="4"] .dat-face-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .dat-face-err {
+#phone-panel[data-rp-refresh="4"] .dat-face-err {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .dat-face-sub {
+#phone-panel[data-rp-refresh="4"] .dat-face-sub {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-flash {
+#phone-panel[data-rp-refresh="4"] .dat-flash {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-tab.is-on {
+#phone-panel[data-rp-refresh="4"] .dat-tab.is-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-tab-label {
+#phone-panel[data-rp-refresh="4"] .dat-tab-label {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-tab-sub {
+#phone-panel[data-rp-refresh="4"] .dat-tab-sub {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-list-title {
+#phone-panel[data-rp-refresh="4"] .dat-list-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-empty {
+#phone-panel[data-rp-refresh="4"] .dat-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-hint {
+#phone-panel[data-rp-refresh="4"] .dat-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-warn {
+#phone-panel[data-rp-refresh="4"] .dat-warn {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .dat-note {
+#phone-panel[data-rp-refresh="4"] .dat-note {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-input {
+#phone-panel[data-rp-refresh="4"] .dat-input {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-share {
+#phone-panel[data-rp-refresh="4"] .dat-share {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .dat-btn {
+#phone-panel[data-rp-refresh="4"] .dat-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-btn-primary {
+#phone-panel[data-rp-refresh="4"] .dat-btn-primary {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .dat-mini {
+#phone-panel[data-rp-refresh="4"] .dat-mini {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-mini-armed {
+#phone-panel[data-rp-refresh="4"] .dat-mini-armed {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-scene-name {
+#phone-panel[data-rp-refresh="4"] .dat-scene-name {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-scene-cost {
+#phone-panel[data-rp-refresh="4"] .dat-scene-cost {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-scene-kind {
+#phone-panel[data-rp-refresh="4"] .dat-scene-kind {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-scene-src {
+#phone-panel[data-rp-refresh="4"] .dat-scene-src {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-scene-url {
+#phone-panel[data-rp-refresh="4"] .dat-scene-url {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-prompt summary {
+#phone-panel[data-rp-refresh="4"] .dat-prompt summary {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-prompt-body {
+#phone-panel[data-rp-refresh="4"] .dat-prompt-body {
   color: var(--lt-text-3, #64748b);
   background: var(--lt-surface-1, #ffffff);
 }
 
-[data-rp-refresh="4"] .dat-field,
-[data-rp-refresh="4"] .dat-toggle {
+#phone-panel[data-rp-refresh="4"] .dat-field,
+#phone-panel[data-rp-refresh="4"] .dat-toggle {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .dat-field input[type="number"] {
+#phone-panel[data-rp-refresh="4"] .dat-field input[type="number"] {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-mode.is-on {
+#phone-panel[data-rp-refresh="4"] .dat-mode.is-on {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-mode-label {
+#phone-panel[data-rp-refresh="4"] .dat-mode-label {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-mode-sub {
+#phone-panel[data-rp-refresh="4"] .dat-mode-sub {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-wallet {
+#phone-panel[data-rp-refresh="4"] .dat-wallet {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-run.is-cur {
+#phone-panel[data-rp-refresh="4"] .dat-run.is-cur {
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .dat-run-scene {
+#phone-panel[data-rp-refresh="4"] .dat-run-scene {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-run-char {
+#phone-panel[data-rp-refresh="4"] .dat-run-char {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-run-phase {
+#phone-panel[data-rp-refresh="4"] .dat-run-phase {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-phase-planned {
+#phone-panel[data-rp-refresh="4"] .dat-phase-planned {
   color: var(--lt-accent, #2563eb);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .dat-phase-running {
+#phone-panel[data-rp-refresh="4"] .dat-phase-running {
   color: var(--lt-accent, #2563eb);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .dat-phase-ended {
+#phone-panel[data-rp-refresh="4"] .dat-phase-ended {
   color: var(--lt-accent, #2563eb);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
 }
 
-[data-rp-refresh="4"] .dat-run-when {
+#phone-panel[data-rp-refresh="4"] .dat-run-when {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-money {
+#phone-panel[data-rp-refresh="4"] .dat-money {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .dat-prog {
+#phone-panel[data-rp-refresh="4"] .dat-prog {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-rate-stars {
+#phone-panel[data-rp-refresh="4"] .dat-rate-stars {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-rate-label {
+#phone-panel[data-rp-refresh="4"] .dat-rate-label {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-fact {
+#phone-panel[data-rp-refresh="4"] .dat-fact {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-fact.is-ok {
+#phone-panel[data-rp-refresh="4"] .dat-fact.is-ok {
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .dat-debt {
+#phone-panel[data-rp-refresh="4"] .dat-debt {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .dat-debt-name {
+#phone-panel[data-rp-refresh="4"] .dat-debt-name {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-debt-amount {
+#phone-panel[data-rp-refresh="4"] .dat-debt-amount {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .dat-debt-scene {
+#phone-panel[data-rp-refresh="4"] .dat-debt-scene {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .dat-debt-when {
+#phone-panel[data-rp-refresh="4"] .dat-debt-when {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .dat-root {
+#phone-panel[data-rp-refresh="4"] .dat-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

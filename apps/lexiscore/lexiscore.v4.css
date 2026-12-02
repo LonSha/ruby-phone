@@ -13,33 +13,33 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .ls-wrap {
+#phone-panel[data-rp-refresh="4"] .ls-wrap {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ls-head {
+#phone-panel[data-rp-refresh="4"] .ls-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ls-sec {
+#phone-panel[data-rp-refresh="4"] .ls-sec {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ls-sec h3 {
+#phone-panel[data-rp-refresh="4"] .ls-sec h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ls-btn {
+#phone-panel[data-rp-refresh="4"] .ls-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ls-empty {
+#phone-panel[data-rp-refresh="4"] .ls-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ls-root {
+#phone-panel[data-rp-refresh="4"] .ls-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

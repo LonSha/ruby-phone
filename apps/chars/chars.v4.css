@@ -13,151 +13,151 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .cs-root {
+#phone-panel[data-rp-refresh="4"] .cs-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-nav {
+#phone-panel[data-rp-refresh="4"] .cs-nav {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-card {
+#phone-panel[data-rp-refresh="4"] .cs-card {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-card-title {
+#phone-panel[data-rp-refresh="4"] .cs-card-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-count {
+#phone-panel[data-rp-refresh="4"] .cs-count {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-reason-head {
+#phone-panel[data-rp-refresh="4"] .cs-reason-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-reason-hint {
+#phone-panel[data-rp-refresh="4"] .cs-reason-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-role-name {
+#phone-panel[data-rp-refresh="4"] .cs-role-name {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-role-floor {
+#phone-panel[data-rp-refresh="4"] .cs-role-floor {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-chip {
+#phone-panel[data-rp-refresh="4"] .cs-chip {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cs-todo {
+#phone-panel[data-rp-refresh="4"] .cs-todo {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-todo::before {
+#phone-panel[data-rp-refresh="4"] .cs-todo::before {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cs-todo-date {
+#phone-panel[data-rp-refresh="4"] .cs-todo-date {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-label {
+#phone-panel[data-rp-refresh="4"] .cs-label {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-switch {
+#phone-panel[data-rp-refresh="4"] .cs-switch {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-switch.on {
+#phone-panel[data-rp-refresh="4"] .cs-switch.on {
   background: var(--lt-accent, #2563eb);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
-  color: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .cs-empty {
+#phone-panel[data-rp-refresh="4"] .cs-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-more {
+#phone-panel[data-rp-refresh="4"] .cs-more {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-seg {
+#phone-panel[data-rp-refresh="4"] .cs-seg {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-seg.on {
+#phone-panel[data-rp-refresh="4"] .cs-seg.on {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .cs-input {
+#phone-panel[data-rp-refresh="4"] .cs-input {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-px-hint {
+#phone-panel[data-rp-refresh="4"] .cs-px-hint {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-px-warn {
+#phone-panel[data-rp-refresh="4"] .cs-px-warn {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .cs-os-panel {
+#phone-panel[data-rp-refresh="4"] .cs-os-panel {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-os-self {
+#phone-panel[data-rp-refresh="4"] .cs-os-self {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-os-legend {
+#phone-panel[data-rp-refresh="4"] .cs-os-legend {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-os-left {
+#phone-panel[data-rp-refresh="4"] .cs-os-left {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-os-right {
+#phone-panel[data-rp-refresh="4"] .cs-os-right {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-os-sys {
+#phone-panel[data-rp-refresh="4"] .cs-os-sys {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-os-absent {
+#phone-panel[data-rp-refresh="4"] .cs-os-absent {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .cs-os-wh-title {
+#phone-panel[data-rp-refresh="4"] .cs-os-wh-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .cs-os-wh-row {
+#phone-panel[data-rp-refresh="4"] .cs-os-wh-row {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-os-hint {
+#phone-panel[data-rp-refresh="4"] .cs-os-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .cs-os-empty {
+#phone-panel[data-rp-refresh="4"] .cs-os-empty {
   color: var(--lt-text-2, #3f4a5f);
 }
 

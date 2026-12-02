@@ -30,7 +30,7 @@
 
 
 /* [二刷] 深色档面/字成对 */
-[data-lonsha-theme="dark"][data-rp-refresh="4"] .ad-sec { background: var(--lt-surface-1, #111827); color: var(--lt-text-1, #f1f5f9); }
-[data-lonsha-theme="dark"][data-rp-refresh="4"] .ad-btn { color: var(--lt-text-1, #f1f5f9); }
-[data-rp-refresh="4"] .ad-top-meta { color: var(--lt-text-2, #3f4d63); }
-[data-lonsha-theme="dark"][data-rp-refresh="4"] .ad-sec-title { color: #f9a8d4; }
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .ad-sec { background: var(--lt-surface-1, #111827); color: var(--lt-text-1, #f1f5f9); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .ad-btn { color: var(--lt-text-1, #f1f5f9); }
+#phone-panel[data-rp-refresh="4"] .ad-top-meta { color: var(--lt-text-2, #3f4d63); }
+#phone-panel[data-lonsha-theme="dark"][data-rp-refresh="4"] .ad-sec-title { color: #f9a8d4; }

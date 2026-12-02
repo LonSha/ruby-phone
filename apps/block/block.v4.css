@@ -13,128 +13,128 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .blk-header h2 {
+#phone-panel[data-rp-refresh="4"] .blk-header h2 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-face-ok {
+#phone-panel[data-rp-refresh="4"] .blk-face-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .blk-face-warn {
+#phone-panel[data-rp-refresh="4"] .blk-face-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .blk-face-err {
+#phone-panel[data-rp-refresh="4"] .blk-face-err {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .blk-flash {
+#phone-panel[data-rp-refresh="4"] .blk-flash {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .blk-book-direct.is-on {
+#phone-panel[data-rp-refresh="4"] .blk-book-direct.is-on {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-book-reverse.is-on {
+#phone-panel[data-rp-refresh="4"] .blk-book-reverse.is-on {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-book-title {
+#phone-panel[data-rp-refresh="4"] .blk-book-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-book-state {
+#phone-panel[data-rp-refresh="4"] .blk-book-state {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .blk-sub {
+#phone-panel[data-rp-refresh="4"] .blk-sub {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .blk-list-title {
+#phone-panel[data-rp-refresh="4"] .blk-list-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .blk-empty {
+#phone-panel[data-rp-refresh="4"] .blk-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-unit {
+#phone-panel[data-rp-refresh="4"] .blk-unit {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .blk-input {
+#phone-panel[data-rp-refresh="4"] .blk-input {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-btn {
+#phone-panel[data-rp-refresh="4"] .blk-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-btn-primary {
+#phone-panel[data-rp-refresh="4"] .blk-btn-primary {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .blk-mini {
+#phone-panel[data-rp-refresh="4"] .blk-mini {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .blk-mini-armed {
+#phone-panel[data-rp-refresh="4"] .blk-mini-armed {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .blk-hint {
+#phone-panel[data-rp-refresh="4"] .blk-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-hint strong {
+#phone-panel[data-rp-refresh="4"] .blk-hint strong {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .blk-req-status {
+#phone-panel[data-rp-refresh="4"] .blk-req-status {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-req-time {
+#phone-panel[data-rp-refresh="4"] .blk-req-time {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-req-by {
+#phone-panel[data-rp-refresh="4"] .blk-req-by {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .blk-req-reason {
+#phone-panel[data-rp-refresh="4"] .blk-req-reason {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .blk-req-reject {
+#phone-panel[data-rp-refresh="4"] .blk-req-reject {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .blk-toggle,
-[data-rp-refresh="4"] .blk-field {
+#phone-panel[data-rp-refresh="4"] .blk-toggle,
+#phone-panel[data-rp-refresh="4"] .blk-field {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .blk-field input[type="number"] {
+#phone-panel[data-rp-refresh="4"] .blk-field input[type="number"] {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .blk-root {
+#phone-panel[data-rp-refresh="4"] .blk-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

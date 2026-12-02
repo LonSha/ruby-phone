@@ -13,93 +13,93 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .rgx-header h2 {
+#phone-panel[data-rp-refresh="4"] .rgx-header h2 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-face-ok {
+#phone-panel[data-rp-refresh="4"] .rgx-face-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .rgx-face-warn {
+#phone-panel[data-rp-refresh="4"] .rgx-face-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .rgx-face-err {
+#phone-panel[data-rp-refresh="4"] .rgx-face-err {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .rgx-stat-row {
+#phone-panel[data-rp-refresh="4"] .rgx-stat-row {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .rgx-stat-row span:last-child {
+#phone-panel[data-rp-refresh="4"] .rgx-stat-row span:last-child {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-create h3,
-[data-rp-refresh="4"] .rgx-list-title {
+#phone-panel[data-rp-refresh="4"] .rgx-create h3,
+#phone-panel[data-rp-refresh="4"] .rgx-list-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .rgx-input {
+#phone-panel[data-rp-refresh="4"] .rgx-input {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-preview-box {
+#phone-panel[data-rp-refresh="4"] .rgx-preview-box {
   color: var(--lt-text-3, #64748b);
   background: var(--lt-surface-1, #ffffff);
 }
 
-[data-rp-refresh="4"] .rgx-errors {
+#phone-panel[data-rp-refresh="4"] .rgx-errors {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .rgx-empty {
+#phone-panel[data-rp-refresh="4"] .rgx-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-preset-name {
+#phone-panel[data-rp-refresh="4"] .rgx-preset-name {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-preset-meta {
+#phone-panel[data-rp-refresh="4"] .rgx-preset-meta {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .rgx-btn {
+#phone-panel[data-rp-refresh="4"] .rgx-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-btn-primary {
+#phone-panel[data-rp-refresh="4"] .rgx-btn-primary {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-text-1, #0f172a);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .rgx-mini {
+#phone-panel[data-rp-refresh="4"] .rgx-mini {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .rgx-mini-armed {
+#phone-panel[data-rp-refresh="4"] .rgx-mini-armed {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .rgx-toggle {
+#phone-panel[data-rp-refresh="4"] .rgx-toggle {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .rgx-hint {
+#phone-panel[data-rp-refresh="4"] .rgx-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .rgx-root {
+#phone-panel[data-rp-refresh="4"] .rgx-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

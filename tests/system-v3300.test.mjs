@@ -664,7 +664,12 @@ test('H4 前缀全仓唯一：.lov- 只出现在本 App 目录与 phone.css', ()
         const norm = f.replace(/\\/g, '/');
         const isTable = norm.endsWith('phone/ui/rp-glyph-sites-v3.6.js')
             || norm.endsWith('tools/app-skins-v33.manifest.json');
-        assert.ok(f.includes('/apps/' + APP_ID + '/') || f.endsWith('phone.css') || isTable,
+        /* 第三个允许面：phone/design/rp-app-shell.css — 与 phone.css 同性质的外壳打包样式
+         *   （v4.218.0 起 App 内页四件套统一在这里，空态一族把各 App 的 .xxx-empty 收进同一套排版）。
+         *   它是**外壳**不是「别人家的 App 目录」；把这条判据的用意（防「顺手借了别 App 的类名」）
+         *   与「外壳统一收口」混为一谈会让判据变成不许外壳收口 —— 故显式列出来，不静默放行。 */
+        const isShell = norm.endsWith('phone/design/rp-app-shell.css');
+        assert.ok(f.includes('/apps/' + APP_ID + '/') || f.endsWith('phone.css') || isShell || isTable,
             CSS_PFX + ' 只应出现在 apps/' + APP_ID + '/ 与 phone.css，实测还有：' + f.replace(ROOT, ''));
     }
 });

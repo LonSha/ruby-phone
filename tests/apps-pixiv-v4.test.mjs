@@ -58,7 +58,7 @@ test('v4.215.0 A5 样式由 pixiv.css @import 投递，无 fixed，热区 48/44�
   assert.ok(/flex:\s*0 0 auto/.test(nav[0]), '底栏必须 flex:0 0 auto');
   assert.ok(!/position:\s*fixed/.test(CSS), '底栏不许用 position:fixed');
   assert.ok(/min-height:\s*48px/.test(nav[0]), '底栏缺 48px 热区下限');
-  const layer = CSS.slice(CSS.indexOf('@layer rp.apps {'));
+  const layer = CSS; /* [v5] 已出层：整份样式表即判据面 */
   assert.ok(/\.pxv-navitem/.test(layer), '按钮规则必须进 @layer rp.apps');
   assert.ok(/min-height:\s*48px/.test(layer) && /min-width:\s*44px/.test(layer), '格热区 48/44 必须在层内');
 });

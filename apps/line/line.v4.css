@@ -13,177 +13,177 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .ln-header h2 {
+#phone-panel[data-rp-refresh="4"] .ln-header h2 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-header-sub {
+#phone-panel[data-rp-refresh="4"] .ln-header-sub {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-face-ok {
+#phone-panel[data-rp-refresh="4"] .ln-face-ok {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-success, #15803d);
 }
 
-[data-rp-refresh="4"] .ln-face-warn {
+#phone-panel[data-rp-refresh="4"] .ln-face-warn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .ln-face-err {
+#phone-panel[data-rp-refresh="4"] .ln-face-err {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-danger, #b91c1c);
 }
 
-[data-rp-refresh="4"] .ln-flash {
+#phone-panel[data-rp-refresh="4"] .ln-flash {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .ln-banner {
+#phone-panel[data-rp-refresh="4"] .ln-banner {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-list-title {
+#phone-panel[data-rp-refresh="4"] .ln-list-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-count {
+#phone-panel[data-rp-refresh="4"] .ln-count {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-empty {
+#phone-panel[data-rp-refresh="4"] .ln-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-room:hover {
+#phone-panel[data-rp-refresh="4"] .ln-room:hover {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-room.is-open {
+#phone-panel[data-rp-refresh="4"] .ln-room.is-open {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-room-title {
+#phone-panel[data-rp-refresh="4"] .ln-room-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-room-kind {
+#phone-panel[data-rp-refresh="4"] .ln-room-kind {
   color: var(--lt-text-2, #3f4a5f);
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
 }
 
-[data-rp-refresh="4"] .ln-room-muted {
+#phone-panel[data-rp-refresh="4"] .ln-room-muted {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-room-last {
+#phone-panel[data-rp-refresh="4"] .ln-room-last {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .ln-room-last-empty {
+#phone-panel[data-rp-refresh="4"] .ln-room-last-empty {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-room-meta {
+#phone-panel[data-rp-refresh="4"] .ln-room-meta {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-unread {
-  color: var(--lt-text-1, #0f172a);
+#phone-panel[data-rp-refresh="4"] .ln-unread {
+  color: var(--lt-on-accent, #ffffff);
   background: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .ln-member {
+#phone-panel[data-rp-refresh="4"] .ln-member {
   color: var(--lt-text-2, #3f4a5f);
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
 }
 
-[data-rp-refresh="4"] .ln-msg.is-mine {
+#phone-panel[data-rp-refresh="4"] .ln-msg.is-mine {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-msg-head {
+#phone-panel[data-rp-refresh="4"] .ln-msg-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-msg-from {
+#phone-panel[data-rp-refresh="4"] .ln-msg-from {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .ln-msg-body {
+#phone-panel[data-rp-refresh="4"] .ln-msg-body {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-msg-sticker {
+#phone-panel[data-rp-refresh="4"] .ln-msg-sticker {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .ln-msg-note {
+#phone-panel[data-rp-refresh="4"] .ln-msg-note {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .ln-input {
+#phone-panel[data-rp-refresh="4"] .ln-input {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-btn {
+#phone-panel[data-rp-refresh="4"] .ln-btn {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-btn-primary {
+#phone-panel[data-rp-refresh="4"] .ln-btn-primary {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .ln-mini {
+#phone-panel[data-rp-refresh="4"] .ln-mini {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .ln-warn {
+#phone-panel[data-rp-refresh="4"] .ln-warn {
   color: var(--lt-warn, #a16207);
 }
 
-[data-rp-refresh="4"] .ln-hint {
+#phone-panel[data-rp-refresh="4"] .ln-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-tl-row {
+#phone-panel[data-rp-refresh="4"] .ln-tl-row {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .ln-tl-row:hover {
+#phone-panel[data-rp-refresh="4"] .ln-tl-row:hover {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-tl-from {
+#phone-panel[data-rp-refresh="4"] .ln-tl-from {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-tl-what {
+#phone-panel[data-rp-refresh="4"] .ln-tl-what {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .ln-tl-clock {
+#phone-panel[data-rp-refresh="4"] .ln-tl-clock {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .ln-stat-row {
+#phone-panel[data-rp-refresh="4"] .ln-stat-row {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .ln-toggle {
+#phone-panel[data-rp-refresh="4"] .ln-toggle {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .ln-root {
+#phone-panel[data-rp-refresh="4"] .ln-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

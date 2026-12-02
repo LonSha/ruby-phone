@@ -53,3 +53,6 @@
   .nsm-tab[aria-current="page"] { color: var(--rp-accent, #1677ff); }
   .nsm-tab[aria-disabled="true"] { opacity: .38; cursor: default; }
 
+
+/* [真机会扫 v5] 纸面固定 238,241,246；次级字 152,161,176 只有 2.3:1，加深一档。 */
+#phone-panel[data-rp-refresh="4"] .nsm-root :is(.nsm-header-sub, .nsm-mood-k) { color: #5a6478; }

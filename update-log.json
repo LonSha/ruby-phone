@@ -13,7 +13,9 @@
         "【真宿主取证】Chromium 131.0.6778.33 / playwright-core / 视口 420×900：微信空态 360x303（padding 100px 20px）变为 104x204（padding 56px 24px 40px）加 56px 图标盘；微信顶栏 min-height 48 变 44px；相册空态 max-width 320 生效；10 个 App 横向溢出全部为 0。",
         "【桌面聚合壳：2×2 成员图标预览】phone/home-screen.js 的 renderClusterTile 不再给所有壳画同一张像素文件夹 + 4 个色点（缩到桌面尺寸就是灰方块），改为直接铺成员真实图标，取法与 openCluster 列表同一套；成员不足 2 个或全部无图时才回落像素文件夹。真宿主读数：7 个聚合壳全部出预览，cluster-preview 盒 42x42。",
         "【灵动岛：从黑胶布变成状态机】新增 phone/dynamic-island.js（101 行），由 phone/phone-shell.js 挂载，由壳的 setCurrentApp 咽喉点推进（不另挂全局监听器，监听器总数与 destroy 回收账不变），idle 96x28 居中、activity 120x28 居中、与时间重叠面积 0、3.2s 后回到 idle。修前同一读数是 45x16、left 25px 的黑块（窄屏档覆盖），以及被 rp.base 的 role=button 最小高度撑成 88x44 的胶囊；前者删除，后者改 role=img 加固定 28px。",
-        "【仓库门】syntax-check 1781 文件、system-v4920 18/18、home-render 8/8、o1-core-flow 17/17 全绿。"
+        "【仓库门】syntax-check 1782 文件、system-v4920 18/18、home-render 8/8、o1-core-flow 17/17 全绿。",
+        "【运行时验证边界：读数是在真机里取的，但「看起来没坏但显示不对」这一类门禁不能保证】本版在浅色与深色两个固定主题会话里逐个 App 数可见文本的 WCAG 对比度，修掉五处系统性断点后 77/78 干净（微信绿 1.88:1 属复刻身份，按约定保留）。这一层只能说明「页面上的每个字都读得出来」，不能保证真机字体与缩放下排版不走形 —— 遇到「看起来没坏但显示不对」的问题，仍要真机复现后再修。",
+        "【本版自己抓到的缺陷 + 交棒改写：20 份 App 级 v4 从未被投递】registry-audit 的投递判定是 bundle 优先、link 次之、import 最后 —— 历史上被合进 phone.css 的 App 全被标成「已投递」，而 apps 目录下那份 v4 样式表运行时根本没人加载，写什么都不生效也不报错（lofter 补上 @import 后 28 处对比度问题直接归零）。同时把「按钮必须进 @layer rp.apps」这条旧纪律主动改写为「App 级 v4 一律出层」：@layer 内规则对未分层宿主规则无条件让位，29 个测试文件的旧断言因此同步翻转。"
       ]
     },
     "4.217.0": {

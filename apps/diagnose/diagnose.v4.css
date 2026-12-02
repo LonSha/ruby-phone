@@ -12,37 +12,37 @@
  * 特异性用 #phone-screen 前缀 (1,3,0)，压过 v3 皮肤的同名规则。
  * 零 !important；不进 @layer。
  * ============================================================ */
-[data-rp-refresh="4"] #phone-screen .dg-root {
+#phone-panel[data-rp-refresh="4"] #phone-screen .dg-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .dg-root .dg-title { color: var(--lt-text-1, #0f172a); }
-[data-rp-refresh="4"] .dg-root .dg-summary {
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-title { color: var(--lt-text-1, #0f172a); }
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-summary {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .dg-root .dg-card {
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-card {
   background: var(--lt-surface-1, #ffffff);
   border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10));
   color: var(--lt-text-1, #0f172a);
 }
-[data-rp-refresh="4"] .dg-root .dg-chip {
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-chip {
   background: var(--lt-surface-3, #e2e8f0);
   color: var(--lt-text-2, #3f4a5f);
 }
-[data-rp-refresh="4"] .dg-root .dg-ok { background: var(--lt-success-soft, #dcfce7); color: var(--lt-success, #15803d); }
-[data-rp-refresh="4"] .dg-root .dg-warn { background: var(--lt-warn-soft, #fef3c7); color: var(--lt-warn, #a16207); }
-[data-rp-refresh="4"] .dg-root .dg-bad { background: var(--lt-danger-soft, #fee2e2); color: var(--lt-danger, #b91c1c); }
-[data-rp-refresh="4"] .dg-root .dg-muted,
-[data-rp-refresh="4"] .dg-root [class*="hint"] { color: var(--lt-text-3, #64748b); }
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-ok { background: var(--lt-success-soft, #dcfce7); color: var(--lt-success, #15803d); }
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-warn { background: var(--lt-warn-soft, #fef3c7); color: var(--lt-warn, #a16207); }
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-bad { background: var(--lt-danger-soft, #fee2e2); color: var(--lt-danger, #b91c1c); }
+#phone-panel[data-rp-refresh="4"] .dg-root .dg-muted,
+#phone-panel[data-rp-refresh="4"] .dg-root [class*="hint"] { color: var(--lt-text-3, #64748b); }
 /* 诊断理由（.dr-*）：原来三段 rgba(255,255,255,.06/.14) 的白叠加，浅色下等于没有 */
-[data-rp-refresh="4"] .dr-root {
+#phone-panel[data-rp-refresh="4"] .dr-root {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
   border-left: 3px solid var(--lt-accent, #2563eb);
 }
-[data-rp-refresh="4"] .dr-root [class*="row"],
-[data-rp-refresh="4"] .dr-root [class*="block"] {
+#phone-panel[data-rp-refresh="4"] .dr-root [class*="row"],
+#phone-panel[data-rp-refresh="4"] .dr-root [class*="block"] {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
   border-color: var(--lt-line, rgba(15, 23, 42, 0.10));

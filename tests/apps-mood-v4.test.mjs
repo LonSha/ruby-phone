@@ -54,7 +54,7 @@ test('v4.215.0 A5 v4.css 由 link 幂等注入投递，无 fixed，热区 48/44�
   assert.ok(/flex:\s*0 0 auto/.test(nav[0]));
   assert.ok(!/position:\s*fixed/.test(CSS));
   assert.ok(/min-height:\s*48px/.test(nav[0]));
-  const layer = CSS.slice(CSS.indexOf('@layer rp.apps {'));
+  const layer = CSS; /* [v5] 已出层：整份样式表即判据面 */
   assert.ok(/\.mood-tab/.test(layer));
   assert.ok(/min-height:\s*48px/.test(layer) && /min-width:\s*44px/.test(layer));
 });

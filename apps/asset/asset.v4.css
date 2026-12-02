@@ -13,75 +13,75 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .as-root {
+#phone-panel[data-rp-refresh="4"] .as-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-nav {
+#phone-panel[data-rp-refresh="4"] .as-nav {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-card {
+#phone-panel[data-rp-refresh="4"] .as-card {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-card-title {
+#phone-panel[data-rp-refresh="4"] .as-card-title {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .as-count {
+#phone-panel[data-rp-refresh="4"] .as-count {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-reason-head {
+#phone-panel[data-rp-refresh="4"] .as-reason-head {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-reason-hint {
+#phone-panel[data-rp-refresh="4"] .as-reason-hint {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-chip {
+#phone-panel[data-rp-refresh="4"] .as-chip {
   color: var(--lt-text-3, #64748b);
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
 }
 
-[data-rp-refresh="4"] .as-actor-name {
+#phone-panel[data-rp-refresh="4"] .as-actor-name {
   color: var(--lt-text-3, #64748b);
 }
 
-[data-rp-refresh="4"] .as-actor-text {
+#phone-panel[data-rp-refresh="4"] .as-actor-text {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .as-input {
+#phone-panel[data-rp-refresh="4"] .as-input {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .as-btn {
+#phone-panel[data-rp-refresh="4"] .as-btn {
   background: var(--lt-accent, #2563eb);
-  color: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .as-label {
+#phone-panel[data-rp-refresh="4"] .as-label {
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .as-switch {
+#phone-panel[data-rp-refresh="4"] .as-switch {
   background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82));
   color: var(--lt-text-2, #3f4a5f);
 }
 
-[data-rp-refresh="4"] .as-switch.on {
+#phone-panel[data-rp-refresh="4"] .as-switch.on {
   background: var(--lt-accent, #2563eb);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
-  color: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
 }
 
-[data-rp-refresh="4"] .as-empty {
+#phone-panel[data-rp-refresh="4"] .as-empty {
   color: var(--lt-text-1, #0f172a);
 }

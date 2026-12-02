@@ -13,93 +13,93 @@
  * 零 !important；本文件所有规则不进 @layer（App 旧样式是未分层 runtime <style>）。
  * 未接管：无（原样式没有带 !important 的写死色）
  * ============================================================ */
-[data-rp-refresh="4"] .axd-wrap {
+#phone-panel[data-rp-refresh="4"] .axd-wrap {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-title {
+#phone-panel[data-rp-refresh="4"] .axd-title {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-sub {
+#phone-panel[data-rp-refresh="4"] .axd-sub {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-note {
+#phone-panel[data-rp-refresh="4"] .axd-note {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-warn {
+#phone-panel[data-rp-refresh="4"] .axd-warn {
   color: var(--lt-warn, #a16207);
   background: var(--lt-surface-2, #f1f5f9);
 }
 
-[data-rp-refresh="4"] .axd-box h3 {
+#phone-panel[data-rp-refresh="4"] .axd-box h3 {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-k {
+#phone-panel[data-rp-refresh="4"] .axd-k {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-dim {
+#phone-panel[data-rp-refresh="4"] .axd-dim {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-cap {
+#phone-panel[data-rp-refresh="4"] .axd-cap {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-cap-on {
+#phone-panel[data-rp-refresh="4"] .axd-cap-on {
   background: var(--lt-surface-2, #f1f5f9);
   border-color: var(--lt-line-strong, rgba(15, 23, 42, 0.16));
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-btn {
+#phone-panel[data-rp-refresh="4"] .axd-btn {
   background: var(--lt-surface-1, #ffffff);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-btn-dim {
+#phone-panel[data-rp-refresh="4"] .axd-btn-dim {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-tone-good {
+#phone-panel[data-rp-refresh="4"] .axd-tone-good {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-tone-bad {
+#phone-panel[data-rp-refresh="4"] .axd-tone-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .axd-tone-muted {
+#phone-panel[data-rp-refresh="4"] .axd-tone-muted {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-legend-i {
+#phone-panel[data-rp-refresh="4"] .axd-legend-i {
   background: var(--lt-surface-2, #f1f5f9);
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-self {
+#phone-panel[data-rp-refresh="4"] .axd-self {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-self-bad {
+#phone-panel[data-rp-refresh="4"] .axd-self-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .axd-flash {
+#phone-panel[data-rp-refresh="4"] .axd-flash {
   color: var(--lt-text-1, #0f172a);
 }
 
-[data-rp-refresh="4"] .axd-flash-bad {
+#phone-panel[data-rp-refresh="4"] .axd-flash-bad {
   color: var(--lt-accent, #2563eb);
 }
 
-[data-rp-refresh="4"] .axd-root {
+#phone-panel[data-rp-refresh="4"] .axd-root {
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }

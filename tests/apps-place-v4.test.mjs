@@ -83,9 +83,9 @@ function assertCssDiscipline(cssRaw) {
     const body = blockOf(css, '.pl-root .pl-body {');
     assert.ok(/min-height:\s*0/.test(body), '滚动层必须自己写 min-height: 0（否则底栏被挤出可视区）');
     assert.equal(/position:\s*fixed/.test(css), false, '底栏不许用 position: fixed');
-    const layerIdx = css.indexOf('@layer rp.apps {');
-    const btnIdx = css.indexOf('.pl-root .pl-btm-btn {');
-    assert.ok(layerIdx >= 0 && btnIdx > layerIdx, '按钮规则必须在 @layer rp.apps 内（否则被宿主 all: revert-layer 回滚成 UA 默认）');
+    
+    
+    assert.equal(css.includes('@layer rp.apps'), false, 'App 级 v4 一律不进 @layer：层内规则对未分层的宿主规则无条件让位（本轮已全部出层）');
 }
 
 /* ---------- A 组 ---------- */

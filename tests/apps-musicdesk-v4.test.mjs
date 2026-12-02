@@ -5,7 +5,7 @@ import { MusicdeskView, MSD_FACES } from '../apps/musicdesk/musicdesk-view.js';
 
 const css = readFileSync(new URL('../apps/musicdesk/musicdesk.v4.css', import.meta.url), 'utf8');
 test('musicdesk: layered styles, navigation stays in flow', () => {
-  assert.ok(css.includes('@layer rp.apps'));
+  assert.ok(!css.replace(/\/\*[\s\S]*?\*\//g, '').includes('@layer rp.apps'), 'App 级 v4 一律不进 @layer（本轮纪律：层内规则对未分层宿主规则无条件让位）');
   assert.ok(css.includes('min-height: 44px'));
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /position\s*:\s*fixed|!important/);
 });

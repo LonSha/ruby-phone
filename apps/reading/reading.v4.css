@@ -1,36 +1,36 @@
 /* Shelf only: the reader owns its paper, ink and typography. */
-[data-rp-refresh="4"] .rd-root .rd-shelf {
+#phone-panel[data-rp-refresh="4"] .rd-root .rd-shelf {
   background: var(--lt-bg);
   color: var(--lt-text-1);
   padding: 12px 16px 20px;
 }
-[data-rp-refresh="4"] .rd-shelf .rd-shelf-head { gap: 8px; flex-wrap: wrap; }
-[data-rp-refresh="4"] .rd-shelf .rd-shelf-head h2 { color: var(--lt-text-1); letter-spacing: 0; }
-[data-rp-refresh="4"] .rd-shelf .rd-book {
+#phone-panel[data-rp-refresh="4"] .rd-shelf .rd-shelf-head { gap: 8px; flex-wrap: wrap; }
+#phone-panel[data-rp-refresh="4"] .rd-shelf .rd-shelf-head h2 { color: var(--lt-text-1); letter-spacing: 0; }
+#phone-panel[data-rp-refresh="4"] .rd-shelf .rd-book {
   background: var(--lt-surface-1);
   color: var(--lt-text-1);
   border: 1px solid var(--lt-line);
   border-radius: 8px;
   flex-wrap: wrap;
 }
-[data-rp-refresh="4"] .rd-book .rd-book-info { min-width: 0; }
-[data-rp-refresh="4"] .rd-book .rd-book-title { color: var(--lt-text-1); overflow-wrap: anywhere; }
-[data-rp-refresh="4"] .rd-book .rd-book-meta { color: var(--lt-text-2); }
+#phone-panel[data-rp-refresh="4"] .rd-book .rd-book-info { min-width: 0; }
+#phone-panel[data-rp-refresh="4"] .rd-book .rd-book-title { color: var(--lt-text-1); overflow-wrap: anywhere; }
+#phone-panel[data-rp-refresh="4"] .rd-book .rd-book-meta { color: var(--lt-text-2); }
 
 /* 书架跟主题、阅读器守纸：两组分开写，别让墨色跑到深色书架上（实测深色 1.7:1）。
  * 书架组：.rd-shelf 内（空态 / 粘贴入口 / 摘录空态）→ 走 --lt-text-2。
  * 纸面组：阅读器工具条与摘录正文 → 固定墨色 #3d3a35（纸没变暗，字也不能变浅）。 */
-[data-rp-refresh="4"] :is(.rd-empty, .rd-empty-icon, .rd-paste-label, .rd-excerpt-empty) {
+#phone-panel[data-rp-refresh="4"] :is(.rd-empty, .rd-empty-icon, .rd-paste-label, .rd-excerpt-empty) {
   color: var(--lt-text-2, #3f4d63);
 }
-[data-rp-refresh="4"] :is(.rd-mini, .rd-excerpt-text) {
+#phone-panel[data-rp-refresh="4"] :is(.rd-mini, .rd-excerpt-text) {
   color: #3d3a35;
 }
 /* 查找进度条不在纸上（深色档实测落在 --lt-bg 深底上，1.7:1） */
-[data-rp-refresh="4"] .rd-find-progress {
+#phone-panel[data-rp-refresh="4"] .rd-find-progress {
   color: var(--lt-text-2, #3f4d63);
 }
-[data-rp-refresh="4"] :is(.rd-btn-import, .rd-btn-pick) {
+#phone-panel[data-rp-refresh="4"] :is(.rd-btn-import, .rd-btn-pick) {
   background: #6b5c48;
   color: #fdfaf3;
 }
