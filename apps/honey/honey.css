@@ -184,7 +184,7 @@
 .honey-meta-title-text {
     display: inline-block;
     max-width: 100%;
-    font-size: 10px;
+    font-size: 11px;
     color: #f5eef2 !important;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -280,14 +280,14 @@
 }
 
 .honey-meta-audience-online {
-    font-size: 10px;
+    font-size: 11px;
     color: #f5eef2 !important;
     white-space: nowrap;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .honey-meta-collab {
-    font-size: 9px;
+    font-size: 11px;
     color: rgba(255, 255, 255, 0.96) !important;
     white-space: nowrap;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -825,7 +825,7 @@
 }
 
 .honey-follow-host-figure {
-    font-size: 9px;
+    font-size: 11px;
     color: #f5eef2 !important;
     border: 1px solid rgba(245, 238, 242, 0.32);
     background: rgba(255, 255, 255, 0.08);
@@ -836,7 +836,7 @@
 }
 
 .honey-follow-badge {
-    font-size: 9px;
+    font-size: 11px;
     border-radius: 999px;
     padding: 1px 6px;
     line-height: 1.5;
@@ -859,7 +859,7 @@
 }
 
 .honey-follow-host-status {
-    font-size: 9px;
+    font-size: 11px;
     border-radius: 999px;
     padding: 1px 6px;
     line-height: 1.5;
@@ -880,7 +880,7 @@
 }
 
 .honey-follow-host-count {
-    font-size: 10px;
+    font-size: 11px;
     color: rgba(245, 238, 242, 0.8) !important;
     white-space: nowrap;
     overflow: hidden;
@@ -898,7 +898,7 @@
 
 .honey-follow-favor-label {
     flex: 0 0 auto;
-    font-size: 9px;
+    font-size: 11px;
     color: rgba(245, 238, 242, 0.92) !important;
     letter-spacing: 0.2px;
 }
@@ -971,7 +971,7 @@
     border: 1px solid rgba(255, 179, 205, 0.42);
     border-radius: 999px;
     padding: 3px 9px;
-    font-size: 9px;
+    font-size: 11px;
     color: #f5eef2 !important;
     background: linear-gradient(135deg, rgba(255, 123, 169, 0.8), rgba(201, 79, 125, 0.78));
     box-shadow: 0 4px 10px rgba(26, 17, 22, 0.35);
@@ -989,7 +989,7 @@
 }
 
 .honey-follow-section-title {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: rgba(245, 238, 242, 0.82) !important;
     margin-top: 2px;
@@ -1005,7 +1005,7 @@
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    font-size: 10px;
+    font-size: 11px;
     box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.09),
         0 6px 14px rgba(15, 10, 13, 0.28);
@@ -1020,12 +1020,12 @@
 
 .honey-history-date-right {
     color: #f5eef2 !important;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-follow-history-empty {
     color: rgba(245, 238, 242, 0.66) !important;
-    font-size: 10px;
+    font-size: 11px;
     padding: 6px 2px 2px;
 }
 
@@ -1052,7 +1052,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 11px;
     color: #f5eef2 !important;
     flex: 0 0 auto;
 }
@@ -1065,7 +1065,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     color: rgba(245, 238, 242, 0.82) !important;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-follow-video-picker-arrow {
@@ -1082,7 +1082,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 10px;
+    font-size: 11px;
     cursor: pointer;
 }
 
@@ -1114,7 +1114,7 @@
 
 .honey-follow-video-empty {
     color: rgba(245, 238, 242, 0.68) !important;
-    font-size: 10px;
+    font-size: 11px;
     padding: 12px 2px;
 }
 
@@ -1172,7 +1172,7 @@
     justify-content: space-between;
     gap: 8px;
     min-width: 0;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #f5eef2 !important;
 }
@@ -1192,13 +1192,13 @@
 
 .honey-follow-reference-state {
     flex: 0 0 auto;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     color: rgba(245, 238, 242, 0.72) !important;
 }
 
 .honey-follow-reference-desc {
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.45;
     color: rgba(245, 238, 242, 0.72) !important;
 }
@@ -1224,7 +1224,7 @@
     grid-template-columns: 76px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    font-size: 10px;
+    font-size: 11px;
     color: #f5eef2 !important;
 }
 
@@ -1326,7 +1326,7 @@
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.08);
     color: #f5eef2 !important;
-    font-size: 10px;
+    font-size: 11px;
     padding: 8px 8px;
     cursor: pointer;
 }
@@ -1359,7 +1359,7 @@
 }
 
 .honey-follow-empty-desc {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.5;
     color: rgba(245, 238, 242, 0.76) !important;
 }
@@ -1634,7 +1634,7 @@
 
 .honey-mine-request-source {
     display: block;
-    font-size: 9px;
+    font-size: 11px;
     color: rgba(245, 238, 242, 0.76) !important;
     min-width: 0;
     white-space: nowrap;
@@ -1653,7 +1653,7 @@
     border: 1px solid rgba(255, 123, 169, 0.32);
     color: #ff7ba9 !important;
     -webkit-text-fill-color: #ff7ba9;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
     vertical-align: middle;
     white-space: nowrap;
@@ -1661,14 +1661,14 @@
 }
 
 .honey-mine-friend-badge i {
-    font-size: 9px;
+    font-size: 11px;
     color: inherit !important;
     -webkit-text-fill-color: inherit;
 }
 
 .honey-mine-request-message {
     margin: 6px 0 0;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.55;
     color: rgba(245, 238, 242, 0.86) !important;
 }
@@ -1687,12 +1687,12 @@
     height: 22px;
     padding: 0 8px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 20px;
 }
 
 .honey-hot-section-title {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.35px;
     color: rgba(245, 238, 242, 0.8) !important;
@@ -1757,7 +1757,7 @@
     width: 20px;
     height: 20px;
     line-height: 20px;
-    font-size: 10px;
+    font-size: 11px;
     border-radius: 7px;
 }
 
@@ -1831,7 +1831,7 @@
     align-items: center;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1;
     letter-spacing: 0.25px;
 }
@@ -1859,7 +1859,7 @@
 
 .honey-today-intro {
     margin-top: 6px;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.45;
     color: rgba(245, 238, 242, 0.92) !important;
     display: -webkit-box;
@@ -1922,7 +1922,7 @@
 }
 
 .honey-hot-heat {
-    font-size: 10px;
+    font-size: 11px;
     color: rgba(245, 238, 242, 0.72) !important;
     margin-top: 3px;
 }
@@ -1941,7 +1941,7 @@
     align-items: center;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.3;
     white-space: nowrap;
 }
@@ -1954,7 +1954,7 @@
     align-items: center;
     border-radius: 999px;
     padding: 1px 6px;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.3;
     white-space: nowrap;
 }
@@ -1975,7 +1975,7 @@
     flex-shrink: 0;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     color: #f5eef2 !important;
     border: 1px solid rgba(255, 179, 205, 0.46);
@@ -2003,7 +2003,7 @@
 
 .honey-hot-arrow {
     color: rgba(245, 238, 242, 0.92) !important;
-    font-size: 9px;
+    font-size: 11px;
     flex-shrink: 0;
     width: 18px;
     height: 18px;
@@ -2043,7 +2043,7 @@
         width: 18px;
         height: 18px;
         line-height: 18px;
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .honey-hot-item-compact .honey-hot-host {
@@ -2061,7 +2061,7 @@
 
     .honey-today-intro {
         margin-top: 5px;
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .honey-hot-title {
@@ -2349,7 +2349,7 @@
     border-radius: 50%;
     color: #f5eef2;
     font-weight: 600;
-    font-size: 10px !important;
+    font-size: 11px !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
     cursor: pointer;
     display: flex;
@@ -2366,7 +2366,7 @@
 
 .honey-unlock-btn i {
     color: #f5eef2 !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
     line-height: 1 !important;
     width: 10px;
     height: 10px;
@@ -2400,7 +2400,7 @@
     border-radius: 10px;
     background: rgba(15, 10, 13, 0.68);
     color: #f5eef2;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.35;
     text-align: center;
 }
@@ -2445,7 +2445,7 @@
 }
 
 .honey-host-name {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: #f5eef2 !important;
     line-height: 1.28;
@@ -2515,7 +2515,7 @@
     background: rgba(201, 79, 125, 0.2);
     border: 1px solid #c94f7d;
     color: #ff7ba9 !important;
-    font-size: 9px;
+    font-size: 11px;
     padding: 2px 6px;
     border-radius: 4px;
 }
@@ -2567,7 +2567,7 @@
 }
 
 .honey-live-user-scene-title {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.2px;
     color: rgba(245, 238, 242, 0.82) !important;
@@ -2582,7 +2582,7 @@
     touch-action: pan-y;
     overscroll-behavior-y: contain;
     white-space: pre-wrap;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.55;
     color: #f5eef2 !important;
 }
@@ -2706,7 +2706,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1;
     background: linear-gradient(135deg, rgba(245, 238, 242, 0.32), rgba(255, 179, 205, 0.3));
     border: 1px solid rgba(245, 238, 242, 0.62);
@@ -2728,7 +2728,7 @@
     position: relative;
     z-index: 1;
     flex: 0 0 auto;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
     border-radius: 8px;
@@ -2746,7 +2746,7 @@
     z-index: 1;
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.28;
     color: #b58aff !important;
     white-space: normal;
@@ -2756,7 +2756,7 @@
 }
 
 .honey-live-comment-user {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #b58aff !important;
     white-space: normal;
@@ -2767,7 +2767,7 @@
 }
 
 .honey-live-comment-content {
-    font-size: 10px;
+    font-size: 11px;
     color: #b58aff !important;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2815,7 +2815,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-live-gift-text-wrap {
@@ -2972,7 +2972,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px !important;
+    font-size: 11px !important;
     color: #f5eef2 !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
     cursor: pointer;
@@ -2982,7 +2982,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 .honey-gift-btn i,
 .honey-scene-toggle-btn i {
     color: #f5eef2 !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
 }
 
 .honey-refresh-btn:active,
@@ -3185,7 +3185,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 
 .honey-gift-group-title {
     grid-column: 1 / -1;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     color: #ffb3cd !important;
     text-align: left;
@@ -3199,7 +3199,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
     color: #f5eef2 !important;
     border-radius: 7px;
     padding: 5px 4px;
-    font-size: 9px;
+    font-size: 11px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -3211,12 +3211,12 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-gift-option .gift-emoji {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
 }
 
 .honey-gift-option .gift-label {
-    font-size: 9px;
+    font-size: 11px;
     color: #f5eef2 !important;
 }
 
@@ -3245,7 +3245,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
     }
 
     .honey-gift-option .gift-emoji {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .honey-gift-option .gift-label {
@@ -3433,7 +3433,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-scene-tag-btn i {
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-scene-modal-desc {
@@ -3536,7 +3536,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-scene-tag-history-edit i {
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-scene-tag-history-retag {
@@ -3550,7 +3550,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
     justify-content: center;
     gap: 5px;
     padding: 0 10px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -3561,7 +3561,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-scene-tag-history-retag i {
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-scene-tag-history-close {
@@ -3578,7 +3578,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-scene-tag-history-close i {
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-scene-tag-history-list {
@@ -3605,7 +3605,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
     justify-content: flex-end;
     gap: 0;
     margin-bottom: 6px;
-    font-size: 10px;
+    font-size: 11px;
     color: rgba(245, 238, 242, 0.88) !important;
 }
 
@@ -3690,7 +3690,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-scene-tag-editor-close i {
-    font-size: 10px;
+    font-size: 11px;
 }
 
 .honey-scene-tag-editor-body {
@@ -3741,7 +3741,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
     border-radius: 7px;
     border: 1px solid rgba(255, 179, 205, 0.4);
     padding: 0 11px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -3807,7 +3807,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-live-collab-modal-title {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     color: #f5eef2 !important;
     letter-spacing: 0.2px;
@@ -3829,7 +3829,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-live-collab-modal-close i {
-    font-size: 9px;
+    font-size: 11px;
 }
 
 .honey-live-collab-modal-desc {
@@ -4234,7 +4234,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-settings-desc {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.4;
     color: rgba(245, 238, 242, 0.95) !important;
     margin-top: 4px;
@@ -4489,7 +4489,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-custom-video-name {
-    font-size: 10px;
+    font-size: 11px;
     color: #f5eef2 !important;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4517,7 +4517,7 @@ body.phone-input-active .honey-page-live .honey-input-bar {
 }
 
 .honey-custom-video-hint {
-    font-size: 10px;
+    font-size: 11px;
     color: rgba(255, 255, 255, 0.68) !important;
     text-align: center;
     padding: 2px 0 0;

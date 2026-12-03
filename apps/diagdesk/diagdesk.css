@@ -102,7 +102,7 @@
     border: 1px solid var(--dd-line);
     border-radius: 6px;
 }
-.dd-metric-k { font-size: 10px; color: var(--dd-ink-3); }
+.dd-metric-k { font-size: 11px; color: var(--dd-ink-3); }
 .dd-metric-v { font-size: 13px; font-family: var(--dd-mono); color: var(--dd-ink); }
 /* ---------- 表 ---------- */
 .dd-table { display: flex; flex-direction: column; gap: 2px; }
@@ -141,7 +141,7 @@
 /* ---------- 标签 ---------- */
 .dd-tag {
     padding: 1px 6px;
-    font-size: 10px;
+    font-size: 11px;
     border-radius: 999px;
     border: 1px solid var(--dd-line);
     color: var(--dd-ink-2);

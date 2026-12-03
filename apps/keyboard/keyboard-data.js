@@ -52,7 +52,7 @@ export function predictCandidates(prefix, profile) {
     const q = norm(p);
     let out;
     if (!q) out = pr.slangs.slice(0, KB_LIMITS.maxCandidates);
-    else out = pr.slangs.filter((s) => norm(s).indexOf(q) >= 0).slice(0, KB_LIMITS.maxCandidates);
+    else out = pr.slangs.filter((s) => norm(s).startsWith(q)).slice(0, KB_LIMITS.maxCandidates);
     if (!out.length) return { ok: false, reason: KB_REJECT.emptyQuery, candidates: [] };
     return { ok: true, reason: null, candidates: out };
 }

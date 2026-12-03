@@ -7,6 +7,7 @@
 'use strict';
 
 import { viewText } from '../../config/view-text.js';
+import { trialInput } from '../../config/trial-input.js';
 export class PhoneTextView {
     constructor(app, shell) {
         this.app = app;
@@ -55,6 +56,7 @@ export class PhoneTextView {
             + '<div class="pt-title">通话/短信 文本归一试算台</div>'
             + '<div class="pt-sub">同一输入 => 同一结果（内核纯函数，不取时钟不造随机）</div>'
             + '</div>'
+            + trialInput(this.app.lastInput, 'sms', '短信原文', '[阿茶]\n内容：晚点回你', 'parse-sms', '解析短信')
             + '<div class="pt-grid">'
             + '<button type="button" data-act="call">通话回复清洗</button>'
             + '<button type="button" data-act="reject">拒接理由清洗</button>'
@@ -63,6 +65,7 @@ export class PhoneTextView {
             + '<button type="button" data-act="avatar">头像地址归一</button>'
             + '<button type="button" data-act="ttsgender">TTS 性别归一</button>'
             + '<button type="button" data-act="constants">内核常量读数</button>'
+            + '</div>'
             + (this._flash ? '<div class="pt-flash">' + viewText(this._flash) + '</div>' : '')
             + '<div class="pt-out">' + out + '</div>';
     }
@@ -74,7 +77,10 @@ export class PhoneTextView {
             const btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
             if (!btn) return;
             const act = btn.getAttribute('data-act');
-            if (act === 'call') {
+            if (act === 'parse-sms') {
+                const { messages } = this.app.sms(root.querySelector('[data-trial]').value, '');
+                this._flashText(messages.length ? messages.map(m => m.sender + '：' + m.text).join('\n') : '缺少发件人或内容');
+            } else if (act === 'call') {
                 const r = this.app.call('<Call>---阿茶---\n<Call>在吗？\n</Phone>\n在吗？\n|||</Call>', '阿茶');
                 this._flashText('拆出 ' + r.lines.length + ' 行：' + r.lines.join(' / '));
             } else if (act === 'reject') {

@@ -20,6 +20,7 @@
  *   ③ 模型标签入库：只在消息真带 `<Tieba>` / `<Tie>` 时才动数据。解析不出帖子
  *      就什么都不做 —— 聊天里出现「贴吧」两个字不算内容更新。
  * ============================================================ */
+import { DiscoverySession } from '../../config/discovery-session.js';
 import { TiebaData } from './tieba-data.js';
 import { TiebaView } from './tieba-view.js';
 
@@ -29,6 +30,10 @@ export class TiebaApp {
         this.storage = storage;
         this.data = new TiebaData(storage);
         this.view = new TiebaView(this);
+        this.discovery = new DiscoverySession('tieba', storage, () => {
+            const btn = this.view.container?.querySelector?.('[data-act="ai-feed"]');
+            if (btn) btn.textContent = this.discovery.jobs.get('feed') || '生成新帖';
+        });
         this._aiListenerOn = false;
         this._initAiMessageListener();
     }
@@ -70,7 +75,15 @@ export class TiebaApp {
     /**
      * 换会话：只重建数据层（视图经 `this.app.data` 动态引用，自动指向新数据）。
      */
+    loadDiscovery(barId = this.view.barId) {
+        const data = this.data;
+        return this.discovery.batch(rows => {
+            data.addDiscovery(barId, rows);
+            if (this.view.container?.isConnected && this.view.page === 'home') this.view._paint();
+        });
+    }
     onChatChanged() {
+        this.discovery.reset();
         this.data = new TiebaData(this.storage);
     }
 
@@ -82,6 +95,8 @@ export class TiebaApp {
         const container = host || (this.phoneShell ? this.phoneShell.screen : null);
         if (!container) return;
         this.view.render(container);
+        if (this.view.page === 'home' && !this.discovery.attempted && globalThis.window?.VirtualPhone?.apiManager?.callAI
+            && !this.data.posts.some(row => row.source === 'discovery')) this.loadDiscovery();
     }
 }
 

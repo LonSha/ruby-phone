@@ -42,6 +42,7 @@ const AMP = String.fromCharCode(38);
 const LT = String.fromCharCode(60);
 const GT = String.fromCharCode(62);
 const DASH = '--';
+const NL = String.fromCharCode(10);
 /* 像素小字：数字 / + / ?，用 3×5 点阵（fillText 会被抗锯齿糊掉）。真源同源。 */
 const GLYPHS = Object.freeze({
     '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'],
@@ -167,7 +168,7 @@ export class UterusView {
         else if (tab === 'ledger') parts.push(this._ledgerPanel());
         else if (tab === 'extarch') parts.push(this._extarchPanel());
         else parts.push(this._boardPanel());
-        if (this._flash) parts.push('<div class="ud-flash">' + this._esc(this._flash) + NL() + '</div>');
+        if (this._flash) parts.push('<div class="ud-flash">' + this._esc(this._flash) + NL + '</div>');
         /* 页签条放在内容之下 —— 先把这一页给你，再让你换页。
          *   类名与 data-act/data-key 一字未改，样式零改动。 */
         parts.push(this._tabsBlock());
@@ -703,12 +704,20 @@ export class UterusView {
             pen.ellipse(end - side, tubeY - 7, 2, 3, ovaryInner);
             pen.px(end - side, tubeY - 8, 1, 1, P.shine);
         }
+        /* 两支量尺（1.6.1）：子宫那支标宫体高度、产道那支标鞘长；格与格之间留空，数字由页面叠上去
+           （本件不叠数字）。画在子宫之前 —— 子宫大到碰到量尺时由子宫盖过去（源同此先后）。 */
+        this._paintGauges(L);
         pen.px(cx - 8, tract.neckTop, 16, tract.neckLength + 1, P.wallDark);
         pen.px(cx - 7, tract.neckTop, 14, tract.neckLength, P.wall);
-        pen.px(cx - 4, tract.canalTop, 8, 22, P.wallDark);
-        pen.px(cx - 3, tract.canalTop, 6, 21, P.cavityDeep);
-        pen.px(cx - 6, tract.canalTop + 4, 2, 13, P.wallLight);
-        pen.px(cx + 4, tract.canalTop + 4, 2, 13, P.wallLight);
+        /* 产道（1.6.0）：长度照鞘（tract.canalLength），经产松宽的宽 1 像素，
+           被大的剑撑开时（flare）往两侧各让出几像素、壁色转淡。 */
+        const cLen = numOr(tract.canalLength, 22);
+        const cLoose = numOr(tract.canalLoose, 0);
+        const cFlare = this._canalFlare(L);
+        pen.px(cx - 4 - cFlare, tract.canalTop, 8 + cLoose + 2 * cFlare, cLen, cFlare ? P.wall : P.wallDark);
+        pen.px(cx - 3 - cFlare, tract.canalTop, 6 + cLoose + 2 * cFlare, Math.max(1, cLen - 1), P.cavityDeep);
+        pen.px(cx - 6 - cFlare, tract.canalTop + 4, 2, Math.max(1, cLen - 9), P.wallLight);
+        pen.px(cx + 4 + cLoose + cFlare, tract.canalTop + 4, 2, Math.max(1, cLen - 9), P.wallLight);
         this._paintWomb(L, 3, 0, P.frame);
         this._paintWomb(L, 1, 0, P.wallDark);
         this._paintWomb(L, 0, 0, this._wallTone(L));
@@ -945,8 +954,43 @@ export class UterusView {
         pen.px(womb.cx + 6, tract.neckTop + 1, 2, tract.neckLength - 1, P.wallDark);
         pen.px(womb.cx - 6, tract.neckTop + 1, 1, tract.neckLength - 1, P.wallLight);
         pen.px(womb.cx + 5, tract.neckTop + 1, 1, tract.neckLength - 1, P.wallLight);
-        pen.px(womb.cx - 6, tract.canalTop, 2, 17, P.wallLight);
-        pen.px(womb.cx + 4, tract.canalTop, 2, 17, P.wallLight);
+        pen.px(womb.cx - 6, tract.canalTop, 2, Math.max(1, numOr(tract.canalLength, 22) - 5), P.wallLight);
+        pen.px(womb.cx + 4, tract.canalTop, 2, Math.max(1, numOr(tract.canalLength, 22) - 5), P.wallLight);
+    }
+    /* 两支量尺（1.6.1）：一条直线、上下两端各一道横杠、中间留空放数字（数字由页面叠上去，本件只画格）。
+     * 子宫那支在子宫左侧（标宫体高度），产道那支在产道左侧（标鞘长）；栏位由版面算（L.gauges），
+     * 本件不自己摆位置 —— 绘制与读数用同一份算法才不会各说各话。 */
+    _paintGauges(L) {
+        if (!L) return;
+        const pen = this._pen;
+        const P = this._P;
+        const cols = (L.gauges && typeof L.gauges === 'object') ? L.gauges : { womb: 5, sheath: 35 };
+        const womb = L.womb;
+        const tract = L.tract;
+        if (!womb || !tract) return;
+        const walking = (x, top, bottom, gap) => {
+            const middle = Math.round((top + bottom) / 2);
+            for (let y = top; y <= bottom; y += 1) {
+                const cap = (y === top || y === bottom);
+                if (!cap && Math.abs(y - middle) <= gap) continue;
+                pen.px(cap ? x - 2 : x, y, cap ? 5 : 1, 1, P.tick);
+            }
+        };
+        walking(numOr(cols.womb, 5), Math.round(numOr(womb.top, 0)) + 2, Math.round(numOr(womb.bottom, 0)) - 2, 5);
+        const canalTop = Math.round(numOr(tract.canalTop, 0));
+        walking(numOr(cols.sheath, 35), canalTop, canalTop + numOr(tract.canalLength, 22) - 1, 4);
+    }
+    /* 产道被撑开的量（1.6.0）：剑比鞘大时插入把壁往外撑 —— 明显不合 1 像素、极不相称 2 像素；
+     * 体型悬殊只撑开入口，这里不往外让（0），鞘大或相称时也不撑。
+     * **本件是静态量**：源在拔出后 2.5 秒内按帧回缩（SHEATH_RECOIL_MS），画板不做演出时间轴，
+     * 所以这里只照 base.penetrationFit 这一个状态画，不回缩、不推进。 */
+    _canalFlare(L) {
+        const fit = L ? L.penetrationFit : null;
+        if (!fit || numOr(fit.direction, 0) <= 0) return 0;
+        const tier = numOr(fit.tier, 0);
+        if (tier >= 4) return 0;
+        if (tier >= 3) return 2;
+        return (tier === 2) ? 1 : 0;
     }
     /* 刻度、没画的胎数、推挤读数；主题取色格数（源无此栏）。 */
     _paintTicks(L) {

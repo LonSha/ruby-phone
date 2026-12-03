@@ -37,6 +37,7 @@
  *     `bili-data.js` 顶部逐字段写明），本文件不出现任何取钟调用。
  * ============================================================ */
 import { fmtCount, fmtDur } from './bili-format.js';
+import { DiscoverySession } from '../../config/discovery-session.js';
 
 /* 图标统一收在一处：换图标只改这里，不用在十几个模板串里找。 */
 const ICON = {
@@ -60,6 +61,9 @@ const ICON = {
 export class BiliView {
     constructor(app) {
         this.app = app;
+        this.discovery = new DiscoverySession('bilibili', app.storage, () => {
+            if (this.container?.isConnected) this._paint();
+        });
         this.container = null;
         /* 页面栈：只存页面名。返回键弹一层，弹空即回桌面。 */
         this.page = 'home';
@@ -107,6 +111,15 @@ export class BiliView {
         try { d.ensureSeeded(); } catch (_e) { /* 同上 */ }
         this._syncBinding(container);
         this._paint();
+        if (this.page === 'home' && !this.discovery.attempted && globalThis.window?.VirtualPhone?.apiManager && !d.entries.some(e => e.source === 'discovery')) this._loadDiscovery();
+    }
+    _loadDiscovery() {
+        const d = this._data();
+        return this.discovery.batch(rows => d.addDiscovery(rows));
+    }
+    _generateClip(retry = false) {
+        const e = this._data().getEntry(this.video?.bvid);
+        if (e && !e.live) return this.discovery.generate(e.bvid, e.title + '。' + e.desc, retry);
     }
 
     /* ---------- 1. 数据/文本小工具 ---------- */
@@ -280,6 +293,7 @@ export class BiliView {
             + (unread ? '<em class="bl-badge">' + unread + '</em>' : '') + '</button>'
             + ' </div>'
             + ' <div class="bl-tabs" data-scroll="tabs">' + tabBtns + '</div>'
+            + (this.tab === '推荐' ? '<button class="bl-btn" data-act="discover-feed">' + this._esc(this.discovery.jobs.get('feed') || '生成新推荐') + '</button>' : '')
             + ' <div class="bl-feed" data-scroll="feed">' + cards
             + (list.length ? '<button class="bl-more" data-act="refresh">换一批</button>' : '')
             + ' </div>'
@@ -297,7 +311,7 @@ export class BiliView {
         }
         return '<article class="bl-vcard" role="button" tabindex="0" data-act="open" data-bvid="' + this._esc(e.bvid) + '">'
             + '<div class="bl-thumb ' + this._tone(e.tone) + '"><span class="bl-temoji">' + this._esc(e.temoji) + '</span>'
-            + '<em class="bl-dur">' + this._esc(e.durationText) + '</em>'
+            + '<em class="bl-dur">' + this._esc(this.discovery.media.has(e.bvid) ? 'AI 短片' : e.source === 'discovery' ? '文字分镜' : e.durationText) + '</em>'
             + '<em class="bl-views">' + fmtCount(e.play) + '</em></div>'
             + '<b class="bl-vtitle">' + this._esc(e.title) + '</b>'
             + '<span class="bl-sub">' + this._esc(e.upName) + ' · ' + this._esc(e.pubText || '') + '</span>'
@@ -328,8 +342,14 @@ export class BiliView {
         }).join('');
         const related = d.getFeed(this.tab).filter((x) => x.bvid !== e.bvid).slice(0, 8);
         const sheet = this.shareSheet ? this._shareSheetHtml(e) : '';
+        const clip = this.discovery.media.get(e.bvid)?.url;
+        const status = this.discovery.jobs.get(e.bvid);
+        const aiPlayer = '<div id="bl-player" class="bl-ai-player"><button class="bl-iconbtn" aria-label="返回" data-act="back"><i class="' + ICON.back + '"></i></button>'
+            + (clip ? '<video controls playsinline preload="metadata" style="width:100%;max-height:40vh" src="' + this._esc(clip) + '"></video>'
+                : '<p class="bl-sub">' + this._esc(status || (e.source === 'discovery' ? '文字分镜' : '视频简介')) + '</p><p>' + this._esc(e.desc) + '</p>'
+                    + (status?.includes('失败') ? '<button class="bl-btn" data-act="discover-clip">重新生成短片</button>' : '')) + '</div>';
         return '<div class="bl-page bl-vpage" data-page="video">'
-            + '<div class="bl-player' + (playing ? ' playing' : ' paused') + '" id="bl-player">'
+            + (!e.live ? aiPlayer : '<div class="bl-player' + (playing ? ' playing' : ' paused') + '" id="bl-player">'
             + ' <div class="bl-screen ' + this._tone(e.tone) + '"><span class="bl-bigemoji">' + this._esc(e.temoji) + '</span></div>'
             + ' <div class="bl-dmlayer">' + dms + '</div>'
             + ' <div class="bl-ptop"><button aria-label="返回" class="bl-iconbtn" data-act="back"><i class="' + ICON.back + '"></i></button>'
@@ -340,7 +360,7 @@ export class BiliView {
             + '  <div class="bl-bar" data-act="seek" id="bl-bar"><div class="bl-barfill" id="bl-barfill" style="width:' + pct + '%"></div></div>'
             + '  <span class="bl-ptime" id="bl-ptime">' + this._fmtTime(pos) + ' / ' + this._fmtTime(dur) + '</span>'
             + ' </div>'
-            + '</div>'
+            + '</div>')
             + '<div class="bl-scroll" data-scroll="video">'
             + ' <h1 class="bl-h1">' + this._esc(e.title) + '</h1>'
             + ' <div class="bl-stat">' + fmtCount(e.play) + '播放 · ' + fmtCount(e.danmakuCount) + '弹幕 · '
@@ -730,6 +750,8 @@ export class BiliView {
         const d = this._data();
         if (!d) return;
         switch (act) {
+            case 'discover-feed': this._loadDiscovery(); return;
+            case 'discover-clip': this._generateClip(true); return;
             case 'back': this._back(); return;
             case 'home': this._goHome(); return;
             case 'nav': this._go(this._attr(el, 'nav')); return;
@@ -908,13 +930,14 @@ export class BiliView {
         const pos = hist ? Math.max(0, Math.min(dur, hist.pos || 0)) : 0;
         this.stack.push(this.page);
         this.page = 'video';
-        this.video = { bvid: key, pos, playing: true };
+        this.video = { bvid: key, pos, playing: Boolean(e.live) };
         this.replyTo = '';
         this.replyUser = '';
         this.shareSheet = false;
         this.expanded = [];
         try { d.addHistory(key, pos); } catch (_e) { /* 记录失败不拦着看 */ }
         this._paint();
+        this._generateClip();
     }
 
     /** 离开播放页时把进度落一次盘（每秒写一次会把存储打爆）。 */

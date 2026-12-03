@@ -20,7 +20,7 @@ export class PokerEvalView {
             if (document.getElementById('poker-eval-css')) return;
             const link = document.createElement('link');
             link.id = 'poker-eval-css'; link.rel = 'stylesheet';
-            link.href = new URL('./poker-eval.css?v=1.0.0', import.meta.url).href;
+            link.href = new URL('./poker-eval.css?v=1.0.1', import.meta.url).href;
             document.head.appendChild(link);
         } catch (_e) { /* 无头如实不注入 */ }
     }

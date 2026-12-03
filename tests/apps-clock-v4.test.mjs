@@ -72,9 +72,11 @@ test('v4.209.0 A4 视图里底栏排在内容层之后（DOM 顺序＝视觉顺�
   assert.equal(navPushes.length, 2, '「今天」与「时计」两个面都必须压底栏，实得 ' + navPushes.length);
 });
 
-test('v4.209.0 A5 未实现的三格**画出来但禁用**：is-disabled + aria-disabled + data-act（不静默）', () => {
+test('未实现的闹钟明确禁用；秒表与计时器是真页签', () => {
   const html = mkView()._tabbarHtml();
-  for (const w of ['闹钟', '秒表', '计时器']) {
+  assert.match(html, /data-tab="stopwatch"/);
+  assert.match(html, /data-tab="timer"/);
+  for (const w of ['闹钟']) {
     const cell = new RegExp('<button[^>]*data-what="' + w + '"[^>]*>').exec(html);
     assert.ok(cell, '缺格（照官方要画出来）：' + w);
     const tag = cell[0];

@@ -1,0 +1,1468 @@
+{
+  "scope": "One directly importing test suite per desktop entry where available. Not UI acceptance.",
+  "rows": [
+    {
+      "id": "wechat",
+      "name": "微信",
+      "suite": "wechat-image-prompt-editor.test.mjs",
+      "modules": [
+        "../apps/wechat/chat-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 4,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "weibo",
+      "name": "微博",
+      "suite": "system-v225.test.mjs",
+      "modules": [
+        "../apps/weibo/weibo-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "weibotext",
+      "name": "微博文本",
+      "suite": "system-v4191.test.mjs",
+      "modules": [
+        "../apps/weibo/weibo-text-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 15,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "honey",
+      "name": "蜜语",
+      "suite": "honey-scene-tag-editor.test.mjs",
+      "modules": [
+        "../apps/honey/honey-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 4,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "honeytext",
+      "name": "蜜语文本",
+      "suite": "system-v4191.test.mjs",
+      "modules": [
+        "../apps/honey/honey-text-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 15,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "phonetext",
+      "name": "通话文本",
+      "suite": "system-v4192.test.mjs",
+      "modules": [
+        "../apps/phone/phone-text-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 14,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "gamesprotocol",
+      "name": "游戏协议",
+      "suite": "system-v4192.test.mjs",
+      "modules": [
+        "../apps/games/games-protocol-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 14,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "diagnosereason",
+      "name": "诊断归因",
+      "suite": "system-v4192.test.mjs",
+      "modules": [
+        "../apps/diagnose/diagnose-reason-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 14,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "mofo",
+      "name": "魔坊",
+      "suite": "mofo_min.test.mjs",
+      "modules": [
+        "../apps/mofo/mofo-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "wangxiang",
+      "name": "万象",
+      "suite": "system-v264.test.mjs",
+      "modules": [
+        "../apps/wangxiang/wangxiang-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 5,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "phone",
+      "name": "通话",
+      "suite": "system-v4153.test.mjs",
+      "modules": [
+        "../apps/phone/conversation-thread-binder.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 13,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "diary",
+      "name": "日记",
+      "suite": "edit-buffer-diary-behavior.test.mjs",
+      "modules": [
+        "../apps/diary/diary-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "music",
+      "name": "音乐",
+      "suite": "system-v4190.test.mjs",
+      "modules": [
+        "../apps/music/music-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 19,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "album",
+      "name": "相册",
+      "suite": "system-v225.test.mjs",
+      "modules": [
+        "../apps/album/album-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "calendar",
+      "name": "日历",
+      "suite": "system-v274.test.mjs",
+      "modules": [
+        "../apps/calendar/calendar-data.js",
+        "../apps/calendar/calendar-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 7,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "games",
+      "name": "游戏",
+      "suite": "system-v282.test.mjs",
+      "modules": [
+        "../apps/games/games-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 15,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "settings",
+      "name": "设置",
+      "suite": "image-mime.test.mjs",
+      "modules": [
+        "../apps/settings/image-upload.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 5,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "playbook",
+      "name": "灵感工坊",
+      "suite": "playbook_min.test.mjs",
+      "modules": [
+        "../apps/playbook/playbook-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "achievement",
+      "name": "成就簿",
+      "suite": "system-v223.test.mjs",
+      "modules": [
+        "../apps/achievement/achievement-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "xhs",
+      "name": "小红书",
+      "suite": "apps-xhs-v4.test.mjs",
+      "modules": [
+        "../apps/xhs/xhs-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 11,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "tieba",
+      "name": "贴吧",
+      "suite": "apps-tieba-v4.test.mjs",
+      "modules": [
+        "../apps/tieba/tieba-data.js",
+        "../apps/tieba/tieba-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 19,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "health",
+      "name": "健康",
+      "suite": "system-v4996.test.mjs",
+      "modules": [
+        "../apps/health/health-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 27,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "memory",
+      "name": "记忆",
+      "suite": "memory-isolation.test.mjs",
+      "modules": [
+        "../apps/memory/memory-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "graph",
+      "name": "图谱",
+      "suite": "graph-facade.test.mjs",
+      "modules": [
+        "../apps/memory/graph-bridge.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "peek",
+      "name": "查手机",
+      "suite": null,
+      "modules": [],
+      "host": "未在本次核验"
+    },
+    {
+      "id": "bilibili",
+      "name": "B站",
+      "suite": "apps-bilibili-v4.test.mjs",
+      "modules": [
+        "../apps/bilibili/bili-data.js",
+        "../apps/bilibili/bili-format.js",
+        "../apps/bilibili/bili-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 21,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "theater",
+      "name": "小剧场",
+      "suite": "system-v4960.test.mjs",
+      "modules": [
+        "../apps/theater/theater-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 22,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "mood",
+      "name": "心境",
+      "suite": "mood-app.test.mjs",
+      "modules": [
+        "../apps/mood/mood-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "tarot",
+      "name": "塔罗",
+      "suite": "tarot-app.test.mjs",
+      "modules": [
+        "../apps/tarot/tarot-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "reading",
+      "name": "阅读",
+      "suite": "reading-app.test.mjs",
+      "modules": [
+        "../apps/reading/reading-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "gacha",
+      "name": "幸运转盘",
+      "suite": "gacha-app.test.mjs",
+      "modules": [
+        "../apps/gacha/gacha-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "timeweaver",
+      "name": "织光机",
+      "suite": "timeweaver-v215.test.mjs",
+      "modules": [
+        "../apps/timeweaver/timeweaver-collector.js",
+        "../apps/timeweaver/timeweaver-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 8,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "worldpulse",
+      "name": "世界脉搏",
+      "suite": "apps-worldpulse-v4.test.mjs",
+      "modules": [
+        "../apps/worldpulse/worldpulse-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 13,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "place",
+      "name": "地点图景",
+      "suite": "system-v246.test.mjs",
+      "modules": [
+        "../apps/place/place-data.js",
+        "../apps/place/place-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "cheat",
+      "name": "金手指",
+      "suite": "system-v247.test.mjs",
+      "modules": [
+        "../apps/cheat/cheat-data.js",
+        "../apps/cheat/cheat-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "dirtytalk",
+      "name": "撩语",
+      "suite": "system-v248.test.mjs",
+      "modules": [
+        "../apps/dirtytalk/dt-data.js",
+        "../apps/dirtytalk/dirtytalk-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "wallet",
+      "name": "钱袋",
+      "suite": "system-v4993.test.mjs",
+      "modules": [
+        "../apps/wallet/economy-store.js",
+        "../apps/wallet/wallet-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 23,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "profile",
+      "name": "档案",
+      "suite": "system-v250.test.mjs",
+      "modules": [
+        "../apps/profile/profile-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 3,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "plotline",
+      "name": "剧情线",
+      "suite": "system-v250.test.mjs",
+      "modules": [
+        "../apps/plotline/plotline-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 3,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "chars",
+      "name": "群像",
+      "suite": "system-v4119.test.mjs",
+      "modules": [
+        "../apps/chars/chars-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 8,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "clock",
+      "name": "时计",
+      "suite": "apps-clock-v4.test.mjs",
+      "modules": [
+        "../apps/clock/clock-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 10,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "ledger",
+      "name": "账本",
+      "suite": "system-v253.test.mjs",
+      "modules": [
+        "../apps/ledger/ledger-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 24,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "asset",
+      "name": "资产",
+      "suite": "system-v261.test.mjs",
+      "modules": [
+        "../apps/asset/asset-data.js",
+        "../apps/asset/engine/asset-core.js",
+        "../apps/asset/engine/asset-settlement.js",
+        "../apps/asset/engine/asset-store.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 20,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "search",
+      "name": "全局搜索",
+      "suite": "system-v4320.test.mjs",
+      "modules": [
+        "../apps/search/search-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "notifications",
+      "name": "通知中心",
+      "suite": "system-v4997.test.mjs",
+      "modules": [
+        "../apps/notifications/notifications-app.js",
+        "../apps/notifications/notification-center-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 27,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "usage",
+      "name": "洞察",
+      "suite": "system-v4950.test.mjs",
+      "modules": [
+        "../apps/usage/usage-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 16,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "diagnose",
+      "name": "诊断",
+      "suite": "r25_x1_crash_boundary.test.mjs",
+      "modules": [
+        "../apps/diagnose/diagnose-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 14,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "focus",
+      "name": "番茄钟",
+      "suite": null,
+      "modules": [],
+      "host": "未在本次核验"
+    },
+    {
+      "id": "accounting",
+      "name": "记账",
+      "suite": null,
+      "modules": [],
+      "host": "未在本次核验"
+    },
+    {
+      "id": "piggy",
+      "name": "存钱罐",
+      "suite": "system-v3250.test.mjs",
+      "modules": [
+        "../apps/piggy/piggy-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 18,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "regexfilter",
+      "name": "正则过滤",
+      "suite": "system-v3260.test.mjs",
+      "modules": [
+        "../apps/regexfilter/regexfilter-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 30,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "punchcard",
+      "name": "打卡",
+      "suite": "system-v3260.test.mjs",
+      "modules": [
+        "../apps/punchcard/punchcard-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 30,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "avatarframe",
+      "name": "头像框",
+      "suite": "system-v3270.test.mjs",
+      "modules": [
+        "../apps/avatarframe/avatarframe-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 35,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "shop",
+      "name": "商城",
+      "suite": "apps-shop-v4.test.mjs",
+      "modules": [
+        "../apps/shop/shop-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "block",
+      "name": "拉黑",
+      "suite": "system-v3270.test.mjs",
+      "modules": [
+        "../apps/block/block-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 35,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "weather",
+      "name": "天气",
+      "suite": "system-v3270.test.mjs",
+      "modules": [
+        "../apps/weather/weather-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 35,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "taobao",
+      "name": "桃宝",
+      "suite": "system-v3290.test.mjs",
+      "modules": [
+        "../apps/taobao/taobao-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 33,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "loverspace",
+      "name": "恋爱空间",
+      "suite": "system-v3300.test.mjs",
+      "modules": [
+        "../apps/loverspace/loverspace-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 31,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "date",
+      "name": "约会大作战",
+      "suite": "calendar-consumers-v4.test.mjs",
+      "modules": [
+        "../apps/date/date-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 3,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "lofter",
+      "name": "老福特",
+      "suite": "system-v3340.test.mjs",
+      "modules": [
+        "../apps/lofter/lofter-data.js",
+        "../apps/lofter/lofter-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 49,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "pixiv",
+      "name": "Pixiv",
+      "suite": "system-v3350.test.mjs",
+      "modules": [
+        "../apps/pixiv/pixiv-data.js",
+        "../apps/pixiv/pixiv-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 46,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "magazine",
+      "name": "杂志",
+      "suite": "apps-magazine-v4.test.mjs",
+      "modules": [
+        "../apps/magazine/magazine-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "soundkit",
+      "name": "音效盒",
+      "suite": "apps-soundkit-v4.test.mjs",
+      "modules": [
+        "../apps/soundkit/soundkit-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "recall",
+      "name": "召回治理台",
+      "suite": "apps-recall-v4.test.mjs",
+      "modules": [
+        "../apps/recall/recall-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "sourcebook",
+      "name": "时光胶囊",
+      "suite": "apps-sourcebook-v4.test.mjs",
+      "modules": [
+        "../apps/sourcebook/sourcebook-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "widget",
+      "name": "自定义组件",
+      "suite": "system-v3280.test.mjs",
+      "modules": [
+        "../apps/widget/widget-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 21,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "kettle",
+      "name": "对话水壶",
+      "suite": "apps-kettle-v4.test.mjs",
+      "modules": [
+        "../apps/kettle/kettle-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "needsim",
+      "name": "需求沙盘",
+      "suite": "apps-needsim-v4.test.mjs",
+      "modules": [
+        "../apps/needsim/needsim-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "musicdesk",
+      "name": "曲库案头",
+      "suite": "apps-musicdesk-v4.test.mjs",
+      "modules": [
+        "../apps/musicdesk/musicdesk-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "pvdesk",
+      "name": "PV 案头",
+      "suite": "apps-pvdesk-v4.test.mjs",
+      "modules": [
+        "../apps/pvdesk/pvdesk-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "doujin",
+      "name": "同人商店",
+      "suite": "apps-doujin-v4.test.mjs",
+      "modules": [
+        "../apps/doujin/doujin-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "archive",
+      "name": "存档台",
+      "suite": "system-v3450.test.mjs",
+      "modules": [
+        "../apps/archive/archive-data.js",
+        "../apps/archive/archive-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 81,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "cotdesk",
+      "name": "思维链案头",
+      "suite": "system-v3460.test.mjs",
+      "modules": [
+        "../apps/cotdesk/cotdesk-data.js",
+        "../apps/cotdesk/cotdesk-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 106,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "diagdesk",
+      "name": "诊断案头",
+      "suite": "system-v3470.test.mjs",
+      "modules": [
+        "../apps/diagdesk/diagdesk-data.js",
+        "../apps/diagdesk/diagdesk-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 56,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "uterus",
+      "name": "子宫画板",
+      "suite": "system-v3480.test.mjs",
+      "modules": [
+        "../apps/uterus/uterus-data.js",
+        "../apps/uterus/uterus-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 13,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "memtable",
+      "name": "结构化记忆案头",
+      "suite": "system-v3490.test.mjs",
+      "modules": [
+        "../apps/memtable/memtable-data.js",
+        "../apps/memtable/memtable-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 11,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "socialguard",
+      "name": "熟人可见性案头",
+      "suite": null,
+      "modules": [],
+      "host": "未在本次核验"
+    },
+    {
+      "id": "freehome",
+      "name": "自由桌面布局案头",
+      "suite": "freehome_min.test.mjs",
+      "modules": [
+        "../apps/freehome/freehome-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "stickerdesk",
+      "name": "表情包册案头",
+      "suite": "stickerdesk_min.test.mjs",
+      "modules": [
+        "../apps/stickerdesk/stickerdesk-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "lexiscore",
+      "name": "词法评分案头",
+      "suite": "lexiscore_min.test.mjs",
+      "modules": [
+        "../apps/lexiscore/lexiscore-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "periodmath",
+      "name": "周期数学案头",
+      "suite": "periodmath_min.test.mjs",
+      "modules": [
+        "../apps/periodmath/periodmath-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "annidate",
+      "name": "纪念日数学案头",
+      "suite": "calendar-consumers-v4.test.mjs",
+      "modules": [
+        "../apps/annidate/annidate-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 3,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "cardtable",
+      "name": "牌桌案头",
+      "suite": "cardtable_min.test.mjs",
+      "modules": [
+        "../apps/cardtable/cardtable-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "summdesk",
+      "name": "总结案头",
+      "suite": "calendar-consumers-v4.test.mjs",
+      "modules": [
+        "../apps/summdesk/summdesk-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 3,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "sullydesk",
+      "name": "SullyOS 治理案头",
+      "suite": "sullydesk_min.test.mjs",
+      "modules": [
+        "../apps/sullydesk/sullydesk-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "traveldesk",
+      "name": "旅行记账案头",
+      "suite": "apps-traveldesk-v4.test.mjs",
+      "modules": [
+        "../apps/traveldesk/traveldesk-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 2,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "taskentry",
+      "name": "任务入口",
+      "suite": null,
+      "modules": [],
+      "host": "未在本次核验"
+    },
+    {
+      "id": "workflow",
+      "name": "工作流",
+      "suite": "system-v3890.test.mjs",
+      "modules": [
+        "../apps/workflow/workflow-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 22,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "creationdesk",
+      "name": "创作台",
+      "suite": "system-v4970.test.mjs",
+      "modules": [
+        "../apps/creationdesk/creationdesk-app.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 24,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "backupdesk",
+      "name": "备份恢复",
+      "suite": "system-v4998.test.mjs",
+      "modules": [
+        "../apps/backupdesk/backupdesk-app.js",
+        "../apps/backupdesk/backupdesk-view.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 27,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "caphealth",
+      "name": "能力体检",
+      "suite": "apps-caphealth-core.test.mjs",
+      "modules": [
+        "../apps/caphealth/caphealth-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 11,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "accessdesk",
+      "name": "无障碍操作台",
+      "suite": "apps-accessdesk-core.test.mjs",
+      "modules": [
+        "../apps/accessdesk/accessdesk-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 15,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "affairs",
+      "name": "事务台",
+      "suite": "apps-affairs-core.test.mjs",
+      "modules": [
+        "../apps/affairs/affairs-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 17,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "comms",
+      "name": "会话台",
+      "suite": null,
+      "modules": [],
+      "host": "未在本次核验"
+    },
+    {
+      "id": "iot",
+      "name": "智能家居",
+      "suite": "iot_min.test.mjs",
+      "modules": [
+        "../apps/iot/smart-home-ambient-iot-hub.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 1,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "share",
+      "name": "近场快传",
+      "suite": "r17_life_mind_leap.test.mjs",
+      "modules": [
+        "../apps/share/nfc-airdrop-proximity-exchange.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 18,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "callscene",
+      "name": "情境通话",
+      "suite": "r17_life_mind_leap.test.mjs",
+      "modules": [
+        "../apps/call/dynamic-context-call-soundscape.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 18,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "social",
+      "name": "朋友圈",
+      "suite": "system-v4188.test.mjs",
+      "modules": [
+        "../apps/social/social-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 19,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "daily",
+      "name": "生活织机",
+      "suite": "r19_evolution_wiring_contract.test.mjs",
+      "modules": [
+        "../apps/daily/cross-app-daily-life-fabric.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 8,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "keyboard",
+      "name": "口癖联想",
+      "suite": "r21_epic_architecture.test.mjs",
+      "modules": [
+        "../apps/keyboard/pixel-ime-character-slang-predictor.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 6,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "pokereval",
+      "name": "牌型评估",
+      "suite": "system-v4189.test.mjs",
+      "modules": [
+        "../apps/games/poker/poker-eval.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 21,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "wwrules",
+      "name": "狼人杀规则",
+      "suite": "system-v4189.test.mjs",
+      "modules": [
+        "../apps/games/werewolf/werewolf-rules.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 21,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "ucrules",
+      "name": "谁是卧底规则",
+      "suite": "system-v4190.test.mjs",
+      "modules": [
+        "../apps/games/undercover/undercover-rules.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 19,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "bilifmt",
+      "name": "B站换算",
+      "suite": "apps-bilibili-v4.test.mjs",
+      "modules": [
+        "../apps/bilibili/bili-format.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 21,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "musiccore",
+      "name": "歌词与模式",
+      "suite": "system-v4190.test.mjs",
+      "modules": [
+        "../apps/music/music-core.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 19,
+        "failedChecks": []
+      }
+    },
+    {
+      "id": "line",
+      "name": "LINE",
+      "suite": "calendar-consumers-v4.test.mjs",
+      "modules": [
+        "../apps/line/line-data.js"
+      ],
+      "host": "未在本次核验",
+      "result": {
+        "code": 0,
+        "passed": 3,
+        "failedChecks": []
+      }
+    }
+  ]
+}

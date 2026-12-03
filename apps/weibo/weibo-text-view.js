@@ -6,6 +6,7 @@
 'use strict';
 
 import { viewText } from '../../config/view-text.js';
+import { trialInput } from '../../config/trial-input.js';
 export class WeiboTextView {
     constructor(app, shell) {
         this.app = app;
@@ -54,6 +55,7 @@ export class WeiboTextView {
             + '<div class="wt-title">微博 文本解析试算台</div>'
             + '<div class="wt-sub">同一输入 => 同一结果（内核纯函数，不取时钟不造随机）</div>'
             + '</div>'
+            + trialInput(this.app.lastInput, 'followers', '粉丝数', '1.2万', 'parse-count', '换算人数')
             + '<div class="wt-grid">'
             + '<button type="button" data-act="ago">相对时间读</button>'
             + '<button type="button" data-act="stamp">相对时间写</button>'
@@ -74,7 +76,10 @@ export class WeiboTextView {
             const btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
             if (!btn) return;
             const act = btn.getAttribute('data-act');
-            if (act === 'ago') {
+            if (act === 'parse-count') {
+                const { out } = this.app.followers(root.querySelector('[data-trial]').value);
+                this._flashText(out.parsed === null ? '无法识别粉丝数' : out.parsed + ' 人');
+            } else if (act === 'ago') {
                 const r = this.app.ago('3小时前');
                 this._flashText('「3小时前」读作 ' + r.out.minutes + ' 分钟 → 回显 ' + r.out.shown);
             } else if (act === 'stamp') {

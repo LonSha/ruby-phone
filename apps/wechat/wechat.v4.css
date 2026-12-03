@@ -159,7 +159,7 @@
     -webkit-backdrop-filter: none;
 }
 #phone-panel[data-rp-refresh="4"] .wechat-app .wechat-tab {
-    font-size: 10px;
+    font-size: 11px;
     color: #7A7A7A;
 }
 #phone-panel[data-rp-refresh="4"] .wechat-app .wechat-tab.active,

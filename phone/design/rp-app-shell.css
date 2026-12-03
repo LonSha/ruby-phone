@@ -197,7 +197,22 @@
     background-image: var(--sh-glyph-absent), linear-gradient(var(--rf-fill2), var(--rf-fill2));
 }
 
-/* ---------- 5. 深色 / 窄屏 ----------
+/* ---------- 5.5 完整性收口：不许宿主的字号透进手机里 ----------
+   真读数（2020-12 归因探针）：`usage` 里 6 个按钮全被压成 12px，
+   而它们根本没写过 font-size —— 命中的是宿主聊天页的全局规则
+   `input, select, button { font-size: var(--mainFontSize) }`（style.css，选择器只有元素，但作用域是整个文档）。
+   手机是**自带字阶**的界面：宿主把聊天字号调成 12px 时，手机里的每个按钮都跟着变小。
+   故在手机范围内裁一层底：控件至少 13px，已经大于 13 的不动（max() 保留上游字号）。
+   排除复选框 / 单选 / 滑杆：它们的 font-size 不是文字尺寸（复选框的 font-size 告诉浏览器
+   “勾多大”），一并抬会把小勾拉成大块。 */
+/* ★ 选择器顺序很重要：data-rp-refresh 挂在 #phone-panel **自身**上，
+   写成 `[data-rp-refresh="4"] #phone-panel ...` 就变成「面板的后代」，一条都不命中
+   （首版就是这么写的，真读数证明没生效：usage 的 6 个按钮仍在 12px）。 */
+#phone-panel[data-rp-refresh="4"] :is(button, select, input):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    font-size: max(13px, 1em);
+}
+
+/* ---------- 6. 深色 / 窄屏 ----------
    深色只调盘的底（--rf-fill2 已随主题变，这里补一个更暗的例外没有必要）；
    窄屏把空态的两段留白收紧，否则 390 宽的小屏上整块空态被挤到只看得见图标。 */
 @media (max-width: 380px) {

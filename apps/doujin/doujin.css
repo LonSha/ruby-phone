@@ -52,7 +52,7 @@
 /* ---------- 头与四态面 ---------- */
 .djn-head { display: flex; flex-direction: column; gap: 2px; }
 .djn-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; }
-.djn-head-sub { font-size: 11px; color: var(--djn-ink-3); line-height: 1.5; }
+.djn-head-sub { font-size: 12px; color: var(--djn-ink-3); line-height: 1.5; }
 .djn-face {
     display: flex;
     flex-direction: column;
@@ -64,7 +64,7 @@
     background: var(--djn-panel);
 }
 .djn-face-line { font-size: 12px; font-weight: 600; }
-.djn-face-why { font-size: 11px; color: var(--djn-ink-3); }
+.djn-face-why { font-size: 12px; color: var(--djn-ink-3); }
 .djn-tone-ok { border-left-color: var(--djn-ok); }
 .djn-tone-ok .djn-face-line { color: var(--djn-ok); }
 .djn-tone-warn { border-left-color: var(--djn-warn); }
@@ -93,7 +93,7 @@
 .djn-tab-n {
     margin-left: 4px;
     font-family: var(--djn-mono);
-    font-size: 11px;
+    font-size: 12px;
     opacity: .8;
 }
 
@@ -107,7 +107,7 @@
     border-bottom: 1px solid var(--djn-line);
     padding-bottom: 3px;
 }
-.djn-sec-note { font-size: 11px; color: var(--djn-ink-3); line-height: 1.5; }
+.djn-sec-note { font-size: 12px; color: var(--djn-ink-3); line-height: 1.5; }
 .djn-row {
     display: flex;
     align-items: baseline;
@@ -118,7 +118,7 @@
 .djn-row:last-child { border-bottom: none; }
 .djn-row-idx {
     font-family: var(--djn-mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--djn-ink-3);
     min-width: 22px;
 }
@@ -156,7 +156,7 @@
 }
 .djn-card-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .djn-card-title { font-size: 13px; font-weight: 600; word-break: break-word; }
-.djn-card-sub { font-size: 11px; color: var(--djn-ink-3); }
+.djn-card-sub { font-size: 12px; color: var(--djn-ink-3); }
 .djn-card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .djn-tag {
     padding: 1px 6px;
@@ -180,7 +180,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
 }
 .djn-status-dot {
     width: 7px;
@@ -206,8 +206,8 @@
 .djn-listing-scalper { border-left-color: var(--djn-accent); }
 .djn-listing-normal { border-left-color: var(--djn-line); }
 .djn-listing-top { display: flex; align-items: baseline; gap: 6px; }
-.djn-listing-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--djn-ink-3); }
-.djn-listing-seller { font-size: 11px; color: var(--djn-ink-2); }
+.djn-listing-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--djn-ink-3); }
+.djn-listing-seller { font-size: 12px; color: var(--djn-ink-2); }
 .djn-ratio-hot { color: var(--djn-accent); font-weight: 600; }
 .djn-ratio-cold { color: var(--djn-ink-3); }
 
@@ -224,7 +224,7 @@
 .djn-engine-row { display: flex; align-items: baseline; gap: 6px; font-size: 12px; }
 .djn-engine-label { color: var(--djn-ink-3); min-width: 76px; }
 .djn-engine-val { font-family: var(--djn-mono); color: var(--djn-ink); }
-.djn-engine-note { font-size: 11px; color: var(--djn-ink-3); line-height: 1.5; }
+.djn-engine-note { font-size: 12px; color: var(--djn-ink-3); line-height: 1.5; }
 
 /* ---------- 余量条（四项上限） ---------- */
 .djn-gauge { display: flex; flex-direction: column; gap: 3px; }
@@ -242,7 +242,7 @@
 .djn-gauge-fill.err { background: var(--djn-err); }
 .djn-gauge-num {
     font-family: var(--djn-mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--djn-ink-2);
     min-width: 62px;
     text-align: right;
@@ -251,7 +251,7 @@
 
 /* ---------- 表单 ---------- */
 .djn-field { display: flex; flex-direction: column; gap: 3px; }
-.djn-field-label { font-size: 11px; color: var(--djn-ink-3); }
+.djn-field-label { font-size: 12px; color: var(--djn-ink-3); }
 .djn-input, .djn-area {
     width: 100%;
     padding: 6px 8px;
@@ -271,7 +271,7 @@
     border-radius: 999px;
     background: var(--djn-panel);
     color: var(--djn-ink-2);
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
 }
 .djn-chip.on { background: var(--djn-accent-soft); border-color: var(--djn-accent); color: #fff; }
@@ -300,14 +300,14 @@
     background: #0f0c09;
     color: var(--djn-ink-2);
     font-family: var(--djn-mono);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.7;
     white-space: pre-wrap;
     word-break: break-word;
     max-height: 320px;
     overflow: auto;
 }
-.djn-copy-note { font-size: 11px; color: var(--djn-ink-3); }
+.djn-copy-note { font-size: 12px; color: var(--djn-ink-3); }
 
 /* ---------- 收银台 ---------- */
 .djn-cart-row {
@@ -336,7 +336,7 @@
     gap: 6px;
     padding: 4px 6px;
     border-bottom: 1px dashed var(--djn-line);
-    font-size: 11px;
+    font-size: 12px;
 }
 .djn-ledger-kind {
     font-family: var(--djn-mono);

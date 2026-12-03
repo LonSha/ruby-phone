@@ -60,6 +60,7 @@ export class StickerdeskView {
                 if (act === 'intake') {
                     const ta = el.querySelector('[data-in="text"]');
                     self.app.intakeText(ta ? ta.value : '');
+                    self.app.render();
                 } else if (act === 'clear') {
                     if (!confirmDestroy({
                         appId: 'stickerdesk',

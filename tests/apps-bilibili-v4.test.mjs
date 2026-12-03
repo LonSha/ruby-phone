@@ -352,7 +352,7 @@ function tagBalance(html) {
     }
     return bad;
 }
-const KNOWN_ACTS = new Set(['back', 'home', 'nav', 'search', 'message', 'tab', 'refresh', 'space', 'open',
+const KNOWN_ACTS = new Set(['discover-feed', 'discover-clip', 'back', 'home', 'nav', 'search', 'message', 'tab', 'refresh', 'space', 'open',
     'toggle', 'seek', 'like', 'coin', 'fav', 'later', 'share', 'share-close', 'share-copy', 'follow',
     'dm-send', 'cmt-send', 'cmt-like', 'cmt-reply', 'cmt-cancel', 'cmt-expand', 'search-go', 'hot',
     'hist-clear-q', 'hist-del', 'hist-clear', 'shelf', 'shelf-tab', 'fav-all', 'fav-new', 'fav-cancel',

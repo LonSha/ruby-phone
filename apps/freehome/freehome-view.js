@@ -59,6 +59,7 @@ export class FreehomeView {
                 if (act === 'intake') {
                     const ta = el.querySelector('[data-in="layout"]');
                     self.app.intakeLayout(ta ? ta.value : '');
+                    self.app.render();
                 } else if (act === 'audit') { self.app.audit(); self.app.render(); }
                 else if (act === 'clear') {
                     if (!confirmDestroy({

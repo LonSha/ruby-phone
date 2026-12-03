@@ -10,7 +10,7 @@
 .dg-sub { flex-basis: 100%; font-size: 12px; opacity: .75; line-height: 1.5; }
 .dg-note { margin-top: 6px; font-size: 12px; line-height: 1.6; opacity: .8; }
 .dg-bad { color: #ffb4a2; opacity: 1; }
-.dg-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; line-height: 1.7; background: rgba(255,255,255,.12); }
+.dg-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; line-height: 1.7; background: rgba(255,255,255,.12); }
 .dg-ok { background: rgba(82,196,26,.22); }
 .dg-warn { background: rgba(250,173,20,.22); }
 .dg-bad.dg-chip, .dg-chip.dg-bad { background: rgba(255,77,79,.25); }

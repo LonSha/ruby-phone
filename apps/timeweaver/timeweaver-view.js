@@ -526,14 +526,14 @@ export class TimeweaverView {
 .tw-empty-title{font-size:16px;font-weight:700;margin:16px 0 8px;color:#e8a33d}
 .tw-empty-sub{font-size:12px;color:#9c8b7a;line-height:1.8}
 .tw-curve{margin-bottom:12px;background:#ffffff08;border-radius:10px;padding:10px}
-.tw-curve-label{font-size:10px;color:#9c8b7a;margin-bottom:6px}
+.tw-curve-label{font-size:11px;color:#9c8b7a;margin-bottom:6px}
 .tw-curve-track{display:flex;align-items:flex-end;gap:2px;height:48px;border-bottom:1px solid #ffffff22}
 .tw-curve-bar{flex:1;min-width:3px;border-radius:2px 2px 0 0;opacity:0.85}
 .tw-letter{background:linear-gradient(135deg,#e8a33d18,#e8a33d08);border:1px solid #e8a33d33;border-radius:12px;padding:16px}
 .tw-letter-title{font-size:15px;font-weight:700;color:#e8a33d;margin-bottom:10px}
 .tw-letter-p{font-size:13px;line-height:1.9;color:#e6d9c8;margin:8px 0}
 .tw-letter-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.tw-chip{font-size:10px;background:#ffffff12;border-radius:10px;padding:3px 8px;color:#cbb89a}
+.tw-chip{font-size:11px;background:#ffffff12;border-radius:10px;padding:3px 8px;color:#cbb89a}
 .tw-export{width:100%;margin-top:12px;padding:10px;border:none;border-radius:10px;background:#e8a33d;color:#1a1410;font-weight:700;cursor:pointer}
 .tw-day{margin-bottom:14px}
 .tw-day-head{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #ffffff18;margin-bottom:6px}

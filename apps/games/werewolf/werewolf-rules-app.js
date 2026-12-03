@@ -122,6 +122,11 @@ export class WerewolfRulesApp {
     }
 
     resetStep() { this.nightStep = NIGHT_STEPS[0]; return { ok: true }; }
+    setStep(step) {
+        const r = roleForStep(step);
+        if (r.ok) this.nightStep = step;
+        return r;
+    }
 
     /** 当前该谁动。 */
     currentRole() { return roleForStep(this.nightStep); }

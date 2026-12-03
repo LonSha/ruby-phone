@@ -235,6 +235,7 @@ export class TiebaView {
             + `<input class="tb-search" type="search" placeholder="搜索帖子 / 吧 / 作者" value="${esc(this.keyword)}" data-role="search" aria-label="搜索贴吧" />`
             + `<button type="button" class="tb-search-go" data-act="search">搜索</button>`
             + `</div>`
+            + `<button type="button" class="tb-search-go" data-act="ai-feed">${esc(this.app.discovery?.jobs.get('feed') || '生成新帖')}</button>`
             + `<nav class="tb-chips" aria-label="选择贴吧">${chips.join('')}</nav>`
             + `<div class="tb-count">${esc(this._barLabel())} · ${st.posts} 帖 · ${st.replies} 条回复</div>`
             + (posts.length
@@ -493,6 +494,7 @@ export class TiebaView {
     _act(act, el) {
         const data = this._data();
         switch (act) {
+            case 'ai-feed': return this.app.loadDiscovery(this.barId);
             case 'back': return this._back();
             case 'chip': {
                 this.barId = this._attr(el, 'bar') || 'all';

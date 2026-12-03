@@ -831,6 +831,7 @@ export class PixivApp {
     /* ---------- 生命周期 ---------- */
     /** 换会话：作者池、作品、章与评论、插画登记、四本账全是「这段关系的账」，故全部重取。 */
     onChatChanged() {
+        this._view?.discovery?.reset();
         this._current = '';
         this._chapter = 1;
         this._tab = 'novel';

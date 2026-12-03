@@ -232,7 +232,7 @@ export class ClockApp {
 
   onChatChanged() {
     this.probeBridge();
-    if (this._view) this._view.refresh();
+    if (this._view) { this._view.resetCounters(); this._view.refresh(); }
   }
 
   render() {

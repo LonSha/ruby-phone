@@ -439,7 +439,7 @@
         border-radius: 4px;
         background: var(--tb-blue-soft);
         color: var(--tb-blue-text);
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 600;
     }
 
@@ -719,7 +719,7 @@
         background: none;
         color: var(--tb-dim);
         font-family: inherit;
-        font-size: 10px;
+        font-size: 11px;
         line-height: 1;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
@@ -729,7 +729,7 @@
         line-height: 1;
     }
     .tb-tabtext {
-        font-size: 10px;
+        font-size: 11px;
         letter-spacing: 0.01em;
     }
     .tb-tabitem.is-on {

@@ -217,7 +217,7 @@
 }
 .nsm-need.is-unk .nsm-need-val { color: var(--nsm-err); font-family: inherit; font-size: 11px; }
 .nsm-need-sub { font-size: 11px; color: var(--nsm-ink-2); }
-.nsm-pct { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; }
+.nsm-pct { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
 
 .nsm-bar {
     position: relative;
@@ -407,13 +407,13 @@
 .nsm-mem-age {
     flex: 0 0 auto;
     font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--nsm-ink-3);
 }
 /* 时间戳在未来 / 读不出来：横线加红，不许夹成「刚刚」 */
 .nsm-mem-age.is-unk { color: var(--nsm-err); font-weight: 600; }
 .nsm-mem-x { font-size: 12px; color: var(--nsm-ink); }
-.nsm-mem-kind { font-size: 10px; color: var(--nsm-ink-3); }
+.nsm-mem-kind { font-size: 11px; color: var(--nsm-ink-3); }
 
 
 /* ---------- 台账（回执逐张，跳项 / 顶替一律留痕） ---------- */
@@ -438,19 +438,19 @@
     padding: 0 6px;
     border: 1px solid var(--nsm-line);
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--nsm-ink-2);
 }
 .nsm-rec-mood {
     margin-left: auto;
     font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--nsm-ink-3);
 }
 .nsm-rec-line { font-size: 12px; color: var(--nsm-ink); }
 .nsm-rec-body {
     font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--nsm-ink-3);
 }
 .nsm-rc-ok { border-left-color: var(--nsm-ok); }
@@ -511,6 +511,6 @@
 /* ---------- 记忆 / 台账 两处的「已存 N / M 条」 ---------- */
 .nsm-led-cap {
     font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--nsm-ink-3);
 }

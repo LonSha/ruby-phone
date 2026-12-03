@@ -42,7 +42,7 @@ export class LedgerView {
     // [v2.98.0] 未识别的状态如实报出（带原值），不冒充「桥未连接」。
     const meta = FACE_META[face] || { icon: '❓', label: '未识别的状态：' + String(face), tone: 'warn' };
     const parts = [];
-    parts.push('<div class="lg-header"><h2>\u1f9fe 世界账本</h2></div>');
+    parts.push('<div class="lg-header"><h2>世界账本</h2><button type="button" id="lg-refresh" aria-label="刷新账本" title="刷新账本"><i class="fa-solid fa-rotate"></i></button></div>');
     parts.push('<div class="lg-face lg-face-' + meta.tone + '">');
     parts.push('<span class="lg-face-icon">' + meta.icon + '</span>');
     parts.push('<span class="lg-face-label">' + meta.label + '</span>');
@@ -99,6 +99,10 @@ export class LedgerView {
     return '<div class="lg-bar ' + cls + '"><span class="lg-bar-val">' + value + '</span><span class="lg-bar-label">' + label + '</span></div>';
   }
   _bindEvents() {
+    this._root.querySelector('#lg-refresh')?.addEventListener('click', () => {
+      this.app.probeBridge();
+      this.refresh();
+    });
     const inject = this._root.querySelector('#lg-inject');
     if (inject) inject.addEventListener('change', (e) => {
       this.app.settings.injectToPrompt = e.target.checked;

@@ -807,11 +807,17 @@ test('F4 前缀全仓唯一：.tbo- 只出现在本 App 目录与 phone.css', ()
          *   把它们排除在扫描面外是不行的 —— 那会让「场景文件里写错前缀」查不出来；
          *   而整目录放行 tests/ 也不行。所以按**具体目录**放行，而不是按「是不是测试」。
          *   门禁的本意是「前缀不许越界到别人的实现里」，不是「测试不许提它」。 */
+        /* [补] 放行面再添一处：tests/audit/。
+         *   理由与上一处同形 —— 那一层是**无头审计旅程**（remaining-last.mjs 等），
+         *   它要在真外壳里点到本 App 的常驻条/禁用态，必须写下类名才量得到。
+         *   同样按**具体目录**放行，而不是「凡测试皆放行」：tests/*.test.mjs 里的
+         *   越界写前缀仍然会被这条判据抓住。 */
         const ok = f.includes('/apps/' + APP_ID + '/')
             || f === path.join(ROOT, 'tests', 'apps-taobao-v4.test.mjs') // 读取本 App 的布局选择器
             || f.endsWith('phone.css')
-            || f.includes('/tests/browser/scenarios/');
-        assert.ok(ok, CSS_PFX + ' 只应出现在 apps/' + APP_ID + '/、phone.css 与 tests/browser/scenarios/，实测还有：' + f.replace(ROOT, ''));
+            || f.includes('/tests/browser/scenarios/')
+            || f.includes('/tests/audit/'); // 无头审计旅程：要在真外壳里点本 App
+        assert.ok(ok, CSS_PFX + ' 只应出现在 apps/' + APP_ID + '/、phone.css、tests/browser/scenarios/ 与 tests/audit/，实测还有：' + f.replace(ROOT, ''));
     }
 });
 

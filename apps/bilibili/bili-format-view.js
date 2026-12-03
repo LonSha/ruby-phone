@@ -13,6 +13,7 @@ export class BiliFormatView {
         this._root = null;
         this._boundRoot = null;
         this._flash = '';
+        this._input = app.lastInput?.value ?? '';
     }
 
     _ensureCss() {
@@ -56,12 +57,13 @@ export class BiliFormatView {
         const out = o ? viewText(JSON.stringify(o)) : '还没试算过';
         return '<div class="bf-head">'
             + '<div class="bf-title">B站 换算试算台</div>'
-            + '<div class="bf-sub">同一输入 => 同一结果（内核不自己取时间、不造随机）</div>'
+            + '<div class="bf-sub">相对时间基准：1763808000000 毫秒</div>'
             + '</div>'
+            + '<label>换算值 <input data-bf-value maxlength="160" placeholder="如 2.5万 或 03:07" value="' + viewText(this._input || '') + '"></label>'
             + '<div class="bf-grid">'
-            + '<button type="button" data-act="count">计数 12.8万</button>'
-            + '<button type="button" data-act="dur">时长 12:34</button>'
-            + '<button type="button" data-act="ago">三小时前</button>'
+            + '<button type="button" data-act="count">计数</button>'
+            + '<button type="button" data-act="dur">时长</button>'
+            + '<button type="button" data-act="ago">相对时间（毫秒）</button>'
             + '<button type="button" data-act="id">BV 号</button>'
             + '</div>'
             + (this._flash ? '<div class="bf-flash">' + viewText(this._flash) + '</div>' : '')
@@ -75,17 +77,23 @@ export class BiliFormatView {
             const btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
             if (!btn) return;
             const act = btn.getAttribute('data-act');
+            const value = root.querySelector('[data-bf-value]').value.trim();
+            this._input = value;
+            if (!value) return this._flashText('请输入换算值');
             if (act === 'count') {
-                const r = this.app.count('12.8万');
+                if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?[万亿wW]?$/.test(value)) return this._flashText('请输入非负计数，如 2.5万');
+                const r = this.app.count(value);
                 this._flashText('解析 ' + r.out.parsed + ' → 显示 ' + r.out.shown);
             } else if (act === 'dur') {
-                const r = this.app.dur('12:34');
+                if (!/^\d+(?::[0-5]?\d){0,2}$/.test(value)) return this._flashText('请输入秒数或 分:秒');
+                const r = this.app.dur(value);
                 this._flashText('解析 ' + r.out.seconds + ' 秒 → 显示 ' + r.out.shown);
             } else if (act === 'ago') {
-                const r = this.app.ago(1763808000000 - 3 * 3600 * 1000);
+                if (!/^-?\d+$/.test(value) || !Number.isFinite(new Date(Number(value)).getTime())) return this._flashText('请输入毫秒时间戳');
+                const r = this.app.ago(Number(value));
                 this._flashText(r.out.text + '（' + r.out.stamp + '）');
             } else if (act === 'id') {
-                const r = this.app.id('凌晨的面馆');
+                const r = this.app.id(value);
                 this._flashText(r.out.bvid + ' / UID ' + r.out.mid);
             }
         });

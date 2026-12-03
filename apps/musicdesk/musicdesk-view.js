@@ -122,13 +122,14 @@ export class MusicdeskView {
         parts.push('<span class="msd-face-sub">' + this._esc(app.summaryLine()) + '</span>');
         parts.push('</div>');
         if (this._flash) parts.push('<div class="msd-flash">' + this._esc(this._flash) + '</div>');
-                const cur = app.tab();
+        const cur = app.tab();
         if (cur === 'lyrics') parts.push(this._lyricPanel());
         else if (cur === 'queue') parts.push(this._queuePanel());
         else if (cur === 'source') parts.push(this._sourcePanel());
         else if (cur === 'form') parts.push(this._formPanel());
         else if (cur === 'policy') parts.push(this._policyPanel());
         else parts.push(this._shelfPanel());
+        parts.push(this._tabsHTML());
         return parts.join('');
     }
 

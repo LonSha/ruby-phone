@@ -150,7 +150,7 @@ export class SourcebookView {
         parts.push('<div class="sbr-form">');
         parts.push('<label>正文</label><textarea data-k="message" rows="3" placeholder="要写给未来的自己或 TA 的话">' + this._esc(this._draft.message) + '</textarea>');
         parts.push('<label>拆开日期</label><input type="text" data-k="openDate" placeholder="YYYY-MM-DD" value="' + this._esc(this._draft.openDate) + '" />');
-        parts.push('<label>封存时间</label><input type="text" data-k="createdAt" placeholder="YYYY-MM-DD（留空就是「没填」）" value="' + this._esc(this._draft.createdAt) + '" />');
+        parts.push('<label>封存时间（必填）</label><input type="text" data-k="createdAt" placeholder="YYYY-MM-DD 或日序号" value="' + this._esc(this._draft.createdAt) + '" />');
         parts.push('<label>心情（可留空）</label><input type="text" data-k="mood" placeholder="留空与填了默认值不同形" value="' + this._esc(this._draft.mood) + '" />');
         parts.push('<label>保管的角色（可留空）</label><input type="text" data-k="roleId" placeholder="留空 = 写给未来的自己" value="' + this._esc(this._draft.roleId) + '" />');
         parts.push('<button type="button" data-act="seal">存一封信</button>');
@@ -384,7 +384,7 @@ export class SourcebookView {
     _sealWhy(r) {
         if (r.reason === 'no_message') return '正文是空的，写点什么再存';
         if (r.reason === 'bad_open_date') return '拆开日期认不出来（' + (r.why || "") + '），要 YYYY-MM-DD';
-        if (r.reason === 'bad_created_at') return '封存时间「' + (r.saw || "") + '」既不是日期也不是日序号';
+        if (r.reason === 'bad_created_at') return r.why === CREATED_STATES.absent ? '请填写封存时间' : '封存时间「' + (r.saw || "") + '」既不是日期也不是日序号';
         if (r.reason === 'over_max') return '书架满了（上限 ' + r.max + ' 封）';
         return '存不下：' + r.reason;
     }

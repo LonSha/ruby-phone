@@ -12,7 +12,7 @@
 .ln-flash { background: rgba(6,199,85,.14); color: #4ade80; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
 .ln-banner { font-size: 11px; color: #64748b; line-height: 1.55; background: rgba(255,255,255,.03); border-radius: 8px; padding: 8px 12px; }
 .ln-list-title { font-size: 13px; margin: 0 0 8px; color: #e2e8f0; display: flex; align-items: baseline; gap: 6px; }
-.ln-count { font-size: 10px; color: #64748b; font-weight: 400; }
+.ln-count { font-size: 11px; color: #64748b; font-weight: 400; }
 .ln-empty { font-size: 12px; color: #64748b; padding: 6px 0; }
 .ln-rooms, .ln-open, .ln-new, .ln-timeline, .ln-stats, .ln-settings { background: rgba(255,255,255,.03); border-radius: 10px; padding: 12px; }
 .ln-room { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; cursor: pointer; }
@@ -54,7 +54,7 @@
 .ln-new-kind { flex: 0 0 96px; }
 .ln-new-members { margin-bottom: 0; }
 .ln-warn { font-size: 11px; color: #fbbf24; margin-top: 6px; }
-.ln-hint { font-size: 10px; color: #475569; line-height: 1.55; margin-top: 6px; }
+.ln-hint { font-size: 11px; color: #475569; line-height: 1.55; margin-top: 6px; }
 .ln-tl-row { display: flex; gap: 8px; align-items: baseline; font-size: 11px; color: #94a3b8; padding: 4px 0; cursor: pointer; }
 .ln-tl-row:hover { color: #e2e8f0; }
 .ln-tl-room { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

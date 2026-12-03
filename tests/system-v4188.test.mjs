@@ -205,6 +205,7 @@ test('D2 没匹配就如实空，不拿输入内容硬凑一条', () => {
     assert.equal(none.reason, 'empty_query');
     assert.deepEqual(none.candidates, [], '源里那句 matches.length > 0 ? matches : [p] 正是反例');
     const some = KB.predictCandidates('笨', prof);
+    assert.deepEqual(KB.predictCandidates('蛋', prof).candidates, []);
     assert.deepEqual(some.candidates, ['笨蛋']);
     const all = KB.predictCandidates('', prof);
     assert.equal(all.candidates.length, 3);

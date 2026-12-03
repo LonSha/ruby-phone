@@ -28,7 +28,7 @@ export class TarotView {
         .tarot-root * { box-sizing: border-box; }
         .tarot-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
         .tarot-header h2 { margin:0; font-size:16px; color:#f8fafc; letter-spacing:2px; }
-        .tarot-sub { font-size:10px; color:#a5b4fc; }
+        .tarot-sub { font-size:11px; color:#a5b4fc; }
         .tarot-question { width:100%; padding:10px; border-radius:10px; border:1px solid #4c1d95; background:rgba(15,23,42,0.5); color:#e2e8f0; font-size:13px; margin-bottom:10px; resize:none; }
         .tarot-question::placeholder { color:#94a3b8; }
         .tarot-spreads { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }

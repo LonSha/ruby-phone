@@ -4,7 +4,7 @@
 
 import { STREET_LABELS } from './poker-data.js';
 
-const POKER_CSS_URL = new URL('./poker.css?v=1.0.2', import.meta.url).href;
+const POKER_CSS_URL = new URL('./poker.css?v=1.0.3', import.meta.url).href;
 
 export class PokerView {
     constructor(app) {

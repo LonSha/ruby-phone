@@ -780,6 +780,13 @@ export class BiliData {
      * 支持一条消息里多个标签，也支持标签内是数组。
      * @returns {Array} 新增（或更新）的条目；没有标签返回 []
      */
+    addDiscovery(rows) {
+        const fresh = normalizeBilibiliEntries(rows, this.query).map(e => ({...e, source: 'discovery'}));
+        const ids = new Set(fresh.map(e => e.bvid));
+        this.entries = [...fresh, ...this.entries.filter(e => !ids.has(e.bvid))].slice(0, MAX_ENTRIES);
+        this._save();
+    }
+
     parseFromMessage(text) {
         const raw = String(text == null ? '' : text);
         const re = /<(Bilibili|Bili|bilibili|bili)>([\s\S]*?)<\/\1>/gi;
@@ -837,7 +844,7 @@ export class BiliData {
         } else if (t === '推荐') {
             // 打散：同一批内容每次进来顺序稳定（用 bvid 哈希），但不像时间线那样整齐
             list = all.filter((e) => e && !e.live)
-                .slice().sort((a, b) => hash32('f|' + a.bvid) - hash32('f|' + b.bvid));
+                .slice().sort((a, b) => Number(b.source === 'discovery') - Number(a.source === 'discovery') || (a.source === 'discovery' ? 0 : hash32('f|' + a.bvid) - hash32('f|' + b.bvid)));
         } else {
             const map = {
                 追番: ['番剧', '国创', '动画'],

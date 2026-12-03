@@ -609,84 +609,84 @@ export class SearchApp {
         .gs-wrap { display:flex; flex-direction:column; height:100%; background:var(--phone-bg, #0f1115); color:#e8eaed; }
         .gs-topbar { padding:14px 16px 6px; }
         .gs-title { font-size:19px; font-weight:700; letter-spacing:.5px; }
-        .gs-sub { font-size:11.5px; color:#8b8f96; margin-top:3px; }
+        .gs-sub { font-size:13px; color:#8b8f96; margin-top:3px; }
         .gs-searchbar { display:flex; align-items:center; gap:8px; margin:6px 16px 8px; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,.07); }
         .gs-searchbar i { color:#8b8f96; font-size:13px; }
         .gs-input { flex:1; min-width:0; border:none; outline:none; background:transparent; color:#e8eaed; font-size:14px; }
-        .gs-clear { flex:0 0 auto; width:22px; height:22px; border:none; border-radius:50%; background:rgba(255,255,255,.12); color:#c9ccd1; cursor:pointer; font-size:11px; }
+        .gs-clear { flex:0 0 auto; width:22px; height:22px; border:none; border-radius:50%; background:rgba(255,255,255,.12); color:#c9ccd1; cursor:pointer; font-size:13px; }
         .gs-scopes { display:flex; gap:6px; padding:2px 16px 10px; overflow-x:auto; scrollbar-width:none; }
         .gs-scopes::-webkit-scrollbar { display:none; }
-        .gs-chip { flex:0 0 auto; border:none; border-radius:999px; padding:5px 11px; font-size:12px; background:rgba(255,255,255,.08); color:#c9ccd1; cursor:pointer; white-space:nowrap; }
+        .gs-chip { flex:0 0 auto; border:none; border-radius:999px; padding:5px 11px; font-size:13px; background:rgba(255,255,255,.08); color:#c9ccd1; cursor:pointer; white-space:nowrap; }
         .gs-chip-on { background:#4c8bf5; color:#fff; }
         .gs-results { flex:1; overflow-y:auto; padding:0 12px 20px; }
-        .gs-count { font-size:11.5px; color:#8b8f96; padding:2px 4px 10px; }
+        .gs-count { font-size:13px; color:#8b8f96; padding:2px 4px 10px; }
         .gs-group { margin-bottom:12px; }
-        .gs-group-head { display:flex; align-items:center; gap:6px; font-size:12px; color:#9aa0a6; padding:6px 4px; }
-        .gs-group-num { font-size:10.5px; background:rgba(255,255,255,.1); border-radius:999px; padding:0 6px; }
+        .gs-group-head { display:flex; align-items:center; gap:6px; font-size:13px; color:#9aa0a6; padding:6px 4px; }
+        .gs-group-num { font-size:13px; background:rgba(255,255,255,.1); border-radius:999px; padding:0 6px; }
         .gs-item { display:flex; gap:10px; padding:10px; border-radius:12px; background:rgba(255,255,255,.045); margin-bottom:5px; align-items:flex-start; }
         .gs-item.gs-jumpable { cursor:pointer; }
         .gs-item.gs-jumpable:hover { background:rgba(255,255,255,.09); }
         .gs-item-icon { flex:0 0 26px; width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.08); font-size:13px; }
         .gs-item-body { flex:1; min-width:0; }
         .gs-item-title { font-size:13px; font-weight:600; color:#f1f3f4; word-break:break-word; }
-        .gs-item-snippet { font-size:12px; color:#b6bac0; margin-top:3px; line-height:1.5; word-break:break-word; }
-        .gs-item-meta { font-size:10.5px; color:#7f858b; margin-top:5px; }
+        .gs-item-snippet { font-size:13px; color:#b6bac0; margin-top:3px; line-height:1.5; word-break:break-word; }
+        .gs-item-meta { font-size:13px; color:#7f858b; margin-top:5px; }
         .gs-jump { color:#6ea8fe; }
         /* [v3.86.0 · R-X2] 行面来源链读数：正行说「这条从哪来、上游还在不在」；
            隔离/未纳入那一档用 warn 色单列，与「查不到」区分开。 */
-        .gs-prov { font-size:10.5px; color:#8b93a1; margin-top:3px; line-height:1.5; }
+        .gs-prov { font-size:13px; color:#8b93a1; margin-top:3px; line-height:1.5; }
         .gs-prov-warn { color:#e0b050; }
         .gs-mark { background:rgba(242,181,68,.28); color:#ffe0a3; border-radius:3px; padding:0 1px; }
         /* [v4.110.0 · R13-X2] 模糊回忆折叠区：收起只占一行按钮，与主结果区分色（它是**追加的一栏**，不是第二条主路）。 */
         .gs-vague { margin:0 4px 10px; border-radius:12px; background:rgba(108,163,255,.07); border:1px solid rgba(108,163,255,.16); overflow:hidden; }
-        .gs-vague-toggle { display:block; width:100%; text-align:left; border:none; background:transparent; color:#9fbcff; font-size:12px; padding:9px 11px; cursor:pointer; }
+        .gs-vague-toggle { display:block; width:100%; text-align:left; border:none; background:transparent; color:#9fbcff; font-size:13px; padding:9px 11px; cursor:pointer; }
         .gs-vague-toggle.gs-vague-on { color:#cfe0ff; }
-        .gs-vague-line { font-size:11px; color:#93a1bb; padding:0 11px 7px; line-height:1.5; }
-        .gs-vague-none { font-size:11.5px; color:#c9b06a; padding:0 11px 9px; line-height:1.55; }
-        .gs-vague-gap { font-size:10.5px; color:#8b93a1; padding:0 11px 8px; line-height:1.5; }
+        .gs-vague-line { font-size:13px; color:#93a1bb; padding:0 11px 7px; line-height:1.5; }
+        .gs-vague-none { font-size:13px; color:#c9b06a; padding:0 11px 9px; line-height:1.55; }
+        .gs-vague-gap { font-size:13px; color:#8b93a1; padding:0 11px 8px; line-height:1.5; }
         .gs-vague-row { padding:8px 11px; border-top:1px solid rgba(255,255,255,.055); }
         .gs-vague-row.gs-jumpable { cursor:pointer; }
         .gs-vague-row.gs-jumpable:hover { background:rgba(255,255,255,.05); }
-        .gs-vague-title { font-size:12.5px; color:#eef1f6; word-break:break-word; }
-        .gs-vague-meta { font-size:10.5px; color:#7f858b; margin-top:2px; }
+        .gs-vague-title { font-size:13px; color:#eef1f6; word-break:break-word; }
+        .gs-vague-meta { font-size:13px; color:#7f858b; margin-top:2px; }
         .gs-vague-whys { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
-        .gs-vague-why { font-size:10.5px; color:#9fd0a8; background:rgba(110,190,130,.12); border-radius:999px; padding:1px 7px; }
-        .gs-err { font-size:11px; color:#f87171; padding:6px 4px; }
+        .gs-vague-why { font-size:13px; color:#9fd0a8; background:rgba(110,190,130,.12); border-radius:999px; padding:1px 7px; }
+        .gs-err { font-size:13px; color:#f87171; padding:6px 4px; }
         .gs-empty, .gs-hint { text-align:center; padding:48px 24px; color:#8b8f96; }
         .gs-empty-icon { font-size:34px; margin-bottom:10px; }
         .gs-empty-title, .gs-hint-title { font-size:14px; color:#c9ccd1; margin-bottom:6px; }
-        .gs-empty-sub, .gs-hint-sub { font-size:12px; line-height:1.6; }
+        .gs-empty-sub, .gs-hint-sub { font-size:13px; line-height:1.6; }
         .gs-hint-chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:12px 0; }
-        .gs-hint-chip { font-size:11px; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.07); color:#b6bac0; }
-        .gs-hint-tip { font-size:11.5px; line-height:1.7; margin-top:10px; }
+        .gs-hint-chip { font-size:13px; padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.07); color:#b6bac0; }
+        .gs-hint-tip { font-size:13px; line-height:1.7; margin-top:10px; }
         /* [v3.17.0 R-O1] 覆盖度：模式切换 / 扫描进度 / 截断告警 */
         .gs-modebar { display:flex; gap:8px; align-items:center; margin:8px 16px 0; }
-        .gs-mode { border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#c9ccd1; border-radius:999px; padding:5px 12px; font-size:12px; cursor:pointer; }
+        .gs-mode { border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#c9ccd1; border-radius:999px; padding:5px 12px; font-size:13px; cursor:pointer; }
         .gs-mode.gs-mode-on { background:#4c8bf5; border-color:#4c8bf5; color:#fff; }
-        .gs-engine-unsupported { font-size:11px; color:#f2b544; }
-        .gs-scanbar { display:none; align-items:center; gap:8px; margin:8px 16px 0; padding:8px 12px; border-radius:12px; background:rgba(76,139,245,.12); font-size:11.5px; color:#b6bac0; }
+        .gs-engine-unsupported { font-size:13px; color:#f2b544; }
+        .gs-scanbar { display:none; align-items:center; gap:8px; margin:8px 16px 0; padding:8px 12px; border-radius:12px; background:rgba(76,139,245,.12); font-size:13px; color:#b6bac0; }
         .gs-scanbar.gs-scan-on { display:flex; }
         .gs-scan-text { flex:1; min-width:0; }
-        .gs-scan-cancel { flex:0 0 auto; border:none; border-radius:999px; padding:4px 10px; font-size:11px; background:rgba(255,255,255,.12); color:#e8eaed; cursor:pointer; }
-        .gs-group-rest { font-size:10.5px; color:#f2b544; padding:2px 8px 8px; line-height:1.6; }
+        .gs-scan-cancel { flex:0 0 auto; border:none; border-radius:999px; padding:4px 10px; font-size:13px; background:rgba(255,255,255,.12); color:#e8eaed; cursor:pointer; }
+        .gs-group-rest { font-size:13px; color:#f2b544; padding:2px 8px 8px; line-height:1.6; }
         /* [v4.99.5 · R11-X5] 全局检索面读数条：域覆盖四态 + 快捷指令行。 */
         .gs-spot { margin:0 16px 8px; padding:9px 11px; border-radius:12px; background:rgba(76,139,245,.08); border:1px solid rgba(76,139,245,.16); }
         .gs-spot-off { background:rgba(242,181,68,.10); border-color:rgba(242,181,68,.22); }
-        .gs-spot-line { font-size:12px; color:#9dc0ff; }
+        .gs-spot-line { font-size:13px; color:#9dc0ff; }
         .gs-spot-off .gs-spot-line { color:#f2b544; }
-        .gs-spot-sub { font-size:11px; color:#8b8f96; margin-top:3px; }
+        .gs-spot-sub { font-size:13px; color:#8b8f96; margin-top:3px; }
         .gs-spot-doms { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
-        .gs-dom { font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.08); color:#b6bac0; display:inline-flex; align-items:center; gap:4px; }
+        .gs-dom { font-size:13px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.08); color:#b6bac0; display:inline-flex; align-items:center; gap:4px; }
         .gs-dom-on { background:rgba(76,139,245,.22); color:#cfe0ff; }
         .gs-dom-empty { background:rgba(255,255,255,.06); color:#8b8f96; }
         .gs-dom-miss { background:rgba(242,181,68,.16); color:#f2b544; }
-        .gs-dom-n { font-size:10px; opacity:.8; font-weight:600; }
-        .gs-spot-note { font-size:11px; color:#8b8f96; margin-top:5px; line-height:1.5; }
+        .gs-dom-n { font-size:13px; opacity:.8; font-weight:600; }
+        .gs-spot-note { font-size:13px; color:#8b8f96; margin-top:5px; line-height:1.5; }
         .gs-spot-miss { color:#e0b050; }
         .gs-intent { display:flex; align-items:center; gap:8px; margin-top:8px; padding:7px 9px; border-radius:10px; background:rgba(76,139,245,.14); cursor:pointer; }
         .gs-intent:hover { background:rgba(76,139,245,.24); }
-        .gs-intent-k { font-size:10.5px; padding:1px 7px; border-radius:999px; background:rgba(255,255,255,.12); color:#b6bac0; }
-        .gs-intent-v { flex:1; min-width:0; font-size:11.5px; color:#dfe1e5; }
+        .gs-intent-k { font-size:13px; padding:1px 7px; border-radius:999px; background:rgba(255,255,255,.12); color:#b6bac0; }
+        .gs-intent-v { flex:1; min-width:0; font-size:13px; color:#dfe1e5; }
         </style>`;
     }
 }

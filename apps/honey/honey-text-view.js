@@ -5,6 +5,7 @@
 'use strict';
 
 import { viewText } from '../../config/view-text.js';
+import { trialInput } from '../../config/trial-input.js';
 export class HoneyTextView {
     constructor(app, shell) {
         this.app = app;
@@ -53,6 +54,7 @@ export class HoneyTextView {
             + '<div class="ht-title">蜜语 文本清洗试算台</div>'
             + '<div class="ht-sub">同一输入 => 同一结果（内核纯函数，不取时钟不造随机）</div>'
             + '</div>'
+            + trialInput(this.app.lastInput, 'inline', '待清洗文本', '<b>凌晨</b>的面馆', 'clean-text', '清洗文本')
             + '<div class="ht-grid">'
             + '<button type="button" data-act="inline">内联清洗</button>'
             + '<button type="button" data-act="prompt">提示词行</button>'
@@ -72,7 +74,10 @@ export class HoneyTextView {
             const btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
             if (!btn) return;
             const act = btn.getAttribute('data-act');
-            if (act === 'inline') {
+            if (act === 'clean-text') {
+                const { out } = this.app.inline(root.querySelector('[data-trial]').value, 120);
+                this._flashText(out.text || '无可保留的文字');
+            } else if (act === 'inline') {
                 const r = this.app.inline('  <b>凌晨</b>的   面馆  ', 12);
                 this._flashText('洗完得「' + r.out.text + '」（截断到 12 字）');
             } else if (act === 'prompt') {

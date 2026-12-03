@@ -134,7 +134,7 @@ export class WerewolfRulesView {
         }
         if (act === 'step') {
             const s = el.getAttribute('data-step');
-            const r = this.app.roleForStep ? this.app.roleForStep(s) : { ok: true };
+            const r = this.app.setStep(s);
             this._flash = r.ok ? '' : '步骤认不出';
             this.refresh();
         }

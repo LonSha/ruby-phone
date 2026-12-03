@@ -77,8 +77,12 @@ export class XhsData {
   }
 
   addNote(note) {
+    let id = 'note_' + Date.now();
+    const base = id;
+    for (let seq = 1; this.getNoteById(id); seq++) id = base + '_' + seq;
     const newNote = {
-      id: 'note_' + Date.now(),
+      id,
+      source: note.source === 'discovery' ? 'discovery' : 'local',
       title: note.title || '无题笔记',
       content: note.content || '',
       author: note.author || '我',

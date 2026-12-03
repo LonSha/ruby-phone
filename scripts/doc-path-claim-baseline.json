@@ -72,6 +72,22 @@
       "why": "历史迭代文档或旧架构规划中提及的旧路径"
     },
     {
+      "path": "scripts/fetal_growth.js",
+      "refs": [
+        "apps/uterus/uterus-data.js",
+        "scripts/doc-path-claim-baseline.json"
+      ],
+      "why": "上游 st_bs_biotracker 的源件，本仓只登记规模、不读它（与 fetus_sprite.js 同一口径）"
+    },
+    {
+      "path": "scripts/semen_capacity.js",
+      "refs": [
+        "apps/uterus/uterus-data.js",
+        "scripts/doc-path-claim-baseline.json"
+      ],
+      "why": "上游 st_bs_biotracker 的源件，本仓只登记规模、不读它（与 fetus_sprite.js 同一口径）"
+    },
+    {
       "path": "scripts/fetus_sprite.js",
       "refs": [
         "apps/uterus/uterus-data.js",

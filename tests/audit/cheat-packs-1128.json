@@ -1,0 +1,163 @@
+{
+ "note": "万界武库1128更新包批次台账：packs = 本批真正落库的新增包；revisions = 同名但正文不同的包，applied=false 表示**只登记未落库**（增量批默认不动旧包，落库须显式 --apply-revisions）",
+ "merged_at": "2026-12-03",
+ "beforeCount": 230,
+ "addedCount": 13,
+ "totalCount": 243,
+ "source": {
+  "file": "wuku-1128.json",
+  "md5": "5c9f08e040681cefb0193b5f0725c363",
+  "entries": 22,
+  "mergedPacks": 13,
+  "chars": 59171,
+  "allDisabled": true
+ },
+ "revisedHeldCount": 0,
+ "revisedAppliedCount": 0,
+ "packs": [
+  {
+   "id": "ch231",
+   "name": "万界广告窗",
+   "quality": "史诗",
+   "chars": 4237,
+   "sub": 1,
+   "type": "外挂",
+   "desc": "「万界广告窗」，是一块悬于诸天万界法则之上的奇异半透明浮窗——“诸天万事皆有门，三十秒广破乾坤”。",
+   "contentMd5": "c2c698ffd29db8de391a80d3a97bf636",
+   "source": "1128"
+  },
+  {
+   "id": "ch232",
+   "name": "拾取万象",
+   "quality": "稀有",
+   "chars": 3010,
+   "sub": 1,
+   "type": "个人型",
+   "desc": "「拾取万象」，是一道流转于{{user}}双眸与神魂深处的因果采撷法则——“诸天万象皆留痕，信步走过尽归身”。",
+   "contentMd5": "7f76f612b0f696e42d6cb62677a4a34d",
+   "source": "1128"
+  },
+  {
+   "id": "ch233",
+   "name": "善意对比",
+   "quality": "稀有",
+   "chars": 2915,
+   "sub": 1,
+   "type": "外挂",
+   "desc": "「善意对比」，是一道专治“同名不同命”的诸天因果天平——“同境同名称道友，规格云泥见真章”。",
+   "contentMd5": "6c2ee037217c228a4d35c8d6ca82e639",
+   "source": "1128"
+  },
+  {
+   "id": "ch234",
+   "name": "巫祭",
+   "quality": "传说",
+   "chars": 4999,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「巫祭」，是令{{user}}洞察世间隐秘象征、灵界脉络与神圣禁忌，并以对应层次的占卜仪轨、通灵降神或神权言灵撬动天地伟…",
+   "contentMd5": "ee18ca9a52f8b9968640b43b0564436c",
+   "source": "1128"
+  },
+  {
+   "id": "ch235",
+   "name": "神灵",
+   "quality": "传说",
+   "chars": 4781,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「神灵」，是令{{user}}执掌自定义【神名】与【神职】，严格依所选【业位】与【位格】尺度施展对应神迹的特殊超凡职业金…",
+   "contentMd5": "7d9624377fb881f8c34126039de34138",
+   "source": "1128"
+  },
+  {
+   "id": "ch236",
+   "name": "牧民",
+   "quality": "传说",
+   "chars": 4910,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「牧民」，是令{{user}}洞察有灵众生的天性、血脉潜能与成长脉络，并以对应层次的驯养技艺、育灵反哺或牧世权柄将万千生…",
+   "contentMd5": "c2da9ab243b5e4a0afe45c4e812321a5",
+   "source": "1128"
+  },
+  {
+   "id": "ch237",
+   "name": "调查员",
+   "quality": "传说",
+   "chars": 4937,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「调查员」，是令{{user}}洞察世间隐秘线索、谎言破绽与事物本质，并以对应层次的勘察推理、溯源解析或观测权柄定鼎真相…",
+   "contentMd5": "06680c5d8b21d253fe42cde4a1dcaf45",
+   "source": "1128"
+  },
+  {
+   "id": "ch238",
+   "name": "驾驶员",
+   "quality": "传说",
+   "chars": 4927,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「驾驶员」，是令{{user}}洞察一切载具、座驾、机体与舰船的运行脉络，并以对应层次的极限操驾、人机共鸣或概念御物执掌…",
+   "contentMd5": "3d4b2255c9d78009bbc243925965b46f",
+   "source": "1128"
+  },
+  {
+   "id": "ch239",
+   "name": "侠盗",
+   "quality": "传说",
+   "chars": 4891,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「侠盗」，是令{{user}}洞察世间一切防线破绽与所有权归属，并以对应层次的妙手绝技、影遁窃能或盗天权柄令万物易主的职…",
+   "contentMd5": "59828e3663386ebbb5b5804cb0120cca",
+   "source": "1128"
+  },
+  {
+   "id": "ch240",
+   "name": "超能力者",
+   "quality": "传说",
+   "chars": 4761,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「超能力者」，是令{{user}}执掌自定义【异能】，严格依所选【评级档位】决定出力规模、操控精度与衍生上限的特殊超凡职…",
+   "contentMd5": "afaf11b16e458c3ddc6ad98fa52b27a5",
+   "source": "1128"
+  },
+  {
+   "id": "ch241",
+   "name": "恶灵",
+   "quality": "传说",
+   "chars": 5444,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「恶灵」，是令{{user}}化身恐怖电影、都市怪谈与古老灾厄中的终极猎手，并以对应层次的不死怪力、恐怖规则、里世界侵蚀…",
+   "contentMd5": "125bad1c9d37f5a1d1bb7d33dd86caef",
+   "source": "1128"
+  },
+  {
+   "id": "ch242",
+   "name": "科学家",
+   "quality": "神话",
+   "chars": 6078,
+   "sub": 2,
+   "type": "外挂",
+   "desc": "「科学家」，是令{{user}}秉持彻底的唯物实证精神解构万物，并以对应层次的观测建模、废料手搓、超科造物或定律改写将世…",
+   "contentMd5": "acd6148404725321cc191d140e972d4f",
+   "source": "1128"
+  },
+  {
+   "id": "ch243",
+   "name": "说书人",
+   "quality": "稀有",
+   "chars": 3281,
+   "sub": 1,
+   "type": "外挂",
+   "desc": "「说书人」，是一道将天地视作戏台、以曲调与章句撬动世间伟力的演说权柄——“曲落惊雷动四座，句出破阵改乾坤”。",
+   "contentMd5": "923cba865a0bb8e67725c4b9487df9c5",
+   "source": "1128"
+  }
+ ],
+ "revisions": []
+}

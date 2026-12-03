@@ -4,6 +4,7 @@
  * ======================================================== */
 
 import { CLOCK_REASONS } from './clock-data.js';
+import { ClockCounters } from './clock-counters.js';
 /* [v4.112.0 · R13-X1] 「今天」页签的词表**取真源**（键面与标签都从 config 读），
  *   视图不手写第二份 —— 手写一份标识符形会与本仓已立判据（文案表不得手写键）相撞，
  *   且真源一旦改名，本表会静默落兜底、多种处境显示成同一句话。 */
@@ -53,13 +54,22 @@ export class ClockView {
     /* [v4.112.0 · R13-X1] 页签态**不落盘**：它只是「现在在看哪一屏」，
      *   每次打开都从「今天」开始 —— 用户打开时计最想知道的是今天发生了什么。 */
     this._tab = 'today';
+    this.resetCounters();
+  }
+  resetCounters() {
+    clearTimeout(this._counterTick);
+    this._counters = new ClockCounters();
+    this._timerSeconds = 60;
+    this._timerDone = false;
   }
 
   /** 页签表（既有一屏 = 时计原屏，新增一屏 = 今天）。 */
   _tabs() {
     return [
       { key: 'today', label: '今天' },
-      { key: 'clock', label: '时计' }
+      { key: 'clock', label: '时计' },
+      { key: 'stopwatch', label: '秒表' },
+      { key: 'timer', label: '计时器' }
     ];
   }
 
@@ -72,8 +82,8 @@ export class ClockView {
     return [
       { key: 'clock', label: '世界时钟' },
       { key: 'alarm', label: '闹钟', disabled: true, why: '本机没有闹钟调度与唤醒链路' },
-      { key: 'stopwatch', label: '秒表', disabled: true, why: '本机没有秒表计时链路' },
-      { key: 'timer', label: '计时器', disabled: true, why: '本机没有倒计时链路' },
+      { key: 'stopwatch', label: '秒表' },
+      { key: 'timer', label: '计时器' },
       { key: 'today', label: '今天', own: true }
     ];
   }
@@ -86,6 +96,7 @@ export class ClockView {
     const container = this.shell?.getContentContainer?.();
     if (!container) return;
     container.innerHTML = '';
+    this._delegated = false;
     this._root = document.createElement('div');
     /* [v4.208.0 · 照现实] 根容器只做满屏纵向 flex 外壳（cl-app），
      *   内边距与内容流搬到 .cl-scroll，底栏 .cl-tabbar 用 flex-shrink:0 贴底。
@@ -119,8 +130,8 @@ export class ClockView {
     parts.push('<div class="cl-scroll">');
     parts.push('<div class="cl-header"><h2>\u23f1\ufe0f 时计</h2></div>');
 
-    if (this._tab === 'today') {
-      parts.push(this._todayHtml());
+    if (this._tab !== 'clock') {
+      parts.push(this._tab === 'today' ? this._todayHtml() : this._counterHtml());
       parts.push('</div>');
       parts.push(this._tabbarHtml());
       return parts.join('\n');
@@ -188,8 +199,7 @@ export class ClockView {
      *   （底栏 is-disabled + aria-disabled，点了在页面内给一句真话）。本仓没有闹钟调度、
      *   秒表与倒计时链路，所以它们不能切面；但藏起来会被读成「这个 App 没有这些功能」，
      *   静默会被读成「按钮坏了」——都不对，故「画出来 + 当场说实话」是唯一不撒谎的形态。 */
-    parts.push('<div class="cl-absent">底栏照官方列了『闹钟 / 秒表 / 计时器』三格：'
-      + '本机没有闹钟调度、秒表与倒计时链路，故三格置灰不可切，点一下会告诉你这一格为什么还没做。</div>');
+    parts.push('<div class="cl-absent">闹钟：不支持系统唤醒。</div>');
 
     parts.push('</div>');
     parts.push(this._tabbarHtml());
@@ -326,6 +336,7 @@ export class ClockView {
   }
 
   _bindEvents() {
+    this._paintCounter();
     /* [v4.112.0 · R13-X1] 页签切换与「打开某个 App」都走容器级委托：
      *   面板是整段 innerHTML 重绘的，逐按钮挂监听会在每次 refresh 后失效（本仓治过同款）。 */
     if (this._root && !this._delegated) {
@@ -334,6 +345,20 @@ export class ClockView {
         if (!t || !t.getAttribute) return;
         const tab = t.getAttribute('data-tab');
         if (tab) { this._switchTab(tab); this.refresh(); return; }
+        const cmd = t.getAttribute('data-counter');
+        if (cmd && (this._tab === 'timer' || this._tab === 'stopwatch')) {
+          const field = this._root.querySelector('[data-duration]');
+          if (cmd === 'reset') this._counters.reset(this._tab);
+          else {
+            if (field && !field.disabled) {
+              if (!field.reportValidity()) return;
+              this._timerSeconds = field.valueAsNumber;
+            }
+            this._counters.toggle(this._tab, performance.now(), this._timerSeconds);
+          }
+          if (this._tab === 'timer') this._timerDone = false;
+          this.refresh(); return;
+        }
         /* [v4.209.0] 未实现格：不切面、不静默，只给一句真话（页面内提示条，不碰宿主 alert）。 */
         if (t.getAttribute('data-act') === 'cl-soon') {
           const what = t.getAttribute('data-what') || '这一格';
@@ -379,6 +404,26 @@ export class ClockView {
     });
   }
 
+  _counterHtml() {
+    const timer = this._tab === 'timer';
+    const s = this._counters[this._tab];
+    return '<section class="cl-time-card"><h3>' + (timer ? '计时器' : '秒表') + '</h3>'
+      + (timer ? '<label>时长（秒）<input data-duration type="number" required min="1" max="86400" step="1" value="' + this._timerSeconds + '"' + (s.base > 0 ? ' disabled' : '') + '></label>' : '')
+      + '<p><output data-elapsed></output></p><button type="button" data-counter="toggle">' + (s.start !== null ? '暂停' : s.base ? '继续' : '开始')
+      + '</button> <button type="button" data-counter="reset">归零</button><p role="status">' + (timer && this._timerDone ? '时间到' : '') + '</p></section>';
+  }
+  _paintCounter() {
+    clearTimeout(this._counterTick);
+    const out = this._root?.querySelector('[data-elapsed]');
+    if (!out || !out.isConnected) return;
+    const kind = this._tab;
+    const ms = this._counters.value(kind, performance.now());
+    if (kind === 'timer' && !ms && this._counters.timer.start !== null) {
+      this._timerDone = true; this._counters.reset(kind); this.refresh(); return;
+    }
+    out.textContent = (ms / 1000).toFixed(1) + ' s';
+    if (this._counters[kind].start !== null) this._counterTick = setTimeout(() => this._paintCounter(), 100);
+  }
   _precLabel(p) {
     if (p === 'day') return '精确';
     if (p === 'approximate') return '约数';

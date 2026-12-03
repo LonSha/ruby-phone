@@ -211,7 +211,7 @@ test('A9 统计：帖数 / 回复数 / 吧数都数得出来', () => {
  * B. 视图层
  * ============================================================ */
 const KNOWN_ACTS = new Set(['back', 'chip', 'open', 'like', 'search', 'search-clear',
-    'compose', 'compose-close', 'compose-send', 'reply-send',
+    'compose', 'compose-close', 'compose-send', 'reply-send', 'ai-feed',
     /* v4.207.0 底栏：两个新动作。登记在这里才算「点得到且有人接」—— 本门禁
      * 只认渲染出来的 data-act，视图层写了 case 但页面没画出来也算漏。 */
     'nav', 'enter-bar']);

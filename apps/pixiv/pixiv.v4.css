@@ -3,6 +3,13 @@
  * 由 pixiv.css 顶部 @import 投递（机制 A）。容器无层，按钮进 @layer rp.apps；
  * 不用 position:fixed，热区 ≥48/44。
  * ============================================================ */
+.pxv-discovery { padding: 12px; overflow-wrap: anywhere; }
+.pxv-discovery button { color: inherit; font: inherit; min-height: 44px; }
+.pxv-discovery-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.pxv-discovery-grid button { display: grid; align-content: start; gap: 7px; text-align: start; background: #232429; padding: 10px; border: 0; border-radius: 8px; }
+.pxv-discovery-grid span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.pxv-discovery small { font-size: 12px; }
+.pxv-discovery-grid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
 .pxv-app > .pxv-bottomnav {
     display: flex;
     align-items: stretch;
@@ -29,7 +36,7 @@
         border: 0;
         background: none;
         color: #8a8a93;
-        font-size: 10px;
+        font-size: 11px;
         line-height: 1;
         font-family: inherit;
         cursor: pointer;

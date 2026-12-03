@@ -328,6 +328,13 @@ const KEY_REGISTRY = [
   { key: 'pixiv_settings', scope: 'chat', note: '[v3.35.0] Pixiv设置（语言模式 / 默认文风 / 隐藏无正文作品 / 字号 / 文风库）' },
   { key: 'pixiv_content', scope: 'chat', note: '[v3.35.0] Pixiv内容（自建作者 + 作品 + 章与评论 + 插画登记；超上限如实计数后裁剪）' },
   { key: 'pixiv_store', scope: 'chat', note: '[v3.35.0] Pixiv互动（关注作者 / 订阅 tag / 收藏 / 追更 / 浏览记录各自独立）' },
+  /* [补登记] 发现页推荐批次缓存：与上面三条**分开存**，且与用户登记不混。
+   * 凭什么判 chat 而不是 global：它缓存的是「这一轮推荐/插画任务的候选」，
+   * 设计上**切会话即失效**、失效后回退本地精选（见 apps/pixiv/pixiv-discovery.js 的
+   * `if (!this.attempted && this.rows() === samples)` 兜底）。若判 global，
+   * 换会话会读到上一个会话的推荐批次 —— 那正是 K1 要挡的「换会话串味」。
+   * 落库时机：该文件由「生成式发现」那一批工作引入，本行随其一起登记。 */
+  { key: 'pixiv_discovery_v1', scope: 'chat', note: 'Pixiv发现页推荐批次（换一批的候选 + 插画任务缓存；切会话即失效，回退本地精选）' },
   { key: 'magazine_settings', scope: 'chat', note: '[v3.36.0] 杂志设置（杂志名 / 正文语言 / 默认稿件类型）' },
   { key: 'magazine_content', scope: 'chat', note: '[v3.36.0] 杂志内容（稿件 + 译文 + 自建受访者；超上限如实计数后裁剪）' },
   { key: 'magazine_ledger', scope: 'chat', note: '[v3.36.0] 杂志台账（分享过哪些 / 导出过哪些，与稿件数分开报）' },

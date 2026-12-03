@@ -109,15 +109,26 @@ if (show.status === 0) {
         changedNoAuth.length === 0 && brokenChain.length === 0,
         '无授权就改了 ' + changedNoAuth.slice(0, 5).join(', ') + '｜链断 ' + brokenChain.slice(0, 5).join(', ') + '｜held=' + heldCount);
     ok('id 顺序零重排（id 稳定性铁律）', oldMod.cheatPacks.every((p, i) => p.id === newMod.cheatPacks[i].id));
-    const ledgerPath = path.join(ROOT, 'tests', 'audit', 'cheat-packs-1120.json');
+    /* 【第三轮口径修正】追加段不再只对应一本台账：1120 批（27 包）之后又有
+     *   1128 批（13 包，纯增量）。把某**一本**台账的条数当 appended 的真值，等于
+     *   宣布「只许有一批后续入库」。改成：**所有批次台账按 id 次序拼接**，拼出来的
+     *   行数必须等于 appended，且逐行 id 与库内追加段一一对齐 ——
+     *   既保住「偷偷塞包不入账必红」，也不锁死批次数。 */
+    const LEDGER_FILES = ['cheat-packs-1120.json', 'cheat-packs-1128.json'];
     const appended = nNew - nOld;
     if (appended > 0) {
-        let ledgerRows = null;
-        try { ledgerRows = JSON.parse(fs.readFileSync(ledgerPath, 'utf8')).packs; } catch { /* 下面如实红 */ }
-        ok('追加了 ' + appended + ' 包，且这 ' + appended + ' 包都登记在台账里',
-            Array.isArray(ledgerRows) && ledgerRows.length === appended
+        const ledgerRows = [];
+        let ledgerBroken = '';
+        for (const f of LEDGER_FILES) {
+            try {
+                const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'audit', f), 'utf8')).packs;
+                if (Array.isArray(rows)) ledgerRows.push(...rows); else ledgerBroken += f + ':packs 非数组；';
+            } catch (e) { ledgerBroken += f + ':读不出；'; }
+        }
+        ok('追加了 ' + appended + ' 包，且这 ' + appended + ' 包都登记在批次台账里',
+            !ledgerBroken && ledgerRows.length === appended
             && ledgerRows.every((row, i) => newMod.cheatPacks[nOld + i]?.id === row.id),
-            'ledger=' + (Array.isArray(ledgerRows) ? ledgerRows.length : '缺'));
+            'ledger=' + ledgerRows.length + '（' + LEDGER_FILES.join(' + ') + '）' + (ledgerBroken ? '｜' + ledgerBroken : ''));
     }
     ok('分片数常量与磁盘一致', newMod.CHEAT_PART_COUNT === shards.length, newMod.CHEAT_PART_COUNT + ' vs ' + shards.length);
     fs.unlinkSync(tmp);

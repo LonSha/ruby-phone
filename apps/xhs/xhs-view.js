@@ -73,6 +73,7 @@ export class XhsView {
     this._clearToast();
     container.innerHTML = this._shell();
     this._bindHeaderEvents();
+    this.container.querySelector?.('#xhs-ai-refresh')?.addEventListener('click', () => this.app.loadDiscovery());
     this._bindTabs();
     if (this.tab === 'feed') {
       this._loaded = 0;                 /* [v3.98.0 - R3-O5] 每次进页从首屏窗口起 */
@@ -85,6 +86,7 @@ export class XhsView {
     const feed = this.tab === 'feed';
     const body = feed
       ? `<main class="xhs-body">
+          <button type="button" id="xhs-ai-refresh">生成笔记</button>
           <div class="xhs-masonry" id="xhs-masonry">
             <!-- 笔记卡片动态流 -->
           </div>

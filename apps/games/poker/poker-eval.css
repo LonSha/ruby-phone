@@ -17,7 +17,7 @@
 .pe-card { display:flex; flex-direction:column; align-items:center; gap:1px; border:1px solid rgba(255,255,255,.14); background:transparent; color:inherit; font:inherit; padding:5px 2px; border-radius:7px; cursor:pointer; }
 .pe-card.is-on { border-color:rgba(56,189,248,.7); background:rgba(56,189,248,.16); }
 .pe-suit { font-size:14px; line-height:1; }
-.pe-rank { font-size:10px; opacity:.75; }
+.pe-rank { font-size:11px; opacity:.75; }
 .pe-red { color:#f87171; } .pe-black { color:var(--rp-text,#e6e6e6); }
 .pe-foot { margin-top:auto; padding-top:8px; display:flex; gap:6px; }
 .pe-btn { border:1px solid rgba(56,189,248,.5); background:rgba(56,189,248,.12); color:inherit; font:inherit; font-size:12px; padding:6px 12px; border-radius:8px; cursor:pointer; }

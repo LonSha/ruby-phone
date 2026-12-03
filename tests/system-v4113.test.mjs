@@ -328,9 +328,9 @@ test('D7 时刻人话：读不出来就说读不出来，不编一个日期', ()
     assert.equal(view._todayTime(T0), '10:00');
 });
 
-test('D8 页签：两屏共用一条页签，默认页是「今天」，未识别 key 回到今天', () => {
+test('D8 页签：默认页是「今天」，未识别 key 回到今天', () => {
     const view = new ViewMod.ClockView(fakeApp(TM.TODAY_STATES.ok), {}, mkStorage());
-    assert.deepEqual(view._tabs().map((t) => t.key), ['today', 'clock']);
+    assert.deepEqual(view._tabs().map((t) => t.key), ['today', 'clock', 'stopwatch', 'timer']);
     assert.equal(view._tab, 'today');
     view._switchTab('clock');
     assert.equal(view._tab, 'clock');

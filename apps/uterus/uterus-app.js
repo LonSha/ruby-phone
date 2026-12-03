@@ -194,7 +194,14 @@ export class UterusApp {
         try { obj = JSON.parse(this._raw); }
         catch (e) { obj = null; }
         if (!isPlain(obj)) { this._layout = null; this._verdict = 'cant'; return; }
-        this._layout = computeUterusLayout(obj, { stageProgress: 0.5 });
+        /* 1.6.1 起的两条入参也从**这份状态**里取，不反查角色档案（与主题色同一条纪律）：
+           base.sheath = { relative, loose }（鞘相对体型与经产松宽）、base.uterusVolumeFactor（子宫容积倍率）。
+           两个栏位不在就是不在 —— 版面照缺省画（鞘 22、倍率 1）。 */
+        this._layout = computeUterusLayout(obj, {
+            stageProgress: 0.5,
+            sheath: (isPlain(obj.base) ? obj.base.sheath : null),
+            volumeFactor: (isPlain(obj.base) ? obj.base.uterusVolumeFactor : null)
+        });
         this._verdict = verdictOf(this._layout);
     }
     /* ---------- 对外读数（视图只读这些） ---------- */

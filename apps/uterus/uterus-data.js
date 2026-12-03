@@ -64,6 +64,14 @@ export { numOrNull };
 /* ---------- 画布与上限（源：uterus_layout.js 的 UTERUS_CANVAS / MAX_DRAWN_FETUSES） ---------- */
 export const UTERUS_CANVAS = Object.freeze({ width: 96, height: 120 });
 export const MAX_DRAWN_FETUSES = 5;
+/* ---------- 产道（鞘）与剑的几何（源：uterus_layout.js 1.6.0 新增段） ----------
+ * 阴道长度按像素算：相称时 22，随鞘相对体型的级数变化（每级体积翻倍、长度乘 2 的 1/3 次方）。
+ * 剑的宽度相称时 9，每差一段加 2 —— 产道内宽 6、外宽 8，所以每一段在画面上都分得出来。 */
+export const SHEATH_BASE_LENGTH = 22;
+export const SHEATH_MIN_LENGTH = 14;
+export const SHEATH_MAX_LENGTH = 32;
+export const SWORD_BASE_WIDTH = 9;
+export const SWORD_WIDTH_STEP = 2;
 /* 推挤轮数上限（源：computeUterusLayout 里的 for pass < 12）。 */
 export const PUSH_PASS_MAX = 12;
 /* 源里的输出格上限：本件把胎儿格 / 胎囊格 / 读数行也限一下（防视图层一次画太多）。 */
@@ -72,7 +80,10 @@ export const UD_CELLS_MAX = 6000;
 export const UD_LEDGER_MAX = 40;
 
 /* ---------- 阶段表（真源：stage_config.js，逐字同源） ---------- */
-export const MENSTRUAL_STAGES = Object.freeze(['卵泡期', '排卵期', '黄体期', '月经期']);
+/* 乏情期（源：stage_config.js 的 DORMANCY_STAGE）：排在月经期之后、下一轮卵泡期之前。
+   长周期物种的「很久才有一次机会」放在这里；人类与多数物种 dormancyDays 为 0（直接跳过）。 */
+export const DORMANCY_STAGE = '乏情期';
+export const MENSTRUAL_STAGES = Object.freeze(['卵泡期', '排卵期', '黄体期', '月经期', DORMANCY_STAGE]);
 export const PREGNANCY_STAGES = Object.freeze(['孕早期', '孕中期', '孕晚期', '临产期', '逾期', '延产期']);
 export const LABOR_STAGES = Object.freeze(['第一产程', '第二产程', '第三产程']);
 export const MENSTRUAL_STAGE_DAYS = Object.freeze({ "卵泡期": 9, "排卵期": 2, "黄体期": 12, "月经期": 5 });
@@ -86,12 +97,14 @@ export const GESTATION_SPEED_MIN = 0.03;
 export const GESTATION_SPEED_MAX = 30;
 export const LABOR_STAGE_BASE_HOURS = Object.freeze({ "第一产程": 12, "第二产程": 2, "第三产程": 0.5 });
 export const LABOR_STAGE_INCREMENT = Object.freeze({ "第一产程": 1.5, "第二产程": 2, "第三产程": 0.5 });
+/* 源另有 FIRST_STAGE_NATURAL_BIRTH_EXPERIENCE（经产折减）与 LABOR_POSTPARTUM_OBSERVATION_HOURS
+   （产后观察 2 小时）两个常数 —— 它们算的是**产程时长**，本件不推时间、不算时长，故不缝。 */
 
 /* 空阶段（子宫里没有胎儿却仍要画内膜 / 月经的四类 + 产后 / 假孕）。
    源：uterus_layout.js 的 EMPTY_STAGES。 */
-export const EMPTY_STAGES = Object.freeze(['月经期', '卵泡期', '排卵期', '黄体期', '产后恢复', '假孕期']);
-/* 妊娠阶段（含产兆前驱与产程三阶）。源：uterus_layout.js 的 GESTATION_STAGES。 */
-export const GESTATION_STAGES = Object.freeze(['孕早期', '孕中期', '孕晚期', '临产期', '逾期', '延产期', '产兆前驱'].concat(LABOR_STAGES));
+export const EMPTY_STAGES = Object.freeze(['月经期', '乏情期', '卵泡期', '排卵期', '黄体期', '产后恢复', '假孕期']);
+/* 妊娠阶段（含产兆前驱、回归期与产程三阶）。源：semen_capacity.js / uterus_layout.js 的 GESTATION_STAGES。 */
+export const GESTATION_STAGES = Object.freeze(['孕早期', '孕中期', '孕晚期', '临产期', '逾期', '延产期', '产兆前驱', '回归期'].concat(LABOR_STAGES));
 
 /* 源：fetus_sprite.js 的 KNOWN_TYPES。 **认不出的胚型本件另立一格，不默默当胎生。** */
 export const FETUS_TYPES = Object.freeze(['胎生', '卵生', '卵胎生', '胎转卵生', '不定型']);
@@ -120,11 +133,16 @@ export const UD_ACTION_TEXT = Object.freeze({
     [UD_ACTIONS[0]]: '看一眼状态', [UD_ACTIONS[1]]: '收下一份角色状态', [UD_ACTIONS[2]]: '放下这份状态',
     [UD_ACTIONS[3]]: '推一帧', [UD_ACTIONS[4]]: '清台账'
 });
-/* 源文件清单（只登记，本件不读它们；判据面用来看「不依赖源」）。 */
+/* 源文件清单（只登记，本件不读它们；判据面用来看「不依赖源」）。
+   [v4.219.0] 上游升到 1.6.1（HEAD ba82e8c）后重登一次：几何一件一字节都没改，
+   版面与阶段常量都长了；胎儿生长型是新切开的一件（源 fetal_growth.js）。
+   下面标「(1.6.1)」的三行是本轮缝进来的规模。 */
 export const UD_SOURCE_FILES = Object.freeze([
-    'st_bs_biotracker/scripts/fetus_sprite.js (19687 字节 / 422 行)',
-    'st_bs_biotracker/scripts/uterus_layout.js (16728 字节 / 375 行)',
-    'st_bs_biotracker/scripts/stage_config.js (985 字节 / 46 行)'
+    'st_bs_biotracker/scripts/fetus_sprite.js (19687 字节 / 421 行)',
+    'st_bs_biotracker/scripts/uterus_layout.js (18141 字节 / 372 行) (1.6.1)',
+    'st_bs_biotracker/scripts/stage_config.js (3013 字节 / 75 行) (1.6.1)',
+    'st_bs_biotracker/scripts/fetal_growth.js (6326 字节 / 约 130 行) (1.6.1)',
+    'st_bs_biotracker/scripts/semen_capacity.js (EMPTY_STAGES / getEmptyLining / getSemenCapacity 三段) (1.6.1)'
 ]);
 export const UD_SOURCE_NOTE = '源是 st_bs_biotracker 的绘制一族（胎儿几何 / 版面 / 阶段常量）；本件只取「几何部件→像素格」与「状态→版面」这两层机制，不取它写回状态、读宿主 DOM、接 AI 提示词管线那三块。';
 
@@ -663,6 +681,54 @@ export function wombRadius(womb, y, pad, shift) {
     return Math.max(0, Math.round((womb.rx + p) * Math.sqrt(1 - n * n) * (n > 0 ? 1 - 0.43 * n : 1)));
 }
 
+/* ---------- 1.6.0 两条量尺的栏位与插入契合画面（源：uterus_layout.js） ----------
+ * 栏位：子宫那支在子宫左侧（子宫很大时贴着画布左缘），产道那支在产道左侧。
+ * 绘制（uterus-view.js）与页面上的数字共用同一份算法，才不至于各说各话。 */
+function gaugeColumnsOf(layout) {
+    const lay = isPlain(layout) ? layout : {};
+    const womb = isPlain(lay.womb) ? lay.womb : {};
+    const cx = numOr(womb.cx, 48);
+    const rx = numOr(womb.rx, 20);
+    return { womb: Math.max(5, Math.round(cx - rx - 7)), sheath: Math.round(cx - 13) };
+}
+/* 插入中的契合画面：从 base.penetrationFit（插入时结算、拔出清除）读，**不重算**。
+ * tier 0–4 对应恰好契合、略有落差、明显不合、极不相称、体型悬殊；
+ * direction 正是剑大（硬挤）、负是鞘大（松脱）。魔法消弭体型差 / 可变体型一律当恰好契合；
+ * 旧纪录没有带正负号的差距时也当恰好契合画（源同此口径）。
+ * ★ 本件偏离：源把「读不到」也算成恰好契合且不留痕；本件另立 fit:false 一格，
+ *   让调用方能分清「真的相称」与「这一栏不在」。 */
+export function getPenetrationFitView(record) {
+    if (!isPlain(record)) return null;
+    const bridged = record.sizeBridge === true;
+    const raw = numOrNull(record.diff);
+    if (bridged || raw === null) {
+        return {
+            tier: 0, direction: 0, swordWidth: SWORD_BASE_WIDTH,
+            swordLength: SHEATH_BASE_LENGTH, diff: bridged ? 0 : null, fit: bridged
+        };
+    }
+    const gap = Math.abs(raw);
+    const tier = (gap < 0.5) ? 0 : (gap < 1.5) ? 1 : (gap < 2.5) ? 2 : (gap < 4) ? 3 : 4;
+    const dir = (tier === 0) ? 0 : (raw > 0 ? 1 : -1);
+    const width = SWORD_BASE_WIDTH + dir * SWORD_WIDTH_STEP * tier;
+    return {
+        tier: tier, direction: dir,
+        swordWidth: width,
+        swordLength: Math.max(6, Math.round(SHEATH_BASE_LENGTH * width / SWORD_BASE_WIDTH)),
+        diff: raw, fit: true
+    };
+}
+/* 产道当下的长度（像素）：相对体型每级体积翻倍、长度乘 2 的 1/3 次方；
+ * 夹在 14～32 像素，并留在画布内（宫口以下没有空间时按画布余量收）。 */
+export function sheathLengthOf(sheath, canalTop) {
+    const s = isPlain(sheath) ? sheath : {};
+    const rel = numOr(s.relative, 0);
+    const want = Math.round(SHEATH_BASE_LENGTH * Math.pow(2, rel / 3));
+    const fit = clampNum(want, SHEATH_MIN_LENGTH, SHEATH_MAX_LENGTH);
+    const room = Math.max(SHEATH_MIN_LENGTH, UTERUS_CANVAS.height - 2 - canalTop);
+    return Math.min(fit, room);
+}
+
 const POSTPARTUM_START_SIZE_DAYS = 140;
 const SEMEN_SWELL_PX = 1;
 const SEMEN_CAPACITY_FLOOR = 25;
@@ -678,11 +744,118 @@ function getCervicalLength(days) {
     const t = clampNum((numOr(days, 0) - 168) / 112, 0, 1);
     return 9 - Math.round(5 * t * t * (3 - 2 * t));
 }
+/* ---------- 胎儿生长型（源：fetal_growth.js，1.5.4 起的「六型」） ----------
+ * 胎量（肚子装了多少）随**自身孕龄**怎么长：每一型足月一律为 1，
+ * 所以足月的孕肚锚点与出生胎重不变；各型差在「什么时候长得快」。
+ * 源用 Fritsch–Carlson 单调三次插值把五个控制点（0 / 0.25 / 0.5 / 0.75 / 1）连成只增不减的曲线。
+ * ★ 本件偏离：源另导出「踢的力道」「母体负担」等接动画与引擎的读数；
+ *   本件只留画板要用的份量与成长速度（画板不做演出、不算负担）。 */
+export const FETAL_GROWTH_SHAPES = Object.freeze(['human', 'early', 'even', 'late', 'peak', 'valley']);
+/* 未写生长型时依胚型给预设（源同此表）。 */
+const EMBRYO_TYPE_DEFAULT_SHAPES = Object.freeze({
+    "胎生": 'human', "卵生": 'early', "卵胎生": 'even', "胎转卵生": 'valley', "不定型": 'even'
+});
+/* 控制点：t（自身孕龄 ÷ 280）＝ 0.25、0.5、0.75 时的份量；两端固定 0 与 1。 */
+const GROWTH_SHAPE_POINTS = Object.freeze({
+    "human": [0.03, 0.2, 0.55], "early": [0.4, 0.7, 0.9], "even": [0.25, 0.5, 0.75],
+    "late": [0.02, 0.1, 0.4], "peak": [0.08, 0.5, 0.92], "valley": [0.3, 0.4, 0.55]
+});
+const GROWTH_KNOTS = Object.freeze([0, 0.25, 0.5, 0.75, 1]);
+/* 足月后的成长速度：从足月当下的斜率以 28 天为时间常数，平滑降到它的 0.25 倍。 */
+const OVERDUE_EASE_DAYS = 28;
+const OVERDUE_FLOOR = 0.25;
+/* Fritsch–Carlson 单调切线：保证控制点之间只增不减、不超调。 */
+function monotoneTangents(xs, ys) {
+    const n = xs.length;
+    const d = [];
+    for (let i = 0; i < n - 1; i += 1) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    const m = [];
+    for (let i = 0; i < n; i += 1) m.push(0);
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i += 1) m[i] = (d[i - 1] * d[i] <= 0) ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i += 1) {
+        if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+        const a = m[i] / d[i];
+        const b = m[i + 1] / d[i];
+        const s = a * a + b * b;
+        if (s > 9) {
+            const k = 3 / Math.sqrt(s);
+            m[i] = k * a * d[i];
+            m[i + 1] = k * b * d[i];
+        }
+    }
+    return m;
+}
+function buildGrowthCurve(shape) {
+    const pts = GROWTH_SHAPE_POINTS[shape];
+    const ys = [0, pts[0], pts[1], pts[2], 1];
+    return Object.freeze({ "ys": Object.freeze(ys), "m": Object.freeze(monotoneTangents(GROWTH_KNOTS, ys)) });
+}
+const GROWTH_CURVES = Object.freeze({
+    "human": buildGrowthCurve('human'), "early": buildGrowthCurve('early'),
+    "even": buildGrowthCurve('even'), "late": buildGrowthCurve('late'),
+    "peak": buildGrowthCurve('peak'), "valley": buildGrowthCurve('valley')
+});
+/* 0 ≤ t ≤ 1 的份量与斜率（斜率单位：每 280 天的份量）。 */
+function growthEvaluate(curve, t) {
+    let i = 0;
+    while (i < GROWTH_KNOTS.length - 2 && t > GROWTH_KNOTS[i + 1]) i += 1;
+    const h = GROWTH_KNOTS[i + 1] - GROWTH_KNOTS[i];
+    const u = (t - GROWTH_KNOTS[i]) / h;
+    const u2 = u * u;
+    const u3 = u2 * u;
+    const ys = curve.ys;
+    const m = curve.m;
+    const value = (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h * m[i]
+        + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h * m[i + 1];
+    const slope = ((6 * u2 - 6 * u) * ys[i] + (3 * u2 - 4 * u + 1) * h * m[i]
+        + (-6 * u2 + 6 * u) * ys[i + 1] + (3 * u2 - 2 * u) * h * m[i + 1]) / h;
+    return { "value": value, "slope": Math.max(0, slope) };
+}
+/* 认不出的生长型回 null（**不默默当 human**，调用方自己决定兜底）。 */
+export function normalizeFetalGrowthShape(shape) {
+    const key = toStr(shape).trim();
+    return (FETAL_GROWTH_SHAPES.indexOf(key) >= 0) ? key : null;
+}
+export function getDefaultFetalGrowthShape(embryoType) {
+    const d = EMBRYO_TYPE_DEFAULT_SHAPES[toStr(embryoType)];
+    return (typeof d === 'string' && d.length) ? d : 'human';
+}
+function growthCurveOf(shape) {
+    const key = normalizeFetalGrowthShape(shape);
+    return GROWTH_CURVES[key === null ? 'human' : key];
+}
+/* 份量：自身孕龄 ownAge 天时占足月的比例。足月为 1，逾期照缓升继续长（**不封顶**）。 */
+export function getFetalGrowth(ownAge, shape) {
+    const days = Math.max(0, numOr(ownAge, 0));
+    const curve = growthCurveOf(shape);
+    if (days <= DUE_DATE_DAYS) return growthEvaluate(curve, days / DUE_DATE_DAYS).value;
+    const tau = days - DUE_DATE_DAYS;
+    const start = growthEvaluate(curve, 1).slope;
+    const floor = start * OVERDUE_FLOOR;
+    const eased = OVERDUE_EASE_DAYS * (1 - Math.exp(-tau / OVERDUE_EASE_DAYS));
+    return 1 + (start * eased + floor * (tau - eased)) / DUE_DATE_DAYS;
+}
+/* 一胎的图块边长（像素）：份量 × 胎重的平方根；足月单胎约 22。
+   生长型照胎儿自己的 growthShape，没写才依胚型给预设（源同此口径）。 */
+export function fetalGrowthShapeOf(fetus) {
+    const f = isPlain(fetus) ? fetus : {};
+    const named = normalizeFetalGrowthShape(f.growthShape);
+    return (named === null) ? getDefaultFetalGrowthShape(f.embryoType) : named;
+}
+export function fetalSizeOf(fetus, ownAge) {
+    const f = isPlain(fetus) ? fetus : {};
+    const gran = clampNum(getFetalGrowth(ownAge, fetalGrowthShapeOf(f)), 0, 1);
+    const weight = clampNum(numOr(f.weight, 1), 0.33, 3);
+    return Math.max(2, Math.round((1.5 + 20.5 * gran) * Math.sqrt(weight)));
+}
 /* 未孕时的内膜厚度随阶段与阶段内进度变化。真源同源。 */
 function getEmptyLining(stage, progress) {
     const p = clampNum(progress, 0, 1);
     const table = {
         "月经期": Math.round(7 - 2 * p),
+        "乏情期": 5,
         "卵泡期": 5 + Math.round(2 * p),
         "排卵期": 7,
         "黄体期": 7 + Math.round(p),
@@ -726,7 +899,12 @@ export function getSemenCapacity(input) {
     } else {
         capacity = 100 - (numOr(o.emptyLining, 7) - 7) * 12.5;
     }
-    return Math.max(SEMEN_CAPACITY_FLOOR, Math.round(capacity * pressureFactor));
+    /* 子宫容积倍率（源：body_size.js 的 getUterusVolumeFactor，人类 4 级为 1、每级翻倍）：
+     * 源在容量函数里直接读角色体型自己算；本件的倍率是**入参**（拿不到就当 1），
+     * 与主题色同一条纪律 —— 画板不反查角色档案。 */
+    const vf = numOrNull(o.volumeFactor);
+    const volumeFactor = (vf !== null && vf > 0) ? vf : 1;
+    return Math.max(SEMEN_CAPACITY_FLOOR * volumeFactor, Math.round(capacity * pressureFactor) * volumeFactor);
 }
 
 /* 胎儿图块规格（真源同源）。 */
@@ -845,7 +1023,9 @@ export function computeUterusLayout(profile, options) {
     const semenCapacity = getSemenCapacity({
         gestating: gestating, emptyStage: emptyStage,
         emptyLining: emptyStage ? getEmptyLining(emptyStage, emptyProgress) : 7,
-        emptyProgress: emptyProgress, days: days, fetuses: bodyFetuses, pressureLevel: pressureLevel
+        emptyProgress: emptyProgress, days: days, fetuses: bodyFetuses, pressureLevel: pressureLevel,
+        /* 子宫容积倍率是**入参**（源从角色体型自己算；画板不反查档案，拿不到就按 1）。 */
+        volumeFactor: opt.volumeFactor
     });
     const semenFull = (totalSperm > 0) && (totalSperm >= semenCapacity);
     const semenSoaked = semenFull && (bodyFetuses.length > 0);
@@ -859,7 +1039,15 @@ export function computeUterusLayout(profile, options) {
 
     const neckLength = getCervicalLength(days);
     const canalTop = womb.bottom + Math.max(0, neckLength - 5);
-    const tract = { neckTop: womb.bottom - 1, neckLength: neckLength, canalTop: canalTop, canalBottom: canalTop + 22 };
+    /* 产道（鞘）照她自己的身体比例画（1.6.0）：相对值 = 鞘 − 她的体型（高挑的人相对偏短、娇小的偏长），
+       经产松宽的再宽 1 像素。鞘的偏移与级数由调用方给（options.sheath），画板不查角色档案。 */
+    const sheath = isPlain(opt.sheath) ? opt.sheath : {};
+    const canalLength = sheathLengthOf(sheath, canalTop);
+    const tract = {
+        neckTop: womb.bottom - 1, neckLength: neckLength, canalTop: canalTop,
+        canalBottom: canalTop + canalLength, canalLength: canalLength,
+        canalLoose: (sheath.loose === true) ? 1 : 0
+    };
 
     const libidoCap = Math.max(1, numOr(opt.libidoCap, 100));
     const libidoHeat = clampNum(numOr(base.libido, 0) / libidoCap - 0.27, 0, 1) / 0.73;
@@ -876,9 +1064,7 @@ export function computeUterusLayout(profile, options) {
     for (let i = 0; i < drawn.length; i += 1) {
         const fetus = drawn[i];
         const ownAge = Math.max(0, effectiveDays - Math.max(0, numOr(fetus.conceivedAtDays, 0)));
-        const t = clampNum(ownAge / FULL_TERM_DAYS, 0, 1);
-        const weight = clampNum(numOr(fetus.weight, 1), 0.33, 3);
-        const size = Math.max(2, Math.round((1.5 + 20.5 * Math.pow(t, 1.55)) * Math.sqrt(weight)));
+        const size = fetalSizeOf(fetus, ownAge);
         const descent = Math.round(clampNum(numOr(fetus.descentStage, DESCENT_START), -3, 3));
         const stagger = (n === 1) ? 0 : (n >= 3) ? ((i % 2) ? 7 : -7) : ((i % 2) ? 3 : -3);
         const y = (descent === -3) ? freeY - topStep + stagger
@@ -981,7 +1167,8 @@ export function computeUterusLayout(profile, options) {
         const ownAge = Math.max(0, effectiveDays - Math.max(0, numOr(fetus.conceivedAtDays, 0)));
         target.inner.push({
             embryoId: idOf(fetus), index: visible.indexOf(fetus),
-            size: Math.max(2, Math.round(target.size * 0.45)),
+            /* 内胎照自己的生长型长大（与母体格位的胎儿同一条公式），最多画到宿主的六成，免得挤出宿主。 */
+            size: Math.max(2, Math.min(Math.round(target.size * 0.6), fetalSizeOf(fetus, ownAge))),
             sprite: getFetusSpriteSpec(fetus, ownAge),
             angle: quantizeAngle(fetus.tendencyAngle)
         });
@@ -1030,7 +1217,9 @@ export function computeUterusLayout(profile, options) {
 
     return {
         canvas: UTERUS_CANVAS, stage: stage, stageKind: kind, gestating: gestating, days: days, growth: growth,
-        womb: womb, tract: tract, wallInset: wallInset, pressureRatio: pressureRatio, pressureLevel: pressureLevel,
+        womb: womb, tract: tract, gauges: gaugeColumnsOf({ womb: womb }), wallInset: wallInset, pressureRatio: pressureRatio, pressureLevel: pressureLevel,
+        /* 1.6.0：插入契合画面读到就带出来（读不到 —— 例如她没被插入 —— 就是 null，不假装相称）。 */
+        penetrationFit: getPenetrationFitView(base.penetrationFit),
         pressureText: PRESSURE_TEXT[String(pressureLevel)] || '平稳',
         emptyStage: emptyStage, emptyProgress: emptyProgress, libidoHeat: libidoHeat,
         fluidHeight: fluidHeight, semenCapacity: semenCapacity, semenFull: semenFull,

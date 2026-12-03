@@ -7,6 +7,7 @@
 'use strict';
 
 import { viewText } from '../../config/view-text.js';
+import { trialInput } from '../../config/trial-input.js';
 export class DiagnoseReasonView {
     constructor(app, shell) {
         this.app = app;
@@ -55,6 +56,7 @@ export class DiagnoseReasonView {
             + '<div class="dr-title">诊断归因文案试算台</div>'
             + '<div class="dr-sub">同一取值 => 同一句话（内核纯函数，不取时钟不造随机）</div>'
             + '</div>'
+            + trialInput(this.app.lastInput, 'field', '字段原因码', 'legacy-null', 'lookup-field', '查字段归因')
             + '<div class="dr-grid">'
             + '<button type="button" data-act="field">字段级归因</button>'
             + '<button type="button" data-act="bridge">桥归因</button>'
@@ -75,7 +77,10 @@ export class DiagnoseReasonView {
             const btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
             if (!btn) return;
             const act = btn.getAttribute('data-act');
-            if (act === 'field') {
+            if (act === 'lookup-field') {
+                const { text } = this.app.field(root.querySelector('[data-trial]').value.trim());
+                this._flashText(text);
+            } else if (act === 'field') {
                 const r = this.app.field('legacy-null');
                 this._flashText('legacy-null → 「' + r.text + '」（旧版桥读不出，不硬猜）');
             } else if (act === 'bridge') {

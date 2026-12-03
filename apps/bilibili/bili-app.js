@@ -93,6 +93,10 @@ export class BiliApp {
      * 仅重建数据层；视图经 `this.app.data` 动态引用，重建后自动指向新数据层）。
      */
     onChatChanged() {
+        this.view.discovery.reset();
+        this.view.page = 'home';
+        this.view.video = null;
+        this.view.stack = [];
         this.data = new BiliData(this.storage);
         this._syncUserName();
     }

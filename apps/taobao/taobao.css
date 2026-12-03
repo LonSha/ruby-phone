@@ -73,7 +73,7 @@
 .tbo-sorts { display: flex; align-items: center; gap: 6px; }
 .tbo-sort { padding: 5px 10px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; background: none; color: #94a3b8; font-size: 11px; cursor: pointer; }
 .tbo-sort.is-on { border-color: rgba(251, 146, 60, .6); background: rgba(251, 146, 60, .14); color: #fdba74; }
-.tbo-sort-hint { margin-left: auto; color: #475569; font-size: 10px; }
+.tbo-sort-hint { margin-left: auto; color: #475569; font-size: 11px; }
 .tbo-flow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .tbo-card { display: flex; flex-direction: column; gap: 5px; padding: 0 0 9px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .04); color: inherit; text-align: left; overflow: hidden; cursor: pointer; }
 .tbo-card:hover { background: rgba(255, 255, 255, .07); }

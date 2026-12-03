@@ -104,7 +104,7 @@
 }
 .uq-dim { color: var(--lt-text-3, #8391a7); }
 .uq-empty { color: var(--lt-text-3, #8391a7); font-size: 12px; line-height: 1.8; }
-.uq-note { font-size: 11px; }
+.uq-note { font-size: 12px; }
 .uq-warn {
   border-color: var(--lt-warn-line, rgba(251, 191, 36, 0.4));
   background: var(--lt-warn-soft, rgba(251, 191, 36, 0.10));
@@ -121,7 +121,7 @@
 .uq-row-name { color: var(--lt-text-1, #f1f5f9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uq-row-val { color: var(--lt-text-3, #8391a7); font-size: 12px; flex: none; text-align: right; }
 .uq-tag {
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--lt-surface-3, #27334a);
@@ -131,12 +131,12 @@
 /* 条形图 */
 .uq-bars { display: flex; flex-direction: column; gap: 6px; }
 .uq-bar { display: flex; align-items: center; gap: 8px; }
-.uq-bar-label { flex: none; width: 44px; font-size: 11px; color: var(--lt-text-3, #8391a7); text-align: right; }
+.uq-bar-label { flex: none; width: 44px; font-size: 12px; color: var(--lt-text-3, #8391a7); text-align: right; }
 .uq-bar-col { flex: 1 1 auto; height: 8px; border-radius: 4px; background: var(--lt-surface-3, #27334a); overflow: hidden; }
-.uq-bar-none { color: var(--lt-text-4, #475569); font-size: 11px; }
+.uq-bar-none { color: var(--lt-text-4, #475569); font-size: 12px; }
 /* 热力图 */
 .uq-heat { display: grid; gap: 3px; }
-.uq-heat-axis { display: flex; gap: 3px; font-size: 9px; color: var(--lt-text-4, #475569); }
+.uq-heat-axis { display: flex; gap: 3px; font-size: 11px; color: var(--lt-text-4, #475569); }
 .uq-heat-cell { aspect-ratio: 1; border-radius: 3px; background: var(--lt-accent-soft, rgba(56, 189, 248, 0.12)); }
 /* 范式选择 */
 .uq-paradigm { display: flex; flex-direction: column; gap: 8px; }
@@ -156,9 +156,9 @@
 }
 .uq-pg-main { display: flex; align-items: center; gap: 6px; }
 .uq-pg-name { font-size: 13px; font-weight: 600; color: var(--lt-text-1, #f1f5f9); }
-.uq-pg-state { font-size: 11px; color: var(--uq-accent); }
-.uq-pg-desc { font-size: 11px; }
-.uq-pg-apps { font-size: 11px; }
+.uq-pg-state { font-size: 12px; color: var(--uq-accent); }
+.uq-pg-desc { font-size: 12px; }
+.uq-pg-apps { font-size: 12px; }
 .uq-pg-act { display: flex; gap: 8px; }
 .uq-pg-copy { display: flex; flex-direction: column; gap: 8px; }
 .uq-pg-fail { font-size: 12px; }

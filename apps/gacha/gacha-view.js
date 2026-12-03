@@ -71,14 +71,14 @@ const STYLE = `
   background:rgba(255,255,255,.05); cursor:pointer; text-align:left; color:#e2e8f0; }
 .ga-pool.is-on { border-color:#fbbf24; background:rgba(251,191,36,.14); }
 .ga-pool b { display:block; font-size:12px; }
-.ga-pool span { display:block; font-size:10px; color:#94a3b8; margin-top:3px; }
+.ga-pool span { display:block; font-size:11px; color:#94a3b8; margin-top:3px; }
 .ga-actions { display:flex; gap:8px; }
 .ga-btn { flex:1; border:0; border-radius:12px; padding:12px; font-size:13px; font-weight:700;
   color:#fff; cursor:pointer; }
 .ga-btn-one { background:linear-gradient(90deg,#8b5cf6,#6366f1); }
 .ga-btn-ten { background:linear-gradient(90deg,#f59e0b,#f97316); }
 .ga-btn:disabled { opacity:.45; cursor:not-allowed; }
-.ga-cost { font-size:10px; opacity:.85; font-weight:400; }
+.ga-cost { font-size:11px; opacity:.85; font-weight:400; }
 .ga-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .ga-card { background:rgba(15,23,42,.55); border:1px solid rgba(255,255,255,.1);
   border-radius:10px; padding:8px; text-align:center; }

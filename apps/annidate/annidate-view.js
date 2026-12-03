@@ -129,7 +129,7 @@ export class AnnidateView {
             } catch (_e) { raw = ''; }
             const r = this.app.intakeItems(raw);
             this._lastIntake = r && r.ok
-                ? { ok: true, items: r.items, rejected: r.rejected }
+                ? { ok: true, items: r.items, rejected: r.rejected.length }
                 : { ok: false, why: (r && r.why) || 'bad_json' };
             this.app.render();
             return;

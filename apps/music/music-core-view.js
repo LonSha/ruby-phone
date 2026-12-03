@@ -81,6 +81,8 @@ export class MusicCoreView {
             + '<div class="mc-title">歌词 / 播放模式 试算台</div>'
             + '<div class="mc-sub">同一段 LRC + 同一秒 => 同一句（内核不碰 Audio、不自己取时间）</div>'
             + '</div>'
+            + '<label>LRC 歌词<textarea data-lrc>' + viewText(a.lrcText) + '</textarea></label>'
+            + '<label>进度（秒）<input data-seconds type="number" min="0" step="any" value="' + viewText(a.seconds) + '"></label>'
             + '<div class="mc-grid">'
             + '<button type="button" data-act="lrc">试算歌词</button>'
             + '<button type="button" data-act="cycle">切模式（' + this._esc(mode) + '）</button>'
@@ -99,18 +101,25 @@ export class MusicCoreView {
             if (!btn) return;
             const act = btn.getAttribute('data-act');
             if (act === 'lrc') {
-                const r = this.app.lrc(this.app.lrcText);
+                const seconds = root.querySelector('[data-seconds]');
+                if (!Number.isFinite(seconds.valueAsNumber) || !this.app.seek(seconds.valueAsNumber).ok) {
+                    seconds.setCustomValidity('请输入非负秒数');
+                    seconds.reportValidity();
+                    seconds.setCustomValidity('');
+                    return;
+                }
+                const r = this.app.lrc(root.querySelector('[data-lrc]').value);
                 this._flashText('解出 ' + r.out.count + ' 句，当前「' + r.out.current + '」');
             } else if (act === 'cycle') {
                 const r = this.app.cycle();
                 this._flashText(r.out.before + ' -> ' + r.out.after + (r.out.loop ? '（loop 开）' : ''));
             } else if (act === 'seek30') {
                 this.app.seek(30);
-                const r = this.app.lrc(this.app.lrcText);
+                const r = this.app.lrc(root.querySelector('[data-lrc]').value);
                 this._flashText('30s => 第 ' + (r.out.index + 1) + ' 句「' + r.out.current + '」');
             } else if (act === 'seek65') {
                 this.app.seek(65);
-                const r = this.app.lrc(this.app.lrcText);
+                const r = this.app.lrc(root.querySelector('[data-lrc]').value);
                 this._flashText('65s => 第 ' + (r.out.index + 1) + ' 句「' + r.out.current + '」');
             }
         });

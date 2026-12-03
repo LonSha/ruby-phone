@@ -82,11 +82,11 @@ report({
 
 /* ---------- ③ 三格禁用：置灰 / aria / 不带 data-tab ---------- */
 const disabled = cells.filter((c) => OFFICIAL.indexOf(c.textContent) >= 0 && c.getAttribute('aria-disabled') === 'true');
-report({ name: 'disabled-count', ok: disabled.length === 3, detail: 'aria-disabled 的官方格数=' + disabled.length });
+report({ name: 'disabled-count', ok: disabled.length === 1 && disabled[0].textContent === '闹钟', detail: 'aria-disabled 的官方格数=' + disabled.length });
 const opac = disabled.map((c) => Number(getComputedStyle(c).opacity));
 report({
   name: 'disabled-look',
-  ok: opac.length === 3 && opac.every((o) => o > 0.3 && o < 0.5),
+  ok: opac.length === 1 && opac.every((o) => o > 0.3 && o < 0.5),
   detail: 'opacity=' + opac.join(',')
 });
 report({
@@ -111,7 +111,7 @@ if (alarmCell) {
   const afterTab = (document.querySelector('.cl-today') ? 'today' : 'clock');
   report({ name: 'disabled-click-does-not-switch', ok: beforeTab === afterTab, detail: beforeTab + ' → ' + afterTab });
   /* 再点一次：提示条只许有一条（叠成一串就是没回收）。 */
-  click(cellsNow().find((c) => c.textContent === '秒表') || alarmCell);
+  click(alarmCell);
   await sleep(60);
   report({ name: 'toast-single-instance', ok: document.querySelectorAll('.cl-toast').length <= 1, detail: 'toast 节点数=' + document.querySelectorAll('.cl-toast').length });
 }

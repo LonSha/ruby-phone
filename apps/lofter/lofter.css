@@ -18,7 +18,7 @@
 /* 底栏：白底（浅）/ 近黑（深）由 .lof.v3 覆盖，这里给不带皮肤时的默认形态。
    44px 是拇指可点下限，实测取 48px（图标 19 + 文字 10 + 上下内边距），与微博 16.11.3 同高。 */
 .lof-bottomnav { display: flex; align-items: stretch; flex-shrink: 0; box-sizing: border-box; min-block-size: 48px; border-top: 0.5px solid rgba(255,255,255,.08); background: rgba(20,20,22,.96); }
-.lof-navitem { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-inline-size: 0; padding: 6px 0 7px; border: 0; background: none; color: #8a8a93; font-size: 10px; line-height: 1; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lof-navitem { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-inline-size: 0; padding: 6px 0 7px; border: 0; background: none; color: #8a8a93; font-size: 11px; line-height: 1; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lof-navitem i { font-size: 19px; line-height: 19px; }
 .lof-navitem.is-on { color: #12b5a5; }
 .lof-navitem:active { opacity: .6; }
@@ -35,14 +35,14 @@
 .lof-face-err { background: rgba(239,68,68,.12); color: #f87171; }
 .lof-face-icon { font-size: 18px; }
 .lof-face-label { flex: 1; }
-.lof-face-sub { font-size: 10px; color: #94a3b8; }
+.lof-face-sub { font-size: 11px; color: #94a3b8; }
 .lof-flash { background: rgba(56,189,248,.14); color: #7dd3fc; border-radius: 8px; padding: 8px 12px; font-size: 12px; }
 
 .lof-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .lof-tab { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); border-radius: 10px; padding: 7px 8px; cursor: pointer; }
 .lof-tab.is-on { border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.1); }
 .lof-tab-label { font-size: 12px; color: #e2e8f0; }
-.lof-tab-sub { font-size: 10px; color: #94a3b8; }
+.lof-tab-sub { font-size: 11px; color: #94a3b8; }
 
 .lof-panel { background: rgba(255,255,255,.03); border-radius: 10px; padding: 12px; }
 .lof-title { font-size: 13px; margin: 12px 0 8px; color: #94a3b8; }
@@ -68,7 +68,7 @@
 
 .lof-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .lof-tag { border: 1px solid rgba(56,189,248,.3); background: rgba(56,189,248,.08); color: #7dd3fc; border-radius: 12px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
-.lof-tag-sm { padding: 1px 7px; font-size: 10px; }
+.lof-tag-sm { padding: 1px 7px; font-size: 11px; }
 .lof-tag-out { cursor: default; display: inline-flex; align-items: center; gap: 4px; }
 .lof-tag-n { color: #94a3b8; margin-left: 4px; }
 
@@ -78,8 +78,8 @@
 .lof-card-avatar { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #0f172a; background: #7dd3fc; }
 .lof-card-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lof-card-title { font-size: 13px; color: #e5e7eb; }
-.lof-card-by { font-size: 10px; color: #94a3b8; }
-.lof-card-kind { font-size: 10px; color: #94a3b8; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; padding: 1px 6px; }
+.lof-card-by { font-size: 11px; color: #94a3b8; }
+.lof-card-kind { font-size: 11px; color: #94a3b8; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; padding: 1px 6px; }
 .lof-card-sum { font-size: 11px; color: #a1a1aa; padding: 0 10px 6px; line-height: 1.6; }
 .lof-card-snip { font-size: 11px; color: #7dd3fc; padding: 0 10px 6px; line-height: 1.6; }
 .lof-card-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 10px 9px; }
@@ -108,14 +108,14 @@
 .lof-col-name, .lof-author-name, .lof-style-name { font-size: 13px; color: #e5e7eb; }
 .lof-col-by, .lof-author-type, .lof-author-bio, .lof-col-st { font-size: 11px; color: #94a3b8; }
 .lof-col-n, .lof-author-n { font-size: 11px; color: #a5b4fc; }
-.lof-author-idle { font-size: 10px; color: #fb923c; border: 1px solid rgba(251,146,60,.4); border-radius: 5px; padding: 1px 6px; }
-.lof-style-bi { font-size: 10px; color: #7dd3fc; border: 1px solid rgba(56,189,248,.3); border-radius: 5px; padding: 1px 6px; }
+.lof-author-idle { font-size: 11px; color: #fb923c; border: 1px solid rgba(251,146,60,.4); border-radius: 5px; padding: 1px 6px; }
+.lof-style-bi { font-size: 11px; color: #7dd3fc; border: 1px solid rgba(56,189,248,.3); border-radius: 5px; padding: 1px 6px; }
 .lof-style-rules { flex: 1 1 100%; font-size: 11px; color: #94a3b8; line-height: 1.6; }
 
 .lof-subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
 .lof-subtab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); color: #cbd5e1; font-size: 11px; cursor: pointer; }
 .lof-subtab.is-on { border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.12); color: #7dd3fc; }
-.lof-subtab-n { font-size: 10px; color: #94a3b8; }
+.lof-subtab-n { font-size: 11px; color: #94a3b8; }
 
 .lof-field, .lof-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 12px; color: #cbd5e1; }
 .lof-field input[type="number"] { width: 76px; padding: 4px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: #e5e7eb; font-size: 12px; }

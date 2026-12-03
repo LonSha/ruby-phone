@@ -56,11 +56,15 @@ export class PeriodmathApp {
     }
     intakeCycles(rawText) {
         let parsed = null;
-        try { parsed = JSON.parse(toStr(rawText)); } catch (e) { return { ok: false, why: 'bad_json', saved: false }; }
-        const norm = normalizeCycles(Array.isArray(parsed) ? parsed : (isPlain(parsed) && Array.isArray(parsed.cycles)) ? parsed.cycles : null);
+        const reject = why => { this._lastIntake = { why }; return { ok: false, why, saved: false }; };
+        try { parsed = JSON.parse(toStr(rawText)); } catch (e) { return reject('bad_json'); }
+        const rows = Array.isArray(parsed) ? parsed : isPlain(parsed) ? parsed.cycles : null;
+        if (!Array.isArray(rows)) return reject('expected_list');
+        const norm = normalizeCycles(rows);
+        if (rows.length && !norm.cycles.length) return reject('no_valid_cycles');
         this._cycles = norm.cycles;
         const w = this._writeRaw(PM_CYCLES_KEY, this._cycles);
-        this._lastIntake = { cycles: this._cycles.length, rejected: norm.rejected };
+        this._lastIntake = { cycles: this._cycles.length, rejected: norm.rejected.length };
         return { ok: true, saved: w.saved, cycles: this._cycles.length, rejected: norm.rejected };
     }
     /* 切换经期（源 togglePeriod）：无 end 的记录补 end=今天；否则新开一条 start=今天。 */

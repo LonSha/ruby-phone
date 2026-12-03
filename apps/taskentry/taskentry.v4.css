@@ -109,7 +109,7 @@
   color: var(--te-accent);
 }
 .te-readings { font-size: 12px; color: var(--te-text-2); }
-.te-state { font-size: 11px; color: var(--te-text-3); margin-top: 3px; }
+.te-state { font-size: 12px; color: var(--te-text-3); margin-top: 3px; }
 
 /* 卡片 */
 .te-card {
@@ -122,14 +122,14 @@
 }
 .te-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .te-card-label { font-size: 13px; font-weight: 600; color: var(--te-text); }
-.te-card-why { flex: 1 1 auto; font-size: 11px; color: var(--te-text-3); }
+.te-card-why { flex: 1 1 auto; font-size: 12px; color: var(--te-text-3); }
 
 /* 靶心行 */
 .te-target { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; }
 .te-target-bad { opacity: 0.55; }
 .te-target-name { flex: 0 0 132px; color: var(--te-accent); }
-.te-target-note { flex: 1 1 auto; color: var(--te-text-2); font-size: 11px; }
-.te-target-tab { flex: 0 0 92px; font-size: 11px; color: var(--te-text-3); }
+.te-target-note { flex: 1 1 auto; color: var(--te-text-2); font-size: 12px; }
+.te-target-tab { flex: 0 0 92px; font-size: 12px; color: var(--te-text-3); }
 .te-targets { display: flex; flex-direction: column; gap: 2px; }
 
 /* 台账 / 空态 / 陈旧 / 孤儿 */
@@ -142,8 +142,8 @@
   border-bottom: 1px dashed var(--te-line-dash);
 }
 .te-empty { color: var(--te-text-3); font-size: 12px; padding: 8px 0; }
-.te-stale { font-size: 11px; color: var(--te-warn); }
-.te-orphan { font-size: 11px; color: var(--te-warn); padding: 4px 0; }
+.te-stale { font-size: 12px; color: var(--te-warn); }
+.te-orphan { font-size: 12px; color: var(--te-warn); padding: 4px 0; }
 
 /* 真源读数 + 自检条 */
 .te-source {
@@ -157,9 +157,9 @@
   background: var(--te-accent-soft);
   opacity: 1;                     /* 旧的 .82 在深底下会把字压没 */
 }
-.te-source-note { font-size: 11px; line-height: 1.4; color: var(--te-text-2); }
-.te-source-read { font-size: 11px; color: var(--te-text-3); }
-.te-selfcheck { padding: 5px 10px; font-size: 11px; color: var(--te-text-3); }
+.te-source-note { font-size: 12px; line-height: 1.4; color: var(--te-text-2); }
+.te-source-read { font-size: 12px; color: var(--te-text-3); }
+.te-selfcheck { padding: 5px 10px; font-size: 12px; color: var(--te-text-3); }
 .te-selfcheck-bad {
   border-left: 2px solid var(--te-danger);
   border-radius: 0 8px 8px 0;
@@ -178,10 +178,10 @@
   background: var(--lt-success-soft, rgba(21, 128, 61, 0.10));
 }
 .te-media h3 { font-size: 13px; margin: 0 0 6px; font-weight: 600; color: var(--te-text); }
-.te-media-counts { font-size: 11px; color: var(--te-text-2); margin-bottom: 4px; }
+.te-media-counts { font-size: 12px; color: var(--te-text-2); margin-bottom: 4px; }
 .te-media-live { color: var(--te-warn); font-weight: 600; }
 .te-media-group { margin-top: 6px; }
-.te-media-head { font-size: 11px; color: var(--te-text-3); font-weight: 600; }
+.te-media-head { font-size: 12px; color: var(--te-text-3); font-weight: 600; }
 .te-media-row {
   display: flex;
   gap: 8px;
@@ -191,10 +191,10 @@
   border-bottom: 1px dashed var(--te-line-dash);
 }
 .te-media-title { flex: 1 1 auto; color: var(--te-text); }
-.te-media-app { flex: 0 0 auto; font-size: 11px; color: var(--te-text-3); }
+.te-media-app { flex: 0 0 auto; font-size: 12px; color: var(--te-text-3); }
 .te-media-has {
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--te-ok);
   border: 1px solid var(--lt-success-line, rgba(21, 128, 61, 0.30));
   border-radius: 8px;

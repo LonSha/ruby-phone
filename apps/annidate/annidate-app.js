@@ -56,7 +56,10 @@ export class AnnidateApp {
     intakeItems(rawText) {
         let parsed = null;
         try { parsed = JSON.parse(toStr(rawText)); } catch (e) { return { ok: false, why: 'bad_json', saved: false }; }
-        const norm = normalizeItems(Array.isArray(parsed) ? parsed : (isPlain(parsed) && Array.isArray(parsed.items)) ? parsed.items : null);
+        const rows = Array.isArray(parsed) ? parsed : isPlain(parsed) ? parsed.items : null;
+        if (!Array.isArray(rows)) return { ok: false, why: 'expected_list', saved: false };
+        const norm = normalizeItems(rows);
+        if (rows.length && !norm.items.length) return { ok: false, why: 'no_valid_items', saved: false };
         this._items = norm.items;
         const w = this._writeRaw(AD_ITEMS_KEY, this._items);
         return { ok: true, saved: w.saved, items: this._items.length, rejected: norm.rejected };

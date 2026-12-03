@@ -198,7 +198,7 @@ export class PeriodmathView {
             + '<button class="pm-btn pm-btn-primary" data-act="intake">收下记录</button></div>');
         const li = vm.lastIntake;
         parts.push('<div class="pm-sec"><div class="pm-sec-title">上次录入</div><div class="pm-row">'
-            + (li ? '<span>收下 ' + numeralText(li.cycles) + ' 段</span><em>拒收 ' + numeralText(li.rejected) + ' 条</em>' : '<span>还没录过</span>')
+            + (li && li.why ? '<span>未导入，原记录已保留</span>' : li ? '<span>收下 ' + numeralText(li.cycles) + ' 段</span><em>拒收 ' + numeralText(li.rejected) + ' 条</em>' : '<span>还没录过</span>')
             + '</div></div>');
         parts.push('<div class="pm-sec"><div class="pm-sec-title">清空</div>'
             + '<div class="pm-hint">清空会同时删掉记录与参数（含预警幂等键），要点确认。</div>'

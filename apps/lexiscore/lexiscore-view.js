@@ -55,9 +55,11 @@ export class LexiscoreView {
                 if (act === 'intake') {
                     const ta = el.querySelector('[data-in="entries"]');
                     self.app.intakeEntries(ta ? ta.value : '');
+                    self.app.render();
                 } else if (act === 'query') {
                     const ta = el.querySelector('[data-in="query"]');
                     self.app.query(ta ? ta.value : '');
+                    self.app.render();
                 } else if (act === 'clear') {
                     if (!confirmDestroy({
                         appId: 'lexiscore',

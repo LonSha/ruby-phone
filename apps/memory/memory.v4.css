@@ -124,7 +124,7 @@
     white-space: nowrap;
     cursor: pointer;
 }
-.mem-root[data-rp-mem="4"] .mem-tab i { font-size: 9.5px; opacity: .8; }
+.mem-root[data-rp-mem="4"] .mem-tab i { font-size: 11px; opacity: .8; }
 .mem-root[data-rp-mem="4"] .mem-tab.on {
     color: var(--m4-accent);
     font-weight: 700;
@@ -210,7 +210,7 @@
     line-height: 1.1;
 }
 .mem-root[data-rp-mem="4"] .mem-o-lbl {
-    font-size: 9.5px;
+    font-size: 11px;
     color: var(--m4-ink3);
     margin-top: 3px;
     letter-spacing: .2px;
@@ -312,7 +312,7 @@
     color: var(--m4-ink2);
 }
 .mem-root[data-rp-mem="4"] .mem-sense-meta {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--m4-ink3);
     margin-top: 3px;
 }
@@ -348,7 +348,7 @@
     margin-top: 8px;
 }
 .mem-root[data-rp-mem="4"] .mem-scene-chip {
-    font-size: 9.5px;
+    font-size: 11px;
     padding: 2px 7px;
     border-radius: 7px;
     background: var(--m4-soft);
@@ -450,7 +450,7 @@
     gap: 5px;
 }
 .mem-root[data-rp-mem="4"] .mem-cov-floor {
-    font-size: 10px;
+    font-size: 11px;
     padding: 3px 7px;
     border-radius: 7px;
     background: var(--m4-bg);
@@ -512,7 +512,7 @@
     color: var(--m4-ink);
 }
 .mem-root[data-rp-mem="4"] .mem-sup-tag {
-    font-size: 9.5px;
+    font-size: 11px;
     padding: 1px 6px;
     border-radius: 6px;
     background: var(--m4-soft);
@@ -569,7 +569,7 @@
 
 /* ---------- 15. 窄屏：缩字号不缩结构 ---------- */
 @media (max-width: 380px) {
-    .mem-root[data-rp-mem="4"] .mem-tab { font-size: 9.5px; }
+    .mem-root[data-rp-mem="4"] .mem-tab { font-size: 11px; }
     .mem-root[data-rp-mem="4"] .mem-tab i { display: none; }
     .mem-root[data-rp-mem="4"] .mem-o-num { font-size: 18px; }
     .mem-root[data-rp-mem="4"] .mem-cov-rate { font-size: 32px; }
@@ -647,7 +647,7 @@
 }
 .mem-root[data-rp-mem="4"] .mem-res-score {
     margin-left: auto;
-    font-size: 9.5px;
+    font-size: 11px;
     padding: 1px 6px;
     border-radius: 6px;
     background: var(--m4-soft);
@@ -716,7 +716,7 @@
 }
 .mem-root[data-rp-mem="4"] .mem-rp-act-idx {
     align-self: flex-start;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
     padding: 3px 7px;
@@ -768,7 +768,7 @@
     color: var(--m4-ink);
 }
 .mem-root[data-rp-mem="4"] .mem-rp-vmeta {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--m4-ink3);
     margin-top: 6px;
 }
@@ -803,7 +803,7 @@
     line-height: 1.45;
     color: var(--m4-ink2);
 }
-.mem-root[data-rp-mem="4"] .mem-issue-advice i { color: var(--m4-ink3); font-size: 10px; margin-right: 3px; }
+.mem-root[data-rp-mem="4"] .mem-issue-advice i { color: var(--m4-ink3); font-size: 11px; margin-right: 3px; }
 .mem-root[data-rp-mem="4"] .mem-lc-card {
     margin-top: 7px;
     padding: 9px 11px;
@@ -842,7 +842,7 @@
 .mem-root[data-rp-mem="4"] .mem-lc-prot,
 .mem-root[data-rp-mem="4"] .mem-lc-tag {
     flex: 0 0 auto;
-    font-size: 9.5px;
+    font-size: 11px;
     padding: 1px 5px;
     border-radius: 6px;
     background: var(--m4-soft);
@@ -909,7 +909,7 @@
     padding: 3px 0;
 }
 .mem-root[data-rp-mem="4"] .mem-fu-scroll {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--m4-ink3);
     padding: 3px 0;
     opacity: .9;
@@ -950,7 +950,7 @@
 .mem-root[data-rp-mem="4"] .mem-sr-tag {
     display: inline-block;
     margin-left: 6px;
-    font-size: 9.5px;
+    font-size: 11px;
     padding: 1px 5px;
     border-radius: 6px;
     background: var(--m4-soft);
@@ -969,7 +969,7 @@
     margin-top: 8px;
 }
 .mem-root[data-rp-mem="4"] .mem-lore-stage {
-    font-size: 10px;
+    font-size: 11px;
     padding: 3px 7px;
     border-radius: 7px;
     border: .5px solid var(--m4-line);
@@ -991,7 +991,7 @@
     font-weight: 600;
     color: var(--m4-ink);
 }
-.mem-root[data-rp-mem="4"] .mem-lore-num { flex: 0 0 auto; color: var(--m4-ink3); font-size: 10px; }
+.mem-root[data-rp-mem="4"] .mem-lore-num { flex: 0 0 auto; color: var(--m4-ink3); font-size: 11px; }
 .mem-root[data-rp-mem="4"] .mem-lore-snip {
     margin-top: 4px;
     padding-left: 8px;
@@ -1014,7 +1014,7 @@
     margin-top: 5px;
 }
 .mem-root[data-rp-mem="4"] .mem-lore-tags span {
-    font-size: 9.5px;
+    font-size: 11px;
     padding: 1px 6px;
     border-radius: 6px;
     background: var(--m4-soft);

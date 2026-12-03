@@ -38,7 +38,12 @@ const LEDGER = JSON.parse(read('tests/audit/cheat-packs-1108.json'));
  *   现在改成：规模必须等于台账登记的总数（多一包或漏一包都红），
  *   而台账本身又由 md5/元数据逐包对拍锁住 ⇒ 比写死数字更强，且能容纳新批次。 */
 const LEDGER_1120 = JSON.parse(read('tests/audit/cheat-packs-1120.json'));
-const LIB_SIZE = LEDGER_1120.totalCount;
+/* [1128 批次] 库规模真源继续前移：1108 → 1120 → 1128 台账。
+ *   理由与 1120 那轮相同：把某一批的总数当指纹，等于宣布「以后任何批次都不许入库」。
+ *   现在规模必须等于**最新台账**登记的总数，而最新台账自身又由它的批次判据
+ *   （tests/cheat-1128.test.mjs）逐包 md5 锁住 ⇒ 仍比写死数字更强。 */
+const LEDGER_1128 = JSON.parse(read('tests/audit/cheat-packs-1128.json'));
+const LIB_SIZE = LEDGER_1128.totalCount;
 const FROZEN = JSON.parse(read('tests/audit/cheat-packs-before-v3160.json'));
 const MERGE = read('scripts/merge-cheats-1108.mjs');
 

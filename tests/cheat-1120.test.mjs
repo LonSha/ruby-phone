@@ -38,6 +38,10 @@ const imp = async (rel) => import(pathToFileURL(path.join(ROOT, rel)).href + '?t
 const { cheatPacks, CHEAT_PART_COUNT } = await imp('data/cheats.js');
 const { cheatIndex } = await imp('data/cheat-index.js');
 const LEDGER = JSON.parse(read('tests/audit/cheat-packs-1120.json'));
+/* [1128 批次] 库规模真源前移到 1128 台账（与 cheat-1108 同规）：本批的 230 仍是
+ *   本组自己的读数（A1 保留），但「库内实数」与「分片形状」两件随库增长的判据
+ *   必须跟着最新台账走，否则等于要求以后不许入库。 */
+const LIB_SIZE = JSON.parse(read('tests/audit/cheat-packs-1128.json')).totalCount;
 const FROZEN = JSON.parse(read('tests/audit/cheat-packs-before-v3160.json'));
 const byId = new Map(cheatPacks.map((p) => [p.id, p]));
 
@@ -59,8 +63,8 @@ test('A1 台账自洽：203 + 27 = 230，且与库内实数一致', () => {
   assert.equal(LEDGER.beforeCount, 203, '本批入库前 203 包');
   assert.equal(LEDGER.addedCount, 27, '本批新增 27 包');
   assert.equal(LEDGER.totalCount, 230, '入库后 230 包');
-  assert.equal(cheatPacks.length, LEDGER.totalCount, '库内实数与台账总数');
-  assert.equal(CHEAT_PART_COUNT, Math.ceil(230 / 6), '分片数 = ceil(230/6)');
+  assert.equal(cheatPacks.length, LIB_SIZE, '库内实数与最新台账总数（' + LIB_SIZE + '）');
+  assert.equal(CHEAT_PART_COUNT, Math.ceil(LIB_SIZE / 6), '分片数 = ceil(库规模/6)');
 });
 
 test('A2 新增段 id 连续 ch204–ch230，且不插队、不撞号', () => {
@@ -71,7 +75,7 @@ test('A2 新增段 id 连续 ch204–ch230，且不插队、不撞号', () => {
     assert.equal(row.id, 'ch' + String(204 + i).padStart(3, '0'), '新增段 id 连续 @' + i);
     assert.equal(cheatPacks[203 + i].id, row.id, '新增段必须紧接旧库末尾 @' + i);
   });
-  assert.equal(new Set(cheatPacks.map((p) => p.id)).size, 230, 'id 唯一');
+  assert.equal(new Set(cheatPacks.map((p) => p.id)).size, LIB_SIZE, 'id 唯一（最新台账规模）');
 });
 
 /* ---------------- B 组：新增逐包对台账 ---------------- */
@@ -169,7 +173,7 @@ test('C3 改写面的读数如实（抽样：源新正文更长/更短都必须�
 });
 
 /* ---------------- D 组：索引同源 / 分片形状 ---------------- */
-test('D1 轻量索引与正文同源（230 条逐字段）', () => {
+test('D1 轻量索引与正文同源（逐字段全量）', () => {
   assert.equal(cheatIndex.length, cheatPacks.length);
   cheatIndex.forEach((r, i) => {
     const p = cheatPacks[i];
@@ -178,15 +182,17 @@ test('D1 轻量索引与正文同源（230 条逐字段）', () => {
   });
 });
 
-test('D2 分片形状：每片 6 包，末片余 230 mod 6 = 2', () => {
+test('D2 分片形状：每片 6 包，末片余数正确且收尾正好是库末包', () => {
   const dir = path.join(ROOT, 'data', 'cheats');
   const files = fs.readdirSync(dir).filter((f) => /^part-\d+\.js$/.test(f)).sort();
   assert.equal(files.length, CHEAT_PART_COUNT, '磁盘分片数');
   const last = fs.readFileSync(path.join(dir, files.at(-1)), 'utf8');
   const packLines = last.split('\n').filter((l) => l.startsWith('{"id":'));
-  assert.equal(packLines.length, 230 % 6 || 6, '末片包数');
-  assert.ok(packLines[0].startsWith('{"id":"ch229"'), '末片起始 id');
-  assert.ok(packLines.at(-1).startsWith('{"id":"ch230"'), '末片收尾 id');
+  const rest = LIB_SIZE % 6 || 6;
+  assert.equal(packLines.length, rest, '末片包数');
+  const firstOfLast = 'ch' + String(LIB_SIZE - rest + 1).padStart(3, '0');
+  assert.ok(packLines[0].startsWith('{"id":"' + firstOfLast), '末片起始 id 应为 ' + firstOfLast);
+  assert.ok(packLines.at(-1).startsWith('{"id":"ch' + String(LIB_SIZE).padStart(3, '0')), '末片收尾 id 应为库末包');
 });
 
 /* ---------------- E 组：负控制与可复现 ---------------- */

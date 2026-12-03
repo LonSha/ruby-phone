@@ -58,6 +58,7 @@ const UNDERCOVER_VOTE_SAMPLE = [
 ].join('\n');
 
 import { viewText } from '../../config/view-text.js';
+import { trialInput } from '../../config/trial-input.js';
 export class GamesProtocolView {
     constructor(app, shell) {
         this.app = app;
@@ -106,6 +107,7 @@ export class GamesProtocolView {
             + '<div class="gp-title">游戏 AI 协议解析试算台</div>'
             + '<div class="gp-sub">同一段回包 => 同一份结构（内核纯函数，不取时钟不造随机）</div>'
             + '</div>'
+            + trialInput(this.app.lastInput, 'undercoverVotes', '卧底投票回包', UNDERCOVER_VOTE_SAMPLE, 'parse-votes', '解析票型')
             + '<div class="gp-grid">'
             + '<button type="button" data-act="dealer">卧底发牌回包</button>'
             + '<button type="button" data-act="ucspeech">卧底发言</button>'
@@ -132,7 +134,10 @@ export class GamesProtocolView {
             const btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
             if (!btn) return;
             const act = btn.getAttribute('data-act');
-            if (act === 'dealer') {
+            if (act === 'parse-votes') {
+                const { votes } = this.app.undercoverVotes(root.querySelector('[data-trial]').value);
+                this._flashText(votes.length ? votes.map(v => v.voterSeat + '→' + v.targetSeat).join(' / ') : '未识别到票型');
+            } else if (act === 'dealer') {
                 const r = this.app.dealer(DEALER_SAMPLE);
                 this._flashText('解析 ' + r.players.length + ' 个玩家；身份词 '
                     + r.wordPair.civilian + ' / ' + r.wordPair.undercover);

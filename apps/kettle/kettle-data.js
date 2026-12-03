@@ -233,7 +233,7 @@ export function splitTranscript(text, partner) {
         const half = t.indexOf(':');
         if (cut < 0 || (half >= 0 && half < cut)) cut = half;
         /* 前缀过长就不当说话人（否则一句话里的冒号会把整行切成故事）。 */
-        if (cut < 0 || cut > 12) {
+        if (cut < 0 || (cut > 12 && t.slice(0, cut).trim() !== name)) {
             unattributed += 1;
             messages.push({ role: 'user', content: t });
             continue;

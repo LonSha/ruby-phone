@@ -521,7 +521,15 @@ function appProblems(M, AM) {
     if (app.limits().cells !== Mapi.UD_CELLS_MAX) bad.push('app-limits');
     if (app.intakeWhys().length !== 7) bad.push('intake-whys');
     if (!app.sourceNote().length) bad.push('source-note');
-    if (app.sourceFiles().length !== 3) bad.push('source-files');
+    /* ⑫ 源清单不空且在册：上游 1.6.1 之后从 3 件增到 5 件（胎儿生长型、精液容量各一件），
+       gate 只守「不少于已缝的 3 件」，且每一条都点名源仓，不再把条数钉死。 */
+    const srcFiles = app.sourceFiles();
+    if (!Array.isArray(srcFiles) || srcFiles.length < 3) bad.push('source-files');
+    else {
+        for (let si = 0; si < srcFiles.length; si += 1) {
+            if (typeof srcFiles[si] !== 'string' || srcFiles[si].indexOf('st_bs_biotracker') < 0) bad.push('source-file-entry:' + si);
+        }
+    }
     if (app.cellsCap() !== Mapi.UD_CELLS_MAX) bad.push('cells-cap');
     if (app.rowsCap() !== Mapi.UD_ROWS_MAX) bad.push('rows-cap');
     /* ⑬ 视图只读表：胎明细逐胎一行；**声明型与画出型必须分开报** */

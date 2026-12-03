@@ -4,13 +4,14 @@
  * 只在 render / refresh 里读 App 现算值，**不缓存投影**（防陈旧）。
  *
  * 三条视图纪律：
- *  ① 一张图都不渲染：本件没有 `<img>`、没有地址字段，插画面是**登记面**。
+ *  ① 手工插画登记仍只保存文字；发现页的媒体由独立会话缓存管理。
  *  ② 心数是**确定性读数**（来自数据层派生式），视图不做任何美化、不做随机。
  *  ③ 评论三态「没读过 / 读出来了 / 试过没成」在视图里必须看起来不一样：
  *     源把三者压成一个 boolean，视图于是永远显示「还没有人说话」——
  *     那是「没读过」的句子，拿来说「读失败了」就是自洽地骗人。
  * ======================================================== */
 'use strict';
+import { PixivDiscovery } from './pixiv-discovery.js';
 import {
     PIXIV_REASONS, PIXIV_LIMITS, PIXIV_COMMENT_DELIM, PIXIV_COMMENT_FACES,
 } from './pixiv-data.js';
@@ -109,6 +110,7 @@ export class PixivView {
         this.app = app;
         this.shell = shell;
         this.storage = storage;
+        this.discovery = new PixivDiscovery(this);
         this._root = null;
         this._boundRoot = null;
         this._myFace = 'favorites';
@@ -133,6 +135,7 @@ export class PixivView {
         this._root.innerHTML = this._buildHTML();
         container.appendChild(this._root);
         this._bindEvents();
+        if (this.app.tab() === 'novel' && !this._open) this.discovery.start();
     }
     refresh() {
         if (!this._root) return;
@@ -164,11 +167,16 @@ export class PixivView {
         parts.push('<div class="pxv-app"><div class="pxv-main">');
         parts.push('<div class="pxv-header"><h2>\u{1f3a8} Pixiv</h2>'
             + '<span class="pxv-header-sub">日文同人平台</span></div>');
-        parts.push('<div class="pxv-face pxv-face-' + meta.tone + '">');
+        if ((cur === 'novel' || cur === 'illust') && !this._open && !app.openedIllustId?.()) {
+            parts.push(this.discovery.panel());
+        }
+        if (cur === 'me' || meta.tone === 'err') {
+            parts.push('<div class="pxv-face pxv-face-' + meta.tone + '">');
         parts.push('<span class="pxv-face-icon">' + meta.icon + '</span>');
         parts.push('<span class="pxv-face-label">' + this._esc(meta.label) + '</span>');
         parts.push('<span class="pxv-face-sub">' + this._esc(app.summaryLine()) + '</span>');
         parts.push('</div>');
+        }
         if (this._flash) parts.push('<div class="pxv-flash">' + this._esc(this._flash) + '</div>');
         if (this._open) parts.push(this._readerPanel());
         parts.push('<div class="pxv-tabs">');
@@ -184,9 +192,11 @@ export class PixivView {
         else if (cur === 'search') parts.push(this._searchPanel());
         else parts.push(this._novelPanel());
         parts.push(this._promptPanel());
+        if (cur === 'me') {
         parts.push(this._writePanel());
         parts.push(this._stylePanel());
         parts.push(this._settingsPanel());
+        }
         parts.push('</div>');           /* /.pxv-main */
         parts.push(this._bottomNavHTML(cur));
         parts.push('</div>');           /* /.pxv-app */
@@ -731,6 +741,7 @@ export class PixivView {
          * 给一句真话而不是静默无反应 —— 静默会被当成「按钮坏了」。
          * 走页面内 .pxv-flash 提示条，不调宿主 alert（宿主 alert 会卡住 SillyTavern 的消息流）。 */
         const act = gl('act');
+        if (this.discovery.action(act, el)) return;
         if (act === 'pxv-soon') {
             const what = gl('what') || '该入口';
             this._flash = '「' + what + '」本机还没做。';
@@ -738,6 +749,7 @@ export class PixivView {
             return;
         }
         const tab = gl('tab');
+        if (tab) this.discovery.selected = null;
         if (tab) { app.setTab(tab); this._open = ''; app.clearRef(); this.refresh(); return; }
         const myface = gl('myface');
         if (myface) { this._myFace = myface; this.refresh(); return; }

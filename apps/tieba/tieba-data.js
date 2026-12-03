@@ -66,6 +66,7 @@ function normalizePost(raw, fallbackBar) {
     const author = cut(raw.author) || '匿名吧友';
     return {
         id: cut(raw.id) || 'post_' + hash32('tieba|' + title + '|' + author),
+        source: raw.source === 'discovery' ? 'discovery' : 'local',
         barId: cut(raw.barId) || (fallbackBar && fallbackBar.id) || 'bar_jc',
         barName: cut(raw.barName) || (fallbackBar && fallbackBar.name) || '江城生活吧',
         title,
@@ -208,6 +209,16 @@ export class TiebaData {
 
     /* ---------- 3. 写 ---------- */
 
+    addDiscovery(barId, rows) {
+        const bar = this.getBar(barId) || this.bars[0];
+        const ids = new Set(this.posts.map(p => p.id));
+        const fresh = rows.map(row => normalizePost({title: row.title, content: row.desc, author: row.author || '匿名吧友', source: 'discovery'}, bar)).filter(p => {
+            if (!p || ids.has(p.id)) return false;
+            ids.add(p.id); return true;
+        });
+        this.posts.unshift(...fresh);
+        this.savePosts();
+    }
     createPost(barId, title, content, author = '我') {
         const bar = this.getBar(barId) || this.bars[0];
         const post = normalizePost({

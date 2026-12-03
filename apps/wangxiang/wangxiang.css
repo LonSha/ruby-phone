@@ -292,7 +292,7 @@
     width: 100%;
     overflow: hidden;
     color: #e6edf3;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
     line-height: 14px;
     letter-spacing: 0;
@@ -593,7 +593,7 @@
     flex: 0 0 auto;
     color: #8fe0ff !important;
     -webkit-text-fill-color: #8fe0ff !important;
-    font-size: 10px;
+    font-size: 11px;
     transition: transform 0.18s ease;
 }
 
@@ -686,7 +686,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-worldbook-item strong {
     color: #e6edf3;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 500;
     line-height: 1.35;
 }
@@ -763,7 +763,7 @@
 #phone-panel-content .phone-screen .wangxiang-task-subtitle {
     margin: 5px 0 0;
     color: #5cc8ff;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.4;
     letter-spacing: 0;
 }
@@ -867,7 +867,7 @@
 }
 
 #phone-panel-content .phone-screen .wangxiang-task-empty strong {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 500;
 }
 
@@ -889,7 +889,7 @@
 }
 
 #phone-panel-content .phone-screen .wangxiang-my-tasks-empty strong {
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 500;
 }
 
@@ -995,7 +995,7 @@
     border: 1px solid var(--wangxiang-task-accent);
     border-radius: 4px;
     color: var(--wangxiang-task-accent);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
 }
@@ -1018,7 +1018,7 @@
     align-items: center;
     gap: 9px;
     color: #5cc8ff;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.3;
 }
 
@@ -1050,7 +1050,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-task-reward-label {
     color: #5cc8ff;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1;
 }
 
@@ -1067,7 +1067,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-task-reward span {
     margin-right: 2px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
 }
 
@@ -1127,7 +1127,7 @@
 #phone-panel-content .phone-screen .wangxiang-managed-group-header h2 span,
 #phone-panel-content .phone-screen .wangxiang-managed-group-header p {
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 400;
     letter-spacing: 0;
 }
@@ -1210,7 +1210,7 @@
     margin: 5px 0;
     overflow: hidden;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.35;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -1241,7 +1241,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-managed-progress strong {
     color: var(--wangxiang-managed-accent);
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-market-category-editor {
@@ -1274,7 +1274,7 @@
     background: #050d13 !important;
     box-shadow: none !important;
     color: #e6edf3 !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
     box-sizing: border-box;
 }
 
@@ -1298,7 +1298,7 @@
     background: rgba(10, 22, 32, 0.72) !important;
     box-shadow: none !important;
     color: #e6edf3 !important;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-managed-task-meta {
@@ -1340,7 +1340,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-managed-task-side small {
     margin-right: 2px;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-managed-task-side button {
@@ -1353,7 +1353,7 @@
     background: var(--wangxiang-managed-soft) !important;
     box-shadow: none !important;
     color: #e6edf3 !important;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-managed-task-side button:disabled {
@@ -1403,7 +1403,7 @@
     box-shadow: none !important;
     color: #e6edf3 !important;
     -webkit-text-fill-color: #e6edf3;
-    font-size: 10px;
+    font-size: 11px;
     outline: 0;
 }
 
@@ -1601,7 +1601,7 @@
     border: 1px solid color-mix(in srgb, var(--wangxiang-market-accent) 64%, transparent);
     border-radius: 4px;
     color: var(--wangxiang-market-accent);
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.25;
 }
 
@@ -1661,14 +1661,14 @@
     display: block;
     margin-bottom: 2px;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 400;
 }
 
 #phone-panel-content .phone-screen .wangxiang-market-product-meta > span {
     flex: 0 0 auto;
     color: #2b7fb8;
-    font-size: 9px;
+    font-size: 11px;
     white-space: nowrap;
 }
 
@@ -1720,7 +1720,7 @@
     align-items: center;
     gap: 5px;
     color: #5cc8ff;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-order-account-user strong {
@@ -1751,7 +1751,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-order-balance-grid span {
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-order-balance-grid strong {
@@ -1860,13 +1860,13 @@
 #phone-panel-content .phone-screen .wangxiang-address-main strong {
     margin-top: 3px;
     color: #e6edf3;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-address-main p {
     margin-top: 2px;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.4;
 }
 
@@ -1905,12 +1905,12 @@
     gap: 8px;
     padding-bottom: 8px;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-order-card > header strong {
     color: #f0b45a;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-order-card.is-shipping > header strong {
@@ -1968,7 +1968,7 @@
     display: block;
     margin: 0;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.55;
 }
 
@@ -2009,7 +2009,7 @@
     background: rgba(16, 34, 47, 0.34) !important;
     box-shadow: none !important;
     color: #e6edf3 !important;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-order-card > footer button:disabled {
@@ -2059,7 +2059,7 @@
 #phone-panel-content .phone-screen .wangxiang-inventory-header > strong {
     flex: 0 0 auto;
     color: #8fe0ff;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
 }
 
@@ -2137,7 +2137,7 @@
     margin: 4px 0 0;
     overflow: hidden;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.45;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -2307,7 +2307,7 @@
     background: rgba(10, 22, 32, 0.7) !important;
     box-shadow: none !important;
     color: #9db4c4 !important;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-purchase-dialog > footer button.is-primary {
@@ -2368,7 +2368,7 @@
 #phone-panel-content .phone-screen .wangxiang-form-dialog > header p {
     margin-top: 3px;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-form-dialog > header button {
@@ -2405,7 +2405,7 @@
 
 #phone-panel-content .phone-screen .wangxiang-form-dialog-body > label span {
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-form-dialog-body input[type="text"],
@@ -2452,7 +2452,7 @@
     background: rgba(10, 22, 32, 0.7) !important;
     box-shadow: none !important;
     color: #9db4c4 !important;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-form-dialog > footer button.is-primary {
@@ -2480,7 +2480,7 @@
 #phone-panel-content .phone-screen .wangxiang-payment-addresses legend {
     margin-bottom: 5px;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-payment-methods label,
@@ -2520,7 +2520,7 @@
 #phone-panel-content .phone-screen .wangxiang-payment-methods strong,
 #phone-panel-content .phone-screen .wangxiang-payment-addresses strong {
     color: #e6edf3;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-payment-methods small,
@@ -2541,7 +2541,7 @@
     margin: 0;
     padding: 10px;
     color: #f0b45a;
-    font-size: 9px;
+    font-size: 11px;
     text-align: center;
 }
 
@@ -2596,7 +2596,7 @@
     margin-bottom: 3px;
     overflow: hidden;
     color: #5cc8ff;
-    font-size: 9px;
+    font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -2657,7 +2657,7 @@
     justify-content: space-between;
     gap: 8px;
     color: #5cc8ff;
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-info-progress-meta strong {
@@ -2847,7 +2847,7 @@
     border-radius: 4px;
     background: var(--wangxiang-detail-soft);
     color: var(--wangxiang-detail-accent);
-    font-size: 10px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-task-detail-publisher {
@@ -3108,12 +3108,12 @@
 #phone-panel-content .phone-screen .wangxiang-task-detail-discussion article p small {
     margin-left: 3px;
     color: #5cc8ff;
-    font-size: 9.5px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-task-detail-discussion article p > span {
     color: #2b7fb8;
-    font-size: 9.5px;
+    font-size: 11px;
 }
 
 #phone-panel-content .phone-screen .wangxiang-task-detail-discussion article p > span::after {
@@ -3194,7 +3194,7 @@
     }
 
     #phone-panel-content .phone-screen .wangxiang-primary-nav-label {
-        font-size: 9px;
+        font-size: 11px;
         line-height: 11px;
     }
 
@@ -3230,7 +3230,7 @@
     #phone-panel-content .phone-screen .wangxiang-settings-back {
         width: 24px;
         min-width: 24px;
-        font-size: 9px;
+        font-size: 11px;
     }
 
     #phone-panel-content .phone-screen .wangxiang-settings-header {
@@ -3254,7 +3254,7 @@
 
     #phone-panel-content .phone-screen .wangxiang-task-subtitle {
         margin-top: 3px;
-        font-size: 10px;
+        font-size: 11px;
         line-height: 1.4;
     }
 
@@ -3301,11 +3301,11 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 2px;
-        font-size: 9.5px;
+        font-size: 11px;
     }
 
     #phone-panel-content .phone-screen .wangxiang-task-reward-label {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     #phone-panel-content .phone-screen .wangxiang-task-reward {
@@ -3314,7 +3314,7 @@
     }
 
     #phone-panel-content .phone-screen .wangxiang-task-reward span {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     #phone-panel-content .phone-screen .wangxiang-task-action {
@@ -3415,7 +3415,7 @@
 
     #phone-panel-content .phone-screen .wangxiang-market-search input,
     #phone-panel-content .phone-screen .wangxiang-market-settings-open {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     #phone-panel-content .phone-screen .wangxiang-market-categories button {
@@ -3430,7 +3430,7 @@
 
     #phone-panel-content .phone-screen .wangxiang-market-category-editor input {
         height: 29px !important;
-        font-size: 9px !important;
+        font-size: 11px !important;
     }
 
     #phone-panel-content .phone-screen .wangxiang-market-product-list {
