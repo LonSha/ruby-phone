@@ -41,6 +41,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEAD = path.join(ROOT, 'scripts', 'dead-export-check.mjs');
 const REG = path.join(ROOT, 'scripts', 'registry-audit.mjs');
 
+/* [v4.218.0 硬化] 这些 spawn 跑的是「故意写坏的门」+ 真仓库：坏门可能死循环、也可能写出
+ *   灾难性回溯的正则。execFileSync 不带 timeout 时一旦挂住就永久阻塞，把整份测试文件
+ *   ——进而整个 `npm test` / `npm run check`——拖死，且没有任何诊断信息可看。
+ *   实测：本文件 13 个用例单跑 176.8s，单次 spawn 最长约 30s，故统一给 120s（4 倍余量），
+ *   超时 SIGKILL 后失败信息变成「可读的红」，而不是「日志停在某处不再增长」。
+ *   这条不是修产品缺陷，是把「挂死」这个失败模式换成「有名字的失败」。 */
+const SPAWN_TIMEOUT_MS = 120000;
+const EXEC_OPTS = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: SPAWN_TIMEOUT_MS, killSignal: 'SIGKILL' };
+
 /* ---------- 通用：在临时目录里放一份门禁源码的**破坏副本**，对着真仓库跑 ---------- */
 function runWithBrokenCopy(srcPath, breakFn, args = [], env = null) {
   const src = fs.readFileSync(srcPath, 'utf8');
@@ -55,10 +64,10 @@ function runWithBrokenCopy(srcPath, breakFn, args = [], env = null) {
     const hasRoot = args.includes('--root');
     const argv = [copy, ...(hasRoot ? args : ['--root', ROOT, ...args])];
     const stdout = execFileSync(process.execPath, argv,
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: env || process.env });
+      { ...EXEC_OPTS, env: env || process.env });
     return { code: 0, out: stdout };
   } catch (e) {
-    return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') };
+    return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') + (e.signal ? ' [child killed: ' + e.signal + ' after ' + SPAWN_TIMEOUT_MS + 'ms]' : '') };
   } finally {
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* 忽略 */ }
   }
@@ -67,10 +76,10 @@ function runWithBrokenCopy(srcPath, breakFn, args = [], env = null) {
 function runOriginal(srcPath, args = []) {
   try {
     const stdout = execFileSync(process.execPath, [srcPath, '--root', ROOT, ...args],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      { ...EXEC_OPTS });
     return { code: 0, out: stdout };
   } catch (e) {
-    return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') };
+    return { code: e.status, out: String(e.stdout || '') + String(e.stderr || '') + (e.signal ? ' [child killed: ' + e.signal + ' after ' + SPAWN_TIMEOUT_MS + 'ms]' : '') };
   }
 }
 const countOf = (s, sub) => s.split(sub).length - 1;
@@ -116,8 +125,8 @@ test('v268-N1 E10 有效：仓库里已无该语法 → 白名单条目零命中
     let code = 0, out = '';
     try {
       out = execFileSync(process.execPath, [DEAD, '--root', dir],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-    } catch (e) { code = e.status; out = String(e.stdout || '') + String(e.stderr || ''); }
+        { ...EXEC_OPTS });
+    } catch (e) { code = e.status; out = String(e.stdout || '') + String(e.stderr || '') + (e.signal ? ' [child killed: ' + e.signal + ' after ' + SPAWN_TIMEOUT_MS + 'ms]' : ''); }
     assert.equal(code, 2, 'E10 未拒判：' + out);
     assert.match(out, /白名单条目存活自证失败/, '未报出存活自证失败');
     assert.match(out, /export-default/, '未点名失效条目');
@@ -221,8 +230,8 @@ test('v268-N6 R3 机制 B 证据面：散文串里的文件名不得冒充投递
     let baseOut = '', baseCode = 0;
     try {
       baseOut = execFileSync(process.execPath, [REG, '--root', dir],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
-    } catch (e) { baseCode = e.status; baseOut = String(e.stdout || '') + String(e.stderr || ''); }
+        { ...EXEC_OPTS, env });
+    } catch (e) { baseCode = e.status; baseOut = String(e.stdout || '') + String(e.stderr || '') + (e.signal ? ' [child killed: ' + e.signal + ']' : ''); }
     assert.equal(baseCode, 0, '夹具基线应为绿（散文串不得冒充证据）：' + baseOut);
     assert.doesNotMatch(baseOut, /理由已失效/, '正确判据下不应报「豁免理由已失效」');
 
@@ -268,8 +277,8 @@ test('v268-N7 R3c 有效：样式内引用不存在的目标 → exit 1 并点�
     let code = 0, out = '';
     try {
       out = execFileSync(process.execPath, [REG, '--root', dir],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
-    } catch (e) { code = e.status; out = String(e.stdout || '') + String(e.stderr || ''); }
+        { ...EXEC_OPTS, env });
+    } catch (e) { code = e.status; out = String(e.stdout || '') + String(e.stderr || '') + (e.signal ? ' [child killed: ' + e.signal + ' after ' + SPAWN_TIMEOUT_MS + 'ms]' : ''); }
     assert.equal(code, 1, 'R3c 未报警：' + out);
     assert.match(out, /R3c/, '未报出 R3c');
     assert.match(out, /missing-theme\.css/, '未点名失效引用');
@@ -302,8 +311,8 @@ test('v268-N8 R3c 对照：引用目标存在时不报警（同夹具先绿后�
     let code = 0, out = '';
     try {
       out = execFileSync(process.execPath, [REG, '--root', dir],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
-    } catch (e) { code = e.status; out = String(e.stdout || '') + String(e.stderr || ''); }
+        { ...EXEC_OPTS, env });
+    } catch (e) { code = e.status; out = String(e.stdout || '') + String(e.stderr || '') + (e.signal ? ' [child killed: ' + e.signal + ' after ' + SPAWN_TIMEOUT_MS + 'ms]' : ''); }
     assert.equal(code, 0, '引用目标存在时不应报警：' + out);
     assert.match(out, /样式内本地引用失效 0/, '计数应为 0');
   } finally {
