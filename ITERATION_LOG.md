@@ -79,6 +79,16 @@
     ② 也**不自动清账**（本仓纪律：清账要人签字）；③ 但把「8 次全绿」这个读数留在本日志里，下次谁要清账就有据可查。
   · 顺带记住两条环境事实：本沙箱的 `requestAnimationFrame` 在本场景里 `rAF-frames=0`（整体停摆），所以场景一律用
     `setTimeout` 驱动、不押帧；这也解释了为什么 `o6m` 这类「读当下状态」的判据会比通常更容易受时序影响。
+- 【第十一道门的「最强档」第一次真跑：`upstream-face --upstream` 通过】该门默认只做「仓内闭链对账」，并在结尾如实打印
+  「R9 上游实时复核：未复核（未给 --upstream）」「R12 反向面未复核」。今天把上游目录真接进去跑了：
+  `node scripts/upstream-face-audit.mjs --upstream /home/user/lonsha-memory-plugin-fresh` ——
+  · **R9**：冻读取 `tableSha1=21fca4aa51d7` 与上游**提交态**（`3e70d89`，版本 3.490.0）逐字一致 ⇒ 冻读取仍然有效；
+    冻的时候上游还是 `06ff173 / 3.347.0`，中间涨了 140 多个版本而这张登记表**一个字没动**。
+  · **R12**：反向面 `ruby.lonshaBridge` 的消费面 `index.js` 在**上游分发面**里复核到（474 个文件名）。
+  · **R11**：3 条「上游已登记、本仓 consumer=none」仍挂着（`relationHistory` / `causalChain` / `perspectiveCard`），
+    理由在 `tests/audit/upstream_face_lag.json`，门如实报「已解释 3 条」而不是抹平。
+  这一条与账本 `curVer === expires_at` 同族：**门写了最强档，却从没人跑过**，于是「未复核」被读成「已复核」的风险一直在。
+  区别是这次跑出来是绿的，所以结论是「补上证据」而不是「修缺陷」。
 ## 迭代 331 · v4.218.0 · 统一外壳 v4.1 + 灵动岛 + 聚合壳预览：第一次在真 SillyTavern 里自己量（2026-12-02）
 - 【版本升至 4.218.0（五源同源）】manifest.json / package.json / index.js ST_PHONE_VERSION / update-log 的 latest 与 head / 本日志头同步。
 - 【统一外壳 v4.1】新增 `phone/design/rp-app-shell.css`：顶栏 44px 下限、列表行 52px 下限（带行内部件否定清单）、卡片 14px 内边距、空态按 `data-face-why` 属性驱动。首版写进 `@layer rp.skins.curated` 后真宿主里一条都没生效：App 旧样式是未分层 inline `<style>`，未分层永远压过层。改为不分层 + `[data-rp-refresh="4"]` 前缀，零 `!important`。
