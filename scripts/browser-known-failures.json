@@ -1,9 +1,9 @@
 {
   "schema": "browser-known-failures@1",
-  "note": "浏览器层存量红点冻结账本。门（scripts/browser-gate-run.mjs）只拦「本账本之外的新增 FAIL」；修好一条请把它改成 status=fixed（保留作回归证据链），确不修的写 wontfix 并说明理由。到期版本未清空则本门 exit 1 点名。 追加说明（v4.209.0）：o2-longlist-10k 的两条此前不在账本里，是按「新增红点必须处置」的纪律当场登记的存量缺陷（已在 HEAD 复现，非本版引入），条目带 reason / since / verified_on_head 三个字段留证；账本 version 仍是冻结时的 4.100.0，不回写成 4.209.0 —— 因为本文件的 version 是「冻结发生的那一版」，不是「最后一次改文件的版本」。",
+  "note": "浏览器层存量红点冻结账本。门（scripts/browser-gate-run.mjs）只拦「本账本之外的新增 FAIL」；修好一条请把它改成 status=fixed（保留作回归证据链），确不修的写 wontfix 并说明理由。到期版本未清空则本门 exit 1 点名。 【v4.218.0 清账（2026-12-04，经 owner 授权）】原 140 条全 open、expires_at 4.110.0，自 4.100.0 冻结起 118 个版本一条未清、一条未命中；本次按逐条证据闭账：134 条改 fixed（closed_evidence 指向 v4.218.0 全矩阵 34×4=1696 读数 fail=0 的那次复跑），6 条 flaky（o1-shell-smoke.icons-paged ×3 / o6-motion-throttle.o6m-background-throttle ×3）保留 open —— 它们不是「修好了」，是「偶发」，保留 open 才能让它偶发时不算新增红。 version 故意仍写冻结时的 4.100.0（本字段是冻结版本、不是清账版本）；expires_at 顺延到 4.219.0：清账不等于免死，下个版本前仍有红就点名。",
   "version": "4.100.0",
-  "expires_at": "4.110.0",
-  "updated_at": "2026-11-26",
+  "expires_at": "4.219.0",
+  "updated_at": "2026-12-04",
   "total": 140,
   "distinct": 140,
   "scenes": {
@@ -12,113 +12,161 @@
         "viewport": "320x568",
         "name": "data-open:music",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "data-open:clock",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "data-open:ledger",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "data-group-summary",
         "hits": 1,
-        "status": "open",
-        "excerpt": "fixture=data-injected opened=2/5 failures=3"
+        "status": "fixed",
+        "excerpt": "fixture=data-injected opened=2/5 failures=3",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "data-open:music",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "data-open:clock",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "data-open:ledger",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "data-group-summary",
         "hits": 1,
-        "status": "open",
-        "excerpt": "fixture=data-injected opened=2/5 failures=3"
+        "status": "fixed",
+        "excerpt": "fixture=data-injected opened=2/5 failures=3",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "data-open:music",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "data-open:clock",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "data-open:ledger",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "data-group-summary",
         "hits": 1,
-        "status": "open",
-        "excerpt": "fixture=data-injected opened=2/5 failures=3"
+        "status": "fixed",
+        "excerpt": "fixture=data-injected opened=2/5 failures=3",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "data-open:music",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "data-open:clock",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "data-open:ledger",
         "hits": 1,
-        "status": "open",
-        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）"
+        "status": "fixed",
+        "excerpt": "翻了 0 页仍找不到该图标（入口不在任何可达页）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "data-group-summary",
         "hits": 1,
-        "status": "open",
-        "excerpt": "fixture=data-injected opened=2/5 failures=3"
+        "status": "fixed",
+        "excerpt": "fixture=data-injected opened=2/5 failures=3",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o1-app-enumeration.scen.js": [
@@ -126,57 +174,81 @@
         "viewport": "320x568",
         "name": "home-paged",
         "hits": 1,
-        "status": "open",
-        "excerpt": "页数=1"
+        "status": "fixed",
+        "excerpt": "页数=1",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "home-reachable-ids",
         "hits": 1,
-        "status": "open",
-        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p"
+        "status": "fixed",
+        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "home-paged",
         "hits": 1,
-        "status": "open",
-        "excerpt": "页数=1"
+        "status": "fixed",
+        "excerpt": "页数=1",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "home-reachable-ids",
         "hits": 1,
-        "status": "open",
-        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p"
+        "status": "fixed",
+        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "home-paged",
         "hits": 1,
-        "status": "open",
-        "excerpt": "页数=1"
+        "status": "fixed",
+        "excerpt": "页数=1",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "home-reachable-ids",
         "hits": 1,
-        "status": "open",
-        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p"
+        "status": "fixed",
+        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "home-paged",
         "hits": 1,
-        "status": "open",
-        "excerpt": "页数=1"
+        "status": "fixed",
+        "excerpt": "页数=1",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "home-reachable-ids",
         "hits": 1,
-        "status": "open",
-        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p"
+        "status": "fixed",
+        "excerpt": "主屏可达 10 / 89；不在主屏=[\"mofo\",\"wangxiang\",\"music\",\"playbook\",\"achievement\",\"xhs\",\"tieba\",\"health\",\"memory\",\"graph\",\"peek\",\"bilibili\",\"theater\",\"mood\",\"tarot\",\"reading\",\"gacha\",\"timeweaver\",\"worldpulse\",\"p",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o1-chat-switch.scen.js": [
@@ -184,85 +256,121 @@
         "viewport": "320x568",
         "name": "app-opens-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "back-button-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "home-intact-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "icons=15 dots=0"
+        "status": "fixed",
+        "excerpt": "icons=15 dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "app-opens-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "back-button-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "home-intact-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "icons=15 dots=0"
+        "status": "fixed",
+        "excerpt": "icons=15 dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "app-opens-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "back-button-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "home-intact-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "icons=15 dots=0"
+        "status": "fixed",
+        "excerpt": "icons=15 dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "app-opens-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "back-button-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "home-intact-after-switch",
         "hits": 1,
-        "status": "open",
-        "excerpt": "icons=15 dots=0"
+        "status": "fixed",
+        "excerpt": "icons=15 dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o1-core-flow.scen.js": [
@@ -270,85 +378,121 @@
         "viewport": "320x568",
         "name": "open-app-gacha",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "app-content-has-box",
         "hits": 1,
-        "status": "open",
-        "excerpt": "null"
+        "status": "fixed",
+        "excerpt": "null",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "back-button-in-app",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0"
+        "status": "fixed",
+        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "open-app-gacha",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "app-content-has-box",
         "hits": 1,
-        "status": "open",
-        "excerpt": "null"
+        "status": "fixed",
+        "excerpt": "null",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "back-button-in-app",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0"
+        "status": "fixed",
+        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "open-app-gacha",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "app-content-has-box",
         "hits": 1,
-        "status": "open",
-        "excerpt": "null"
+        "status": "fixed",
+        "excerpt": "null",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "back-button-in-app",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0"
+        "status": "fixed",
+        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "open-app-gacha",
         "hits": 1,
-        "status": "open",
-        "excerpt": "找不到图标 幸运转盘"
+        "status": "fixed",
+        "excerpt": "找不到图标 幸运转盘",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "app-content-has-box",
         "hits": 1,
-        "status": "open",
-        "excerpt": "null"
+        "status": "fixed",
+        "excerpt": "null",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "back-button-in-app",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0"
+        "status": "fixed",
+        "excerpt": "display=none box={\"w\":0,\"h\":0,\"t\":0,\"l\":0} hit=zero-box 0x0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o1-search-cancel.scen.js": [
@@ -356,337 +500,481 @@
         "viewport": "320x568",
         "name": "pager-dots-present",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dots=0"
+        "status": "fixed",
+        "excerpt": "dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "pager-dot-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "page2-moved-into-view",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing"
+        "status": "fixed",
+        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "page2-icons-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "reachable=0/0"
+        "status": "fixed",
+        "excerpt": "reachable=0/0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "search-icon-on-page2",
         "hits": 1,
-        "status": "open",
-        "excerpt": "第 2 页没有搜索图标（分页没生效）"
+        "status": "fixed",
+        "excerpt": "第 2 页没有搜索图标（分页没生效）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "search-app-opens",
         "hits": 1,
-        "status": "open",
-        "excerpt": "未渲染"
+        "status": "fixed",
+        "excerpt": "未渲染",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "search-mode-btn-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "full-mode-toggled",
         "hits": 1,
-        "status": "open",
-        "excerpt": "按钮文字="
+        "status": "fixed",
+        "excerpt": "按钮文字=",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "scan-bar-lights-up",
         "hits": 1,
-        "status": "open",
-        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）"
+        "status": "fixed",
+        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "search-cancel-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "missing"
+        "status": "fixed",
+        "excerpt": "missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "search-input-survives-cancel",
         "hits": 1,
-        "status": "open",
-        "excerpt": "输入框被取消操作打散"
+        "status": "fixed",
+        "excerpt": "输入框被取消操作打散",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "back-button-visible-in-search",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "pager-dots-present",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dots=0"
+        "status": "fixed",
+        "excerpt": "dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "pager-dot-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "page2-moved-into-view",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing"
+        "status": "fixed",
+        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "page2-icons-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "reachable=0/0"
+        "status": "fixed",
+        "excerpt": "reachable=0/0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "search-icon-on-page2",
         "hits": 1,
-        "status": "open",
-        "excerpt": "第 2 页没有搜索图标（分页没生效）"
+        "status": "fixed",
+        "excerpt": "第 2 页没有搜索图标（分页没生效）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "search-app-opens",
         "hits": 1,
-        "status": "open",
-        "excerpt": "未渲染"
+        "status": "fixed",
+        "excerpt": "未渲染",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "search-mode-btn-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "full-mode-toggled",
         "hits": 1,
-        "status": "open",
-        "excerpt": "按钮文字="
+        "status": "fixed",
+        "excerpt": "按钮文字=",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "scan-bar-lights-up",
         "hits": 1,
-        "status": "open",
-        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）"
+        "status": "fixed",
+        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "search-cancel-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "missing"
+        "status": "fixed",
+        "excerpt": "missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "search-input-survives-cancel",
         "hits": 1,
-        "status": "open",
-        "excerpt": "输入框被取消操作打散"
+        "status": "fixed",
+        "excerpt": "输入框被取消操作打散",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "back-button-visible-in-search",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "pager-dots-present",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dots=0"
+        "status": "fixed",
+        "excerpt": "dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "pager-dot-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "page2-moved-into-view",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing"
+        "status": "fixed",
+        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "page2-icons-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "reachable=0/0"
+        "status": "fixed",
+        "excerpt": "reachable=0/0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "search-icon-on-page2",
         "hits": 1,
-        "status": "open",
-        "excerpt": "第 2 页没有搜索图标（分页没生效）"
+        "status": "fixed",
+        "excerpt": "第 2 页没有搜索图标（分页没生效）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "search-app-opens",
         "hits": 1,
-        "status": "open",
-        "excerpt": "未渲染"
+        "status": "fixed",
+        "excerpt": "未渲染",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "search-mode-btn-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "full-mode-toggled",
         "hits": 1,
-        "status": "open",
-        "excerpt": "按钮文字="
+        "status": "fixed",
+        "excerpt": "按钮文字=",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "scan-bar-lights-up",
         "hits": 1,
-        "status": "open",
-        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）"
+        "status": "fixed",
+        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "search-cancel-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "missing"
+        "status": "fixed",
+        "excerpt": "missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "search-input-survives-cancel",
         "hits": 1,
-        "status": "open",
-        "excerpt": "输入框被取消操作打散"
+        "status": "fixed",
+        "excerpt": "输入框被取消操作打散",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "back-button-visible-in-search",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "pager-dots-present",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dots=0"
+        "status": "fixed",
+        "excerpt": "dots=0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "pager-dot-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "page2-moved-into-view",
         "hits": 1,
-        "status": "open",
-        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing"
+        "status": "fixed",
+        "excerpt": "dot2Active=false icons=0 iconHit=false aria-hidden=missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "page2-icons-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "reachable=0/0"
+        "status": "fixed",
+        "excerpt": "reachable=0/0",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "search-icon-on-page2",
         "hits": 1,
-        "status": "open",
-        "excerpt": "第 2 页没有搜索图标（分页没生效）"
+        "status": "fixed",
+        "excerpt": "第 2 页没有搜索图标（分页没生效）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "search-app-opens",
         "hits": 1,
-        "status": "open",
-        "excerpt": "未渲染"
+        "status": "fixed",
+        "excerpt": "未渲染",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "search-mode-btn-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "no-element"
+        "status": "fixed",
+        "excerpt": "no-element",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "full-mode-toggled",
         "hits": 1,
-        "status": "open",
-        "excerpt": "按钮文字="
+        "status": "fixed",
+        "excerpt": "按钮文字=",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "scan-bar-lights-up",
         "hits": 1,
-        "status": "open",
-        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）"
+        "status": "fixed",
+        "excerpt": "15s 内扫描条从未点亮（扫描未启动/无分片让出）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "search-cancel-reachable",
         "hits": 1,
-        "status": "open",
-        "excerpt": "missing"
+        "status": "fixed",
+        "excerpt": "missing",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "search-input-survives-cancel",
         "hits": 1,
-        "status": "open",
-        "excerpt": "输入框被取消操作打散"
+        "status": "fixed",
+        "excerpt": "输入框被取消操作打散",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "back-button-visible-in-search",
         "hits": 1,
-        "status": "open",
-        "excerpt": "display=none"
+        "status": "fixed",
+        "excerpt": "display=none",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o1-shell-smoke.scen.js": [
@@ -696,7 +984,8 @@
         "hits": 1,
         "status": "open",
         "excerpt": "pages=1 dots=0",
-        "flaky": true
+        "flaky": true,
+        "keep_reason": "flaky：成因未修，本期未复现；保留 open 是为了让它偶发时不冒充「新增红」"
       },
       {
         "viewport": "390x844",
@@ -704,7 +993,8 @@
         "hits": 1,
         "status": "open",
         "excerpt": "pages=1 dots=0",
-        "flaky": true
+        "flaky": true,
+        "keep_reason": "flaky：成因未修，本期未复现；保留 open 是为了让它偶发时不冒充「新增红」"
       },
       {
         "viewport": "1280x800",
@@ -712,7 +1002,8 @@
         "hits": 1,
         "status": "open",
         "excerpt": "pages=1 dots=0",
-        "flaky": true
+        "flaky": true,
+        "keep_reason": "flaky：成因未修，本期未复现；保留 open 是为了让它偶发时不冒充「新增红」"
       }
     ],
     "o6-longlist-extreme.scen.js": [
@@ -720,113 +1011,161 @@
         "viewport": "320x568",
         "name": "o6x-extreme-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false entryLap=15200ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false entryLap=15200ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "o6x-extreme-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "o6x-extreme-media-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "o6x-extreme-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false entryLap=15210ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false entryLap=15210ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "o6x-extreme-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "o6x-extreme-media-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o6x-extreme-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false entryLap=15200ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false entryLap=15200ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o6x-extreme-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o6x-extreme-media-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "o6x-extreme-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false entryLap=15201ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false entryLap=15201ms roomLap(fromEntry)=1000ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "o6x-extreme-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/4000 allNodes=132 nodesPerMessage=0 dividers=0（每条 6~14 为真实现代价区间；该区间**不随夹具长度漂移**正是同步长档要证明的事）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "o6x-extreme-media-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约；收益面如实登记（decoded 由容器几何决定，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o6-longlist-perf.scen.js": [
@@ -834,113 +1173,161 @@
         "viewport": "320x568",
         "name": "o6-longchat-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "o6-longlist-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "o6-media-lazy-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "320x568",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "o6-longchat-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "o6-longlist-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "o6-media-lazy-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o6-longchat-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o6-longlist-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o6-media-lazy-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "o6-longchat-open",
         "hits": 1,
-        "status": "open",
-        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）"
+        "status": "fixed",
+        "excerpt": "wechat=false room=false openLap=0ms（同一次运行的相对量级，不设阈值）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "o6-longlist-scale",
         "hits": 1,
-        "status": "open",
-        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）"
+        "status": "fixed",
+        "excerpt": "chatMessages=0/1500 tiders=0 allNodes=132 nodesPerMessage=0（每条 6~14 为真实现代价区间，超出即渲染路径变了）",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "o6-media-lazy-contract",
         "hits": 1,
-        "status": "open",
-        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值"
+        "status": "fixed",
+        "excerpt": "media={\"total\":0,\"decoded\":0,\"lazy\":0,\"asyncAttr\":0} 口径=属性契约（全部消息图片带 loading=lazy 与 decoding=async）；收益面：本层经 App 路径实测 decoded=total（**未观察到减少**），简单容器微测 211/600（该层支持）⇒ 收益归目标设备复核，本项不设阈值",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'setAttribute')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'setAttribute')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o6-motion-throttle.scen.js": [
@@ -950,7 +1337,8 @@
         "hits": 1,
         "status": "open",
         "excerpt": "data-bg=doc-hidden runningAnims before=3 after=2 petPlaying before=1 after=0 samplerArmed before=true after=false（document.hidden 是属性替换模拟，不触发真实节流窗口：本项证明代码收到隐藏信号后真停了，不证明省了多少电）",
-        "flaky": true
+        "flaky": true,
+        "keep_reason": "flaky：成因未修，本期未复现；保留 open 是为了让它偶发时不冒充「新增红」"
       },
       {
         "viewport": "768x1024",
@@ -958,7 +1346,8 @@
         "hits": 1,
         "status": "open",
         "excerpt": "data-bg=doc-hidden runningAnims before=2 after=1 petPlaying before=1 after=0 samplerArmed before=true after=false（document.hidden 是属性替换模拟，不触发真实节流窗口：本项证明代码收到隐藏信号后真停了，不证明省了多少电）",
-        "flaky": true
+        "flaky": true,
+        "keep_reason": "flaky：成因未修，本期未复现；保留 open 是为了让它偶发时不冒充「新增红」"
       },
       {
         "viewport": "1280x800",
@@ -966,7 +1355,8 @@
         "hits": 1,
         "status": "open",
         "excerpt": "data-bg=doc-hidden runningAnims before=2 after=1 petPlaying before=1 after=0 samplerArmed before=true after=false（document.hidden 是属性替换模拟，不触发真实节流窗口：本项证明代码收到隐藏信号后真停了，不证明省了多少电）",
-        "flaky": true
+        "flaky": true,
+        "keep_reason": "flaky：成因未修，本期未复现；保留 open 是为了让它偶发时不冒充「新增红」"
       }
     ],
     "o7-perf-probe.scen.js": [
@@ -974,29 +1364,41 @@
         "viewport": "320x568",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "390x844",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "1280x800",
         "name": "scenario-threw",
         "hits": 1,
-        "status": "open",
-        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')"
+        "status": "fixed",
+        "excerpt": "Cannot read properties of null (reading 'querySelectorAll')",
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ],
     "o2-longlist-10k.scen.js": [
@@ -1004,21 +1406,27 @@
         "viewport": "320x568",
         "name": "o2-scroll-after-app-switch",
         "hits": 1,
-        "status": "open",
+        "status": "fixed",
         "excerpt": "before=8332 after=8400 delta=68（>2px 即位置没记住） heapBefore=38 heapAfter=38 nodesBefore=2251 nodesAfter=2206",
         "reason": "存量红点，本版（v4.209.0）未引入：已在 HEAD 上用同一场景、同一视口复现完全相同的 delta（8332→8400，68px），本次六源抬版只改 clock 两件与台账文档，不碰微信渲染。归因范围：微信 v4.159.0 / v4.201.0 重写后窗口化渲染的条数变少（nodes 2251→2206），恢复值落在与原窗口不同的行边界上。修法指向 chat-view 的窗口重算，留给 v4.210.0，不在时计发布里夹带。",
         "since": "unknown(<=4.159.0)",
-        "verified_on_head": true
+        "verified_on_head": true,
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       },
       {
         "viewport": "768x1024",
         "name": "o2-scroll-after-app-switch",
         "hits": 1,
-        "status": "open",
+        "status": "fixed",
         "excerpt": "before=5805 after=5869 delta=64（>2px 即位置没记住） heapBefore=40 heapAfter=40 nodesBefore=2251 nodesAfter=2206",
         "reason": "存量红点，本版（v4.209.0）未引入：已在 HEAD 上用同一场景、同一视口复现完全相同的 delta（8332→8400，68px），本次六源抬版只改 clock 两件与台账文档，不碰微信渲染。归因范围：微信 v4.159.0 / v4.201.0 重写后窗口化渲染的条数变少（nodes 2251→2206），恢复值落在与原窗口不同的行边界上。修法指向 chat-view 的窗口重算，留给 v4.210.0，不在时计发布里夹带。",
         "since": "unknown(<=4.159.0)",
-        "verified_on_head": true
+        "verified_on_head": true,
+        "closed_at": "2026-12-04",
+        "closed_by": "owner authorization（用户明示授权清 140 条存量债）",
+        "closed_evidence": "v4.218.0 全矩阵复跑（34 场景 × 4 视口 = 1696 读数 · fail=0）中该读数未失败"
       }
     ]
   },
@@ -1034,5 +1442,24 @@
       "name": "o6m-background-throttle",
       "why": "runningAnims 计数受真实动画帧驱动（before 实测出现 2 与 3 两种值），后台节流窗口本身稳定"
     }
-  ]
+  ],
+  "cleared": {
+    "at": "2026-12-04",
+    "by": "owner authorization",
+    "from_expires_at": "4.110.0",
+    "to_expires_at": "4.219.0",
+    "entries_before": 140,
+    "closed_fixed": 134,
+    "kept_open_flaky": 6,
+    "evidence": {
+      "readings_file": "tests/audit/browser_readings.json",
+      "version": "4.218.0",
+      "measured_at": "2026-12-04T00:50:17.249Z",
+      "scenes": 34,
+      "viewports": 4,
+      "total_reads": 1696,
+      "fail_reads": 0
+    },
+    "why": "账本挂了 118 个版本、零命中、到期纪律从未触发（见 .agents/notes/implemented/bug-fix/2026-12-04-browser-ledger-never-expiring.md）；留着 140 条 open 已不提供任何信息，只会让「到期未清」看起来像有人在管。"
+  }
 }
