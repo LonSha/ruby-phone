@@ -1,14 +1,14 @@
 {
   "schema": "browser-readings@1",
   "why": "R13-O1 第 3 步交付物：浏览器层**真跑一次**的读数台账。本文件由 tools/browser-readings.mjs 从 gate.mjs 的真实输出逐行搬运，不重算任何判据。",
-  "measured_at": "2026-11-28T22:40:49.843Z",
-  "version": "4.216.0",
+  "measured_at": "2026-12-04T00:50:17.249Z",
+  "version": "4.218.0",
   "browser": "playwright-cache:chromium-1148",
   "mode": "direct",
   "source": {
     "gate": "tests/browser/gate.mjs"
   },
-  "elapsed_ms": 565357,
+  "elapsed_ms": 962020,
   "scenes": 34,
   "viewports": 4,
   "viewport_list": [
@@ -17,7 +17,7 @@
     "768x1024",
     "1280x800"
   ],
-  "total_reads": 1676,
+  "total_reads": 1696,
   "fail_reads": 0,
   "min_reads_per_scene": 12,
   "scene_coverage": {
@@ -33,7 +33,7 @@
       "fail": 0
     },
     "home-render.scen.js": {
-      "reads": 28,
+      "reads": 32,
       "fail": 0
     },
     "mood-memory-panel.scen.js": {
@@ -45,7 +45,7 @@
       "fail": 0
     },
     "o1-app-enumeration.scen.js": {
-      "reads": 48,
+      "reads": 52,
       "fail": 0
     },
     "o1-chat-switch.scen.js": {
@@ -105,7 +105,7 @@
       "fail": 0
     },
     "o8-clock-bottomnav.scen.js": {
-      "reads": 84,
+      "reads": 96,
       "fail": 0
     },
     "o8-lofter-bottomnav.scen.js": {

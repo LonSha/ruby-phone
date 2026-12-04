@@ -114,28 +114,87 @@ test('A1 构造期不 seed（新会话必须是真空档），ensureSeeded 后�
     assert.equal(data.ensureSeeded(), false, '已有内容时不再重抽');
 });
 
+/* 分区索引一致性判据（A2 与它的负控制 A2N **共用这一份**，不许抄两遍）。
+ *  只吃 { entries, getFeed } 两个口，所以负控制可以喂假数据 —— 不必去等一个坏种子。
+ *
+ * 【2026-12-04 · 第一版判据被产品当场照红，记在这里】第一版写的是「分区页签只出本分区」，
+ *   在真数据上 390 视口的同一分钟就红：`getFeed('运动')` 返回了 `tname='体育'` 的条目。
+ *   查真源：`bili-data.js` 的分区口有一张**同义组**表（不是实现细节，是产品语义）：
+ *     追番 = 番剧/国创/动画　科技 = 科技/数码　运动 = 运动/体育　娱乐 = 娱乐/影视　影视 = 影视/电影。
+ *   也就是说「兄弟分区共页」是**设计**，`娱乐` 页里出现 `影视` 条目不是串味。判据写错，不是产品坏。
+ *   改成两条不靠抄那张表的口径：① 每个真出现的分区都能取到、且**本分区的内容在自己的页里在场**；
+ *   ② 被别页捞进来的内容**自己也必须有出口**（`getFeed(它的 tname)` 非空）—— 这条抓的是
+ *      「别名把某类内容永久藏进别人页里」，而不是「不许共页」。
+ *   另加 ③ 数据里没有的分区必须为空（不许凭空造），仍与窗口无关。 */
+function assertPartitionIndex(data, tag) {
+    const pre = tag ? tag + '：' : '';
+    const video = data.entries.filter((e) => e && !e.live);
+    const tnames = Array.from(new Set(video.map((e) => e.tname).filter(Boolean))).sort();
+    assert.ok(tnames.length >= 3, pre + '至少覆盖三个视频分区：' + tnames.join(','));
+    for (const tn of tnames) {
+        const feed = data.getFeed(tn);
+        assert.ok(feed.length > 0, pre + '数据里有的分区必须能取到内容：' + tn);
+        assert.ok(feed.some((e) => e.tname === tn), pre + '本分区的内容必须出现在自己的页里：' + tn);
+        for (const e of feed) {
+            assert.ok(e.tname, pre + '每条内容都必须带分区名');
+            if (e.tname === tn) continue;
+            assert.ok(data.getFeed(e.tname).length > 0, pre + '被别页捞进来的内容自己也必须有出口：' + tn + ' ← ' + e.tname);
+        }
+    }
+    assert.deepEqual(data.getFeed('zzz_不存在的分区'), [], pre + '数据里没有的分区必须为空，不许凭空造');
+}
 test('A2 页签与分区取数：直播置首、推荐/热门/最新各按自己的口径', () => {
     const { data } = seeded();
     const tabs = data.getTabs();
     assert.equal(tabs[0], '直播');
     assert.ok(tabs.includes('推荐') && tabs.includes('热门'));
-
     const live = data.getFeed('直播');
     assert.ok(live.length > 0);
     assert.ok(live.every((e) => e.live === true));
-
     const hot = data.getFeed('热门');
     assert.ok(hot.length > 1);
     for (let i = 1; i < hot.length; i += 1) assert.ok(hot[i - 1].play >= hot[i].play, '热门必须按播放降序');
-
     const fresh = data.getFeed('最新');
     for (let i = 1; i < fresh.length; i += 1) assert.ok(fresh[i - 1].timestamp >= fresh[i].timestamp, '最新必须按时间降序');
-
-    const life = data.getFeed('生活');
-    assert.ok(life.length > 0);
-    assert.ok(life.every((e) => e.tname === '生活'), '分区页签只出本分区');
+    /* [2026-12-04 · 判据修 flaky，产品不改] 「生活」这一格不能写死非空：
+     *   `buildFallbackBilibiliPayload` 的种子是 `query|floor(now/60000)` —— **每分钟换一批**。
+     *   实测扫 3000 个分钟窗口，有 13 个（0.43%）抽不到生活区 ⇒ 原判据平均约 230 分钟必红一次。
+     *   （2026-12-04 全量第二跑当场撞上，同一套件单跑复现不了 —— 典型的时间相关 flaky。）
+     *   分钟级换批是**有意的刷新节奏**（产品侧不改），错的是判据把「某个具体分区非空」当硬条件。 */
+    assertPartitionIndex(data, '真数据');
 });
-
+/* 【负控制】新判据自己必须能红，否则「改成窗口无关」就变成了「改成永远绿」。
+ *  四种坏输入各一条：取不到 / 本分区不在自己页里 / 被别页捞进来却没有出口 / 凭空造。
+ *  另配一条正控制（好数据必须不抛），否则四条负控制全红也可能是「函数恒抛」。
+ *  注意：**串区不在这里当坏输入** —— 兄弟分区共页是产品语义（见上方同义组），不是缺陷。 */
+test('A2N 负控制：分区索引判据能红能绿（取不到 / 本区不在 / 藏内容 / 凭空造 / 分区不足）', () => {
+    /* 假数据用「显式 map」而不是「按名字回填」：回填会让任何名字都“取得到”，
+     *  那样「藏内容」与「凭空造」两条都吞掉（第一版就这么假红过）。 */
+    const mk = (names, map) => ({
+        entries: names.map((tname, i) => ({ bvid: 'b' + i, tname, live: false })),
+        getFeed: (tn) => (Array.isArray(map[tn]) ? map[tn].slice() : [])
+    });
+    const NAMES = ['生活', '游戏', '科技'];
+    const own = (names) => {
+        const m = {};
+        for (const n of names) m[n] = [{ tname: n }];
+        return m;
+    };
+    assert.doesNotThrow(() => assertPartitionIndex(mk(NAMES, own(NAMES)), '正控制'), '好数据必须绿，否则四条负控制是假红');
+    const miss = own(NAMES);
+    delete miss['游戏'];
+    assert.throws(() => assertPartitionIndex(mk(NAMES, miss), '取不到'), /必须能取到内容/, '某个分区取数为空必须红');
+    const wrong = own(NAMES);
+    wrong['游戏'] = [{ tname: '生活' }];
+    assert.throws(() => assertPartitionIndex(mk(NAMES, wrong), '本区不在'), /必须出现在自己的页里/, '本分区内容不见必须红');
+    const hidden = own(NAMES);
+    hidden['游戏'] = [{ tname: '游戏' }, { tname: '体育' }];
+    assert.throws(() => assertPartitionIndex(mk(NAMES, hidden), '藏内容'), /自己也必须有出口/, '被别页捞进来的内容没有自己的出口必须红');
+    const fabricated = own(NAMES);
+    fabricated['zzz_不存在的分区'] = [{ tname: '游戏' }];
+    assert.throws(() => assertPartitionIndex(mk(NAMES, fabricated), '凭空造'), /不许凭空造/, '凭空造分区必须红');
+    assert.throws(() => assertPartitionIndex(mk(['生活', '游戏'], own(['生活', '游戏'])), '分区不足'), /至少覆盖三个视频分区/, '分区集合不足三个必须红');
+});
 test('A3 三连：赞/币/藏对称可撤销；硬币不足如实拒绝而不是静默成功', () => {
     const { data } = seeded();
     const id = data.entries[0].bvid;

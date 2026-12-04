@@ -69,7 +69,7 @@
     "check_chain_len": 22
   },
   "tests": {
-    "test_files": 600,
+    "test_files": 601,
     "audit_dir_exists": true,
     "audit_files": 76
   },
@@ -148,7 +148,7 @@
         "id": "mechanism",
         "label": "公开夹具验机制",
         "suite_scope": "tests/ 下不含 \".sourcematerial\" 的套件",
-        "suite_files": 596,
+        "suite_files": 597,
         "runnable": true,
         "why": "不读私有素材 ⇒ 干净检出即可跑（本组永远是「可跑」，缺的只是「跑没跑」）"
       },

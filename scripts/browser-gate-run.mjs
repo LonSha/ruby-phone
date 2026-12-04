@@ -40,6 +40,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+/* 账本的纯函数判据（verCmp / ledgerExpired / ledgerZeroHit）抽在 browser-ledger.mjs：
+ *  本文件是 CLI，顶层就 spawn 与 exit，import 它等于跑一次门 —— 它的判据只能靠文本正则证，
+ *  证不了「在什么输入下成立」。抽出去之后 tests/browser-ledger.test.mjs 能逐档真调。 */
+import { ledgerExpired, ledgerZeroHit } from './browser-ledger.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -186,10 +190,25 @@ child.on('close', (code) => {
     return flakyKey.has(f.scene + '|' + f.name);
   };
   const fresh = fails.filter((f) => !isKnown(f));
-  const expired = !!KB.expires_at && !!curVer && curVer === KB.expires_at && fails.length > 0;
+  /* [缺陷修复] 原来是 `curVer === KB.expires_at && fails.length > 0`。
+   *  `expires_at` 语义是「到这个版本必须清账」，而版本号**单调上升** ——
+   *  `curVer === 4.110.0` 只在 4.110.0 那一版成立一次，之后恒 false。
+   *  实测现场：账本 140 条全 open / 到期版本 4.110.0 / 当前 4.218.0，
+   *  门照样打印「账本到期版本 4.110.0」并 exit 0 ⇒ **到期机制永不触发**，
+   *  「挂着不修」看起来完全合规。改为 `>=` 比较（纯函数在 browser-ledger.mjs，
+   *  逐档判据在 tests/browser-ledger.test.mjs，含「4.218 对 4.110 必须 true」这条负控制）。 */
+  const expired = ledgerExpired({ curVer, expiresAt: KB.expires_at, failCount: fails.length });
+  /* 「账本挂着但本期零命中」：不是错误，但基线已失去意义，必须在摘要里说出来。
+   *  不自动清账 —— 清账要有人签字（`--update-known` 是显式动作）。 */
+  const knownHit = fails.length - fresh.length;
+  const zeroHit = ledgerZeroHit({ knownTotal: Number(KB.total) || 0, knownHitCount: knownHit });
 
   const flakyHit = fails.filter((f) => flakyKey.has(f.scene + '|' + f.name)).length;
   console.log(`[browser-gate-run] 浏览器层读数：已知红 ${fails.length - fresh.length} 条（其中 flaky 档 ${flakyHit} 条）· 新增红 ${fresh.length} 条 · 账本到期版本 ${KB.expires_at || '(未设)'}`);
+  if (zeroHit) {
+    console.log('[browser-gate-run] 提示：账本挂着 ' + KB.total + ' 条存量，本期**一条都没命中** ⇒ 基线已过期，'
+      + '建议人工过目后用 --update-known 重写（本门不自动清，清账要有人签字）。');
+  }
   if (fails.length > 0) {
     console.log('[browser-gate-run] 说明：这是「带着已知缺陷在跑」，不是「浏览器层通过了」。已知缺陷逐条列在 scripts/browser-known-failures.json。');
   }
