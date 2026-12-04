@@ -67,6 +67,18 @@
 - 【修后旧判据多久红一次：用真数据量出来，不靠猜】探针 `/tmp/bili_partition_probe.mjs` 扫 **3000 个分钟窗口**（`buildFallbackBilibiliPayload('', k*60000)` 直喂）：
   新判据 **0/3000 红（0.00%）**；同一批窗口上旧判据（「生活」必须非空）**11/3000 红（0.37%）** ⇒ 旧判据平均约 270 分钟必红一次。
   这才叫「修好了」，比「单跑一次绿了」硬。
+- 【账本里那两条 flaky 的复现尝试：8 次全绿，所以**不动产品、也不清账**】账本 `scripts/browser-known-failures.json` 挂着
+  140 条存量，其中两条标了 flaky：`o6m-motion-throttle / o6m-background-throttle`（runningAnims 受真帧驱动）与
+  `o2-longlist-10k / o2-scroll-after-app-switch`（320x568 delta=68 / 768x1024 delta=64）。本轮专门去复现：
+  · `o2-scroll-after-app-switch` 跑了 **7 次**（320x568 ×2 / 390x844 / 768x1024 ×3 / 1280x800）外加 **1 次带 CPU 负载**
+    （8 个 `yes` 占满核心）—— **全部 delta=0**，且 `before = ledger = target = landed = after`、`restoreMax === finalMax`
+    （即「想去的」「台账记的」「真落到的」三者同一个数，不是碰巧）。兄弟读数 `o2-visible-message-after-app-switch` 也全部
+    同一条消息、同一位移（`m9898 @ -39.3245` / `m9893 @ -28.8544` …）。
+  · `o6m-background-throttle` 跑 1 次：`runningAnims before=3 after=0 / petPlaying before=1 after=0 / samplerArmed true→false`，绿。
+  · 结论分三层写清：① 本环境今天**复现不了**这两个缺陷 ⇒ 不凭猜改产品（改了就变成「没人知道到底修了什么」）；
+    ② 也**不自动清账**（本仓纪律：清账要人签字）；③ 但把「8 次全绿」这个读数留在本日志里，下次谁要清账就有据可查。
+  · 顺带记住两条环境事实：本沙箱的 `requestAnimationFrame` 在本场景里 `rAF-frames=0`（整体停摆），所以场景一律用
+    `setTimeout` 驱动、不押帧；这也解释了为什么 `o6m` 这类「读当下状态」的判据会比通常更容易受时序影响。
 ## 迭代 331 · v4.218.0 · 统一外壳 v4.1 + 灵动岛 + 聚合壳预览：第一次在真 SillyTavern 里自己量（2026-12-02）
 - 【版本升至 4.218.0（五源同源）】manifest.json / package.json / index.js ST_PHONE_VERSION / update-log 的 latest 与 head / 本日志头同步。
 - 【统一外壳 v4.1】新增 `phone/design/rp-app-shell.css`：顶栏 44px 下限、列表行 52px 下限（带行内部件否定清单）、卡片 14px 内边距、空态按 `data-face-why` 属性驱动。首版写进 `@layer rp.skins.curated` 后真宿主里一条都没生效：App 旧样式是未分层 inline `<style>`，未分层永远压过层。改为不分层 + `[data-rp-refresh="4"]` 前缀，零 `!important`。
