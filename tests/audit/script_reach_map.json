@@ -1,0 +1,208 @@
+{
+  "schema": "script-reach-map@1",
+  "generated_by": "scripts/reach-map.mjs",
+  "note": "scripts/ 下每个脚本「谁跑到它」的总表。规则：被 npm script 跑到 > 被测试跑到 > 被别的代码引用 > 只在文档里 > 显式豁免（ALLOW，须写清为什么天生不接例行任务）；都落不到 = UNEXPLAINED。证据面纪律：测试里的注释不算跑到（先剥注释）、tests/audit/ 整目录不取证（台账按定义会写出全部门禁名）。",
+  "source_dir": "scripts",
+  "total": 34,
+  "by_class": {
+    "ALLOWED": 3,
+    "REACHABLE_BY_TEST": 8,
+    "REACHABLE_BY_NPM": 23
+  },
+  "allow": [
+    {
+      "file": "adopt-spacing-tokens.mjs",
+      "kind": "one_off_migration",
+      "why": "一次性迁移器：把手写 px 间距改成 var(--lt-sp-*) 4px 网格。它本身不是判据（没有红/绿语义），跑第二遍会重复改写既有值；迁移已落地，留档供追溯「这批 token 是谁换的」。盯它的方式是 `npm run check:design` 与视觉回归。"
+    },
+    {
+      "file": "split-cheats-v24.mjs",
+      "kind": "one_off_generator",
+      "why": "一次性生成器：data/cheats.js（27611 行）拆成 data/cheats/part-NN.js + 薄聚合器（R24-O9 数据/代码分离）。分片已生成并入库，再跑会按 id 顺序重写全部文件；确认它没被改坏的判据是 tests 里对分片装载顺序与 id 稳定性的断言。"
+    },
+    {
+      "file": "merge-cheats-v41.mjs",
+      "kind": "one_off_merge",
+      "why": "一次性合并器：把 V4.1 万界武库 JSON 合进 data/cheats.js + data/cheat-index.js（同名覆盖、新包追加、id 原地保留）。需要外部输入文件作参数（`node scripts/merge-cheats-v41.mjs <V4.1.json>`），库里没有这个输入就不该例行跑。"
+    }
+  ],
+  "rows": [
+    {
+      "file": "adopt-spacing-tokens.mjs",
+      "class": "ALLOWED",
+      "evidence": "one_off_migration：一次性迁移器：把手写 px 间距改成 var(--lt-sp-*) 4px 网格。它本身不是判据（没有红/绿语义），跑第二遍会重复改写既有值；迁移已落地，留档供追溯「这批 token 是谁换的」。盯它的方式是 `npm run check:design` 与视觉回归。",
+      "also_mentioned_in": []
+    },
+    {
+      "file": "append-cheat.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/system-v3160.test.mjs"
+    },
+    {
+      "file": "bind-consumption-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run bind-consuming"
+    },
+    {
+      "file": "bridge-contract-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run bridge-contract"
+    },
+    {
+      "file": "browser-gate-run.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run browser"
+    },
+    {
+      "file": "browser-ledger.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/browser-ledger.test.mjs"
+    },
+    {
+      "file": "check-file.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run check:file"
+    },
+    {
+      "file": "coverage-report.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run coverage-debt"
+    },
+    {
+      "file": "css-brace-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run css-brace-check"
+    },
+    {
+      "file": "dead-export-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run dead-exports"
+    },
+    {
+      "file": "doc-path-claim-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run doc-path-claim"
+    },
+    {
+      "file": "gate-budget-freshness.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/system-v4990.test.mjs"
+    },
+    {
+      "file": "gen-cheats.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/system-v3160.test.mjs"
+    },
+    {
+      "file": "gen-legacy-layer.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/system-v4200-layer.test.mjs"
+    },
+    {
+      "file": "hardlink-safety-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run hardlink-safety"
+    },
+    {
+      "file": "import-resolve-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run import-resolve"
+    },
+    {
+      "file": "keys-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run keys"
+    },
+    {
+      "file": "lifecycle-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run lifecycle"
+    },
+    {
+      "file": "memory-trend-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run memory-trend"
+    },
+    {
+      "file": "merge-cheats-1108.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/cheat-1108.test.mjs"
+    },
+    {
+      "file": "merge-cheats-1120.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/cheat-1120.test.mjs"
+    },
+    {
+      "file": "merge-cheats-1128.mjs",
+      "class": "REACHABLE_BY_TEST",
+      "evidence": "tests/cheat-1128.test.mjs"
+    },
+    {
+      "file": "merge-cheats-v41.mjs",
+      "class": "ALLOWED",
+      "evidence": "one_off_merge：一次性合并器：把 V4.1 万界武库 JSON 合进 data/cheats.js + data/cheat-index.js（同名覆盖、新包追加、id 原地保留）。需要外部输入文件作参数（`node scripts/merge-cheats-v41.mjs <V4.1.json>`），库里没有这个输入就不该例行跑。",
+      "also_mentioned_in": [
+        "ITERATION_LOG.md"
+      ]
+    },
+    {
+      "file": "method-consumption-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run method-consuming"
+    },
+    {
+      "file": "named-import-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run named-import"
+    },
+    {
+      "file": "reach-map.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run reach-map"
+    },
+    {
+      "file": "registry-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run registry"
+    },
+    {
+      "file": "screen-host-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run screen-host"
+    },
+    {
+      "file": "session-writeback-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run session-writeback"
+    },
+    {
+      "file": "source-derivation-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run source-derivation"
+    },
+    {
+      "file": "split-cheats-v24.mjs",
+      "class": "ALLOWED",
+      "evidence": "one_off_generator：一次性生成器：data/cheats.js（27611 行）拆成 data/cheats/part-NN.js + 薄聚合器（R24-O9 数据/代码分离）。分片已生成并入库，再跑会按 id 顺序重写全部文件；确认它没被改坏的判据是 tests 里对分片装载顺序与 id 稳定性的断言。",
+      "also_mentioned_in": [
+        "scripts/merge-cheats-1120.mjs"
+      ]
+    },
+    {
+      "file": "syntax-check.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run syntax"
+    },
+    {
+      "file": "upstream-face-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run upstream-face"
+    },
+    {
+      "file": "weak-coercion-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run weak-coercion"
+    }
+  ]
+}

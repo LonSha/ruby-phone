@@ -11,7 +11,7 @@
   "version_same": true,
   "gates": {
     "static_gate_source": "config/gate-tiers.json#tiers.static",
-    "static_gate_files": 19,
+    "static_gate_files": 20,
     "static_gate_list": [
       "bind-consumption-audit.mjs",
       "bridge-contract-audit.mjs",
@@ -25,6 +25,7 @@
       "memory-trend-check.mjs",
       "method-consumption-audit.mjs",
       "named-import-check.mjs",
+      "reach-map.mjs",
       "registry-audit.mjs",
       "screen-host-check.mjs",
       "session-writeback-audit.mjs",
@@ -36,7 +37,8 @@
     "static_gate_convention_diff": {
       "compared": true,
       "declared_only": [
-        "coverage-report.mjs"
+        "coverage-report.mjs",
+        "reach-map.mjs"
       ],
       "convention_only": [
         "css-brace-check.mjs"
@@ -63,15 +65,16 @@
       "coverage-debt",
       "hardlink-safety",
       "doc-path-claim",
+      "reach-map",
       "browser",
       "upstream-face"
     ],
-    "check_chain_len": 22
+    "check_chain_len": 23
   },
   "tests": {
-    "test_files": 601,
+    "test_files": 602,
     "audit_dir_exists": true,
-    "audit_files": 76
+    "audit_files": 77
   },
   "browser": {
     "scenarios": [
@@ -148,7 +151,7 @@
         "id": "mechanism",
         "label": "公开夹具验机制",
         "suite_scope": "tests/ 下不含 \".sourcematerial\" 的套件",
-        "suite_files": 597,
+        "suite_files": 598,
         "runnable": true,
         "why": "不读私有素材 ⇒ 干净检出即可跑（本组永远是「可跑」，缺的只是「跑没跑」）"
       },
@@ -175,7 +178,7 @@
       "manifest.json",
       "update-log.json"
     ],
-    "sha256_16": "2a96aa9d380dbf04"
+    "sha256_16": "7ccb72c2504b6e9f"
   },
   "unknown": [
     "静态门枚举口径分叉：按命名约定多出 1 件未被 config/gate-tiers.json 声明（css-brace-check.mjs）—— 它们像门却不是门，或者该登记而未登记"

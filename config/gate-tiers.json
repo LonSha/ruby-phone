@@ -21,6 +21,7 @@
         "npm run coverage-debt",
         "npm run hardlink-safety",
         "npm run doc-path-claim",
+        "npm run reach-map",
         "npm run upstream-face",
         "node scripts/named-import-check.mjs",
         "node scripts/screen-host-check.mjs"

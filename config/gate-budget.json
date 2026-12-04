@@ -5,7 +5,7 @@
   "measured_at": "v4.218.0",
   "measured_by": "npm run check:file（全链一次）",
   "measured_log": "/sdcard/rpwork/cf_baseline.txt",
-  "total_ms": 318269,
+  "total_ms": 319156,
   "gates": {
     "syntax": {
       "ms": 1052,
@@ -106,6 +106,11 @@
       "ms": 1150,
       "limit_ms": 1265,
       "why": "文档路径声明门要 walk 全仓 3522 处 tests/scripts/tools 形态的路径声明并逐条查磁盘存在性，扫描面与语法门同量级但每处多一次 path.join + existsSync；慢下来通常意味着扫描面被扩到 node_modules，或 skipFiles 白名单被误删。"
+    },
+    "reach-map": {
+      "ms": 887,
+      "limit_ms": 976,
+      "why": "reach-map 要 walk tests/ + docs/ + tools/ 与 scripts/ 的 34 个文件名做证据面匹配，每个文件只读一次、34 个名字各做一次 includes；实测 887ms（本机）。慢下来通常意味着证据面被扩到 node_modules 或 tests/audit/（后者是台账，按定义会写出全部门禁名，必须排除）。"
     },
     "browser": {
       "ms": 200000,
