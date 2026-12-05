@@ -19,7 +19,7 @@ import { silenceFaceText } from './diagnose-data.js';
 import { timeFaceText } from './diagnose-data.js';
 import { rollbackPreviewFaceText, rollbackPreviewRows } from './diagnose-data.js';
 /* [v3.13.0 · 计划 #14] 启动耗时面：一行文案与逐段明细**都走内核转发**（本文件不自拼）。 */
-import { bootTimingFaceText, bootTimingRows, crashBoundaryFaceText, crashBoundaryRows, errorReadableFaceText, bootBudgetFaceText, bootBudgetRows, mediaCacheFaceText, mediaCacheRows, logGateFaceText, logGateRows } from './diagnose-data.js';
+import { bootTimingFaceText, bootTimingRows, crashBoundaryFaceText, crashBoundaryRows, errorReadableFaceText, bootBudgetFaceText, bootBudgetRows, batteryPerfFaceText, batteryPerfRows, mediaCacheFaceText, mediaCacheRows, logGateFaceText, logGateRows } from './diagnose-data.js';
 /* [R25-O7] 无障碍三档：一行文案走内核（「读了什么 / 真读回来什么」的比较口径只允许有一份）。 */
 import { a11yTriadText } from '../../config/a11y-triad.js';
 /* [R25-X4] 时间格式：卡片里的 8 格全部来自 `pkg.timeFormat.matrix`（真算）。 */
@@ -1144,6 +1144,24 @@ export class DiagnoseView {
         return html;
     }
     /** [R26-O1] 首屏预算卡片：一行判定 + 逐段预算/实测（超线的那段标红）。 */
+    /** [P3-17] 电池与性能卡：一行结论 + 逐行「值 / 为什么读不到」。
+     *  没有读数的那一行**不许**留空或填 0 —— 必须把原因（absent / unprobed /
+     *  unsupported / count-missing）原样印出来，玩家才知道「没测」与「很省电」的区别。 */
+    _batteryPerfHtml(pkg) {
+        const face = (pkg && pkg.batteryPerf) || null;
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(batteryPerfFaceText(face)) + '</div>';
+        const rows = batteryPerfRows(face);
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach((r) => {
+                const bad = (r.ok === true) ? '' : ' dg-bad';
+                const shown = (r.ok === true) ? String(r.value || '') : ('读不到 · ' + String(r.why || '没说原因'));
+                html += '<li class=' + Q + 'dg-row' + bad + Q + '>' + escapeHtml(r.label) + ' · ' + escapeHtml(shown) + '</li>';
+            });
+            html += '</ul>';
+        }
+        return html;
+    }
     _bootBudgetHtml(pkg) {
         const face = (pkg && pkg.bootBudget) || null;
         let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(bootBudgetFaceText(face)) + '</div>';
@@ -2214,6 +2232,8 @@ export class DiagnoseView {
          *   的读数）—— 摆在前面的卡会让人以为「启动慢」是当前正在发生的事。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>启动耗时（谁拖慢了启动）</h3>' + this._bootTimingHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>首屏预算（超了哪一段）</h3>' + this._bootBudgetHtml(pkg) + '</section>');
+        /* [P3-17] 电池与性能卡：读数来自 pkg.batteryPerf（本视图不重算，也不补值）。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>电池与性能（真读数；读不到会说原因）</h3>' + this._batteryPerfHtml(pkg) + '</section>');
         /* [R26-O6] 迁移矩阵卡：逐格可升/拒载（数据来自 pkg.migration）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>存储迁移矩阵（哪版能升、哪版明确拒载）</h3>' + this._migrationMatrixHtml(pkg) + '</section>');
         /* [R26-O4] 日志闸卡：分级/采样计数来自 pkg.logGate（本视图不重算）。 */

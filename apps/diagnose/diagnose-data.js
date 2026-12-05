@@ -44,6 +44,8 @@ import {
     sourceStateText, schemaStateText, storageFaceLine
 } from './diagnose-reason-core.js';
 import { logGateFace, logGateFaceText, logGateRows } from '../../config/log-gate.js';
+/* [P3-17] 电池与性能面板：装配层在 config 侧（电量口径仍归 batteryFaceOf，性能仍归 perf-sampler）。 */
+import { batteryPerfPanel, batteryPerfLine } from '../../config/battery-perf-panel.js';
 import { matrixRows as migrationMatrixRows, planMigration as migrationPlanOf, migrationCountsText, migrationFaceText } from '../../config/migration-matrix.js';
 import { BOOT_PHASES, createBootGuard, probeCapabilities, bootFallbackFaceText } from '../../config/boot-fallback.js';
 /* [v3.58.0 · 计划 O4] 会话世代栅栏的**被挡回信账本**（唯一真源 `config/session-gate.js`）。
@@ -317,6 +319,36 @@ export function bootBudgetRows(face) {
         actual: (typeof s.actual === 'number' && Number.isFinite(s.actual)) ? s.actual : null,
         over: (typeof s.actual === 'number' && s.actual > s.budget)
     }));
+}
+
+/** [P3-17] 电池与性能面板：**两个真源都从宿主取**（电量走 deviceFace 的 battery 域，
+ *  性能走 motion.perf()）。取不到就把原因交给装配层 —— 缺读数要说得出来，
+ *  不许在这里补一个 85% 或「0 条」（本仓最贵的错读数形态）。 */
+export function batteryPerfFace(win) {
+    const w = hostWindow(win);
+    const host = w && w.VirtualPhone ? w.VirtualPhone : null;
+    let batteryRead = null;
+    if (host && typeof host.deviceFace === 'function') {
+        try {
+            const df = host.deviceFace();
+            batteryRead = (df && df.battery) ? df.battery : null;
+        } catch (_e) { batteryRead = { ok: false, why: 'read_threw' }; }
+    }
+    let perf = null;
+    if (host && host.motion && typeof host.motion.perf === 'function') {
+        try { perf = host.motion.perf(); } catch (_e) { perf = null; }
+    }
+    return batteryPerfPanel({ battery: batteryRead, perf: perf });
+}
+
+export function batteryPerfFaceText(face) {
+    if (!face) return '电池与性能：读不到（宿主未挂 deviceFace / motion）—— 这是「没这个读数」，不是「很省电」';
+    return batteryPerfLine(face);
+}
+
+/** 面板行（视图只渲染，不重算）。 */
+export function batteryPerfRows(face) {
+    return (face && Array.isArray(face.rows)) ? face.rows : [];
 }
 
 /** [v3.13.0] 启动耗时面：从宿主读实例读数。
@@ -784,6 +816,8 @@ export function collectDiagnose(win, storage) {
     const bootSc = safe(() => bootTimingFace(w), null) || null;
     /* [R26-O1] 首屏预算面：与启动耗时同源（同一份 collect()），只多一步判定。 */
     const bootBudgetSc = safe(() => bootBudgetFace(w), null) || null;
+    /* [P3-17] 电池与性能面板：与状态栏/采样器同一真源，只做装配。 */
+    const batteryPerfSc = safe(() => batteryPerfFace(w), null) || null;
     /* [R25-X1] 崩溃边界面：边界实例由宿主安装（index.js 的 phone:openApp 通路 + 全局
      *   error/rejection 监听），诊断页只旁听 —— 自己建一个只会读到「打开诊断页之后」。 */
     const crashSc = safe(() => crashBoundaryFace(w), null) || null;
@@ -2342,7 +2376,7 @@ export function collectDiagnose(win, storage) {
             };
         } catch (_e) { return null; }
     })();
-    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
+    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
 }
 
 /** [v3.83.0 · 计划 R-O7] 诊断处置面的一行读数（视图不自拼）。
@@ -2881,6 +2915,9 @@ export default {
     bootBudgetFace,
     bootBudgetFaceText,
     bootBudgetRows,
+    batteryPerfFace,
+    batteryPerfFaceText,
+    batteryPerfRows,
     crashBoundaryFace,
     crashBoundaryFaceText,
     crashBoundaryRows,
