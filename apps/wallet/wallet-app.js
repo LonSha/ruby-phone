@@ -17,6 +17,9 @@
  * ======================================================== */
 'use strict';
 import { defaultWalletSettings, readWalletFace, projectWallet, walletPromptBlock } from './wallet-data.js';
+/* [P4-8] 玩家报表：收支合计 / 按名目 / 按日 / 最大单笔。判据全在 config 侧纯函数里，
+ *   本 App 只负责「把同一次读数的账面递过去」，不自己算一格数。 */
+import { walletReport, walletReportLine } from '../../config/wallet-report.js';
 import { WalletView } from './wallet-view.js';
 import { readPushProbe } from '../../config/world-bridge.js';
 /* [v4.99.3 · R11-X2] 交易与资产真源（发起/提交/撤销）。三把键（ue_/la_/et_）的
@@ -87,6 +90,20 @@ export class WalletApp {
             const n = (v) => (v === null || v === undefined) ? '—' : String(v);
             return `账户 ${n(proj.count)} 个 · 流水 ${n(proj.txCount)} 笔`;
         } catch (_e) { return '钱账总述失败（已降级）'; }
+    }
+    /**
+     * [P4-8] 玩家报表（收支合计 + 按名目 + 按日 + 最大单笔）。
+     * 与 summaryLine() 读**同一次** projection()，保证报表与明细是同一笔账。
+     * @param {{rows?:number, nameChars?:number}} [opts]
+     */
+    report(opts = {}) {
+        try { return walletReport(this.walletFace().ledger, opts); }
+        catch (_e) { return walletReport(null, opts); }
+    }
+    /** [P4-8] 报表一行总述（供 host 诊断 / 导出；三态各说各的话） */
+    reportLine(opts = {}) {
+        try { return walletReportLine(this.walletFace().ledger, opts); }
+        catch (_e) { return '报表失败（已降级）'; }
     }
     /**
      * 生成侧一致性块：把「当前账上金额」交给生成侧，

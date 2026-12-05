@@ -12,6 +12,8 @@
  * ============================================================ */
 'use strict';
 import { FACE_ATTR } from '../../config/empty-face.js';
+/* [P4-8] 报表判据（纯函数）：与上面两张卡读同一个 face.ledger，不再取一次桥。 */
+import { walletReport } from '../../config/wallet-report.js';
 export class WalletView {
     constructor(app) {
         this.app = app;
@@ -49,6 +51,7 @@ export class WalletView {
             this._economyCard(),
             this._txStackCard(),
             this._assetCard(),
+            this._reportCard(face),
             this._accountsCard(face, proj),
             this._txCard(face, proj),
             this._settingsCard(),
@@ -72,6 +75,87 @@ export class WalletView {
             '<div class="wl-card wl-reason wl-reason-' + tone + '">',
             '  <div class="wl-reason-head">' + this._esc(face.text || face.reason) + '</div>',
             '  <div class="wl-reason-hint">' + this._esc(hint) + '</div>',
+            '</div>'
+        ].join('\n');
+    }
+    /* [P4-8] 玩家报表卡：用户想知道「赚了多少 / 花在哪 / 哪天花得最狠 / 最大一笔」。
+     * 【三态不同形】没这面 / 形状坏 / 有面但零笔，三句话互不相同；
+     * 【缺失不填 0】收支判不了写「不可判」，并如实报「由 N 笔算出、另有 M 笔未计」；
+     * 【不编时间】没有日期的笔只进「另有 N 笔没有日期」，不进日统计；
+     * 【截断只影响显示】名目 / 日超上限时报「另有 N 个未列出」，总数照实给。 */
+    _reportCard(face) {
+        const r = walletReport(face && face.ledger, { rows: 6 });
+        let body;
+        if (r.state === 'no-ledger') {
+            body = '<div class="wl-empty" ' + FACE_ATTR + '="read-failed" data-face="absent">'
+                + this._esc('读不到报表（这版快照没有金钱账面，需插件较新版本）') + '</div>';
+        } else if (r.state === 'bad-ledger') {
+            body = '<div class="wl-empty" ' + FACE_ATTR + '="read-failed" data-face="absent">'
+                + this._esc('读不到报表（账面形状不对 —— 这不等于账是空的）') + '</div>';
+        } else if (r.state === 'empty') {
+            body = '<div class="wl-empty" ' + FACE_ATTR + '="no-data" data-face="empty">'
+                + this._esc('还没有记过账，算不出报表') + '</div>';
+        } else {
+            const signed = (v, sign) => (v === null ? '不可判' : (sign ? (v >= 0 ? '+' : '−') : '') + this._fmt(Math.abs(v)) + ' 元');
+            const both = (b) => {
+                const inc = b.income === null ? '' : '收 ' + this._fmt(b.income);
+                const exp = b.expense === null ? '' : '支 ' + this._fmt(b.expense);
+                return [inc, exp].filter(Boolean).join(' · ') || '无可判金额';
+            };
+            const lines = [
+                '<div class="wl-tx"><div class="wl-tx-main"><span class="wl-tx-name">收入合计</span>'
+                + '<span class="wl-tx-delta pos">' + signed(r.income, true) + '</span></div></div>',
+                '<div class="wl-tx"><div class="wl-tx-main"><span class="wl-tx-name">支出合计</span>'
+                + '<span class="wl-tx-delta neg">' + signed(r.expense, false) + '</span></div></div>',
+                '<div class="wl-tx"><div class="wl-tx-main"><span class="wl-tx-name">净额</span>'
+                + '<span class="wl-tx-delta ' + (r.net !== null && r.net < 0 ? 'neg' : 'pos') + '">'
+                + (r.net === null ? '不可判' : (r.net >= 0 ? '+' : '−') + this._fmt(Math.abs(r.net)) + ' 元') + '</span></div>'
+                + '<div class="wl-tx-time">由 ' + r.counted + ' 笔可判流水算出'
+                + (r.unknownDelta ? '，另有 ' + r.unknownDelta + ' 笔金额不可判（未计入）' : '')
+                + (r.accountsNoAmount ? '；' + r.accountsNoAmount + ' 个账户金额未记' : '') + '</div></div>'
+            ];
+            if (r.top) {
+                lines.push('<div class="wl-tx"><div class="wl-tx-main"><span class="wl-tx-name">最大一笔 · '
+                    + this._esc(r.top.name) + '</span><span class="wl-tx-delta ' + (r.top.delta < 0 ? 'neg' : 'pos') + '">'
+                    + signed(r.top.delta, true) + '</span></div>'
+                    + (r.top.time ? '<div class="wl-tx-time">' + this._esc(r.top.time) + '</div>' : '') + '</div>');
+            }
+            if (r.byName.length) {
+                lines.push('<div class="wl-tx-desc">钱花在哪（按名目）</div>');
+                for (const b of r.byName) {
+                    lines.push('<div class="wl-tx"><div class="wl-tx-main"><span class="wl-tx-name">'
+                        + this._esc(b.name) + '</span><span class="wl-tx-delta">' + this._esc(both(b)) + '</span></div>'
+                        + '<div class="wl-tx-time">' + b.count + ' 笔'
+                        + (b.unknown ? ' · ' + b.unknown + ' 笔未记金额' : '') + '</div></div>');
+                }
+                if (r.hidden.byName) {
+                    lines.push('<div class="wl-empty wl-more">另有 ' + r.hidden.byName + ' 个名目未列出（共 '
+                        + r.byNameAll + ' 个）</div>');
+                }
+            }
+            if (r.byDay.length) {
+                lines.push('<div class="wl-tx-desc">按日（只列有日期的流水）</div>');
+                for (const d of r.byDay) {
+                    lines.push('<div class="wl-tx"><div class="wl-tx-main"><span class="wl-tx-name">'
+                        + this._esc(d.day) + '</span><span class="wl-tx-delta">' + this._esc(both(d)) + '</span></div>'
+                        + '<div class="wl-tx-time">' + d.count + ' 笔</div></div>');
+                }
+                if (r.hidden.byDay) {
+                    lines.push('<div class="wl-empty wl-more">另有 ' + r.hidden.byDay + ' 天未列出（共 '
+                        + r.byDayAll + ' 天）</div>');
+                }
+            }
+            if (r.untimed) {
+                lines.push('<div class="wl-empty wl-more">另有 ' + r.untimed.count
+                    + ' 笔没有日期（未计入日统计）</div>');
+            }
+            body = lines.join('\n');
+        }
+        return [
+            '<div class="wl-card">',
+            '  <div class="wl-card-title">玩家报表<span class="wl-count">'
+            + (r.state === 'ready' ? r.txCount + ' 笔流水' : '—') + '</span></div>',
+            '  ' + body,
             '</div>'
         ].join('\n');
     }
