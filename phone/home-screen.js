@@ -42,6 +42,7 @@ import { iconA11yName, a11yNameUsable, narrowPlan } from '../config/access-layer
  *   所以口径不写进渲染文件。 */
 import { readWidgetSources, widgetFace, renderWidgetCards } from './home-widget-layer.js';
 import { renderMultitaskCards, suspendedFace } from '../config/multitask-cards.js';   /* [P3-6] 多任务卡判据 */
+import { unreadCountOf, renderBadge } from '../config/app-badge.js';   /* [P3-16] 图标角标判据 */
 
 const CARD_LAYOUT_CUSTOM_CSS_KEY = 'phone-card-layout-custom-css';
 const CARD_LAYOUT_CUSTOM_STYLE_ID = 'phone-card-layout-custom-css-style';
@@ -759,8 +760,12 @@ export class HomeScreen {
         return `<span class="${className}" style="--app-color:${app.color};">${this._escapeHtml(app.icon)}</span>`;
     }
 
+    /* [P3-16] 角标取真未读数（通知落账层优先）；取不到就不显示数字，绝不渲染 0 / NaN。
+     *   判据全部在 config/app-badge.js，这里只负责把宿主和 App 自报值递进去。 */
     renderAppBadge(app) {
-        return app?.badge > 0 ? `<span class="app-badge yzp-home-app-badge">${app.badge}</span>` : '';
+        if (!app || !app.id) return '';
+        const host = (typeof window !== 'undefined' ? window.VirtualPhone : null) || null;
+        return renderBadge(unreadCountOf(host, app.id, app.badge), (text) => this._escapeHtml(text));
     }
 
     renderMusicCard() {

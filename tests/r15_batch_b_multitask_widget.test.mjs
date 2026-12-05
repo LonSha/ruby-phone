@@ -91,7 +91,8 @@ test('R15-X9: home screen smart widget renders contextual HUD and multi-task cou
     const widgetHtml = home.renderSmartContextWidget();
 
     assert.ok(widgetHtml.includes('Smart Widget'), '必须渲染 Smart Widget 标题');
-    assert.ok(widgetHtml.includes('后台任务: 2'), '必须实时渲染后台任务计数');
+    /* [P3-6] 读数改成「挂起层 N 个」：壳的挂起清单是真实读数，取不到时写「未知」而不是 0。这里仍要求实时计数出现在 HUD 上。 */
+    assert.ok(widgetHtml.includes('挂起层: 2 个'), '必须实时渲染后台任务计数');
     assert.ok(widgetHtml.includes('秘密实验室'), '必须同步 LonSha 场景地点');
     assert.ok(widgetHtml.includes('Alice、Bob'), '必须同步同场在场名单');
 });
