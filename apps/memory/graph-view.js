@@ -4,6 +4,8 @@
  * 展示: 概览 / 节点检索 / 关系图 / 剧情时间线 / 角色日记
  */
 
+import { relationMapLine as relationMapLineOf } from '../../config/relation-map.js';
+
 export class GraphView {
   constructor(app) {
     this.app = app;
@@ -34,8 +36,8 @@ export class GraphView {
     const ok = bridge ? bridge.probe() : false;
     const ov = bridge ? bridge.getOverview() : null;
 
-    const tabs = ['overview', 'search', 'timeline', 'diary'];
-    const tabNames = { overview: '图谱', search: '检索', timeline: '时间线', diary: '日记' };
+    const tabs = ['overview', 'relations', 'search', 'timeline', 'diary'];
+    const tabNames = { overview: '图谱', relations: '关系图', search: '检索', timeline: '时间线', diary: '日记' };
 
     const html = [
       '<div class="gph-root">',
@@ -70,6 +72,7 @@ export class GraphView {
         '<div class="gph-section"><div class="gph-section-title">数据源</div><p class="gph-src">' + (ov.source === 'runtime' ? '运行实例 (实时)' : '存储快照') + '</p></div>'
       ].join('\n');
     }
+    if (t === 'relations') return this._relationsHtml();
     if (t === 'search') {
       return [
         '<div class="gph-search-row"><input id="gph-q" placeholder="搜索角色 / 事件 / 地点..." /><button id="gph-search-btn">搜索</button></div>',
@@ -93,6 +96,52 @@ export class GraphView {
       return '<div class="gph-diary">' + items + '</div>';
     }
     return '';
+  }
+
+  /**
+   * 关系图页（[P4-4]）：环形 SVG + 关系清单。
+   *   **只排版**：谁跟谁连、谁孤立、哪条边悬空全由 `config/relation-map.js` 判；
+   *   本方法不算度、不排序、不编关系词。
+   */
+  _relationsHtml() {
+    let m = null;
+    try { m = this.app.relationMap(); } catch (_e) { m = null; }
+    if (!m || !m.available) {
+      const why = (m && m.why === 'bad-graph') ? '图谱形状不对（nodes 不是数组）' : '没拿到图谱数据（插件未装 / 还没建图）';
+      return '<div class="gph-none"><i class="fa-solid fa-diagram-project"></i> ' + this._esc(why) + '</div>';
+    }
+    if (!m.nodeCount) {
+      return '<div class="gph-none">图里还没有节点（先让插件建图，或用右上角同步手机记忆）</div>';
+    }
+    const lines = m.edges.map((e) => {
+      const a = (m.nodes.find((x) => x.id === e.from) || {}).name || e.from;
+      const b = (m.nodes.find((x) => x.id === e.to) || {}).name || e.to;
+      return '<line x1="' + (m.nodes.find((x) => x.id === e.from) || {}).x + '" y1="' + (m.nodes.find((x) => x.id === e.from) || {}).y +
+        '" x2="' + (m.nodes.find((x) => x.id === e.to) || {}).x + '" y2="' + (m.nodes.find((x) => x.id === e.to) || {}).y +
+        '" stroke="rgba(127,127,127,.45)" stroke-width="0.4" data-edge="' + this._esc(a + '—' + b) + '"></line>';
+    }).join('');
+    const dots = m.nodes.map((nd) => {
+      const fill = nd.isolated ? 'rgba(127,127,127,.55)' : 'var(--rp-accent,#5b8def)';
+      return '<circle cx="' + nd.x + '" cy="' + nd.y + '" r="' + (nd.isolated ? 2 : 2.8) + '" fill="' + fill + '" data-node="' + this._esc(nd.id) + '"></circle>' +
+        '<text x="' + nd.x + '" y="' + (nd.y - 4.2) + '" font-size="3" text-anchor="middle" fill="currentColor">' + this._esc(nd.name) + '</text>';
+    }).join('');
+    const edgeRows = m.edges.map((e) => {
+      const a = (m.nodes.find((x) => x.id === e.from) || {}).name || e.from;
+      const b = (m.nodes.find((x) => x.id === e.to) || {}).name || e.to;
+      return '<div class="gph-rel-edge"><span>' + this._esc(a) + '</span><span class="gph-rel-label">' + this._esc(e.label) + '</span><span>' + this._esc(b) + '</span></div>';
+    }).join('');
+    const dangling = m.unknownEdges.length
+      ? '<div class="gph-rel-warn">另有 ' + m.unknownEdges.length + ' 条悬空边（端点在图里找不到）：' +
+        this._esc(m.unknownEdges.slice(0, 3).map((e) => e.from + '—' + e.to + '（' + e.label + '）').join('、')) +
+        (m.unknownEdges.length > 3 ? ' 等' : '') + '</div>'
+      : '';
+    return [
+      '<div class="gph-rel-line">' + this._esc(relationMapLineOf(m)) + '</div>',
+      '<div class="gph-rel-svg-wrap"><svg viewBox="0 0 100 100" class="gph-rel-svg" style="width:100%;height:auto;display:block">' + lines + dots + '</svg></div>',
+      edgeRows ? '<div class="gph-section"><div class="gph-section-title">关系清单</div>' + edgeRows + '</div>' : '<div class="gph-none">没有任何关系边</div>',
+      dangling,
+      (m.droppedNodes || m.droppedEdges) ? '<div class="gph-rel-note">另有 ' + m.droppedNodes + ' 个节点 / ' + m.droppedEdges + ' 条边未显示（只画前 ' + m.limits.nodes + ' 个节点）</div>' : ''
+    ].filter(Boolean).join('\n');
   }
 
   _bind() {

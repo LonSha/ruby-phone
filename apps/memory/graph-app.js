@@ -3,6 +3,9 @@
  * 桥接 LonSha 记忆引擎知识图谱, 复用全局 memoryCore.graph (GraphBridge)
  */
 import { GraphView } from './graph-view.js';
+/* [P4-4] 关系图投影（环形布局 + 悬空边/孤立节点计数，口径唯一出处）。
+ *   本层只取 `getData().graph` 递过去：布局与诚实判定都在那一件里。 */
+import { relationMap } from '../../config/relation-map.js';
 
 export class GraphApp {
   constructor(phoneShell, storage) {
@@ -31,6 +34,20 @@ export class GraphApp {
   onChatChanged() {
     try { if (this.data && typeof this.data.invalidate === 'function') this.data.invalidate(); } catch (_e) { /* 忽略 */ }
     this.data = this._bindBridge();
+  }
+
+  /**
+   * [P4-4] 关系图读数（现取：桥不在 / 无图 / 图坏，都如实报，不造空图）。
+   */
+  relationMap() {
+    try {
+      const b = this.data;
+      if (!b || typeof b.getData !== 'function') return relationMap(null);
+      const d = b.getData();
+      return relationMap(d && d.graph);
+    } catch (_e) {
+      return relationMap(null);
+    }
   }
 
   render() {
