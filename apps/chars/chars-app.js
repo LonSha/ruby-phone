@@ -21,6 +21,9 @@
 'use strict';
 import { defaultCharsSettings, readCharsFace, projectChars, charsPromptBlock } from './chars-data.js';
 import { CharsView } from './chars-view.js';
+/* [P4-3] 角色档案卡投影（四格 + 偏移三行 + 缺失项，口径唯一出处）。
+ *   本层只取数：记录在不在、缺哪格全由那一件判，视图不另判一份。 */
+import { dossierCard } from '../../config/dossier-card.js';
 import { readPushProbe } from '../../config/world-bridge.js';
 /* [v3.0.1] 投影契约的**归属面**（L-F5 的遗留观察项之一）。
  *   数据面照旧读只读快照的角色状态表（`readCharsFace` 的三态归因一个字不动）；
@@ -328,6 +331,17 @@ export class CharsApp {
         const rec = r.hub.dossiers.recordPersonalityShift(name, shift);
         this._archiveSaveAll();
         return rec;
+    }
+
+    /**
+     * [P4-3] 按名取「档案卡」投影（档案；读口，无写）。
+     *   与 `archiveGetDossier` 的区别：那个给原记录（字段名散在管理器里），
+     *   这个给视图能直接排的四格 + 偏移三行 + 缺失项（口径在 config/dossier-card.js 一处判）。
+     */
+    archiveDossierCard(name) {
+      let rec = null;
+      try { rec = this.archiveGetDossier(name); } catch (_e) { rec = null; }
+      return dossierCard(rec);
     }
 
     /** 按名取完整档案卡（档案；读口，无写） */

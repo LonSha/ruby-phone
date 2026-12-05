@@ -15,6 +15,8 @@
  *   但渲染时只有「还没有」与「读不到」两句。并入统一词表后，非 ok 态一律带 data-face-why，
  *   且「真的空」与「读不到」的文案与属性都不同形。 */
 import { FACE_ATTR } from '../../config/empty-face.js';
+/* [P4-3] 档案卡：一行读数与四格的文案口径只在契约件里判一次，视图只排版。 */
+import { dossierCardLine } from '../../config/dossier-card.js';
 /* [v4.118.0 · R13-X9] 借看别人的手机：视图不导入映射桥、不直接读取中枢（与 X1 桥接件同款纪律），
  *   数据经 this.app.borrowOtherSidePhone（内部只读 wechatData，无写）。归因文案来自投影结果本身。
  *   otherSideSelfCheck 是内核自查（三态/四来源/恒缺席判据），借看入口用它做守卫——内核语义若被改坏，拒绝投影。 */
@@ -329,10 +331,50 @@ export class CharsView {
             '  <div class="cs-arch-block">',
             '    <div class="cs-arch-head">人物档案<span class="cs-count">' + rows.length + ' 份</span></div>',
             items,
+            '    <div class="cs-dossier-card" id="cs-arch-detail"></div>',
             (rows.length > 12 ? '    <div class="cs-more">仅显示前 12 份（共 ' + rows.length + '）</div>' : ''),
             '  </div>'
         ].filter(Boolean).join('\n');
     }
+    /**
+     * 档案卡渲染（[P4-3]）。**只排版**：四格、缺哪格、偏移三行是否齐全由
+     * `config/dossier-card.js` 判；本方法不补内容、不判完整性。
+     * 缺格显示「未登记」而不是「暂无」——「没人填」与「填了暂无」不同形。
+     */
+    _dossierCardHtml(card, name) {
+        const esc = (x) => this._esc(x);
+        if (!card || !card.ok) {
+            return '<div class="cs-dossier-none">「' + esc(name || '') + '」还没有可看的档案卡（先在上面登记档案）</div>';
+        }
+        const rows = card.fields.map((f) => {
+            const val = f.missing
+                ? '<span class="cs-dossier-missing">未登记</span>'
+                : esc(f.value);
+            return '<div class="cs-dossier-row' + (f.missing ? ' cs-dossier-row-empty' : '') + '">' +
+                '<span class="cs-dossier-k">' + esc(f.label) + '</span>' +
+                '<span class="cs-dossier-v">' + val + '</span></div>';
+        }).join('');
+        let shift = '';
+        if (card.shift) {
+            const parts = card.shift.parts.map((q) => '<div class="cs-dossier-row">' +
+                '<span class="cs-dossier-k">' + esc(q.label) + '</span>' +
+                '<span class="cs-dossier-v">' + (q.value ? esc(q.value) : '<span class="cs-dossier-missing">未登记</span>') + '</span></div>').join('');
+            shift = '<div class="cs-dossier-shift"><div class="cs-dossier-shift-head">性格偏移' +
+                (card.shift.complete ? '' : '<span class="cs-count">不全</span>') + '</div>' + parts + '</div>';
+        } else {
+            shift = '<div class="cs-dossier-shift"><div class="cs-dossier-shift-head">性格偏移</div>' +
+                '<div class="cs-dossier-row"><span class="cs-dossier-v">未标注（性格状态稳定）</span></div></div>';
+        }
+        const day = card.updatedDay
+            ? '<div class="cs-dossier-foot">最后更新 ' + esc(card.updatedDay) + '（UTC）</div>'
+            : '';
+        return '<div class="cs-dossier-card-inner">' +
+            '<div class="cs-dossier-title">' + esc(card.name) + '<span class="cs-count">' + esc(dossierCardLine(card)) + '</span></div>' +
+            rows + shift + day +
+            (card.note ? '<div class="cs-dossier-note">' + esc(card.note) + '</div>' : '') +
+            '</div>';
+    }
+
     _archiveVolumeBlock(rows, stats) {
         if (rows === null) {
             return '<div class="cs-arch-block"><div class="cs-arch-head">卷宗</div><div class="cs-empty cs-arch-warn">读不到（这是「读不到」，不是「没有卷」）</div></div>';
@@ -466,6 +508,16 @@ export class CharsView {
                 this.app.archiveChangeItemStatus(id, which ? 'consumed' : 'lost', '');
                 this._archNote(archNote, which ? '已标记消耗' : '已标记遗失', false);
             }));
+        }
+        for (const btn of (el.querySelectorAll ? el.querySelectorAll('[data-detail]') : [])) {
+            btn.addEventListener('click', () => {
+                const name = btn.getAttribute('data-detail') || '';
+                const box = el.querySelector('#cs-arch-detail');
+                if (!box) return;
+                let card = null;
+                try { card = this.app.archiveDossierCard(name); } catch (_e) { card = null; }
+                box.innerHTML = this._dossierCardHtml(card, name);
+            });
         }
         for (const btn of (el.querySelectorAll ? el.querySelectorAll('[data-shift]') : [])) {
             btn.addEventListener('click', () => after(() => {
