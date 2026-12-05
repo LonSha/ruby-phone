@@ -32,10 +32,14 @@ function snapOf(segs, extra) {
     return Object.assign({ clock: 'ok', segments, totalMs: segments.some((s) => s.ms === null) && !segments.some((s) => typeof s.ms === 'number') ? null : total }, extra || {});
 }
 
-test('O1-1 预算表四键且阶段名不含 total（唯一真源）', () => {
-    assert.deepEqual(Object.keys(BOOT_BUDGET).sort(), ['first-data', 'router', 'shell', 'total']);
+test('O1-1 预算表键唯一真源；阶段名不含 total 与 modules（两者判法不同）', () => {
+    /* [P3-12] 预算表加了 `modules`（模块加载次数上限）。**单位是个，不是 ms**，
+     *   所以它刻意不进 BUDGET_STAGES —— 分段判定只按 ms 走，模块数单独判、单独具名。 */
+    assert.deepEqual(Object.keys(BOOT_BUDGET).sort(), ['first-data', 'modules', 'router', 'shell', 'total']);
     assert.deepEqual([...BUDGET_STAGES].sort(), ['first-data', 'router', 'shell']);
+    assert.equal(BUDGET_STAGES.includes('modules'), false, 'modules 不是 ms 阶段');
     for (const k of BUDGET_STAGES) assert.ok(typeof BOOT_BUDGET[k] === 'number' && BOOT_BUDGET[k] > 0);
+    assert.ok(typeof BOOT_BUDGET.modules === 'number' && BOOT_BUDGET.modules > 0, '模块数上限必须是个正数');
 });
 
 test('O1-2 单段超线：逐段点名（不是只说总数），worst 指向该段', () => {

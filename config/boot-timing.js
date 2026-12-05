@@ -169,6 +169,19 @@ export function createBootTiming(opts) {
             record(name, ok ? ms : null, meta);
             return ok ? ms : null;
         },
+
+        /**
+         * [P3-12] 记一段「**自启动起第几 ms**」的墙钟读数（例如首屏）。
+         *
+         * 与 span() 的区别：span() 收的是调用方自己量好的**段耗时**；at() 由本层读
+         * 起跑到此刻的墙钟差 —— 「用户等到首屏」这件事没有起点调用方拿得到，只有本层有。
+         * 无钟时如实记 null（`kind:'at'` 仍在，故还是看得出「记了这段账」）。
+         */
+        at(name, meta) {
+            const ms = since(startedAt);
+            record(name, ms, meta, { kind: 'at' });
+            return ms;
+        },
         /** 只记一次「到这里了」（用于给顺序打点；不产生 ms 读数）。 */
         mark(name, meta) {
             record(name, null, meta, { kind: 'mark' });
@@ -215,6 +228,29 @@ export function createBootTiming(opts) {
             const repeatedSpecs = [...specs.entries()].filter(([, n]) => n > 1)
                 .map(([spec, n]) => ({ spec, times: n }))
                 .sort((a, b) => b.times - a.times || a.spec.localeCompare(b.spec));
+            /* [P3-12] 模块加载数：本次启动一共加载了几次模块 / 多少个不同 / 失败几次。
+             *   为什么数 counts 而不是数 spans：spans 有 MAX_SPANS 上限，溢出的段只留在
+             *   counts 里 —— 数 spans 会把「加载点暴涨」这件事**少报**，而它正是要看的那个信号。
+             *   import 段的 name 形如 `import:<短名>`，失败段后缀 `!failed`。 */
+            let moduleLoads = 0;
+            let moduleFailed = 0;
+            for (const [key, n] of counts) {
+                if (key.indexOf('import:') !== 0) continue;
+                moduleLoads += n;
+                if (key.slice(-7) === '!failed') moduleFailed += n;
+            }
+            const modules = {
+                loads: moduleLoads,
+                unique: specs.size,
+                failed: moduleFailed,
+                repeated: repeatedSpecs.length,
+                overflow: overflowNames
+            };
+            /* [P3-12] 首屏时间：`at('first-data')` 记的那一段。没有 ⇒ null（**不编 0**）。
+             *   取最后一次：重开手机面板会再记一次；重开更慢时应当被看见（取第一次会把它藏起来），
+             *   本函数把「取的是第几次」这件事交给 segments 原样保留，不自作解释。 */
+            const firstDataSegs = spans.filter((x) => x.name === 'first-data' && x.kind === 'at');
+            const lastFirstData = firstDataSegs.length ? firstDataSegs[firstDataSegs.length - 1] : null;
             return {
                 clock: clock,
                 startedAt: startedAt,
@@ -225,6 +261,10 @@ export function createBootTiming(opts) {
                 unmeasurable: unmeasurable,
                 overflow: overflowNames,
                 totalMs: measured.length ? total : null,
+                /* [P3-12] 首屏时间（自启动起 ms）与模块加载数：读数里必须两项都在，
+                 *   否则「首屏预算」只能拿「各段之和」冒充首屏（见 boot-budget 的 totalSource）。 */
+                firstDataMs: (lastFirstData && typeof lastFirstData.ms === 'number') ? lastFirstData.ms : null,
+                modules: modules,
                 segments: spans.map((s) => ({
                     name: s.name, ms: s.ms, state: s.state, spec: s.spec || '',
                     kind: s.kind || 'span', failed: s.failed === true
@@ -249,6 +289,14 @@ export function bootTimingLine(snap) {
     if (!s) return '启动耗时：无读数';
     if (s.clock === 'absent') return '启动耗时：**不可测时**（本环境无 performance.now）—— 只记了 ' + s.spans + ' 段的顺序';
     const parts = ['共 ' + s.measured + ' 段 / ' + Math.round(s.totalMs || 0) + 'ms'];
+    if (typeof s.firstDataMs === 'number' && Number.isFinite(s.firstDataMs)) {
+        parts.push('首屏 ' + Math.round(s.firstDataMs) + 'ms');
+    }
+    if (s.modules && typeof s.modules.loads === 'number') {
+        parts.push('模块 ' + s.modules.loads + ' 次加载 / ' + s.modules.unique + ' 个不同'
+            + (s.modules.failed ? ' / 失败 ' + s.modules.failed : '')
+            + (s.modules.repeated ? ' / 重复 ' + s.modules.repeated : ''));
+    }
     if (s.slowest && s.slowest.length) {
         parts.push('最慢：' + s.slowest.slice(0, 3).map((x) => x.name + ' ' + Math.round(x.ms) + 'ms').join(' · '));
     }

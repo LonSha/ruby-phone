@@ -7782,6 +7782,11 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
         }
 
         homeScreen.render();
+        /* [P3-12] 首屏终点：桌面第一个画面已经落 DOM ⇒ 记一段自启动起的墙钟读数（first-data）。
+         *   为什么不是「各段 ms 相加」：段和是**加载耗时之和**，它既可能因并发而重叠，
+         *   也漏掉模块求值之外的空档 —— 那不是「用户等到首屏的时间」。
+         *   预算表的 first-data 要的是后者，所以这里记墙钟，（boot-budget 的 totalSource 会标明来源）。 */
+        try { bootTiming.at('first-data'); } catch (_e) { /* 计时失败不影响开门 */ }
     }
 
     // 更新通知红点

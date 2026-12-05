@@ -26,11 +26,33 @@ export const BOOT_BUDGET = Object.freeze({
     shell: 120,        // 壳（面板/样式/壳结构）建起来
     router: 80,        // 路由就位（能识别当前 tab）
     'first-data': 300, // 首屏数据到位（能看见内容而不是骨架）
-    total: 600         // 合计上限：各段都合规但段数失控时由它兜底
+    total: 600,        // 合计上限：各段都合规但段数失控时由它兜底
+    /* [P3-12] 模块加载次数的上限。**单位是个，不是 ms** —— 所以它不进 BUDGET_STAGES、
+     *   不与 ms 段按 overBy 混排（「超了 2 个模块」和「超了 20ms」不是一种病）。
+     *   为什么要有这条：启动慢最常见的原因不是某段慢，而是**加载点暴涨**；
+     *   只给 ms 预算的话，多加载 30 个模块这件事在读数里没有名字。 */
+    modules: 40
 });
 
-/** 参与分段判定的阶段名（不含 total）。 */
-export const BUDGET_STAGES = Object.freeze(Object.keys(BOOT_BUDGET).filter((k) => k !== 'total'));
+/** 参与分段判定的阶段名（不含 total 与 modules：后两者单位/判法都不同）。 */
+export const BUDGET_STAGES = Object.freeze(Object.keys(BOOT_BUDGET).filter((k) => k !== 'total' && k !== 'modules'));
+
+/**
+ * [P3-12] 预算阶段名 → **真实段名**（一个阶段可由多个真实段相加）。
+ *
+ * 修前实测的两套名字：预算表写 `shell`/`router`/`first-data`，而启动路径记的是
+ * `core-modules`/`ui-modules`（index.js 的两处 begin）。judgeBoot 直接拿预算键去段表里查，
+ * 于是 `actual` 恒为 null ⇒ **分段预算在真机上从来没超过线**，只有 total 兜底。
+ * 那份表就一直「有预算、无读数」，与本仓「读数没有真源」同族。
+ *
+ * 现在把它写成一张显式映射：改任一侧的名字都会在这里被看见。同名映射到自己
+ * （`shell`→`shell`）刻意保留 —— 单测与第三方给的读数可以直接用预算阶段的短名。
+ */
+export const STAGE_SOURCES = Object.freeze({
+    shell: Object.freeze(['shell', 'core-modules']),
+    router: Object.freeze(['router', 'ui-modules']),
+    'first-data': Object.freeze(['first-data'])
+});
 
 /** 趋势容差：±5% 之内算平（读数抖动不该被说成涨/跌）。 */
 export const TREND_TOLERANCE = 0.05;
@@ -89,40 +111,74 @@ export function judgeBoot(snap, opts) {
     for (const stage of BUDGET_STAGES) {
         const limit = (typeof budget[stage] === 'number' && Number.isFinite(budget[stage])) ? budget[stage] : null;
         if (limit === null) continue;
-        const actual = sums.has(stage) ? sums.get(stage) : null;
-        stages.push({ stage, budget: limit, actual });
+        /* [P3-12] 按 STAGE_SOURCES 映射读真实段（可以是多个段相加）。
+         *   修前这里直接 `sums.has(stage)`：预算键与真实段名根本不是同一套名字，永远查不到。 */
+        const sources = STAGE_SOURCES[stage] || [stage];
+        let actual = null;
+        for (const src of sources) {
+            if (!sums.has(src)) continue;
+            actual = (actual === null ? 0 : actual) + sums.get(src);
+        }
+        stages.push({ stage, budget: limit, actual, sources: sources.slice() });
         if (actual !== null && actual > limit) {
-            exceeded.push({ stage, budget: limit, actual, overBy: actual - limit });
+            exceeded.push({ stage, budget: limit, actual, overBy: actual - limit, unit: 'ms' });
         }
     }
 
-    const totalMs = (typeof snap.totalMs === 'number' && Number.isFinite(snap.totalMs)) ? snap.totalMs : null;
+    /* [P3-12] 首屏时间：有 first-data 的墙钟读数就用它；没有才退回「各段之和」。
+     *   两者是不同的读数（段和可以并发重叠，也漏掉模块求值之外的空档），
+     *   故返回值里用 totalSource 如实标明这是哪一种，免得把「段和」当「首屏」。 */
+    const firstDataMs = (typeof snap.firstDataMs === 'number' && Number.isFinite(snap.firstDataMs)) ? snap.firstDataMs : null;
+    const totalSource = firstDataMs !== null ? 'first-data' : 'sum-of-spans';
+    const totalMs = firstDataMs !== null
+        ? firstDataMs
+        : ((typeof snap.totalMs === 'number' && Number.isFinite(snap.totalMs)) ? snap.totalMs : null);
     if (totalMs !== null && totalMs > totalBudget) {
-        exceeded.push({ stage: 'total', budget: totalBudget, actual: totalMs, overBy: totalMs - totalBudget });
+        exceeded.push({ stage: 'total', budget: totalBudget, actual: totalMs, overBy: totalMs - totalBudget, unit: 'ms' });
     }
     exceeded.sort((a, b) => b.overBy - a.overBy);
+
+    /* [P3-12] 模块加载数：单位是个，判定后**追加在末尾**（不参与上面的 overBy 混排）。 */
+    const mods = (snap.modules && typeof snap.modules === 'object') ? snap.modules : null;
+    const moduleBudget = (typeof budget.modules === 'number' && Number.isFinite(budget.modules)) ? budget.modules : BOOT_BUDGET.modules;
+    const moduleLoads = (mods && typeof mods.loads === 'number' && Number.isFinite(mods.loads)) ? mods.loads : null;
+    const modules = {
+        budget: moduleBudget,
+        actual: moduleLoads,
+        over: (moduleLoads !== null && moduleLoads > moduleBudget),
+        unique: (mods && typeof mods.unique === 'number' && Number.isFinite(mods.unique)) ? mods.unique : null
+    };
+    if (modules.over) {
+        exceeded.push({ stage: 'modules', budget: moduleBudget, actual: moduleLoads, overBy: moduleLoads - moduleBudget, unit: 'count' });
+    }
 
     /* 无钟：整份读数都不可信 —— 一律 unmeasurable，绝不落 within。 */
     if (snap.clock === 'absent' || totalMs === null) {
         return {
             verdict: 'unmeasurable', ok: false, totalMs: null, budget: budget,
-            exceeded: [], worst: null, unmeasurableStages, stages
+            exceeded: [], worst: null, unmeasurableStages, stages,
+            modules: modules, totalSource: 'unmeasurable'
         };
     }
     if (exceeded.length) {
         return {
             verdict: 'over', ok: false, totalMs, budget: budget,
-            exceeded, worst: exceeded[0], unmeasurableStages, stages
+            exceeded, worst: exceeded[0], unmeasurableStages, stages,
+            modules: modules, totalSource: totalSource
         };
     }
     if (unmeasurableStages.length) {
         /* 没超，但有段测不出：不能说「达标」（可能是那一段真慢、只是没钟）。 */
         return {
             verdict: 'incomplete', ok: false, totalMs, budget: budget,
-            exceeded: [], worst: null, unmeasurableStages, stages
+            exceeded: [], worst: null, unmeasurableStages, stages,
+            modules: modules, totalSource: totalSource
         };
     }
-    return { verdict: 'within', ok: true, totalMs, budget: budget, exceeded: [], worst: null, unmeasurableStages: [], stages };
+    return {
+        verdict: 'within', ok: true, totalMs, budget: budget, exceeded: [], worst: null, unmeasurableStages: [], stages,
+        modules: modules, totalSource: totalSource
+    };
 }
 
 
@@ -191,10 +247,18 @@ export function bootBudgetLine(judge, trend) {
     if (j.verdict === 'absent') head = '首屏预算：没有读数（宿主未安装 boot-timing）';
     else if (j.verdict === 'unmeasurable') head = '首屏预算：**测不了**（本环境无 performance.now）—— 不判达标';
     else if (j.verdict === 'over') {
-        const w = j.worst || { stage: '?', actual: 0, budget: 0, overBy: 0 };
-        head = '首屏预算：**超了** —— 最该先修的是 ' + w.stage + '（' + Math.round(w.actual) + 'ms / 预算 '
-            + w.budget + 'ms，超 ' + Math.round(w.overBy) + 'ms）'
+        const w = j.worst || { stage: '?', actual: 0, budget: 0, overBy: 0, unit: 'ms' };
+        /* [P3-12] 模块数是「个」，不能套 ms 的句式（「超了 2 个」写成「超了 2ms」就是假读数）。 */
+        const isCount = w.unit === 'count' || w.stage === 'modules';
+        const detail = isCount
+            ? '（' + Math.round(w.actual) + ' 个 / 上限 ' + w.budget + ' 个，超 ' + Math.round(w.overBy) + ' 个）'
+            : '（' + Math.round(w.actual) + 'ms / 预算 ' + w.budget + 'ms，超 ' + Math.round(w.overBy) + 'ms）';
+        head = '首屏预算：**超了** —— 最该先修的是 ' + w.stage + detail
             + (j.exceeded.length > 1 ? '；共 ' + j.exceeded.length + ' 项超线' : '');
+        if (j.modules && j.modules.over && w.stage !== 'modules') {
+            head += '；另外模块数 ' + j.modules.actual + ' 个 / 上限 ' + j.modules.budget + ' 个也超了';
+        }
+        if (j.totalSource === 'sum-of-spans') head += '（total 读的是各段之和，不是首屏墙钟）';
     } else if (j.verdict === 'incomplete') {
         head = '首屏预算：没超，但 ' + j.unmeasurableStages.join('、') + ' 段**测不出** —— 不算达标';
     } else {
