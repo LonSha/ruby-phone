@@ -41,6 +41,7 @@ import { iconA11yName, a11yNameUsable, narrowPlan } from '../config/access-layer
  *   字样，玩家分不清「真的没有」与「根本没接通」。判据要能在 Node 里用假宿主真跑，
  *   所以口径不写进渲染文件。 */
 import { readWidgetSources, widgetFace, renderWidgetCards } from './home-widget-layer.js';
+import { renderMultitaskCards, suspendedFace } from '../config/multitask-cards.js';   /* [P3-6] 多任务卡判据 */
 
 const CARD_LAYOUT_CUSTOM_CSS_KEY = 'phone-card-layout-custom-css';
 const CARD_LAYOUT_CUSTOM_STYLE_ID = 'phone-card-layout-custom-css-style';
@@ -792,6 +793,30 @@ export class HomeScreen {
         `;
     }
 
+    /* [P3-6] 把壳的挂起清单整理成判据输入：App 名走真源（getAppById），
+     *   不认得的 viewId 就留空名（卡上退回显示 viewId，不编一个名字）。 */
+    _mapSuspended(list) {
+        if (!Array.isArray(list)) return null;
+        return list.map((item) => {
+            const viewId = String(item?.viewId || '').trim();
+            const appId = viewId.startsWith('view-') ? viewId.slice(5) : viewId;
+            const app = appId ? this.getAppById(appId) : null;
+            return {
+                viewId,
+                name: app ? String(this._getAppDisplayName(app) || '') : '',
+                suspendedAt: item?.suspendedAt,
+                hasContent: item?.hasContent,
+                nodes: item?.nodes
+            };
+        });
+    }
+
+    /* [P3-6] 多任务卡带：输入是已经过判据的 face（情境流标题与卡带共用同一份读数，
+     *   免得两处各取一次清单、各算一遍）。无内容的层标灰并说明，不画假缩略图。 */
+    renderMultitaskStrip(face) {
+        return renderMultitaskCards(face, (text) => this._escapeHtml(text));
+    }
+
     /** [v4.127.0 · R15-X9] 渲染桌面情境动态小组件 (Smart Widgets) */
     /* [P3-1] 三源小组件：真取数在这里发生，判定与措辞在 home-widget-layer.js。
      *   absent 的卡写「未接通」，data-widget-value 留空 —— 界面上不会出现一个像真读数的 0。 */
@@ -806,8 +831,8 @@ export class HomeScreen {
         const bridge = window.VirtualPhone?.lonshaBridge;
         const hudLine = bridge?.getSceneHudLine?.() || '📍当前现场 · 离线感知';
         const radar = bridge?.scanNearFieldRadar?.() || { available: false, activeCharacters: [] };
-        const suspendedList = this.phoneShell?.getSuspendedAppList?.() || [];
-        const taskCount = suspendedList.length;
+        /* [P3-6] 挂起清单原样交给判据：取不到就是取不到（不再 `|| []` 把「没接通」说成「没有挂起」）。 */
+        const mtFace = suspendedFace(this._mapSuspended(this.phoneShell?.getSuspendedAppList?.()));
 
         const targetNames = radar.activeCharacters && radar.activeCharacters.length > 0
             ? radar.activeCharacters.join('、')
@@ -819,7 +844,7 @@ export class HomeScreen {
                     <div style="font-size:12px;font-weight:600;color:var(--phone-accent,#0984e3);display:flex;align-items:center;gap:4px;">
                         <i class="fa-solid fa-compass"></i><span>情境流 · Smart Widget</span>
                     </div>
-                    <div style="font-size:11px;color:#636e72;">后台任务: ${taskCount}</div>
+                    <div style="font-size:11px;color:#636e72;">挂起层: ${mtFace.absent ? '未知' : String(mtFace.cards.length)} 个</div>
                 </div>
                 <div style="font-size:12px;color:#2d3436;font-weight:500;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                     ${this._escapeHtml(hudLine)}
@@ -827,6 +852,7 @@ export class HomeScreen {
                 <div style="font-size:11px;color:#636e72;display:flex;align-items:center;gap:6px;">
                     <span>👥 同场角色: <b>${this._escapeHtml(targetNames)}</b></span>
                 </div>
+                ${this.renderMultitaskStrip(mtFace)}
             </section>
         `;
     }

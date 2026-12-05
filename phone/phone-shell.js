@@ -1775,7 +1775,9 @@ export class PhoneShell {
         return Array.from(suspended).map(el => ({
             viewId: el.getAttribute('data-view-id') || '',
             suspendedAt: Number(el.dataset.suspendedAt) || 0,
-            hasContent: el.children.length > 0
+            hasContent: el.children.length > 0,
+            /* [P3-6] 真实内容节点数：多任务卡上「有没有内容」不再靠猜。 */
+            nodes: el.children.length
         }));
     }
 
