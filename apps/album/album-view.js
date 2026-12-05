@@ -750,7 +750,9 @@ export class AlbumView {
         const summaryNote = (summary && summary.total > 0)
             ? `<div class="album-story-day-note">${this.escapeHtml(`本组 ${summary.total} 项 · ${summary.dated} 项带拍摄时刻 · ${summary.undated} 项时间不详（不按保存时间倒推）`)}</div>`
             : '';
-        return `${summaryNote}` + groups.map(group => `
+        /* [P4-9] 顶部时间线索引条：长册子不必滑到底也能知道「跨了哪些月 / 每月几张 / 哪天最多」。
+         *   放在汇总行之后、日块之前 —— 它是**导航**，不是分组本身（分组仍由 groups 渲染）。 */
+        return `${summaryNote}${this._timelineStrip(images)}` + groups.map(group => `
             <section class="album-story-day-section${group.undated ? ' is-undated' : ''}" data-day-key="${this.escapeAttr(group.key)}">
                 <div class="album-story-day-heading">
                     <strong>${this.escapeHtml(group.label)}</strong>
@@ -761,6 +763,49 @@ export class AlbumView {
                 </div>
             </section>
         `).join('');
+    }
+
+    /* ══════════ [P4-9] 时间线索引条 ══════════
+     * 【为什么只做「索引」】分组（按剧情日、时间不详单独一组）已由
+     *   `renderStoryDaySections` + `album-story-face.js` 完成；这里补的是**纵深**：
+     *   跨了哪些月、每月几张、哪天最多、时间不详共几张。判定仍只问数据层出口。
+     * 【三态不同形】清单读不到 ≠ 一张也没有（前者可能是存储面故障）。
+     * 【不补空桶】没有照片的月不生成 chip；月数超上限报「另有 N 个月未列出」。 */
+    _timelineStrip(images = []) {
+        let t;
+        try { t = this.app.albumData.timeline(images, { months: 6, daysPerMonth: 8 }); }
+        catch (_e) { t = { state: 'bad-input' }; }
+        if (!t || t.state !== 'ready') {
+            const readFailed = !t || t.state === 'bad-input';
+            const code = readFailed ? 'read-failed' : 'no-data';
+            const face = readFailed ? 'absent' : 'empty';
+            const text = readFailed ? '时间线读不到（这不等于相册是空的）' : '还没有照片，暂无时间线';
+            return `<div class="album-timeline-strip is-${code}" ${FACE_ATTR}="${code}" data-face="${face}">`
+                + `${this.escapeHtml(text)}</div>`;
+        }
+        /* 跨度 / 计数文案由判据出口给（`albumTimelineLine`），视图只排版 ——
+         *   两处各拼一句的话，措辞迟早漂移（本仓在「空态文案」上踩过这个坑）。 */
+        let line = '时间线：读数失败（已降级）';
+        try { line = this.app.albumData.timelineLine(images, { months: 6, daysPerMonth: 8 }); }
+        catch (_e) { line = '时间线：读数失败（已降级）'; }
+        const chips = t.months.map((m) =>
+            `<span class="album-timeline-chip"><strong>${this.escapeHtml(m.label)}</strong>`
+            + `<small>${m.count} 张</small></span>`).join('');
+        const moreMonths = t.hiddenMonths
+            ? `<span class="album-timeline-more">另有 ${t.hiddenMonths} 个月未列出（共 ${t.monthsAll} 个）</span>`
+            : '';
+        const busiest = (t.busiest && t.busiest.count > 1)
+            ? `<span class="album-timeline-busiest">最多的一天 ${this.escapeHtml(t.busiest.dayKey)} · ${t.busiest.count} 张</span>`
+            : '';
+        const undated = t.undated
+            ? `<span class="album-timeline-undated">📷 时间不详 ${t.undated} 张（不按保存时间倒推）</span>`
+            : '';
+        const notes = (busiest || undated) ? `<div class="album-timeline-notes">${busiest}${undated}</div>` : '';
+        return `<div class="album-timeline-strip">`
+            + `<div class="album-timeline-span">${this.escapeHtml(line)}</div>`
+            + `<div class="album-timeline-months">${chips}${moreMonths}</div>`
+            + notes
+            + `</div>`;
     }
 
     /**

@@ -284,5 +284,6 @@ test('A8 判据纯函数：不读时钟/不碰 DOM/不写盘，App 与视图真�
     assert.equal(/\.sort\(/.test(seg), false, '视图不得重排判据给的顺序');
     assert.match(seg, /walletReport\(face && face\.ledger/, '读数走判据，视图不自算');
     assert.match(seg, /不可判/, '判不了要明说');
+    assert.match(seg, /this\.app\.reportLine\(\)/, '三态文案走判据出口（视图不各写一句）');
     assert.match(seg, /另有 ' \+ r\.untimed\.count[\s\S]{0,40}?笔没有日期/, '无时间的笔要如实报');
 });

@@ -86,15 +86,15 @@ export class WalletView {
     _reportCard(face) {
         const r = walletReport(face && face.ledger, { rows: 6 });
         let body;
-        if (r.state === 'no-ledger') {
-            body = '<div class="wl-empty" ' + FACE_ATTR + '="read-failed" data-face="absent">'
-                + this._esc('读不到报表（这版快照没有金钱账面，需插件较新版本）') + '</div>';
-        } else if (r.state === 'bad-ledger') {
-            body = '<div class="wl-empty" ' + FACE_ATTR + '="read-failed" data-face="absent">'
-                + this._esc('读不到报表（账面形状不对 —— 这不等于账是空的）') + '</div>';
-        } else if (r.state === 'empty') {
-            body = '<div class="wl-empty" ' + FACE_ATTR + '="no-data" data-face="empty">'
-                + this._esc('还没有记过账，算不出报表') + '</div>';
+        if (r.state !== 'ready') {
+            /* 三态文案由判据出口给（`walletReportLine`）：视图不再各写一句，
+             *   否则「没这面 / 形状坏 / 零笔」的措辞会与判据侧漂开。 */
+            const why = (r.state === 'no-ledger' || r.state === 'bad-ledger') ? 'read-failed' : 'no-data';
+            const faceCode = why === 'read-failed' ? 'absent' : 'empty';
+            let line = '报表不可读';
+            try { line = this.app.reportLine(); } catch (_e) { line = '报表不可读'; }
+            body = '<div class="wl-empty" ' + FACE_ATTR + '="' + why + '" data-face="' + faceCode + '">'
+                + this._esc(line) + '</div>';
         } else {
             const signed = (v, sign) => (v === null ? '不可判' : (sign ? (v >= 0 ? '+' : '−') : '') + this._fmt(Math.abs(v)) + ' 元');
             const both = (b) => {

@@ -50,6 +50,9 @@ import {
 } from '../../config/album-story-face.js';
 import { storyNow } from '../../config/time-source.js';
 import { alignOne, photoTimeLabel, photoTimeSelfCheck as photoTimeCoreSelfCheck } from '../../config/photo-time-align.js';
+/* [P4-9] 时间线索引（月卷 / 跨度 / 最多一天 / 时间不详张数）。判据在 config 侧，
+ *   本层只透传 —— 视图照旧只认 AlbumData 的出口，不直接 import config。 */
+import { albumTimeline, albumTimelineLine } from '../../config/album-timeline.js';
 
 export class AlbumData {
     constructor(storage) {
@@ -142,6 +145,16 @@ export class AlbumData {
      *   视图消费本层出口，桥的判据改动自动到达 UI。
      * 【为什么 `win` 由调用方注入】数据层不该自己摸 `window`——测试与合成宿主
      *   都从这一格传入，与 `storyNow(win)` 的既有纪律同形。 */
+
+    /** [P4-9] 整册时间线索引（月卷 / 跨度 / 最多一天 / 时间不详张数；纯读）。 */
+    timeline(images, opts) {
+        return albumTimeline(images, opts);
+    }
+
+    /** [P4-9] 时间线一行总述（供诊断与宿主导出）。 */
+    timelineLine(images, opts) {
+        return albumTimelineLine(images, opts);
+    }
 
     /** 按剧情日期切组的影像分组（「📷 时间不详」单独一组且可见）。 */
     groupImagesByStoryDay(images) {
