@@ -173,6 +173,7 @@ export class DiagdeskView {
         parts.push(this._deltaBlock());
         parts.push(this._textBlock());
         parts.push(this._sourceBlock());
+        parts.push(this._storeBlock());
         return parts.join('');
     }
     _problemsBlock() {
@@ -244,6 +245,46 @@ export class DiagdeskView {
         inner += '</div>';
         return this._box('摘要文本（本件唯一的产物）', '只产文本，**不动存档、不改宿主**', inner);
     }
+    /**
+     * [P4-15] 本机数据体检段：键清单 / 最大键排行 / 熔断违反。
+     *   三态分开画：「键清单读不出」与「一个键都没有」与「有键」不同形。
+     *   不可判的大小不填 0 —— 总量在总述里标「至少」，逐键排行只列可判的那些。
+     */
+    _storeBlock() {
+        const b = this.app.storeCheckup();
+        const parts = [];
+        let inner = '';
+        inner += '<div class="dd-store-head">' + this._esc(b.line || '') + '</div>';
+        if (b.state === 'ready') {
+            const big = Array.isArray(b.biggest) ? b.biggest : [];
+            if (big.length) {
+                inner += '<div class="dd-store-list">';
+                for (let i = 0; i < big.length; i++) {
+                    const r = big[i];
+                    inner += '<div class="dd-store-row"><span class="dd-store-key">' + this._esc(r.key) + '</span>'
+                        + '<span class="dd-store-meta">' + this._esc(r.scopeText + ' · ' + String(r.chars) + ' 字') + '</span></div>';
+                }
+                inner += '</div>';
+                if (b.hidden && b.hidden.biggest) {
+                    inner += '<div class="dd-store-more">另有 ' + String(b.hidden.biggest) + ' 个键未列出</div>';
+                }
+            }
+            const over = Array.isArray(b.overCeiling) ? b.overCeiling : [];
+            if (over.length) {
+                inner += '<div class="dd-store-over">';
+                for (let i = 0; i < over.length; i++) {
+                    const r = over[i];
+                    inner += '<div class="dd-store-row"><span class="dd-store-key">' + this._esc(r.key) + '</span>'
+                        + '<span class="dd-store-meta">超限 ' + this._esc(String(r.chars) + ' > ' + String(r.ceiling) + ' 字') + '</span></div>';
+                }
+                inner += '</div>';
+            }
+        }
+        parts.push(this._box('本机数据体检（键清单 + 体积 + 熔断违反）',
+            '只读：不裁剪、不迁移、不写任何键', inner));
+        return parts.join('');
+    }
+
     _sourceBlock() {
         const files = this.app.sourceFiles();
         let inner = '';

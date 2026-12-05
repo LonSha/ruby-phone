@@ -20184,3 +20184,48 @@ html[data-ax-theme="dark"] #phone-panel-content :is(.axd-box, .te-card, .cph-box
   color: #fde68a;
 }
 .ach-codex-more { font-size: 10px; color: #9d8fae; margin-top: 4px; }
+
+
+/* ---------- [P4-15] 诊断案头 · 本机数据体检段（.dd-root 作用域，随 diagdesk 段） ---------- */
+.dd-root .dd-store-head {
+  font-size: 11px;
+  color: var(--lt-text-2, #3f4d63);
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+.dd-root .dd-store-list,
+.dd-root .dd-store-over {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dd-root .dd-store-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 1px solid #e6e6e6;
+  border-radius: 7px;
+  background: #fff;
+}
+.dd-root .dd-store-key {
+  font-size: 11px;
+  color: #222;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.dd-root .dd-store-meta {
+  font-size: 10px;
+  color: #8a8a8a;
+  white-space: nowrap;
+  flex: none;
+}
+.dd-root .dd-store-over .dd-store-row {
+  border-color: #f0c9a0;
+  background: #fff8ee;
+}
+.dd-root .dd-store-over .dd-store-meta { color: #a15c00; }
+.dd-root .dd-store-more { font-size: 10px; color: #9a9a9a; margin-top: 3px; }

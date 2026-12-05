@@ -54,6 +54,8 @@ import {
     problemsOf, verdictOf, summarize, requestText, intake
 } from './diagdesk-data.js';
 import { DiagdeskView } from './diagdesk-view.js';
+/* [P4-15] 本机数据体检的判据在 config/storage-checkup.js（纯函数）；本件只做取数。 */
+import { storageCheckup } from '../../config/storage-checkup.js';
 import { writeReceipt, collectReceipt } from '../../config/write-receipt.js';
 import { toStr } from '../../config/text-face.js';
 export const DD_ARCHIVE_KEY = 'diagdesk_archive';
@@ -368,6 +370,43 @@ export class DiagdeskApp {
         return Object.assign(this._savedOk(wrL), { ok: true, cleared: had, archiveKept: this._raw.length });
     }
     /* ---------- 渲染与换会话 ---------- */
+    /**
+     * [P4-15] 本机数据体检读数。
+     *   键清单取 storage.enumerateKeys()（唯一真源：会话层 / 全局层两层，带 readable 与 why）；
+     *   逐键大小由**本方法**测量（判据层 config/storage-checkup.js 不读存储）。
+     *   读不出值 ⇒ 返回 null（判据层记进 unsized），**不填 0**：0 字与「读不出」是两件事。
+     */
+    storeCheckup() {
+        let raw = { readable: false, chat: [], global: [], why: '' };
+        try {
+            if (this.storage && typeof this.storage.enumerateKeys === 'function') {
+                raw = this.storage.enumerateKeys();
+            }
+        } catch (_e) {
+            raw = { readable: false, chat: [], global: [], why: '枚举报错：' + String((_e && _e.message) || _e) };
+        }
+        const self = this;
+        return storageCheckup({
+            keys: { chat: raw.chat, global: raw.global },
+            readable: raw.readable === true,
+            why: raw.why,
+            measureOf: function (key) {
+                let v;
+                try {
+                    v = (self.storage && typeof self.storage.get === 'function') ? self.storage.get(key) : undefined;
+                } catch (_e) { return null; }
+                if (v === undefined || v === null) return null;
+                let txt = '';
+                if (typeof v === 'string') txt = v;
+                else {
+                    try { txt = JSON.stringify(v); } catch (_e) { return null; }
+                }
+                /* 不用正则字面量（本仓剥注释器是字符状态机，正则里的裸引号会卡住）。 */
+                return { chars: txt.length, dataUrl: txt.indexOf('data:image/') === 0 };
+            }
+        });
+    }
+
     render() {
         this.probe();
         if (!this._view) this._view = new DiagdeskView(this, this.shell, this.storage);
