@@ -1,6 +1,8 @@
 import { PetController } from './pet-controller.js';
 // [v2.28.0] 实例级资源域：悬浮入口的常驻资源（轮询 + 3 个 resize 监听）随实例回收
 import { childRuntime } from '../config/runtime-lifecycle.js';
+/* [P3-13] 「关掉之后有没有残留」的唯一判据（本文件只取现场，判据在 config 侧）。 */
+import { floatingEntryLifecycle, floatingLifecycleLine } from '../config/floating-entry-lifecycle.js';
 
 const FLOATING_ROOT_ID = 'phone-floating-entry-root';
 const FLOATING_BUTTON_ID = 'phone-floating-entry-button';
@@ -383,18 +385,10 @@ export class PhoneFloatingEntry {
     }
 
     unmount() {
-        if (this.pet) {
-            try { this.pet.destroy(); } catch (e) {}
-            this.pet = null;
-        }
-        document.getElementById('phone-pet-root')?.remove();
-        this.resizeController?.abort?.();
-        this.resizeController = null;
-        this._rt.cancelByTag('entry:');
-        this.visibilityTimer = null;
-        document.getElementById(FLOATING_BUTTON_ID)?.remove();
-        const root = document.getElementById(FLOATING_ROOT_ID);
-        if (root && !root.childElementCount) root.remove();
+        /* [P3-13] 实例销毁路径：现场收干净与「关掉」共用同一出口（unmountButtonOnly），
+         *   这里只多做一件事 —— 注销实例域。两份回收清单曾经就是这样漂开的：
+         *   一条路收宠物、另一条路不收，而调用方无从知道该走哪条。 */
+        this.unmountButtonOnly();
         // [v2.29.0] 卸载同时注销域（两条卸载路径共用同一出口，不必各写一次）：
         //   cancelByTag 只清条目，域本身仍被登记表钉住；宿主侧实测未写
         //   disposeChildRuntimes('floating-entry')，故此处由实例自己收尾。
@@ -424,7 +418,12 @@ export class PhoneFloatingEntry {
              *   但这层守卫只防同实例重复，故仍显式判断一次（防将来前置被改动）。 */
             if (!this._docVisBound) {
                 this._docVisBound = true;
-                document.addEventListener('visibilitychange', this._onDocVisibility);
+                /* [P3-13] 走登记层，**不裸加**：修前这里是 document.addEventListener(...)，
+                 *   无 signal、也不进 _rt —— 全仓没有任何回收路径，于是「关掉悬浮入口」
+                 *   之后每次页面可见性变化仍会回调一次降频闸（真残留，浏览器层可复现）。
+                 *   挂到 entry:docvis 后，卸载出口的 cancelByTag('entry:') 一次收净
+                 *   （本仓登记制：不另写人工回收清单）。 */
+                this._rt.addListener(document, 'visibilitychange', this._onDocVisibility, false, 'entry:docvis');
             }
             this.applyMotionGate();
             // [v3.56.0] 桌面宠物拖拽：`pet.css` 一直写着 cursor: grab，但全库从无实现
@@ -659,20 +658,74 @@ export class PhoneFloatingEntry {
         }
     }
 
+    /**
+     * [P3-13] 设置变更后的唯一同步口（返回生命周期读数，供调用方/测试直接断言）。
+     *   修前：关掉只走 unmountButtonOnly()（摘按钮），随后**无条件** ensurePet() ——
+     *   于是「关掉」= 按钮没了、宠物还在跑，而且宠物那条可见性监听谁也摘不掉。
+     *   现在关掉只做一件事：收干净（unmountButtonOnly），不再造任何东西。
+     */
     sync() {
-        if (this.isEnabled()) this.mount();
-        else this.unmountButtonOnly();
-        this.ensurePet();
+        if (!this.isEnabled()) {
+            this.unmountButtonOnly();
+            return this.lifecycleReport();
+        }
+        this.mount();
         this.updateVisibility();
+        return this.lifecycleReport();
     }
 
+    /**
+     * [P3-13] 「关掉」的出口：玩家关的是**这个入口**，不是这个实例。
+     *
+     * 修前这里只摘按钮 + abort 一个 AbortController + 清轮询，于是：
+     *   · 宠物节点 phone-pet-root 与 PetController（拖拽/点击监听、video）留在场上；
+     *   · ensurePet() 里那条 document 可见性监听是裸加的，谁也摘不掉；
+     *   · 而 sync() 末尾还会无条件 ensurePet()，关掉之后宠物立刻被再造一次。
+     * 现在：按钮 / 宠物 / 登记项 / 可见性监听 一次收净；**唯独不注销域** ——
+     *   实例还活着（随时可能被重新打开），注销域会被 runtime-lifecycle 记成
+     *   「上一次过早回收」（prematureReleases 数的就是这件事）。域注销只在 unmount()。
+     */
     unmountButtonOnly() {
+        if (this.pet) {
+            try { this.pet.destroy(); } catch (_e) { /* 宠物收尾失败不得阻断收场 */ }
+            this.pet = null;
+        }
+        document.getElementById('phone-pet-root')?.remove();
         this.resizeController?.abort?.();
         this.resizeController = null;
         // [v2.28.0] 与 unmount 共用同一回收口径（实例域）
         this._rt.cancelByTag('entry:');
+        /* 登记层收掉了监听，标志位也必须跟着复位 —— 否则下次 ensurePet() 会因为
+         * 「已经绑过」而不再绑，降频闸就永久失效了（复位点与绑定点必须同处）。 */
+        this._docVisBound = false;
         this.visibilityTimer = null;
         document.getElementById(FLOATING_BUTTON_ID)?.remove();
+        const root = document.getElementById(FLOATING_ROOT_ID);
+        if (root && !root.childElementCount) root.remove();
+    }
+
+    /**
+     * [P3-13] 生命周期读数：现在是什么状态、关掉之后还残留什么（逐项具名）。
+     *
+     * 判据的唯一实现在 config/floating-entry-lifecycle.js；本方法只负责**取现场**：
+     * 「按钮在不在 / 宠物在不在 / resize 与可见性监听还在不在 / 自愈轮询还在不在」。
+     * 取不到的项由判据自己列进 missing —— 不许把「没量」当成「已收干净」。
+     */
+    lifecycleReport() {
+        const hasDom = (typeof document !== 'undefined') && !!document
+            && typeof document.getElementById === 'function';
+        let pollTags = [];
+        try { pollTags = this._rt.tagsOf('interval'); } catch (_e) { pollTags = []; }
+        const report = floatingEntryLifecycle({
+            enabled: this.isEnabled(),
+            buttonPresent: hasDom && !!document.getElementById(FLOATING_BUTTON_ID),
+            petPresent: hasDom && !!document.getElementById('phone-pet-root'),
+            resizeBound: !!this.resizeController,
+            docVisBound: this._docVisBound === true,
+            pollBound: Array.isArray(pollTags) && pollTags.indexOf('entry:visibility') >= 0
+        });
+        report.line = floatingLifecycleLine(report);
+        return report;
     }
 }
 

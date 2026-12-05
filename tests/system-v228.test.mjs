@@ -259,8 +259,15 @@ const {
         const s = read('phone/floating-entry.js');
         ok('接线·floating: 自愈轮询入域（tag entry:visibility, 3000ms）',
             /this\._rt\.addInterval\(\(\) => this\.ensureVisible\(button\), 3000, 'entry:visibility'\)/.test(s));
-        const n = (s.match(/this\._rt\.cancelByTag\('entry:'\)/g) || []).length;
-        ok('接线·floating: 三处回收共用同一前缀（mount 先收 + unmount + unmountButtonOnly）', n === 3, `n=${n}`);
+        /* [P3-13] 原断言数全文 3 处 —— 但那 3 处里有一处是**注释**（「cancelByTag('entry:') 一次收净」），
+         *   于是「注释写了」被当成「接上了」。现在：先滤掉整行注释，再数**真代码**；
+         *   同时钉住「两条卸载路径共用同一出口」这件事本身（unmount 委托 unmountButtonOnly），
+         *   那才是本条判据真正要守的东西。 */
+        const code = s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+        const n = (code.match(/this\._rt\.cancelByTag\('entry:'\)/g) || []).length;
+        ok('接线·floating: 两处回收共用同一前缀（mount 先收 + 卸载出口）', n === 2, `n=${n}`);
+        ok('接线·floating: unmount 委托同一出口（两份回收清单不许各写一份）',
+            /unmount\(\) \{[\s\S]{0,300}?this\.unmountButtonOnly\(\);/.test(s));
         ok('接线·floating: 旧 window.setInterval/clearInterval 已清零',
             !/window\.setInterval\(/.test(s) && !/window\.clearInterval\(/.test(s));
     }
