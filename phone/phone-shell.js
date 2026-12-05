@@ -9,7 +9,8 @@
  * ======================================================== */
 // 手机外壳
 import { PHONE_CONFIG } from '../config/apps.js';
-import { DynamicIsland } from './dynamic-island.js';   // [v4.218.0] 灵动岛渲染层（此前只有数据类，零渲染）
+import { DynamicIsland } from './dynamic-island.js';
+import { syncIslandActivities } from './island-activity-bridge.js';   // [P3-5] 岛三型真源同步   // [v4.218.0] 灵动岛渲染层（此前只有数据类，零渲染）
 import { LockScreen } from './lock-screen.js';
 import { ImeDraftGuardian } from './ime-draft-guardian.js';
 import { AmbientCallSimulator } from './ambient-call-simulator.js';
@@ -1793,6 +1794,17 @@ export class PhoneShell {
 
     /** 告诉壳「现在在哪个 App 里」（index.js 的 phone:openApp 咽喉点调）。
      *   不做其他任何事：历史栈 / Z-index / 回键都归 setContent（唯一收口点）。 */
+    /** [P3-5] 把灵动岛三型活动同步到真源（幂等；随路由变更调用）。 */
+    _syncIslandActivities() {
+        if (!this.island) return null;
+        const host = (typeof window !== 'undefined') ? (window.VirtualPhone || null) : null;
+        const report = syncIslandActivities(this.island, host);
+        /* 句柄数一并记进读数：泄漏（每秒一次）在这里就是一行可见的数字，而不是看不见的定时器。 */
+        if (report) report.handles = this.island.handleCount();
+        this._lastIslandSync = report;
+        return this._lastIslandSync;
+    }
+
     setCurrentApp(appId) {
         this.currentApp = (appId === undefined || appId === null) ? null : String(appId);
         /* [UI 刷新 v4] 把当前 App id 印到手机根节点上：让 rp-refresh-v4.css 能按 App
@@ -1806,6 +1818,9 @@ export class PhoneShell {
             }
         } catch (_e) { /* 非致命：无 DOM 时仅不染色 */ }
         try { this.island?.showApp?.(this.currentApp); } catch (_e) { /* [v4.218.0] 岛只是展示面，失败不影响路由 */ }
+        /* [P3-5] 岛上的三型活动（计时 / 进度 / 来电）每次路由变更都从真源重新同步一次：
+         *   该开的开、源没了的型在这里被**真回收**（清掉每秒句柄），不留残影。 */
+        try { this._syncIslandActivities(); } catch (_e) { /* 岛只是展示面，失败不影响路由 */ }
     }
     /** 当前 App 的内容宿主（供 view 写入）。无壳 / 无栈时返回 null（调用方自行退化）。 */
     getContentContainer() {
