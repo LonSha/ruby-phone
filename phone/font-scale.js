@@ -23,6 +23,8 @@
  * @param {string} deps.ST_PHONE_CSS_REVISION
  * @param {string} deps.ST_PHONE_GLOBAL_CSS_URL
  */
+import { FONT_FIT_DEFAULT, normalizeFontPercent } from '../config/font-fit.js';
+
 export function createFontScaleManager(deps) {
     const { ST_PHONE_VERSION, ST_PHONE_CSS_REVISION, ST_PHONE_GLOBAL_CSS_URL, ST_PHONE_PIXEL_CSS_URL } = deps;
 
@@ -48,9 +50,9 @@ export function createFontScaleManager(deps) {
         return percent;
     }
 
-    const PHONE_FONT_SCALE_MIN = 70;
-    const PHONE_FONT_SCALE_MAX = 130;
-    const PHONE_FONT_SCALE_DEFAULT = 100;
+    /* [P3-9] 区间与归一只有一份：config/font-fit.js 的 FONT_FIT_MIN/MAX/DEFAULT 与 normalizeFontPercent。
+     *   修前这里自带一套 parseFloat + clamp，任何想按字号判布局的模块都得再抄一遍 —— 两份口径迟早漂移。 */
+    const PHONE_FONT_SCALE_DEFAULT = FONT_FIT_DEFAULT;
     const globalFontScaleState = {
         percent: PHONE_FONT_SCALE_DEFAULT,
         root: null,
@@ -61,9 +63,8 @@ export function createFontScaleManager(deps) {
     };
 
     function normalizePhoneFontScalePercent(value) {
-        const raw = Number.parseFloat(value);
-        if (!Number.isFinite(raw)) return PHONE_FONT_SCALE_DEFAULT;
-        return Math.max(PHONE_FONT_SCALE_MIN, Math.min(PHONE_FONT_SCALE_MAX, Math.round(raw)));
+        /* [P3-9] 走唯一真源（夹取/取整/默认档都在 config/font-fit.js），此处只留同名门面。 */
+        return normalizeFontPercent(value).percent;
     }
 
     function isProtectedPhoneFontElement(element) {

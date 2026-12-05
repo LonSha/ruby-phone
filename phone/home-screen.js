@@ -35,7 +35,9 @@ import { childRuntime } from '../config/runtime-lifecycle.js';   // [v2.31.0] �
  *   修前实测：本文件给图标只挂了 onclick —— 没有 tabindex / role / aria-label，
  *   键盘 Tab 不过去、读屏也不知道每个图标叫什么。名字的真源就在 app 数据里
  *   （自定义显示名 > App 名），只是此前没接出来。 */
-import { iconA11yName, a11yNameUsable, narrowPlan } from '../config/access-layers.js';
+/* [P3-9] narrowPlan 不再由本文件直接调：列数统一走 config/font-fit.js（它内部按视口+字号判），
+ *   故此处只留本文件真正在用的两个 a11y 判据，避免留一个「import 了但没人用」的假依赖。 */
+import { iconA11yName, a11yNameUsable } from '../config/access-layers.js';
 /* [P3-1 主屏小组件层] 取数口径与判据在 phone/home-widget-layer.js（本文件只接线）。
  *   为什么拆出去：主屏这一层原先没有「取不到」这个态 —— hudLine 兜底成看起来像真读数的
  *   字样，玩家分不清「真的没有」与「根本没接通」。判据要能在 Node 里用假宿主真跑，
@@ -44,6 +46,7 @@ import { readWidgetSources, widgetFace, renderWidgetCards } from './home-widget-
 import { renderMultitaskCards, suspendedFace } from '../config/multitask-cards.js';   /* [P3-6] 多任务卡判据 */
 import { unreadCountOf, renderBadge } from '../config/app-badge.js';   /* [P3-16] 图标角标判据 */
 import { pagePlan, clampPageIndex, pageReadoutText, renderPageReadout, renderEmptyDesktop } from '../config/home-pager.js';   /* [P3-15] 主屏分页判据 */
+import { fontFitPlan } from '../config/font-fit.js';   /* [P3-9] 字号 × 视口 → 列数 */
 
 const CARD_LAYOUT_CUSTOM_CSS_KEY = 'phone-card-layout-custom-css';
 const CARD_LAYOUT_CUSTOM_STYLE_ID = 'phone-card-layout-custom-css-style';
@@ -217,10 +220,12 @@ export class HomeScreen {
          *   时间与日期本身的载体是**锁屏**（lock-screen.js）与状态栏，桌面不再抄一份。 */
         const pages = this.buildIconPages();
         const dots = this.renderIconPageDots(pages.length);
+        /* [P3-9] 同一份字号读数既决定列数也写进 data- 属性（玩家能读、判据能机检）。 */
+        const fit = this._fontFit();
         /* [P3-15] 空桌面（0 页）不渲染一张空白页：换成一句说得清的空白态。 */
         const pagerHtml = pages.length === 0
             ? renderEmptyDesktop((text) => this._escapeHtml(text))
-            : `<div class="app-grid-pager yzp-home-app-grid-pager" data-page-count="${pages.length}" style="--rp-page-cols:${this._iconColumns()}">
+            : `<div class="app-grid-pager yzp-home-app-grid-pager" data-page-count="${pages.length}" data-rp-cols="${fit.columns}" data-font-band="${fit.band}" style="--rp-page-cols:${fit.columns}">
                 ${pages.map((apps, index) => `
                     <div class="app-grid yzp-home-app-grid app-grid-page yzp-home-app-grid-page" data-page-index="${index}">
                         ${apps.map(app => this.renderAppIcon(app)).join('')}
@@ -405,19 +410,30 @@ export class HomeScreen {
         });
     }
 
-    _iconColumns() {
-        /* [v3.93.0 · R-X9] 列数**从内核派生**（config/access-layers.js 的 narrowPlan）：
-         *   320px 窄屏把列数改成 3（phone.css 的 @media 段落实），而容量是 JS 算的 ——
-         *   两处各写一个 4 就必然漂移：窄屏上仍按 4 列摆，第 7 行被 dock 压住。
-         *   行数仍按实测几何取 5（窄屏下图标更小、可用高度不变，故行数不变）。
-         *   视口读不出 ⇒ 内核如实退回标准列数（不猜成窄屏）。 */
-        let width = NaN;
+    /* [P3-9] 字号 × 视口 → 列数（判据在 config/font-fit.js）：
+     *   修前列数只看视口与无障碍档，字号拉到 130% 仍按 4 列摆，图标名被挤成两行压到下一格。
+     *   现在大字档少一列（下限 2），而列数正是 --rp-page-cols 的值，容量与摆位天然同口径。 */
+    _fontFit() {
+        let width = null;
+        let height = null;
         try {
             const w = (typeof window !== 'undefined') ? window : null;
             if (w && typeof w.innerWidth === 'number') width = w.innerWidth;
-        } catch (_e) { width = NaN; }
-        const plan = narrowPlan({ width: width, level: this._accessLevel() });
-        return plan.cols;
+            if (w && typeof w.innerHeight === 'number') height = w.innerHeight;
+        } catch (_e) { width = null; height = null; }
+        let percent = null;
+        try {
+            percent = window.VirtualPhone?.storage?.get?.('phone-font-scale', null) ?? null;
+        } catch (_e) { percent = null; }
+        return fontFitPlan({ width, height, percent, level: this._accessLevel() });
+    }
+
+    _iconColumns() {
+        /* [v3.93.0 · R-X9] 列数从内核派生（config/access-layers.js 的 narrowPlan）：
+         *   320px 窄屏把列数改成 3，而容量是 JS 算的 —— 两处各写一个 4 就必然漂移。
+         *   [P3-9] 再叠一层字号：大字档在基础列数上少一列（判据 config/font-fit.js）。
+         *   视口/字号读不出 ⇒ 内核如实退回基础列数（不猜窄屏、不猜大字）。 */
+        return this._fontFit().columns;
     }
     getIconPageCapacity(minTiles = 0) {
         const columns = this._iconColumns();

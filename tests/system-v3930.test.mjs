@@ -366,10 +366,17 @@ test('v3930 C4. 分页容量**取自内核列数**，不得自己写一个 4', (
   const capBody = HOME.slice(capAt, capAt + 600);
   assert.ok(/this\._iconColumns\(\)/.test(capBody), '容量必须在方法体开头就从内核列数取列数');
   const body = stripComments(m[1]);
-  assert.ok(/narrowPlan\(/.test(body), '容量必须从内核 narrowPlan 派生');
-  assert.ok(/plan\.cols/.test(body), '必须真取内核给的列数');
+  /* [P3-9 契约更新] 列数不再直接调 narrowPlan，改走 config/font-fit.js：
+   *   「小屏」与「大字」必须同时成立（fontFitPlan 内部先取 narrowPlan 的基础列数，
+   *   再按字号档少一列）。故这里分两段判：① _iconColumns 真从判据取列数；
+   *   ② 判据输入真的读了视口宽高与字号（少读任何一个，这一格就退化成猜）。 */
+  assert.ok(/this\._fontFit\(\)\.columns/.test(body), '列数必须从 font-fit 判据取');
   assert.ok(!/columns\s*=\s*4/.test(body), '不得写死 columns = 4（那是与 CSS 漂移的源头）');
-  assert.ok(/innerWidth/.test(body), '必须读视口（否则窄屏这一格永远不生效）');
+  const fitBody = stripComments((HOME.match(/_fontFit\(\)\s*\{([\s\S]*?)\n    \}/) || [])[1] || '');
+  assert.ok(/innerWidth/.test(fitBody), '必须读视口宽（否则窄屏这一格永远不生效）');
+  assert.ok(/innerHeight/.test(fitBody), '必须读视口高（判档要宽高两个量）');
+  assert.ok(/phone-font-scale/.test(fitBody), '必须读字号（大字与小屏要同时成立）');
+  assert.ok(/fontFitPlan\(/.test(fitBody), '必须走判据，而不是就地夹取');
 });
 
 test('v3930 C5. 焦点环与 320 断点在同一份全局样式里，且两者都真在不同选择器上', () => {
@@ -485,21 +492,22 @@ test('v3930 D6. 空串被并进未知 ⇒ B2 的「空与未知分开」必转�
 });
 
 test('v3930 D7. 分页容量不再取自内核列数 ⇒ C4 的同款判据必转红', () => {
-  anchorOnce(HOME, 'const plan = narrowPlan({ width: width, level: this._accessLevel() });', 'D7');
+  const needle = 'return fontFitPlan({ width, height, percent, level: this._accessLevel() });';
+  anchorOnce(HOME, needle, 'D7');
   const target = writeMutant(HOME_REL,
-    (s) => s.replace('const plan = narrowPlan({ width: width, level: this._accessLevel() });', 'const plan = { cols: 4 };'),
+    (s) => s.replace(needle, 'return { columns: 4 };'),
     'D7');
   /* home-screen 是类模块（构造需要宿主），故此处判的是**源码级**：把破坏后的源码
    *   按 C4 的同款抽取口径重新取一遍函数体，判据必须落空。这不是「对原文件断言」——
    *   判据读的是刚写出的副本文件，且 writeMutant 内先 assert.notEqual 确认破坏真发生了。 */
   const src2 = fs.readFileSync(target, 'utf8');
-  const m2 = src2.match(/_iconColumns\(\)\s*\{([\s\S]*?)\n    \}/);
+  const m2 = src2.match(/_fontFit\(\)\s*\{([\s\S]*?)\n    \}/);
   assert.ok(m2, '破坏副本上方法体仍可抽取');
-  assert.ok(!/narrowPlan\(/.test(m2[1]), '破坏副本里容量已不再取自内核 ⇒ C4 判据在副本上必转红');
-  assert.ok(/cols:\s*4/.test(m2[1]), '破坏必须真的写死了 4');
+  assert.ok(!/fontFitPlan\(/.test(m2[1]), '破坏副本里列数已不再取自判据 ⇒ C4 判据在副本上必转红');
+  assert.ok(/columns:\s*4/.test(m2[1]), '破坏必须真的写死了 4');
   /* 反向自证：同一个抽取口径在**原版**上必须命中（否则这个判据什么也没在判）。 */
-  const m0 = HOME.match(/_iconColumns\(\)\s*\{([\s\S]*?)\n    \}/);
-  assert.ok(/narrowPlan\(/.test(m0[1]), '同款抽取在原版上必须命中');
+  const m0 = HOME.match(/_fontFit\(\)\s*\{([\s\S]*?)\n    \}/);
+  assert.ok(/fontFitPlan\(/.test(m0[1]), '同款抽取在原版上必须命中');
 });
 
 test('v3930 D8. 两向对照自证：破坏真被加载且同款判据在原版上为真', async () => {
