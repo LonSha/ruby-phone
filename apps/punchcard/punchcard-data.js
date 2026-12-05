@@ -53,6 +53,11 @@ export const PUNCH_REASONS = Object.freeze({
     storage_absent: 'storage-absent',
 });
 
+/** 打卡卡的会话存储键 —— **唯一真源**。跨会话隔离前缀 `/^punchcard_/` 见 config/storage.js。
+ *  外层（例如 `apps/taskentry` 的「待办与任务」板）要读这张表时从这里取键，
+ *  不另抄一份字符串（抄一份就是第二份声明，改键时必漂移）。 */
+export const PUNCH_CARDS_KEY = 'punchcard_cards';
+
 /** 作息项的两种形态（源 `toggleTimeInput` 同义）。 */
 export const PUNCH_ITEM_KINDS = Object.freeze(['time', 'duration']);
 

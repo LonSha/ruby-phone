@@ -71,6 +71,53 @@ export class TaskentryView {
      *   取消入口不在本段：取消是各 App 自己的在飞任务（微信生图在气泡上），
      *   本段只做**跨 App 汇总可见性**，不抢 App 的动作权。
      */
+    /**
+     * [P4-12] 待办与任务段：两源（日程 / 打卡）按今天分四栏。
+     *   为什么不把四栏合成一列表：逾期与「之后」在处置上相反（前者要补，后者等），
+     *   合栏等于把「已经欠了」写成「还没到」。
+     *   为什么每源各带归因：读不到的那一面必须与「读了确实没有」分得开
+     *   （两者的处置相反：前者等挂缓存 / 等装表，后者什么都不用做）。
+     *   本段不带动作：跳转是各 App 自己的入口职责，本 App 只做跨 App 可见性。
+     */
+    _todo(vm) {
+        const b = vm.todo || {};
+        const labels = b.labels || {};
+        const bl = labels.buckets || {};
+        let h = '<div class="te-todo" title="' + esc(b.line || '') + '">';
+        h += '<h3>待办与任务</h3>';
+        if (b.state === 'no-sources') {
+            h += '<div class="te-empty">' + esc(b.line || '待办与任务：两源都没读到') + '</div>';
+            return h + '</div>';
+        }
+        const wt = b.whyText || {};
+        const gaps = [];
+        if (wt.agenda) gaps.push('日程：' + wt.agenda);
+        if (wt.punch) gaps.push('打卡：' + wt.punch);
+        h += '<div class="te-todo-sum">' + esc(b.line || '') + '</div>';
+        if (gaps.length) h += '<div class="te-todo-gap">' + esc(gaps.join(' · ')) + '</div>';
+        const counts = b.counts || {};
+        const groups = b.buckets || {};
+        let any = false;
+        for (const k of ['overdue', 'today', 'later', 'undated']) {
+            const list = groups[k] || [];
+            if (!list.length) continue;
+            any = true;
+            /* 栏头写**全量计数**，不写本栏渲染了几行 —— 截断只影响显示。 */
+            const total = Number(counts[k] || 0) || list.length;
+            h += '<div class="te-todo-col te-todo-' + esc(k) + '">' +
+                '<div class="te-todo-head">' + esc(bl[k] || k) + '（' + String(total) + '）</div>';
+            for (const row of list) {
+                /* 没有日期的行写「—」而不是留空：留空与「日键是空串」在屏上分不开。 */
+                h += '<div class="te-todo-row"><span class="te-todo-src">' + esc(row.sourceText || '') +
+                    '</span><span class="te-todo-title">' + esc(row.title || '') +
+                    '</span><span class="te-todo-day">' + esc(row.dayKey || '—') +
+                    (row.whyText ? (' · ' + esc(row.whyText)) : '') + '</span></div>';
+            }
+            h += '</div>';
+        }
+        if (!any) h += '<div class="te-empty">已读到的面里没有待办。</div>';
+        return h + '</div>';
+    }
     _media(vm) {
         const m = vm.media || {};
         let h = '<div class="te-media"><h3>生成任务</h3>';
@@ -131,6 +178,8 @@ export class TaskentryView {
         h += this._head(vm);
         h += this._filters(vm);
         /* [v4.00.0 · R3-O7] 生成任务段在收藏之上：用户点开入口首先要知道「有什么在跑」。 */
+        /* [P4-12] 待办与任务在生成任务之上：用户点开入口第一件想知道的是「今天还剩什么」。 */
+        h += this._todo(vm);
         h += this._media(vm);
         h += '<div class="te-pinned"><h3>收藏（按你摆的顺序）</h3>';
         if (!(vm.pinned || []).length) h += '<div class="te-empty" ' + FACE_ATTR + '="no-data" data-face="empty">还没有收藏。在下面任何一张卡上点「收藏」。</div>';

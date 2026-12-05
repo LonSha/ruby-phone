@@ -19,6 +19,11 @@ import { readUsage } from '../../config/usage-tracker.js';
 /* [v3.99.0 · R3-O9] 桌面与返回路径减负：**默认聚焦**与**按卡隐藏**的判定全在
  *   config/desk-focus.js（纯函数）—— 本件只把读数摆出来，不在这里另写一份归类。 */
 import { focusOf, restorePlan } from '../../config/desk-focus.js';
+/* [P4-12] 「待办与任务」板的判据全在 config/todo-task-board.js（纯函数）；
+ *  本件只做取数：日程走宿主缓存（与 weather / notifications 同一源），
+ *  打卡走 punchcard 的真源键（PUNCH_CARDS_KEY，由 punchcard-data 导出，不抄字符串）。 */
+import { todoTaskBoard } from '../../config/todo-task-board.js';
+import { PUNCH_CARDS_KEY } from '../punchcard/punchcard-data.js';
 import { TaskentryView } from './taskentry-view.js';
 export { TE_PINS_KEY, TE_LEDGER_KEY };
 export class TaskentryApp {
@@ -162,7 +167,9 @@ export class TaskentryApp {
              *   **每次现取、不缓存**：注册板是会话内存，读数随生成进度实时变；
              *   缓存一份必然在「任务刚完成」时给出旧读数（本仓反复抓到的形态）。
              *   板未就绪（宿主早期/无壳环境）时如实报 absent，不造一个空的成功读数。 */
-            media: this._mediaReadings()
+            media: this._mediaReadings(),
+            /* [P4-12] 待办与任务板（两源四栏；每次现取，不缓存）。 */
+            todo: this._todoBoard()
         };
     }
     /**
@@ -185,6 +192,55 @@ export class TaskentryApp {
             groups: snap.groups
         };
     }
+    /* ---------- [P4-12] 待办与任务：两源取数 ---------- */
+
+    /**
+     * 日程源：宿主每轮挂的 advise 缓存（与 P4-7 通知中心 / P4-11 天气日程同源）。
+     *   **一次现取、不缓存**：日程随生成推进实时变，缓存一份必然给出旧读数。
+     *   取不到（宿主早期 / 无壳）返回 null ⇒ 判据层报 `no-advice`，不造一个空的成功读数。
+     */
+    _agendaCache() {
+        try {
+            const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
+            return (vp && vp._scheduleAdviceCache) ? vp._scheduleAdviceCache : null;
+        } catch (_e) { return null; }
+    }
+
+    /**
+     * 打卡源：三形态返回（判据层据此分三态，本件不替它判）——
+     *   `null`  = 读不到（无 storage / 读键抛错）  ⇒ `no-punch`
+     *   `数组`  = 读到了                           ⇒ 逐卡逐项收
+     *   `非数组对象` = 读到了但形状不可用（JSON 坏 / 存的不是数组） ⇒ `bad-punch`
+     *   三态必须分开：「没装/没读」与「装了但坏了」的处置相反。
+     */
+    _punchCards() {
+        if (!this.storage || typeof this.storage.get !== 'function') return null;
+        let raw = null;
+        try { raw = this.storage.get(PUNCH_CARDS_KEY); } catch (_e) { return null; }
+        if (raw == null) return [];
+        if (typeof raw === 'string') {
+            try {
+                const v = JSON.parse(raw);
+                return Array.isArray(v) ? v : { broken: 'not-array' };
+            } catch (_e) { return { broken: 'bad-json' }; }
+        }
+        return Array.isArray(raw) ? raw : { broken: 'not-array' };
+    }
+
+    /** 板输入一次组装（视图与一行总述共用同一份输入，避免两处各取一次数）。 */
+    _todoBoard() {
+        const adv = this._agendaCache();
+        return todoTaskBoard({
+            agenda: adv,
+            punch: this._punchCards(),
+            /* 今天不读时钟：直接用日程桥自带的两个日键（两轴分开给，不互相顶替）。 */
+            today: {
+                storyDay: (adv && adv.story && adv.story.dayKey) || '',
+                realDay: (adv && adv.real && adv.real.dayKey) || ''
+            }
+        });
+    }
+
     /* ---------- 页签真源的可视面（本 App 是**唯一**把真源读数摆给用户看的地方） ---------- */
     /** 这个 App 的页签有没有被真源登记过：「未登记」与「不支持」是两件不同的事。 */
     tabSourceOf(appId) {

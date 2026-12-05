@@ -13,7 +13,7 @@
  * ======================================================== */
 'use strict';
 import {
-    PUNCH_REASONS, PUNCH_ITEM_KINDS, PUNCH_LIMITS,
+    PUNCH_REASONS, PUNCH_ITEM_KINDS, PUNCH_LIMITS, PUNCH_CARDS_KEY,
     defaultPunchSettings, normalizePunchSettings,
     normalizeCards, createCard, patchItem, removeCard, removeItem,
     projectPunch, streakOf, readPunchFace, pendingItems, punchPromptBlock, dayKey,
@@ -22,7 +22,7 @@ import { PunchcardView } from './punchcard-view.js';
 
 /* 会话键：必须匹配 config/storage.js 的 CHAT_DATA_PATTERNS 中 `/^punchcard_/`，否则跨会话串味 */
 const SETTINGS_KEY = 'punchcard_settings';
-const CARDS_KEY = 'punchcard_cards';
+const CARDS_KEY = PUNCH_CARDS_KEY; /* 键名真源在 punchcard-data.js（外层 App 也要读它） */
 
 /* [v4.104.0 · R13-O8] 删卡/删项先落回收站（唯一软删实现在 config/recycle-bin.js）。 */
 import * as recycleBin from '../../config/recycle-bin.js';

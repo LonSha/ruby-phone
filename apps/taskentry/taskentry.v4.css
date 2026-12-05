@@ -248,3 +248,38 @@
   --te-ok: #6ee7b7;
   --te-warn: #fcd34d;
 }
+
+/* ---------- ⑤ [P4-12] 待办与任务（两源四栏） ----------
+ * token 全部走既有 --te-* 变量（深色下已由上方暗色段镜像），本段不新写死颜色。 */
+.te-todo {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--te-line);
+  border-radius: 10px;
+  background: var(--te-surface);
+}
+.te-todo-sum { font-size: 12px; color: var(--te-text); margin-bottom: 4px; }
+.te-todo-gap { font-size: 11px; color: var(--te-warn); margin-bottom: 6px; }
+.te-todo-col { margin-top: 6px; }
+.te-todo-head { font-size: 11px; font-weight: 600; color: var(--te-text-2); margin-bottom: 2px; }
+.te-todo-row { display: flex; gap: 6px; align-items: baseline; font-size: 12px; padding: 2px 0; }
+.te-todo-src {
+  flex: none;
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 0 4px;
+  border: 1px solid var(--te-line);
+  border-radius: 4px;
+  color: var(--te-text-2);
+}
+.te-todo-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--te-text);
+}
+.te-todo-day { flex: none; font-size: 11px; color: var(--te-text-2); }
+/* 逾期栏的栏头抬成警示色：它排在第一，但颜色要与「今天」分开（不然四栏看着一样重）。 */
+.te-todo-overdue .te-todo-head { color: var(--te-warn); }
