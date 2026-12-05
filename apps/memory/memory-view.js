@@ -36,6 +36,7 @@ import { FACE_ATTR } from '../../config/empty-face.js';
 import { dossierMirrorLine } from '../../config/dossier-mirror.js';
 /* [P4-2] 回忆墙读数文案（「几段 / 几条有锚 / 几条时间不明」只在契约件里判一次）。 */
 import { recallWallLine } from '../../config/recall-wall.js';
+import { secretHintLine } from '../../config/secret-hint.js';
 export class MemoryView {
   constructor(app) {
     this.app = app;
@@ -113,6 +114,25 @@ export class MemoryView {
   }
 
   /* ================= 概览页 ================= */
+  /**
+   * [P4-5] 秘密提示条：只报「有几条正在酝酿」，**不显正文**。
+   *   判据模块在源头就把 `secret` 正文剥掉、连字段都不返回，
+   *   所以这一条就算写错也漏不出内容 —— 防剧透靠形状，不靠自觉。
+   *   没收到账本（插件没装 / 还没推）**不占位**：空提示比「你还没有秘密」更像谎话；
+   *   账本形状不对**要显示** —— 那是上游接错了，用户得知道去查插件。
+   */
+  _secretHintBar(pkg) {
+    const h = pkg && pkg.secret;
+    if (!h) return '';
+    if (!h.available) {
+      if (h.why !== 'bad-ledger') return '';
+      return '<div class="mem-secret-bar" style="padding:8px 14px;font-size:12px;opacity:.85">' +
+        '<i class="fa-solid fa-triangle-exclamation"></i> ' + this._esc(secretHintLine(h)) + '</div>';
+    }
+    if (!h.total && !h.malformed) return '';
+    return '<div class="mem-secret-bar" style="padding:8px 14px;font-size:12px;opacity:.85">' +
+      '<i class="fa-solid fa-mask"></i> ' + this._esc(secretHintLine(h)) + '</div>';
+  }
   _overviewHtml(pkg) {
     const core = pkg.data;
     const st = (core && typeof core.getStats === 'function') ? core.getStats() : { longTerm: 0, shortTerm: 0, pool: {}, stats: {}, config: {} };
@@ -128,6 +148,9 @@ export class MemoryView {
       parts.push('<div class="mem-audit-bar" style="--ag:#9ca3af"><span class="mem-audit-dot"></span><b>尚无沉淀</b>' +
         '<span class="mem-audit-sum">' + this._esc(pkg.summary) + '</span></div>');
     }
+    /* [P4-5] 秘密提示条：有未揭露秘密才出现（正文在判据模块就被剥了）。 */
+    const secretBar = this._secretHintBar(pkg);
+    if (secretBar) parts.push(secretBar);
     // 四个主计数
     parts.push('  <div class="mem-overview">' +
       '<div class="mem-o-card"><div class="mem-o-num">' + (st.longTerm || 0) + '</div><div class="mem-o-lbl">长期记忆</div></div>' +
@@ -1323,6 +1346,8 @@ export class MemoryView {
     try { pkg.dossier = this.app.dossierRead(); } catch (_e) { pkg.dossier = null; }
     /* [P4-2] 回忆墙读数（现取：写入新记忆后重开这一页就该多一段）。 */
     try { pkg.wall = this.app.recallWall(); } catch (_e) { pkg.wall = null; }
+    /* [P4-5] 秘密提示读数（现取：插件推进进度后重开这一页就该变）。 */
+    try { pkg.secret = this.app.secretHint(); } catch (_e) { pkg.secret = null; }
     if (!pkg.data) {
       this.container.innerHTML = '<div class="mem-root"' + this._memRootAttr() + '><div class="mem-none">记忆系统未初始化，请刷新酒馆后重试</div></div>';
       return;

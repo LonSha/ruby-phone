@@ -3,6 +3,9 @@ import { sendPhoneEvent } from '../../config/phone-fact-contract.js';
  *   本桥**只做收与落**：不自己数类、不自己补空列 —— 两处各判一份必然漂移，
  *   而漂移的后果是「插件明明记了 6 类，手机说 3 类」这种不报错的错读数。 */
 import { dossierMirror } from '../../config/dossier-mirror.js';
+/* [P4-5] 秘密提示的唯一判据（计数/进度/剥离正文全在那一件）。
+ *   本桥只收只落：不自己数状态、不自己判进度 —— 桥里再算一份就会与提示条漂移。 */
+import { secretHint } from '../../config/secret-hint.js';
 import { captureSessionToken, guardSessionWrite } from '../../config/session-gate.js';
 import { RubyPhoneLonShaBidirectionalFeedbackHub } from './ruby-phone-lonsha-bidirectional-feedback-hub.js';
 import { KeystrokeBiometricsTypingHesitation } from '../wechat/keystroke-biometrics-typing-hesitation.js';
@@ -40,6 +43,8 @@ export const LONSHA_BRIDGE_KEY = 'lonsha_bridge_v1';
 /** [P4-1] 插件档案原文的落盘键（与桥自身配置分开：档案是上游推来的只读快照，
  *   本桥不改写它，只原样存、原样取）。 */
 const LONSHA_DOSSIER_KEY = 'lonsha_dossier_v1';
+/** [P4-5] 插件秘密账本原文的落盘键（上游推来的只读快照，与桥自身配置分开）。 */
+const LONSHA_SECRETS_KEY = 'lonsha_secrets_v1';
 
 /** [v3.3.0] 楼层取值门（删楼回滚族）：只认数字与非空数字字符串，其余如实 null。
  *  与 index.js 的 `stFloorOrNull`、`apps/place/place-data.js` 与 `config/*` 的 `numOrNull`
@@ -1113,6 +1118,32 @@ export class LonShaBridge {
         try { raw = this.storage?.get?.(LONSHA_DOSSIER_KEY); } catch (_e) { raw = null; }
         if (raw === null || raw === undefined) return dossierMirror(null);
         return dossierMirror(raw);
+    }
+
+    /**
+     * [P4-5] 接插件秘密账本：上游把 `secret-ledger` 的 state 原样推来 ——
+     *   `window.VirtualPhone.lonshaBridge.ingestSecrets(state)`。
+     *
+     * **只收不算**：计数 / 进度分级 / 剥离正文全在 `config/secret-hint.js` 一处判；
+     *   本桥只落一份原文并把读数回给调用方。原文落盘是为了「重启后提示还在」，
+     *   提示里**永远不出现原文**（剥离发生在判据模块，不在视图）。
+     *
+     * @param {object|string} payload 秘密账本 state（或它的 JSON 串）
+     * @returns {object} secretHint 读数
+     */
+    ingestSecrets(payload) {
+        const read = secretHint(payload);
+        if (read.available) {
+            try { this.storage?.set?.(LONSHA_SECRETS_KEY, payload); } catch (_e) { /* 落盘失败不影响本次显示 */ }
+        }
+        return read;
+    }
+    /** [P4-5] 现取秘密提示读数：盘上没有就报「没收到账本」，不冒充「零条秘密」。 */
+    getSecretHint() {
+        let raw = null;
+        try { raw = this.storage?.get?.(LONSHA_SECRETS_KEY); } catch (_e) { raw = null; }
+        if (raw === null || raw === undefined) return secretHint(null);
+        return secretHint(raw);
     }
     setEnabled(on) {
         this.enabled = !!on;

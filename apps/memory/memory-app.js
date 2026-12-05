@@ -24,6 +24,8 @@ import { dossierMirror } from '../../config/dossier-mirror.js';
 /* [P4-2] 回忆墙（时间轴投影的唯一实现）。本层只把 `core.longTerm` 递过去，
  *   排序/分桶/截断口径全在那件里 —— 两处各排一次必然分叉。 */
 import { recallWall } from '../../config/recall-wall.js';
+/* [P4-5] 秘密提示判据（本控制器只转发，不在控制器算） */
+import { secretHint as secretHintOf } from '../../config/secret-hint.js';
 /* [v4.23.0 · R4-X2] 数值取值门（全仓唯一实现）。
  *   本版自己写进去的四处弱口径写法被 weak-coercion 门实测抓到：
  *   那个写法把「没给」与「给了 0」读成同一个数，而两者处置相反
@@ -1654,6 +1656,21 @@ export class MemoryApp {
       return b.getDossierRead();
     } catch (_e) {
       return dossierMirror(null);
+    }
+  }
+
+  /**
+   * [P4-5] 秘密提示读数（口在桥：`window.VirtualPhone.lonshaBridge.getSecretHint()`）。
+   *   桥不在 / 桥抛错一律按「没收到账本」报，**不造零条**：
+   *   「没接上」要的是提示装插件，「零条秘密」是另一句话。
+   */
+  secretHint() {
+    try {
+      const b = (typeof window !== 'undefined') ? window.VirtualPhone?.lonshaBridge : null;
+      if (!b || typeof b.getSecretHint !== 'function') return secretHintOf(null);
+      return b.getSecretHint();
+    } catch (_e) {
+      return secretHintOf(null);
     }
   }
 
