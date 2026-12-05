@@ -24,6 +24,8 @@ import {
 } from './weather-data.js';
 import { WeatherView } from './weather-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
+/* [P4-11] 天气与日程卡：判据在 config 侧，本层只把两份读数递过去。 */
+import { weatherAgendaCard, weatherAgendaCardLine } from '../../config/weather-agenda-card.js';
 
 /* 会话键：必须匹配 config/storage.js 的 CHAT_DATA_PATTERNS 中 `/^weather_/`，否则跨会话串味 */
 const SETTINGS_KEY = 'weather_settings';
@@ -131,6 +133,45 @@ export class WeatherApp {
         if (!this.settings.injectToPrompt) return '';
         const proj = this._proj || projectWeather(this.state, this.settings, Date.now());
         return weatherPromptBlock(proj, this.settings);
+    }
+
+    /**
+     * [P4-11] 宿主那份日程缓存（与通知中心**同源**：index 每轮挂 `_scheduleAdviceCache`）。
+     * 读不到就返回 null —— 由判据报「中枢还没跑过这一轮」，绝不冒充「今天没有安排」。
+     */
+    _agendaAdvice() {
+        try { return this._win()?.VirtualPhone?._scheduleAdviceCache || null; }
+        catch (_e) { return null; }
+    }
+
+    /**
+     * [P4-11] 天气 + 今日日程卡的输入（一次组装，视图与一行总述共用）。
+     * 今天由 advice 自带的 `story.dayKey` / `real.dayKey` 给 —— **不读时钟**。
+     */
+    _agendaInput() {
+        const adv = this._agendaAdvice();
+        let proj = this._proj;
+        if (!proj) {
+            try { proj = projectWeather(this.state, this.settings, Date.now()); } catch (_e) { proj = null; }
+        }
+        return {
+            weather: proj ? { hasAny: proj.hasAny === true, rows: proj.rows || [] } : null,
+            advice: adv,
+            currentDays: {
+                storyDay: (adv && adv.story && adv.story.dayKey) || '',
+                realDay: (adv && adv.real && adv.real.dayKey) || ''
+            }
+        };
+    }
+
+    /** [P4-11] 天气 + 今日日程（视图消费）。 */
+    agendaCard(opts) {
+        return weatherAgendaCard(this._agendaInput(), opts);
+    }
+
+    /** [P4-11] 一行总述（供诊断与宿主导出）。 */
+    agendaCardLine(opts) {
+        return weatherAgendaCardLine(this._agendaInput(), opts);
     }
 
     summaryLine() {

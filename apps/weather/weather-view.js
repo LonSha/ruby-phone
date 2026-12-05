@@ -129,6 +129,9 @@ export class WeatherView {
     _nowHTML(proj) {
         const settings = this.app.settings || {};
         const parts = ['<section class="wth-page" data-page="now">'];
+        /* [P4-11] 天气与日程卡：把「今天什么天」与「今天还有什么安排」并排摆。
+         *   放在 banner 之前 —— 它是这一页的开场，不是记录的附属。 */
+        parts.push(this._agendaCardHTML());
         parts.push('<div class="wth-banner">本页<strong>不替你问天气</strong>：没有联网、没有定位。'
             + '哪儿、几度、什么天，是你（或者宿主读到之后）填进来的；本件只把它翻成说得出口的事实。</div>');
         if (!proj.rows.length) {
@@ -166,6 +169,50 @@ export class WeatherView {
         parts.push('</div>');
         parts.push('</section>');
         return parts.join('');
+    }
+
+    /* ══════════ [P4-11] 天气与日程卡 ══════════
+     * 【为什么并排】看「今天什么天」的人，紧接着想知道「今天还有什么安排」——
+     *   两份读数都在仓里（天气记事 + 宿主日程缓存），此前只在一页各摆一半。
+     * 【三态不同形】今天说不准 / 今天确实零条 / 有安排 —— 三句话互不相同；
+     *   既定与预测**分栏**（预测被当成事实是最坏的一格），判不了的单独一栏。
+     * 【不编】文案全走判据出口（weatherLine / agendaLine），视图只排版。
+     */
+    _agendaCardHTML() {
+        let c = null;
+        try { c = this.app.agendaCard(); } catch (_e) { c = null; }
+        if (!c) {
+            return '<section class="wth-agenda" data-face="absent">'
+                + this._esc('天气与日程读不到（这不等于今天没有安排）') + '</section>';
+        }
+        const rows = [];
+        rows.push('<div class="wth-agenda-head"><strong>今天</strong>'
+            + '<span class="wth-agenda-weather">' + this._esc(c.weatherLine) + '</span></div>');
+        rows.push('<div class="wth-agenda-line">' + this._esc(c.agendaLine) + '</div>');
+        const group = (title, items, isUnknown) => {
+            if (!items.length) return;
+            rows.push('<div class="wth-agenda-group"><div class="wth-agenda-group-title">'
+                + this._esc(title) + '<span class="wth-agenda-count">' + String(items.length) + '</span></div>');
+            for (const it of items) {
+                rows.push('<div class="wth-agenda-item"><span class="wth-agenda-title">'
+                    + this._esc(it.title) + '</span>'
+                    + (it.label ? '<span class="wth-agenda-label">' + this._esc(it.label) + '</span>' : '')
+                    + (isUnknown && it.why ? '<span class="wth-agenda-why">' + this._esc(it.why) + '</span>' : '')
+                    + '</div>');
+            }
+            rows.push('</div>');
+        };
+        group('既定', c.today.fact, false);
+        group('预测', c.today.predict, false);
+        group('判不了', c.today.unknown, true);
+        if (c.hidden) {
+            rows.push('<div class="wth-agenda-more">另有 ' + String(c.hidden) + ' 件未列出</div>');
+        }
+        /* 一行总述挂在 title 上：卡里字数受限时，悬停/长按能看到完整两句（判据出口，视图不另拼） */
+        let tip = '';
+        try { tip = this.app.agendaCardLine ? this.app.agendaCardLine() : ''; } catch (_e) { tip = ''; }
+        return '<section class="wth-agenda"' + (tip ? ' title="' + this._esc(tip) + '"' : '') + '>'
+            + rows.join('') + '</section>';
     }
 
     _slotForm(r, limits) {

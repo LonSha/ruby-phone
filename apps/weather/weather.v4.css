@@ -38,3 +38,38 @@
 }
 #phone-panel[data-rp-refresh="4"] .wth-root :is(.wth-head-meta, .wth-mini) { color: #b9c6d4; }
 #phone-panel[data-rp-refresh="4"] .wth-root :is(h1, h2, h3) { color: #e2e8f0; }
+
+/* ══════════ [P4-11] 天气与日程卡 ══════════ */
+.wth-agenda {
+    margin: 8px 0 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(127, 127, 127, 0.10);
+    font-size: 12px;
+}
+.wth-agenda-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.wth-agenda-head strong { font-size: 13px; }
+.wth-agenda-weather { opacity: 0.85; }
+.wth-agenda-line { margin-top: 4px; font-weight: 600; }
+.wth-agenda-group { margin-top: 6px; }
+.wth-agenda-group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 11px;
+    opacity: 0.8;
+}
+.wth-agenda-count { opacity: 0.7; }
+.wth-agenda-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 0 2px 8px;
+    border-left: 2px solid rgba(127, 127, 127, 0.25);
+    margin-top: 2px;
+}
+.wth-agenda-title { font-weight: 600; }
+.wth-agenda-label,
+.wth-agenda-why { font-size: 11px; opacity: 0.72; }
+.wth-agenda-more { margin-top: 6px; font-size: 11px; opacity: 0.72; }
