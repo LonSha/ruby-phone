@@ -367,9 +367,12 @@ test('E1 分页切分：聚合桌面 15 格单页承载，每页不超容量、�
     /* 能力零删除：聚合壳成员合计必须等于输入 App 数（81 件一件不少，全收进壳内） */
     const memberTotal = pages.flat().reduce((n, t) => n + (t && t.isCluster ? t.memberCount : 1), 0);
     assert.equal(memberTotal, 81, '聚合壳成员合计必须等于输入总数（能力零删除）');
-    // 边界：恰好一页时不得凭空多一页；空集也必须给出一页（否则渲染出空桌面）
+    /* 边界：恰好一页时不得凭空多一页。
+     * [P3-15 契约更新] 空集**不再给出一页**：修前 `[[]]` 会渲染成一张空白页
+     *   （data-page-count=1、里面 0 个图标），看起来像桌面坏了；现在空桌面 0 页，
+     *   空白态改由 renderIconLayout 的 data-home-empty 块承担（空页不生成）。 */
     assert.equal(pagerCtx(new Array(cap).fill({})).buildIconPages().length, 1);
-    assert.equal(pagerCtx([]).buildIconPages().length, 1);
+    assert.equal(pagerCtx([]).buildIconPages().length, 0);
 });
 
 

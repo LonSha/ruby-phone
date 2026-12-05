@@ -43,6 +43,7 @@ import { iconA11yName, a11yNameUsable, narrowPlan } from '../config/access-layer
 import { readWidgetSources, widgetFace, renderWidgetCards } from './home-widget-layer.js';
 import { renderMultitaskCards, suspendedFace } from '../config/multitask-cards.js';   /* [P3-6] 多任务卡判据 */
 import { unreadCountOf, renderBadge } from '../config/app-badge.js';   /* [P3-16] 图标角标判据 */
+import { pagePlan, clampPageIndex, pageReadoutText, renderPageReadout, renderEmptyDesktop } from '../config/home-pager.js';   /* [P3-15] 主屏分页判据 */
 
 const CARD_LAYOUT_CUSTOM_CSS_KEY = 'phone-card-layout-custom-css';
 const CARD_LAYOUT_CUSTOM_STYLE_ID = 'phone-card-layout-custom-css-style';
@@ -216,14 +217,18 @@ export class HomeScreen {
          *   时间与日期本身的载体是**锁屏**（lock-screen.js）与状态栏，桌面不再抄一份。 */
         const pages = this.buildIconPages();
         const dots = this.renderIconPageDots(pages.length);
-        return `
-            <div class="app-grid-pager yzp-home-app-grid-pager" data-page-count="${pages.length}" style="--rp-page-cols:${this._iconColumns()}">
+        /* [P3-15] 空桌面（0 页）不渲染一张空白页：换成一句说得清的空白态。 */
+        const pagerHtml = pages.length === 0
+            ? renderEmptyDesktop((text) => this._escapeHtml(text))
+            : `<div class="app-grid-pager yzp-home-app-grid-pager" data-page-count="${pages.length}" style="--rp-page-cols:${this._iconColumns()}">
                 ${pages.map((apps, index) => `
                     <div class="app-grid yzp-home-app-grid app-grid-page yzp-home-app-grid-page" data-page-index="${index}">
                         ${apps.map(app => this.renderAppIcon(app)).join('')}
                     </div>
                 `).join('')}
-            </div>
+            </div>`;
+        return `
+            ${pagerHtml}
             ${dots}
             <!-- [iOS 观感] 搜索胶囊在**底部 Dock 上方居中**（iOS 15+ 桌面就这一处），不在顶部；
                  DOM 放最后 + CSS 绝对定位贴底，所以它不占图标页的流空间，也不压状态栏。 -->
@@ -505,13 +510,11 @@ export class HomeScreen {
             .map((t, i) => ({ t, i, r: rankOfTile(t) }))
             .sort((x, y) => (x.r - y.r) || (x.i - y.i))   // 同档内保持原序（稳定）
             .map((x) => x.t);
-        const capacity = this.getIconPageCapacity(ordered.length);
-        if (ordered.length <= capacity) return [ordered];
-        const pages = [];
-        for (let i = 0; i < ordered.length; i += capacity) {
-            pages.push(ordered.slice(i, i + capacity));
-        }
-        return pages;
+        /* [P3-15] 切页交给判据：空桌面返回 0 页（空页不生成），容量非法不切也不编页数。
+         *   修前这里是 `if (ordered.length <= capacity) return [ordered];` —— 空数组会被包成
+         *   `[[]]`，渲染出一张「data-page-count=1、里面 0 个图标」的空白页。 */
+        const plan = pagePlan(ordered, this.getIconPageCapacity(ordered.length));
+        return plan.pages;
     }
 
     renderIconPageDots(pageCount) {
@@ -520,21 +523,23 @@ export class HomeScreen {
         const dots = Array.from({ length: pageCount }, (_, i) =>
             `<button type="button" class="home-page-dot yzp-home-page-dot${i === current ? ' is-active' : ''}" data-page-index="${i}" aria-current="${i === current ? 'page' : 'false'}" aria-label="第 ${i + 1} 页"></button>`
         ).join('');
-        return `<div class="home-page-dots yzp-home-page-dots" role="group" aria-label="桌面分页">${dots}</div>`;
+        const readout = renderPageReadout(current, pageCount, (text) => this._escapeHtml(text));
+        return `<div class="home-page-dots yzp-home-page-dots" role="group" aria-label="桌面分页">${dots}</div>${readout}`;
     }
 
     _clampIconPage(page, pageCount = null) {
         const count = pageCount ?? this.buildIconPages().length;
-        const n = Number(page);
-        if (!Number.isFinite(n)) return 0;
-        return Math.max(0, Math.min(Math.max(0, count - 1), Math.trunc(n)));
+        /* [P3-15] 夹取口径收进判据：空桌面（0 页）一律首页，非数/负数/越界同样落到合法区间。 */
+        return clampPageIndex(page, count);
     }
 
     /** 切到第 page 页（越界自动夹取）。返回是否真的发生了切换。 */
     goIconPage(page) {
         const pager = this.phoneShell?.screen?.querySelector?.('.app-grid-pager');
         if (!pager) return false;
-        const pageCount = Number(pager.dataset.pageCount) || 1;
+        const pageCount = Number(pager.dataset.pageCount);
+        /* [P3-15] 空桌面没有页可翻：修前这里 `|| 1` 会把「0 页」兜成「第 1 页」。 */
+        if (!Number.isFinite(pageCount) || pageCount <= 0) return false;
         const next = this._clampIconPage(page, pageCount);
         const prev = this._iconPage ?? 0;
         this._iconPage = next;
@@ -548,6 +553,11 @@ export class HomeScreen {
             dot.classList.toggle('is-active', isActive);
             dot.setAttribute('aria-current', isActive ? 'page' : 'false');
         });
+        const readout = pager.parentElement?.querySelector?.('.home-page-readout');
+        if (readout) {
+            readout.setAttribute('data-page-current', String(next));
+            readout.textContent = pageReadoutText(next, pageCount);
+        }
         return next !== prev;
     }
 
@@ -562,7 +572,10 @@ export class HomeScreen {
         const pager = this.phoneShell?.screen?.querySelector?.('.app-grid-pager');
         if (!pager || pager.dataset.pagerBound === '1') return;
         pager.dataset.pagerBound = '1';
-        const pageCount = Number(pager.dataset.pageCount) || 1;
+        /* [P3-15] 页数取真读数，不再用 `|| 1` 把「0 页」兜成「1 页」；
+         *   0 页不会绑手势（下面 `pageCount <= 1` 直接返回）。 */
+        const rawPageCount = Number(pager.dataset.pageCount);
+        const pageCount = Number.isFinite(rawPageCount) && rawPageCount > 0 ? Math.trunc(rawPageCount) : 0;
         /* 页码点击在容器外层（.home-page-dots 是 pager 的**兄弟**、position:absolute），
          *   故单独绑一次；`dotsBound` 标志防重复绑。
          *   关于手势区与 dock 的关系（实测，非推断）：
