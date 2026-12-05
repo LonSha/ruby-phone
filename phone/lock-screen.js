@@ -16,6 +16,7 @@ import { currentTrack as _currentTrack } from '../config/system-controls.js';
 import { judgeGazeTick, initialGazeState } from '../config/gaze-backoff.js';
 import { ImeDraftGuardian } from './ime-draft-guardian.js';
 import { AmbientCallSimulator } from './ambient-call-simulator.js';
+import { todayCardFace, TODAY_LABELS, TODAY_EMPTY_TEXT, TODAY_ABSENT_TEXT } from '../config/lock-today.js';
 
 function _esc(s) {
     return String(s ?? '')
@@ -245,6 +246,73 @@ export class LockScreen {
     return { title: t.title || '未知曲目', artist: t.artist || '' };
   }
 
+  /* [P3-4] 今天卡的日期键：按**本机今天**取（YYYY-MM-DD），不做时区换算，
+   *   也不认剧情日期 —— 锁屏上的「今天」是用户拿起手机的这一天的今天。 */
+  _todayKey() {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return String(d.getFullYear()) + '-' + mm + '-' + dd;
+  }
+
+  /* [P3-4] 锁屏「今天卡」：三槽（今日日程 / 心境 / 一条记忆）各判各的。
+   *   两种「没内容」必须不同形：
+   *     · 源在场、今天真没有  -> 写 TODAY_EMPTY_TEXT（「今天没有安排」）
+   *     · 源不在场 / 抛错     -> 写 TODAY_ABSENT_TEXT（「未加载」）
+   *   取数抛错时三槽一律按「未加载」处理，绝不回落成「没有」——
+   *   把「没接通」画成「今天真没事」正是这张卡要防的谎报。 */
+  _todayCardHtml() {
+    let schedule = null;
+    let drives = null;
+    let jiwen = null;
+    let longTerm = null;
+    try {
+      const vp = window.VirtualPhone;
+      schedule = vp?.storage?.get?.('calendar_memos') ?? null;
+      drives = vp?.drives?.state ?? null;
+      jiwen = vp?.jiwen?.state ?? null;
+      longTerm = vp?.memoryCore?.longTerm ?? null;
+    } catch (_e) {
+      schedule = null;
+      drives = null;
+      jiwen = null;
+      longTerm = null;
+    }
+    const face = todayCardFace({ schedule, drives, jiwen, longTerm, dateKey: this._todayKey() });
+    const row = (slot) => {
+      const label = TODAY_LABELS[slot.key] || slot.key;
+      let shown;
+      if (slot.state === 'ok') {
+        if (slot.key === 'schedule') {
+          const first = slot.items && slot.items[0] ? String(slot.items[0].title || '').trim() : '';
+          shown = first
+            ? first + (slot.count > 1 ? '（还有 ' + String(slot.count - 1) + ' 条）' : '')
+            : '日程 ' + String(slot.count) + ' 条';
+        } else if (slot.key === 'mood') {
+          shown = slot.note || '在';
+        } else {
+          shown = slot.text || '（这一条没有正文）';
+        }
+      } else if (slot.state === 'empty') {
+        shown = TODAY_EMPTY_TEXT[slot.key] || '没有';
+      } else {
+        shown = TODAY_ABSENT_TEXT;
+      }
+      return '<div class="pls-today-row pls-note" data-slot="' + _esc(slot.key) + '"'
+        + ' data-slot-state="' + _esc(slot.state) + '">'
+        + '<span class="pls-note-title">' + _esc(label) + '</span>'
+        + '<span class="pls-note-msg">' + _esc(shown) + '</span>'
+        + '</div>';
+    };
+    return '<div class="pls-today pls-notes" id="pls-today"'
+      + ' data-ls-today="' + _esc(face.note) + '"'
+      + ' data-ls-blank="' + _esc(face.blanks.join(',')) + '"'
+      + ' data-ls-missing="' + _esc(face.missing.join(',')) + '">'
+      + '<div class="pls-notes-head">今天</div>'
+      + face.slots.map(row).join('')
+      + '</div>';
+  }
+
   render() {
     const host = this.phoneShell?.container;
     if (!host) return;
@@ -282,6 +350,7 @@ export class LockScreen {
       '<div class="pls-date" id="pls-date">' + parts.date + '</div>' +
       '<div class="pls-time" id="pls-time">' + parts.time + '</div>' +
       '<div class="pls-sign">“' + _esc(signature) + '”</div>' +
+      this._todayCardHtml() +
       '<div class="pls-battery">' + batLine + '</div>' +
       trackHtml +
       notesHtml +

@@ -570,6 +570,15 @@
       ]
     },
     {
+      "file": "scripts/reach-map.mjs",
+      "name": "CLASSES",
+      "line": 13,
+      "evidence": "test-only",
+      "refs": [
+        "tests/reach-map.test.mjs"
+      ]
+    },
+    {
       "file": "tools/strip-emoji.mjs",
       "name": "parseStack",
       "line": 140,
