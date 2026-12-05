@@ -32,6 +32,9 @@ import * as recycleBin from '../../config/recycle-bin.js';
 /* [v4.106.0 · R13-O4] 两个钟的唯一取数口：日记此前**只有墙钟**（`createdAt = Date.now()`），
  *   于是「这篇日记写在剧情里的哪一天」只能从正文那行日期反解。本版补剧情轨 `storyAt`。 */
 import { stampPair } from '../../config/time-source.js';
+/* [P4-6] 心情趋势：写日记那一刻落一份主调快照。
+ *   快照只从真引擎取（取不到就不写），**不拿今天的情绪回填历史** —— 那是编。 */
+import { moodSnapshotOf } from '../../config/mood-trend.js';
 
 export class DiaryData {
     constructor(storage) {
@@ -418,9 +421,27 @@ export class DiaryData {
         const author = String(entry.author || this._extractAuthorFromContent(entry.content)).trim();
         if (author) entry.author = author;
         entry.photos = this.mergeEntryPhotos(entry.photos, this.extractPhotoPrompts(entry.content, { author }).photos);
+        /* [P4-6] 落一份「写这篇时的心情快照」：趋势只能从真快照长出来。
+         *   引擎没初始化就不写这个字段（`mood` 缺席 = 「没记心情」，
+         *   与「记了一个中性值」在趋势里是两句不同的话）。 */
+        if (!entry.mood) entry.mood = this._currentMoodSnapshot();
         entries.push(entry);
         this.saveEntries();
         return entry;
+    }
+
+    /**
+     * [P4-6] 当前心情主调快照（唯一取数口：drives 引擎状态在 chatMetadata 里）。
+     *   取不到 / 引擎未初始化 / 15 维一个数都没有 ⇒ null（**不返回「平静」**）。
+     */
+    _currentMoodSnapshot() {
+        try {
+            const ctx = this.storage?.getContext?.();
+            const state = ctx?.chatMetadata?.['st_virtual_phone_drives']?.state;
+            return moodSnapshotOf(state);
+        } catch (_e) {
+            return null;
+        }
     }
 
     createManualEntry(content, meta = {}) {

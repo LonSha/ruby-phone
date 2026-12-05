@@ -25,6 +25,8 @@ import { captionOf } from '../../config/time-caption.js';
 import { weeklyRecap, weeklyRecapNote, weekWindowOf } from '../../config/weekly-recap.js?v=4.156.0&r=20261116-batch-f';
 import { FACE_ATTR } from '../../config/empty-face.js';
 import { diarySearch as _r22DiarySearch, diarySearchNote } from '../../config/diary-search.js?v=4.157.0&r=20261116-r22';
+/* [P4-6] 心情趋势：分桶 / 主调 / 「没记心情」全由判据模块判，本视图只排版。 */
+import { moodTrend, moodTrendLine } from '../../config/mood-trend.js';
 
 export class DiaryView {
     constructor(app) {
@@ -167,9 +169,37 @@ export class DiaryView {
 
     // ==================== 目录视图 ====================
 
+    /**
+     * [P4-6] 心情趋势条（目录页顶部）：只排版 —— 分桶、主调、「哪天没记心情」
+     *   全由 `config/mood-trend.js` 判；**视图不排序、不插值、不回填**。
+     *   一天都没有日记快照时照实说「一篇都没记心情」，不画一条平线（平线会被读成「他一直很平静」）。
+     */
+    _moodTrendHtml(entries) {
+        let t = null;
+        try { t = moodTrend(entries); } catch (_e) { t = null; }
+        if (!t || !t.available || !t.bucketCount) return '';
+        const bars = t.rows.map((row) => {
+            const mm = row.mainMood;
+            const title = row.dayLabel + ' · ' + row.diaryCount + ' 篇' + (mm ? ' · ' + mm.label + (mm.value === null ? '' : ' ' + mm.value) : ' · 没记心情');
+            if (!mm) {
+                return '<span class="diary-mood-bar is-missing" style="height:8px;background:rgba(127,127,127,.35)" title="' + this._esc(title) + '"></span>';
+            }
+            const v = Math.max(0, Math.min(1, Number(mm.value === null ? 0.5 : mm.value)));
+            const h = Math.round(8 + v * 22);
+            const color = mm.pos ? 'rgba(34,197,94,.85)' : 'rgba(245,158,11,.85)';
+            return '<span class="diary-mood-bar" style="height:' + h + 'px;background:' + color + '" title="' + this._esc(title) + '"></span>';
+        }).join('');
+        return '<div class="diary-mood-trend" style="padding:10px 14px 6px">' +
+            '<div class="diary-mood-line" style="font-size:12px;opacity:.85">' + this._esc(moodTrendLine(t)) + '</div>' +
+            '<div class="diary-mood-bars" style="display:flex;align-items:flex-end;gap:3px;height:32px;margin-top:6px">' + bars + '</div>' +
+            '</div>';
+    }
+
     renderTOC() {
         const data = this.app.diaryData;
         const entries = data.getEntries();
+        /* [P4-6] 心情趋势条（放在列表之上：拉下去之前先看到「这几天怎么走的」）。 */
+        const moodTrendHtml = this._moodTrendHtml(entries);
         const sorted = this._sortEntries(entries);
         /* [v4.157.0 · R22-X5] 目录日记搜索：bridge 判定命中，视图只映射回原条目。 */
         const _r22DiaryQuery = String(this._r22DiaryQuery || '').trim();
@@ -267,6 +297,7 @@ export class DiaryView {
                             </button>
                         </div>
                     </div>
+                    ${moodTrendHtml}
                     <div class="diary-toc-list">
                         ${listHtml}
                     </div>
