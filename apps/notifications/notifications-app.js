@@ -12,6 +12,10 @@ import { NotificationLog } from '../../config/system-notifications.js';
  *   不往里写、不把它的行抄进 `sys_notifs`。写回各回各家 —— 抄一份就是两份真源。
  *   映射与合并全在 config/notification-hub-bridge.js（纯函数），本件不写第二套口径。 */
 import { mergeFeed, mapHubNotification } from '../../config/notification-hub-bridge.js';
+/* [P4-7] 提醒清单：四源归一（schedule-bridge）早已存在，但只有诊断页读它。
+ *   本 App 把**同一份缓存**（index 每轮挂的 `_scheduleAdviceCache`）呈现到用户面，
+ *   不重算到期、不写账 —— 判据全在 config/reminder-board.js。 */
+import { reminderBoard as reminderBoardOf } from '../../config/reminder-board.js';
 /* [v4.99.7 · R11-X7] 使用范式 → 通知中心（**阈值过滤**的唯一口径）。
  *   分工写死：阈值留哪条、丢哪条由 `config/usage-paradigm.js` 的 `filterNoticesByParadigm`
  *   决定；「通知行没有 level 字段」这层形状差异由 `config/notice-paradigm-bridge.js` 翻译。
@@ -288,6 +292,21 @@ export class NotificationCenterApp {
         .nc-hid-body { margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,.08); opacity:.82; }
         .nc-hid-body .nc-item { background:rgba(255,255,255,.03); }
         </style>`;
+    }
+
+    /**
+     * [P4-7] 提醒清单读数（口在宿主缓存：`VirtualPhone._scheduleAdviceCache`）。
+     *   读不到缓存按「中枢还没跑过这一轮」报（unreadable），**不冒充「今天没有提醒」**。
+     */
+    reminderBoard(opts) {
+        let adv = null;
+        let led = null;
+        try {
+            const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
+            adv = vp?._scheduleAdviceCache || null;
+            led = vp?._scheduleLedgerCache || null;
+        } catch (_e) { adv = null; led = null; }
+        return reminderBoardOf(adv, led, opts);
     }
 
     render() {

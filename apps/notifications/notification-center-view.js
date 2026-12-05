@@ -14,6 +14,7 @@
 import {
     ND_GROUP_STATES, digestOf, digestLine, mutedOf, groupRefsOf, normalizeMuteRule
 } from '../../config/notice-digest.js';
+import { reminderBoardLine } from '../../config/reminder-board.js';
 import { orderOfflineRows } from './notifications-core.js';
 import { renderAwayReview } from './away-review-view.js';
 import { getAwayMode } from '../../config/away-mode.js';
@@ -139,6 +140,7 @@ export class NotificationCenterView {
             ${this._paradigmNote(split)}
             ${this._hubNote(feed)}
             ${this._receiptNote()}
+            ${this._reminderSection()}
             ${this._awaySection()}<div data-away-review></div>
             ${this._actionSection()}
             ${this._hiddenSection(split)}
@@ -395,6 +397,37 @@ export class NotificationCenterView {
         return line + parts.join('');
     }
     /** 一个「事情」组:**组头 + (展开时)成员行**。 */
+    /**
+     * [P4-7] 提醒清单区块：只排版 —— 既定/预测、剧情基/现实基、已提醒/已撤回
+     *   全由 `config/reminder-board.js` 判；本方法不重排、不补行、不翻译撤回原因。
+     *   读不到（中枢还没跑过这一轮）**不占位**：空白比「今天没有要提醒的」更诚实。
+     */
+    _reminderSection() {
+        let b = null;
+        try { b = this.app.reminderBoard(); } catch (_e) { b = null; }
+        if (!b) return '';
+        if (!b.available) {
+            if (b.why !== 'bad-advice') return '';
+            return '<div class="nc-digest-line nc-hub-warn">⚠️ ' + esc(reminderBoardLine(b)) + ' —— 这是「读到了但形状不对」，不是「今天没有提醒」</div>';
+        }
+        if (!b.total) return '';
+        const rows = b.rows.map((r) => {
+            const tagC = r.certainty === 'prediction' ? '预测' : (r.certainty === 'fact' ? '既定' : '定性不明');
+            const tagB = r.basis === 'story' ? '剧情' : (r.basis === 'real' ? '现实' : '时间基不明');
+            const stateTag = r.withdrawn
+                ? '<span class="nc-rem-state is-withdrawn" title="' + esc(r.why) + '">已撤回</span>'
+                : (r.delivered ? '<span class="nc-rem-state is-delivered">已提醒</span>' : '<span class="nc-rem-state">待提醒</span>');
+            return '<div class="nc-rem-row" data-src="' + esc(r.source) + '">' +
+                '<span class="nc-rem-title">' + esc(r.title) + '</span>' +
+                '<span class="nc-rem-tag">' + esc(tagC) + '·' + esc(tagB) + '</span>' +
+                stateTag + '</div>';
+        }).join('');
+        return '<div class="nc-reminder" data-reminder="board">' +
+            '<div class="nc-digest-line">' + esc(reminderBoardLine(b)) + '</div>' + rows +
+            (b.hidden > 0 ? '<div class="nc-digest-line">另有 ' + b.hidden + ' 件未列出</div>' : '') +
+            '</div>';
+    }
+
     _groupHtml(g) {
         const lead = g.lead || {};
         const refs = groupRefsOf(g);
