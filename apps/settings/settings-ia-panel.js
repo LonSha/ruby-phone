@@ -25,6 +25,10 @@ import {
     settingsIaSelfCheck
 } from '../../config/settings-ia.js?v=4.157.0&r=20261119-r25o5';
 
+/* [P4-14] 改动清单（「我改过哪几项」+ 覆盖面归因）的判据在 config/settings-drift.js；
+ *  本文件只负责把它画出来 —— 差异判定仍然只有 settings-ia.js#iaResetPlan 一份实现。 */
+import { settingsDrift } from '../../config/settings-drift.js';
+
 export const IA_PANEL_ID = 'r25-ia-panel';
 const IA_STYLE_ID = 'r25-ia-style';
 const MAX_HITS = 40;
@@ -109,7 +113,13 @@ function injectStyle(doc) {
         '#' + IA_PANEL_ID + ' .r25-ia-sheet label{display:flex;gap:6px;align-items:center;font-size:11px;padding:4px 0;border-bottom:1px dashed #eee;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet .r25-ia-diff{color:#0b6bcb;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet .r25-ia-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-flash{outline:2px solid #0b6bcb;outline-offset:2px;transition:outline-color .3s ease;}'
+        '#' + IA_PANEL_ID + ' .r25-ia-flash{outline:2px solid #0b6bcb;outline-offset:2px;transition:outline-color .3s ease;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift{font-size:11px;color:#3f4d63;line-height:1.45;margin-top:6px;padding-top:5px;border-top:1px dashed #e6e6e6;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-head{color:#0b6bcb;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-unknown .r25-ia-drift-head{color:#a15c00;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-row{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:1px 6px;font-size:10px;color:#7a5a12;white-space:nowrap;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-more{font-size:10px;color:#8a8a8a;margin-top:2px;}'
     ].join('\n');
     (doc.head || doc.documentElement).appendChild(style);
 }
@@ -151,6 +161,11 @@ export function mountIaPanel(root, opts) {
     resultsBox.id = 'r25-ia-results';
     resultsBox.hidden = true;
 
+    /* [P4-14] 改动清单段：一进设置就摆出「哪些已登记的项改过」，不再等用户点「恢复默认」。 */
+    const driftBox = doc.createElement('div');
+    driftBox.className = 'r25-ia-drift';
+    driftBox.id = 'r25-ia-drift';
+
     const foot = doc.createElement('div');
     foot.className = 'r25-ia-foot';
 
@@ -178,6 +193,7 @@ export function mountIaPanel(root, opts) {
     foot.appendChild(resetBtn);
     panel.appendChild(groupsBox);
     panel.appendChild(resultsBox);
+    panel.appendChild(driftBox);
     panel.appendChild(foot);
     panel.appendChild(sheet);
 
@@ -199,6 +215,50 @@ export function mountIaPanel(root, opts) {
 
     function setStatus(text) {
         status.textContent = String(text == null ? '' : text);
+    }
+
+    /**
+     * [P4-14] 重算并渲染改动清单。
+     *   覆盖面归因是本段的重心：登记表只覆盖 10 项，设置页有几百项 ——
+     *   「都是默认值」必须紧跟「另有 N 项未登记」，否则这句话会被读成「我什么都没改过」。
+     *   存储读不出（无 storage / 抛错）时判据层给 unknown，本段照实写「一项都读不到」。
+     */
+    function refreshDrift() {
+        const read = (storage && typeof storage.get === 'function')
+            ? function (key) { return storage.get(key); }
+            : null;
+        let drift;
+        try {
+            drift = settingsDrift({ read: read, indexTotal: index && index.total ? index.total : 0 });
+        } catch (err) {
+            driftBox.className = 'r25-ia-drift r25-ia-drift-unknown';
+            driftBox.textContent = '改动清单：读不出（' + String((err && err.message) || err) + '）';
+            return;
+        }
+        api.drift = drift;
+        driftBox.className = 'r25-ia-drift r25-ia-drift-' + String(drift.state || 'unknown');
+        driftBox.setAttribute('title', drift.line || '');
+        driftBox.textContent = '';
+        const head = doc.createElement('div');
+        head.className = 'r25-ia-drift-head';
+        head.textContent = drift.line || '';
+        driftBox.appendChild(head);
+        if (drift.state !== 'drifted') return;
+        const list = doc.createElement('div');
+        list.className = 'r25-ia-drift-list';
+        (drift.changed || []).forEach(function (r) {
+            const row = doc.createElement('span');
+            row.className = 'r25-ia-drift-row';
+            row.textContent = r.label + ' ' + (r.fromSet ? String(r.from) : '（没设过）') + ' → ' + String(r.to);
+            list.appendChild(row);
+        });
+        driftBox.appendChild(list);
+        if (drift.hidden) {
+            const more = doc.createElement('div');
+            more.className = 'r25-ia-drift-more';
+            more.textContent = '另 ' + String(drift.hidden) + ' 项改过未列出';
+            driftBox.appendChild(more);
+        }
     }
 
     /** 目标项在 DOM 里的真元素（按 tab + 分区 + 标签重算，不靠序号）。 */
@@ -379,6 +439,7 @@ export function mountIaPanel(root, opts) {
         api.appliedAt = Date.now();
         closeSheet();
         setStatus('上次：' + receipt.note);
+        refreshDrift();
         if (typeof options.onAfterReset === 'function') {
             try { options.onAfterReset(receipt); } catch (err) { setStatus('上次：' + receipt.note + '（页面刷新失败：' + String((err && err.message) || err) + '）'); }
         }
@@ -401,6 +462,7 @@ export function mountIaPanel(root, opts) {
 
     renderGroups();
     onQuery('');
+    refreshDrift();
 
     const searchInput = doc.getElementById('r22-settings-filter') || host.querySelector('#r22-settings-filter');
     if (searchInput && typeof searchInput.addEventListener === 'function') {
@@ -435,7 +497,7 @@ export function mountIaPanel(root, opts) {
         doc.body.dataset.iaEmptyGroups = String(index.absentGroups.length);
     }
     if (typeof window !== 'undefined' && window.VirtualPhone) {
-        window.VirtualPhone._r25O5 = { api, index, note: iaPanelNote(index), selfCheck: settingsIaSelfCheck() };
+        window.VirtualPhone._r25O5 = { api, index, note: iaPanelNote(index), selfCheck: settingsIaSelfCheck(), drift: api.drift };
     }
     return { ok: true, api, index };
 }
