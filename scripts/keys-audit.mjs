@@ -690,6 +690,9 @@ const KEY_REGISTRY = [
    *   `^sys_`（system-v216 有判据钉着「sys_dnd 路由到 chatMetadata」）。
    *   时段（起止小时）不在这个键里，走 rp22_dnd_schedule。 */
   { key: 'sys_dnd', scope: 'chat', note: '[R25-X6] 免打扰开关（时段与回执另存 rp22_dnd_schedule）' },
+  { key: 'sys_cc_tiles', scope: 'chat', note: '[P3-3] 控制中心已启用的开关清单（JSON 数组；空数组合法 = 玩家全关）。'
+      + '口径与 sys_dnd 一致：这是「这台手机的这台控制中心摆哪几个开关」，随会话走；'
+      + '读不出来时按默认全开（不是按空），所以它坏掉只会多显示开关、不会让开关凭空消失。' },
   { key: 'sys_access_compact', scope: 'chat', note: '紧凑列表开关（随会话隔离）' },
   { key: 'sys_access_theme', scope: 'chat', note: '主题档（auto / light / dark，随会话隔离）' },
   /* [v4.115.0 · R13-X4] 离开状态机落账键：离开理由、起止时间与 missed 清单随会话隔离 ——

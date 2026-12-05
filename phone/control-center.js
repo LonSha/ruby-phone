@@ -25,6 +25,11 @@ import {
 //   两个 Map（childRuntimeReleaseLog / childRuntimePrematureLog），任何一本单独看
 //   都回答不了这个问题。只读这两本账，不新增状态、不触发任何回收。
 import { childRuntimeReleaseLog, childRuntimePrematureLog, childRuntimePrematureBy, childRuntimeDuplicateDomains } from '../config/runtime-lifecycle.js';
+/* [P3-3 可配置开关] 开关表与「这个面在不在」的判据在 config/control-center-tiles.js。
+ *   为什么拆出去：原先四个开关是写死在渲染函数里的四行模板串 —— 玩家不能增删，
+ *   而「开关背后有没有面」也没人判：防偷窥要靠插件桥，插件没装时那一格照样画出来、
+ *   照样能点，点了什么也不发生（假开关）。 */
+import { CC_TILES_KEY, CC_TILE_DEFS, ccTilePlan, normalizeTileIds, serializeTileIds } from '../config/control-center-tiles.js';
 
 function _esc(s) {
     return String(s ?? '')
@@ -68,6 +73,7 @@ export class ControlCenter {
                 <div class="sys-cc-grip"></div>
                 <div class="sys-cc-title">控制中心</div>
                 ${this._togglesHtml()}
+                ${this._configHtml()}
                 ${this._musicHtml()}
                 ${this._scaleHtml()}
                 ${this._releaseHtml()}
@@ -104,24 +110,84 @@ export class ControlCenter {
     }
 
     // ---------------- 片段 ----------------
+    /* [P3-3] 开关不再写死：画哪几个由 ccTilePlan 决定，配了却没面的进 dropped 不渲染。 */
     _togglesHtml() {
-        const dnd = isDndOn(this.storage);
-        const wifi = isWifiOn(this.storage);
-        const torch = isFlashlightOn(this.storage);
+        const plan = ccTilePlan(this._tileEnabledIds(), this._tileApis());
+        this._tilePlan = plan;
+        const tiles = plan.shown.map((t) => this._tileHtml(t.def)).join('');
+        const droppedLine = plan.dropped.length
+            ? `<div class="sys-cc-dropped" data-cc-dropped="${_esc(plan.droppedIds.join(','))}">${_esc(plan.note)}</div>`
+            : '';
+        return `<div class="sys-cc-grid">${tiles}</div>${droppedLine}
+        ${this._nearFieldRadarHtml()}`;
+    }
+
+    /** 已启用的开关 id（存储里存的是 JSON 串；读不出来按默认全开，不按空处理）。 */
+    _tileEnabledIds() {
+        let raw = null;
+        try { raw = this.storage?.get?.(CC_TILES_KEY, null); } catch (_e) { raw = null; }
+        return normalizeTileIds(raw).ids;
+    }
+
+    /** 写回勾选结果（只写认识的 id，顺序按定义表）。 */
+    _saveTileIds(ids) {
+        try { this.storage?.set?.(CC_TILES_KEY, serializeTileIds(ids)); } catch (_e) { /* 忽略 */ }
+    }
+
+    /**
+     * 能力表：**只放真有面的能力**。
+     *   anti-peek 依赖插件桥的 setManualAntiPeek —— 桥不在就不放这个键，
+     *   于是它进 dropped、不渲染。这就是「配不到的面不得假开关」的落点。
+     */
+    _tileApis() {
+        const apis = {
+            setDnd: (next) => { writeFlag(this.storage, SYS_KEYS.DND, next); return true; },
+            setWifi: (next) => { writeFlag(this.storage, SYS_KEYS.WIFI, next); applyWifiIndicator(next); return true; },
+            setTorch: (next) => { writeFlag(this.storage, SYS_KEYS.FLASHLIGHT, next); applyFlashlightVisual(next); return true; }
+        };
         const bridge = window.VirtualPhone?.lonshaBridge;
-        const antiPeek = bridge?.isPrivacyAntiPeekActive?.() ?? false;
-        const tile = (id, icon, label, on, tone) => `
-            <button class="sys-cc-tile${on ? ' sys-cc-on' : ''}" id="${id}" data-on="${on ? '1' : '0'}"${tone ? ` style="--cc-tone:${tone}"` : ''}>
-                <i class="${icon}"></i><span>${label}</span>
+        if (bridge && typeof bridge.setManualAntiPeek === 'function') {
+            apis.setAntiPeek = (next) => { bridge.setManualAntiPeek(next); return true; };
+        }
+        return apis;
+    }
+
+    /** 某个开关当前是开还是关（读数仍走各自真源）。 */
+    _tileState(id) {
+        if (id === 'dnd') return isDndOn(this.storage);
+        if (id === 'wifi') return isWifiOn(this.storage);
+        if (id === 'torch') return isFlashlightOn(this.storage);
+        if (id === 'anti-peek') {
+            const bridge = window.VirtualPhone?.lonshaBridge;
+            return !!(bridge && typeof bridge.isPrivacyAntiPeekActive === 'function' && bridge.isPrivacyAntiPeekActive());
+        }
+        return false;
+    }
+
+    _tileHtml(def) {
+        const on = this._tileState(def.id);
+        return `
+            <button class="sys-cc-tile${on ? ' sys-cc-on' : ''}" id="${def.domId}" data-cc-tile="${def.id}" data-on="${on ? '1' : '0'}" style="--cc-tone:${def.tone}">
+                <i class="${def.icon}"></i><span>${def.label}</span>
                 <em class="sys-cc-state">${on ? '开' : '关'}</em>
             </button>`;
-        return `<div class="sys-cc-grid">
-            ${tile('sys-cc-dnd', 'fa-solid fa-moon', '免打扰', dnd, '#6c5ce7')}
-            ${tile('sys-cc-wifi', 'fa-solid fa-wifi', 'Wi-Fi', wifi, '#0984e3')}
-            ${tile('sys-cc-torch', 'fa-solid fa-lightbulb', '手电筒', torch, '#fdcb6e')}
-            ${tile('sys-cc-anti-peek', 'fa-solid fa-user-shield', '防偷窥', antiPeek, '#00b894')}
-        </div>
-        ${this._nearFieldRadarHtml()}`;
+    }
+
+    /** 配置面板：勾选即生效；没有面的开关给灰且写明「不显示」，不给假勾选。 */
+    _configHtml() {
+        const enabled = this._tileEnabledIds();
+        const apis = this._tileApis();
+        const rows = CC_TILE_DEFS.map((def) => {
+            const hasFace = typeof apis[def.capability] === 'function';
+            const checked = enabled.indexOf(def.id) >= 0;
+            return `<label class="sys-cc-cfg-row"${hasFace ? '' : ' data-cc-noface="1"'}>`
+                + `<input type="checkbox" data-cc-cfg="${def.id}"${checked ? ' checked' : ''}${hasFace ? '' : ' disabled'}>`
+                + `<span>${def.label}</span>${hasFace ? '' : '<em>这个面没接上，不显示</em>'}</label>`;
+        }).join('');
+        return `<div class="sys-cc-config" data-cc-config="1">
+            <div class="sys-cc-config-title">可显示的开关（勾选即生效）</div>
+            ${rows}
+        </div>`;
     }
 
     _nearFieldRadarHtml() {
@@ -258,33 +324,25 @@ export class ControlCenter {
         if (!root) return;
         root.querySelector('[data-sys-cc-close]')?.addEventListener('click', () => this.close());
 
-        // 免打扰
-        root.querySelector('#sys-cc-dnd')?.addEventListener('click', (e) => this._flip(e.currentTarget, SYS_KEYS.DND));
-        // Wi-Fi（联动状态栏）
-        root.querySelector('#sys-cc-wifi')?.addEventListener('click', (e) => {
-            const btn = e.currentTarget;
-            const next = btn.dataset.on !== '1';
-            writeFlag(this.storage, SYS_KEYS.WIFI, next);
-            applyWifiIndicator(next);
-            this._paintTile(btn, next);
-        });
-        // 手电筒
-        root.querySelector('#sys-cc-torch')?.addEventListener('click', (e) => {
-            const btn = e.currentTarget;
-            const next = btn.dataset.on !== '1';
-            writeFlag(this.storage, SYS_KEYS.FLASHLIGHT, next);
-            applyFlashlightVisual(next);
-            this._paintTile(btn, next);
-        });
-        // [R15-O9] 防偷窥隐私模式切换
-        root.querySelector('#sys-cc-anti-peek')?.addEventListener('click', (e) => {
-            const btn = e.currentTarget;
-            const bridge = window.VirtualPhone?.lonshaBridge;
-            if (bridge && typeof bridge.setManualAntiPeek === 'function') {
+        /* [P3-3] 开关事件只绑 shown 里的：dropped 根本没渲染，界面上不会出现假开关。 */
+        for (const t of (this._tilePlan?.shown || [])) {
+            root.querySelector('#' + t.def.domId)?.addEventListener('click', (e) => {
+                const btn = e.currentTarget;
                 const next = btn.dataset.on !== '1';
-                bridge.setManualAntiPeek(next);
+                const fn = this._tileApis()[t.capability];
+                if (typeof fn !== 'function') return;
+                fn(next);
                 this._paintTile(btn, next);
-            }
+            });
+        }
+        /* [P3-3] 配置面板：勾选即写回并重渲染（增删开关的唯一入口）。 */
+        root.querySelectorAll('[data-cc-cfg]').forEach((box) => {
+            box.addEventListener('change', () => {
+                const ids = [];
+                root.querySelectorAll('[data-cc-cfg]').forEach((b) => { if (b.checked) ids.push(b.dataset.ccCfg); });
+                this._saveTileIds(ids);
+                this.show();
+            });
         });
         // [R15-X1] NFC 近场通信碰一碰事件
         root.querySelector('#sys-cc-nfc-card')?.addEventListener('click', (e) => {
@@ -325,12 +383,6 @@ export class ControlCenter {
             const pct = Number(e.target?.value) || 100;
             applyShellScale(this.storage, pct);
         });
-    }
-
-    _flip(btn, key) {
-        const next = btn?.dataset?.on !== '1';
-        writeFlag(this.storage, key, next);
-        this._paintTile(btn, next);
     }
 
     _paintTile(btn, on) {
