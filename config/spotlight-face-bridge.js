@@ -28,6 +28,58 @@
  * ======================================================== */
 'use strict';
 import { numOrNull } from './num-gate.js';
+import { buildOpenRef } from './open-ref.js';   /* [P3-7] 靶心只从已登记的 kind 表来，不凭空造 */
+
+/* ============================================================
+ *  [P3-7] 「结果可跳转定位」：靶心只从**真记录 id** 来
+ * ------------------------------------------------------------
+ *  修前实测：mapSpotlightRows 里 `build(appId, tab, null)` —— 第三参（靶心）恒为 null。
+ *  于是每条搜索结果拆开看都写着「打开那个 App」，点下去落在首页：
+ *  「搜索到了」与「能不能落到那一条」是两件事，而界面只承诺了前者。
+ *
+ *  这里的口径：
+ *    · ref 的 kind 必须**已登记在 open-ref.js 的 OPEN_REF_KINDS 表**里，
+ *      且归属 App 与这一行的 appId 一致 —— 登记面不动，消费侧怎么接线都是空话；
+ *    · 只在这一行**真的有记录 id** 时才挂 ref：没有 id 就是没有靶心，
+ *      不许凭 domain 猜一个（那正是既有判据钉死的「凭空声称能定位」）。
+ * ============================================================ */
+
+/** 哪些检索域的记录有已登记的靶心 kind（其余域只能到 App，如实算 appOnly）。 */
+export const SEARCH_REF_KINDS = Object.freeze({
+    diary: 'diary',
+    calendar: 'calendar'
+});
+
+/** 这一批结果里，哪些真能落到某一条、哪些只能打开 App。 */
+export function spotlightJumpFace(rows) {
+    const list = Array.isArray(rows) ? rows : null;
+    if (list === null) {
+        return {
+            kind: 'spotlight-jump-face', ok: false, absent: true, total: 0,
+            locatable: [], appOnly: [], dead: [], note: '检索结果取不到，跳转能力无从判断', writesNothing: true
+        };
+    }
+    const locatable = [];
+    const appOnly = [];
+    const dead = [];
+    for (const row of list) {
+        const detail = (row && typeof row.openDetail === 'object' && row.openDetail) ? row.openDetail : null;
+        const appId = String((detail && detail.appId) || (row && row.appId) || '');
+        const ref = (detail && detail.ref && typeof detail.ref === 'object') ? detail.ref : null;
+        const name = String((row && row.title) || appId || '（未命名）');
+        if (!appId) { dead.push({ name, reason: 'no-app' }); continue; }
+        if (ref && ref.id) locatable.push({ name, appId, kind: String(ref.kind || ''), id: String(ref.id) });
+        else appOnly.push({ name, appId, reason: 'no-target' });
+    }
+    const parts = ['结果 ' + String(list.length) + ' 条'];
+    parts.push('能落到那一条 ' + String(locatable.length) + ' 条');
+    if (appOnly.length) parts.push('只能打开 App ' + String(appOnly.length) + ' 条（落不到那一条）');
+    if (dead.length) parts.push('打不开 ' + String(dead.length) + ' 条（缺 appId）');
+    return {
+        kind: 'spotlight-jump-face', ok: dead.length === 0, absent: false, total: list.length,
+        locatable, appOnly, dead, note: parts.join(' / '), writesNothing: true
+    };
+}
 
 /** 四域元信息（唯一的域→中文名/落点 真源；视图与 App 都读这里，不各写一份）。 */
 export const SPOTLIGHT_DOMAIN_META = Object.freeze({
@@ -116,6 +168,10 @@ export function mapSpotlightRows(raw, opts = {}) {
          *   其余一律只到 App —— 「只到 App」是合法诉求，不是失败。 */
         const tab = (link && typeof link.view === 'string' && link.view) ? link.view : null;
         const score = numOrNull(it.relevanceScore);
+        /* [P3-7] 真记录 id 才挂靶心：没有 id 就没有靶心（不凭 domain 猜）。 */
+        const rawIdOfRow = String(it.rawId || '');   /* 只认真记录 id：复合 id（DIARY:d1）不是记录主键 */
+        const refKind = SEARCH_REF_KINDS[String(meta.domain || '').toLowerCase()] || '';
+        const refOfRow = (refKind && rawIdOfRow) ? buildOpenRef(refKind, rawIdOfRow, appId) : null;
         rows.push({
             sourceId: 'spotlight-' + meta.domain.toLowerCase(),
             sourceLabel: meta.label + ' · 全局检索',
@@ -127,7 +183,7 @@ export function mapSpotlightRows(raw, opts = {}) {
             subtitle: String(it.subtitle || ''),
             snippet: String(it.content || it.subtitle || ''),
             score: score === null ? 0 : score,
-            openDetail: build ? build(appId, tab, null) : { appId: appId }
+            openDetail: build ? build(appId, tab, refOfRow) : { appId: appId }
         });
     }
     const intent = (r.intentAction && typeof r.intentAction === 'object') ? r.intentAction : null;

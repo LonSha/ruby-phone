@@ -17,7 +17,8 @@ import { SearchView } from './search-view.js';
  *   本件不写第二套口径。取数**只读既有落盘键**，不为这件事新增任何存储键。 */
 import {
     mapSpotlightRows, mapDomainCoverage, spotlightLine, domainNotes,
-    SPOTLIGHT_FEED_REASONS, SPOTLIGHT_DOMAIN_META
+    SPOTLIGHT_FEED_REASONS, SPOTLIGHT_DOMAIN_META,
+    spotlightJumpFace   /* [P3-7] 结果能不能落到那一条 */
 } from '../../config/spotlight-face-bridge.js';
 import { buildOpenDetail } from '../../config/app-open-detail.js';
 import { APPS } from '../../config/apps.js';
@@ -272,7 +273,8 @@ export class SearchApp {
     spotlightFace(kw) {
         const empty = (why) => ({
             ok: false, why, rows: [], counts: { total: 0, byDomain: {} },
-            domains: [], intentAction: null, line: spotlightLine({ ok: false, why }), notes: []
+            domains: [], intentAction: null, jump: spotlightJumpFace([]),
+            line: spotlightLine({ ok: false, why }), notes: []
         });
         const searcher = this._spotlight();
         if (!searcher || typeof searcher.indexEntities !== 'function' || typeof searcher.search !== 'function') {
@@ -289,7 +291,8 @@ export class SearchApp {
             return {
                 ok: true, why: SPOTLIGHT_FEED_REASONS.OK, rows: [], counts: { total: 0, byDomain: {} },
                 domains, intentAction: null,
-                line: spotlightLine({ ok: true, counts: { total: 0 }, domains }), notes: domainNotes(domains)
+                line: spotlightLine({ ok: true, counts: { total: 0 }, domains }),
+                jump: spotlightJumpFace([]), notes: domainNotes(domains)
             };
         }
         let raw = null;
@@ -299,10 +302,13 @@ export class SearchApp {
             coverage: src.coverage, limit: 60, buildOpenDetail: buildOpenDetail
         });
         const domains = mapped.domains;
+        const jump = spotlightJumpFace(mapped.rows);
         return {
             ok: true, why: '', rows: mapped.rows, counts: mapped.counts, domains,
             intentAction: mapped.intentAction,
-            line: spotlightLine(mapped), notes: domainNotes(domains)
+            line: spotlightLine(mapped),
+            /* [P3-7] 跳转能力与命中数分开报：命中了不等于点得进去那一条。 */
+            jump, notes: domainNotes(domains).concat(jump.note ? [jump.note] : [])
         };
     }
 

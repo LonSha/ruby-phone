@@ -109,11 +109,29 @@ test('A3 行形状：必填字段齐 + 派发载荷走同一支笔（不手写�
   assert.equal(r.domain, 'DIARY');
   assert.equal(r.score, 7);
   /* 载荷与 buildOpenDetail 的输出**逐字段同形**（同一支笔：本件不自己拼）。 */
-  assert.deepEqual(r.openDetail, buildOpenDetail('diary', null, null));
+  /* [P3-7 契约更新] 日记域已在桥接层登记靶心 kind（SEARCH_REF_KINDS.diary），
+   *   且这一行带真记录 id（rawId='d1'）⇒ 载荷与 buildOpenDetail 用**真靶心**拼出来的逐字段同形。
+   *   旧口径「本件没登记任何 kind ⇒ 不许出现 ref」的前提已不成立；
+   *   仍然成立且更要紧的那一条是：**没有真记录 id 就不许挂 ref**（见下一段断言）。 */
+  assert.deepEqual(r.openDetail, buildOpenDetail('diary', null, { appId: 'diary', kind: 'diary', id: 'd1' }));
   assert.equal(r.openDetail.appId, 'diary');
   assert.ok(!('tab' in r.openDetail), '没页签时不该写出 tab 字段');
-  /* 不伪造靶心：本件没登记任何 kind ⇒ openDetail 里不许出现 ref。 */
-  assert.ok(!('ref' in r.openDetail), '桥接层不得凭空声称能定位到某一条');
+  assert.equal(r.openDetail.ref.kind, 'diary', '有真 id 就要落到那一条');
+  assert.equal(r.openDetail.ref.id, 'd1');
+  /* 不伪造靶心：同一域但**没有记录 id** 的行，绝不许凭 domain 编一个 ref。 */
+  const noId = mapSpotlightRows({
+    query: 'x',
+    results: [{ id: 'DIARY:none', domain: 'DIARY', title: '无 id 行', content: 'x', relevanceScore: 1 }],
+    intentAction: null
+  }, { buildOpenDetail });
+  assert.ok(!('ref' in noId.rows[0].openDetail), '没有记录 id 时不得凭空声称能定位到某一条');
+  /* 未登记 kind 的域（微信）即便是真记录也只能到 App —— 如实算「只能打开 App」。 */
+  const wechat = mapSpotlightRows({
+    query: 'x',
+    results: [{ id: 'WECHAT:w1', rawId: 'w1', domain: 'WECHAT', title: '微信消息', content: 'x', relevanceScore: 1 }],
+    intentAction: null
+  }, { buildOpenDetail });
+  assert.ok(!('ref' in wechat.rows[0].openDetail), '未登记 kind 的域不许声称能定位');
 });
 
 test('A4 只读不改入参：映射后内核那份结果本体逐字段不变', () => {
