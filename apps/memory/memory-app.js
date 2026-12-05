@@ -21,6 +21,9 @@ import { MemoryView } from './memory-view.js';
 /* [P4-1] 插件档案投影（口径唯一出处）。本层只取数：桥在不在、给了什么态，
  *   全由这一件回答；视图不自己判「有没有档案」，否则两处判必然分叉。 */
 import { dossierMirror } from '../../config/dossier-mirror.js';
+/* [P4-2] 回忆墙（时间轴投影的唯一实现）。本层只把 `core.longTerm` 递过去，
+ *   排序/分桶/截断口径全在那件里 —— 两处各排一次必然分叉。 */
+import { recallWall } from '../../config/recall-wall.js';
 /* [v4.23.0 · R4-X2] 数值取值门（全仓唯一实现）。
  *   本版自己写进去的四处弱口径写法被 weak-coercion 门实测抓到：
  *   那个写法把「没给」与「给了 0」读成同一个数，而两者处置相反
@@ -1629,6 +1632,16 @@ export class MemoryApp {
 
   /* ========== R3-X1 · 手机事实回执取数（消费上游 phoneFactReceipt） ========== */
   /** 手机事实桥能力自述（面在位?/ 桥三态 / 四态是否穷尽）。只转发上游。 */
+  /**
+   * [P4-2] 回忆墙：把长期记忆铺成时间轴（新→旧分段，缺时间锚的单独一段）。
+   *   `opts` 只在测试里改上限用；正常调用吃默认（8 段 × 4 条）。
+   */
+  recallWall(opts) {
+    let entries = [];
+    try { entries = Array.isArray(this.data?.longTerm) ? this.data.longTerm : []; } catch (_e) { entries = []; }
+    return recallWall(entries, opts);
+  }
+
   /**
    * [P4-1] 插件档案读数（口在桥：`window.VirtualPhone.lonshaBridge.getDossierRead()`）。
    *   桥不在（插件没装/没挂载）与桥抛错一律按「没收到」报，**不造空档**：

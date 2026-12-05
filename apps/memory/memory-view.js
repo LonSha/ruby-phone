@@ -34,6 +34,8 @@ import { traceLineOf, ASK_THREAD_LIMITS } from '../../config/memory-ask-thread.j
 import { FACE_ATTR } from '../../config/empty-face.js';
 /* [P4-1] 插件档案：读数文案的唯一出处（视图不自己拼「六类齐/缺哪类/旧档」）。 */
 import { dossierMirrorLine } from '../../config/dossier-mirror.js';
+/* [P4-2] 回忆墙读数文案（「几段 / 几条有锚 / 几条时间不明」只在契约件里判一次）。 */
+import { recallWallLine } from '../../config/recall-wall.js';
 export class MemoryView {
   constructor(app) {
     this.app = app;
@@ -69,6 +71,8 @@ export class MemoryView {
     /* [P4-1] 档案页：插件（LonSha）推来的 dossier-v1 六类档案 ——
      *   手机侧此前**只认得记忆条数**，插件记的人物/地点/势力全看不到。 */
     { id: 'dossier', label: '档案', icon: 'fa-address-book' },
+    /* [P4-2] 回忆墙：长期记忆按时间铺开（此前只有计数与检索，没有「先后」）。 */
+    { id: 'wall', label: '回忆墙', icon: 'fa-images' },
     { id: 'replay', label: '幕次', icon: 'fa-clock-rotate-left' }
   ]);
   render(container) {
@@ -206,6 +210,51 @@ export class MemoryView {
   }
 
   /* ================= 体检页 ================= */
+  /* ================= 回忆墙页（P4-2） ================= */
+  /**
+   * 时间轴：左竖线 + 一段一段的卡。**只排版**：段怎么分、谁排前、缺锚怎么单列
+   * 全由 `recallWall` 判；本方法不自己排序（视图再排一次就会与计数不一致）。
+   */
+  _wallHtml(pkg) {
+    const w = pkg && pkg.wall ? pkg.wall : null;
+    if (!w || !w.ok) {
+      return '  <div class="mem-none" style="padding:24px 16px;text-align:center;opacity:.8"><i class="fa-solid fa-images" style="margin-right:6px"></i>回忆墙取数失败（记忆系统未初始化）</div>';
+    }
+    const parts = [];
+    parts.push('  <div class="mem-wall-bar" style="padding:10px 14px;font-size:12px;opacity:.85">' + this._esc(recallWallLine(w)) + '</div>');
+    if (w.note) parts.push('  <div class="mem-wall-note" style="padding:0 14px 8px;font-size:12px;opacity:.7">' + this._esc(w.note) + '</div>');
+    if (!w.buckets.length) {
+      parts.push('  <div class="mem-none" style="padding:20px 16px;text-align:center;opacity:.8">还没有可铺开的回忆（聊几轮再回来）</div>');
+      return parts.join('\n');
+    }
+    const segs = [];
+    for (let i = 0; i < w.buckets.length; i++) {
+      const b = w.buckets[i];
+      const rows = [];
+      for (let j = 0; j < b.items.length; j++) {
+        const it = b.items[j];
+        const emo = it.emotion
+          ? '<i class="fa-solid fa-circle" style="font-size:6px;margin-right:6px;vertical-align:middle;color:' + this._esc(this._emoColor(it.emotion)) + '"></i>'
+          : '';
+        rows.push('<div class="mem-wall-item" style="padding:8px 12px;margin:4px 0;border-radius:8px;background:rgba(127,127,127,.07);font-size:13px;line-height:1.55">' +
+          emo + this._esc(it.text) + '</div>');
+      }
+      const more = b.more > 0
+        ? '<div class="mem-wall-more" style="font-size:11px;opacity:.6;padding:2px 12px 6px">另有 ' + b.more + ' 条</div>'
+        : '';
+      segs.push('<div class="mem-wall-seg" style="position:relative;padding-left:16px;margin:6px 12px 6px 18px;border-left:2px solid rgba(127,127,127,.25)">' +
+        '<div class="mem-wall-dot" style="position:absolute;left:-5px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--rp-accent,#5b8def)"></div>' +
+        '<div class="mem-wall-head" style="font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center">' +
+        this._esc(b.label) + '<b style="margin-left:auto;opacity:.7">' + b.count + '</b></div>' +
+        rows.join('') + more + '</div>');
+    }
+    parts.push('  <div class="mem-wall" style="padding-bottom:8px">' + segs.join('') + '</div>');
+    if (w.droppedBuckets > 0) {
+      parts.push('  <div class="mem-wall-note" style="padding:0 14px 10px;font-size:11px;opacity:.6">另有 ' + w.droppedBuckets + ' 段未显示</div>');
+    }
+    return parts.join('\n');
+  }
+
   /* ================= 档案页（插件档案 · P4-1） ================= */
   /**
    * 渲染插件推来的六类档案。**只排版，不判定**：
@@ -1272,6 +1321,8 @@ export class MemoryView {
     try { pkg.factFace = this.app.phoneFactFace(); } catch (_e) { pkg.factFace = null; }
     /* [P4-1] 插件档案读数（现取，不缓存：插件推新档后重开这一页就该看到新的）。 */
     try { pkg.dossier = this.app.dossierRead(); } catch (_e) { pkg.dossier = null; }
+    /* [P4-2] 回忆墙读数（现取：写入新记忆后重开这一页就该多一段）。 */
+    try { pkg.wall = this.app.recallWall(); } catch (_e) { pkg.wall = null; }
     if (!pkg.data) {
       this.container.innerHTML = '<div class="mem-root"' + this._memRootAttr() + '><div class="mem-none">记忆系统未初始化，请刷新酒馆后重试</div></div>';
       return;
@@ -1283,6 +1334,7 @@ export class MemoryView {
     if (this._tab === 'sense') body = this._senseHtml(pkg);
     else if (this._tab === 'scene') body = this._sceneHtml(pkg);
     else if (this._tab === 'ask') body = this._askHtml(pkg);
+    else if (this._tab === 'wall') body = this._wallHtml(pkg);
     else if (this._tab === 'dossier') body = this._dossierHtml(pkg);
     else if (this._tab === 'audit') body = this._auditHtml(pkg);
     else if (this._tab === 'coverage') body = this._coverageHtml(pkg);
