@@ -1,13 +1,13 @@
 {
   "schema": "script-reach-map@1",
   "generated_by": "scripts/reach-map.mjs",
-  "note": "scripts/ 下每个脚本「谁跑到它」的总表。规则：被 npm script 跑到 > 被测试跑到 > 被别的代码引用 > 只在文档里 > 显式豁免（ALLOW，须写清为什么天生不接例行任务）；都落不到 = UNEXPLAINED。证据面纪律：测试里的注释不算跑到（先剥注释）、tests/audit/ 整目录不取证（台账按定义会写出全部门禁名）。",
+  "note": "scripts/ 下每个脚本「谁跑到它」的总表。优先序：显式豁免（ALLOW，须写清为什么天生不接例行任务）> 被 npm script 跑到 > 被测试跑到 > 被别的代码引用 > 只在文档里；都落不到 = UNEXPLAINED。证据面纪律：注释不算跑到（先剥注释）、tests/audit/ 整目录不取证、脚本自己提到自己不算引用。",
   "source_dir": "scripts",
-  "total": 34,
+  "total": 35,
   "by_class": {
     "ALLOWED": 3,
     "REACHABLE_BY_TEST": 8,
-    "REACHABLE_BY_NPM": 23
+    "REACHABLE_BY_NPM": 24
   },
   "allow": [
     {
@@ -31,12 +31,19 @@
       "file": "adopt-spacing-tokens.mjs",
       "class": "ALLOWED",
       "evidence": "one_off_migration：一次性迁移器：把手写 px 间距改成 var(--lt-sp-*) 4px 网格。它本身不是判据（没有红/绿语义），跑第二遍会重复改写既有值；迁移已落地，留档供追溯「这批 token 是谁换的」。盯它的方式是 `npm run check:design` 与视觉回归。",
-      "also_mentioned_in": []
+      "also_mentioned_in": [
+        "scripts/reach-map.mjs"
+      ]
     },
     {
       "file": "append-cheat.mjs",
       "class": "REACHABLE_BY_TEST",
       "evidence": "tests/system-v3160.test.mjs"
+    },
+    {
+      "file": "back-semantics-audit.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run back-semantics"
     },
     {
       "file": "bind-consumption-audit.mjs",
@@ -143,6 +150,7 @@
       "class": "ALLOWED",
       "evidence": "one_off_merge：一次性合并器：把 V4.1 万界武库 JSON 合进 data/cheats.js + data/cheat-index.js（同名覆盖、新包追加、id 原地保留）。需要外部输入文件作参数（`node scripts/merge-cheats-v41.mjs <V4.1.json>`），库里没有这个输入就不该例行跑。",
       "also_mentioned_in": [
+        "scripts/reach-map.mjs",
         "ITERATION_LOG.md"
       ]
     },

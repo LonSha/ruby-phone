@@ -27,8 +27,11 @@ import { PHONE_EVENTS } from '../config/phone-events.js';          // [v2.26.0] 
 import { batteryFaceOf, signalFaceOf, seedFromHost } from '../config/device-face-bridge.js';
 // [v2.99.0] 返回键守卫：缝合自上游「瑟瑟小手机 V1.059」的 __ubBackGuard。
 //   本仓此前全库零 popstate —— 物理返回键与浏览器返回完全不响应；
-//   右滑手势（SWIPE_BACK，即 'phone:swipeBack'）只退视图、不关浮层。两者分工见 config/back-guard.js 头注。
-import { installBackGuard, registerBackCloser } from '../config/back-guard.js';
+//   [P3-11] 右滑手势（SWIPE_BACK）与返回键现在共用同一套语义：都先问
+//   config/back-semantics.js 的 decideBack（closer → view → app），见 _dispatchSwipeBackWithFallback 头注。
+import { installBackGuard, registerBackCloser, closerCount, closeTopmost } from '../config/back-guard.js';
+/* [P3-11] 返回语义的唯一决策器：手势与返回键都先问它（closer → view → app）。 */
+import { decideBack } from '../config/back-semantics.js';
 /* [v4.87.0] App 表面色（深/浅两档的唯一真源）。
  *   为什么要它：真机实测「约会大作战」整页透出桌面壁纸与状态栏 —— 图层建的时候是
  *   `background: transparent`，而该 App 的 CSS 从未声明根容器背景（只有 padding），
@@ -920,6 +923,14 @@ export class PhoneShell {
      *      这是「默认安全降级」：76 个没写返回逻辑的 App 从此也能退出。
      * ============================================================ */
     _dispatchSwipeBackWithFallback(target) {
+        /* [P3-11] 手势返回先走统一决策器：有浮层可关就先关（与物理返回键同一条语义）。
+         *   修前这里直接派发 SWIPE_BACK ⇒ 开着浮层时右滑会把整层带走，按键却只关浮层，
+         *   同一个「返回」动作两种行为。关掉了就不再退视图（一次返回只做一件事）。 */
+        const decision = decideBack({
+            closers: closerCount(),
+            viewDepth: Array.isArray(this.viewHistory) ? this.viewHistory.length : 0
+        });
+        if (decision.step === 'closer' && closeTopmost()) return;
         const startViewId = target?.getAttribute?.('data-view-id') || '';
         const startVersion = this._viewStateVersion;
         setTimeout(() => {

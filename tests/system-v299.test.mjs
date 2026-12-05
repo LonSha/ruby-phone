@@ -341,10 +341,15 @@ test('v299 D5. 词表快照是副本（消费方改了不污染真源）', () =>
  * ============================================================ */
 test('v299 E1. 右滑手势与返回键分工共存（返回键不替换物理手势底座）', () => {
     const shell = read(SHELL);
-    assert.ok(shell.includes("'phone:swipeBack'"), '右滑手势派发点消失了（那是 yuzuki-phone 缝入面，不该被本版拿走）');
+    /* [P3-11] 原断言钉的是外壳注释里那句「即 'phone:swipeBack'」的字面量 —— 那条注释正是
+     *   「右滑只退视图」的过时口径，已被本项删掉（见 tests/back-semantics.test.mjs A6）。
+     *   要守的是「手势派发点没被拿走」，所以改钉真正的派发调用与事件名真值：
+     *   名字的单一真源在 config/phone-events.js，外壳只许用常量，不许再写一遍字面量。 */
+    assert.ok(shell.includes('PHONE_EVENTS.SWIPE_BACK'), '右滑手势派发点消失了（那是 yuzuki-phone 缝入面，不该被本版拿走）');
+    assert.ok(!shell.includes("'phone:swipeBack'"), '事件名必须只从 config/phone-events.js 取，外壳不许抄字面量');
     assert.ok(shell.includes('installBackGuard'), '返回键守卫未接入（那物理返回键仍不响应）');
     const pe = read('config/phone-events.js');
-    assert.ok(pe.includes('SWIPE_BACK'), '事件常量被删');
+    assert.ok(pe.includes("SWIPE_BACK: 'phone:swipeBack'"), '事件常量被删或被改名');
 });
 
 test('v299 E2. 源键词表单一真源（全仓只许一处定义）', () => {

@@ -34,8 +34,10 @@
  *     宿主历史，到达上限后**拒绝继续压**并如实记数（`dropped`），诊断中心会显示。
  *
  * 【与 SWIPE_BACK 的关系】本模块**不替换**右滑手势（物理手势底座属 yuzuki-phone
- *   缝入面，改动风险高）。两者分工：右滑 = 视图层后退（已有兜底）；
- *   返回键 = 先关浮层、再退视图（新增）。
+ *   缝入面，改动风险高），但 [P3-11] 之后两条路径共用**同一套语义**：
+ *   都先问 config/back-semantics.js 的 decideBack —— closer（先关浮层）→ view（再退一层视图）
+ *   → app（回桌面）。本模块提供 closerCount / closeTopmost 两个口子给手势路径用；
+ *   修前「右滑只退视图、浮层不参与」的分工已经取消（同一个返回动作不该有两种行为）。
  * ======================================================== */
 
 const BACK_GUARD_KEY = '__ubBackGuard';        // 状态槽名（与上游同名，便于对照）
@@ -130,10 +132,16 @@ function bindIfNeeded(s, w) {
         if (!s.armed) return;
         // 反向遍历：后开的先关（LIFO）。返回 falsy 表示「不是我的」，继续往下。
         for (let i = s.closers.length - 1; i >= 0; i -= 1) {
+            /* 【实测修 · P3-11】先把 tag 与 close 抓成局部量再调：
+             *   契约要求浮层关掉时**自己注销自己**（rel() 会把条目从 closers 里 splice 掉），
+             *   于是 close() 返回后 `s.closers[i]` 可能已经不是原来那一层（甚至 undefined）
+             *   ⇒ 修前 `lastClose` 会记成空串，诊断中心读不到「刚才关的是哪个浮层」。 */
+            const entry = s.closers[i];
+            const tag = String((entry && entry.tag) || '');
             let done = false;
-            try { done = !!s.closers[i].close(); } catch (_e) { done = false; }
+            try { done = !!entry.close(); } catch (_e) { done = false; }
             if (done) {
-                s.lastClose = String((s.closers[i] && s.closers[i].tag) || '');
+                s.lastClose = tag;
                 break;
             }
         }
@@ -199,6 +207,38 @@ export function registerBackCloser(closeFn, opts = {}) {
 }
 
 /**
+ * 还有几层可关（纯读）。
+ * [P3-11] 真实消费方：phone/phone-shell.js 的手势返回路径 —— 先问这一句，
+ *   再交给 config/back-semantics.js 的 decideBack 决定「关浮层 / 退视图 / 回桌面」。
+ */
+export function closerCount(win) {
+    const st = backGuardState(win);
+    return st ? st.closers.length : 0;
+}
+
+/**
+ * 关掉最上面那一层（LIFO，与 popstate 里同一条遍历口径）。返回是否真关掉了东西。
+ * [P3-11] 为什么要单独开这个口：手势返回此前**只退视图**，浮层不参与，
+ *   与返回键的行为不一致；现在两条路径都先调它，关得掉就不再退视图。
+ */
+export function closeTopmost(win) {
+    const st = backGuardState(win);
+    if (!st) return false;
+    for (let i = st.closers.length - 1; i >= 0; i -= 1) {
+        /* 先把 tag 抓成局部量：closer 会在 close() 内部自我注销，索引随后就失效了。 */
+        const entry = st.closers[i];
+        const tag = String((entry && entry.tag) || '');
+        let done = false;
+        try { done = !!entry.close(); } catch (_e) { done = false; }
+        if (done) {
+            st.lastClose = tag;
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * 压哨兵（供外壳在面板显示时调用；幂等）。
  * 真实消费方：`phone/phone-shell.js` 的 createInPanel。
  */
@@ -232,5 +272,7 @@ export function backGuardReport(win) {
 export default {
     registerBackCloser,
     installBackGuard,
-    backGuardReport
+    backGuardReport,
+    closerCount,
+    closeTopmost
 };
