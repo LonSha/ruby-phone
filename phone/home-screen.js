@@ -36,6 +36,11 @@ import { childRuntime } from '../config/runtime-lifecycle.js';   // [v2.31.0] �
  *   键盘 Tab 不过去、读屏也不知道每个图标叫什么。名字的真源就在 app 数据里
  *   （自定义显示名 > App 名），只是此前没接出来。 */
 import { iconA11yName, a11yNameUsable, narrowPlan } from '../config/access-layers.js';
+/* [P3-1 主屏小组件层] 取数口径与判据在 phone/home-widget-layer.js（本文件只接线）。
+ *   为什么拆出去：主屏这一层原先没有「取不到」这个态 —— hudLine 兜底成看起来像真读数的
+ *   字样，玩家分不清「真的没有」与「根本没接通」。判据要能在 Node 里用假宿主真跑，
+ *   所以口径不写进渲染文件。 */
+import { readWidgetSources, widgetFace, renderWidgetCards } from './home-widget-layer.js';
 
 const CARD_LAYOUT_CUSTOM_CSS_KEY = 'phone-card-layout-custom-css';
 const CARD_LAYOUT_CUSTOM_STYLE_ID = 'phone-card-layout-custom-css-style';
@@ -647,6 +652,7 @@ export class HomeScreen {
                 </section>
                 ${this.renderSocialCard()}
                 ${this.renderSmartContextWidget()}
+                ${this.renderWidgetLayer()}
                 ${this.renderSettingsCard()}
                 ${this.renderMusicCard()}
             </div>
@@ -787,6 +793,15 @@ export class HomeScreen {
     }
 
     /** [v4.127.0 · R15-X9] 渲染桌面情境动态小组件 (Smart Widgets) */
+    /* [P3-1] 三源小组件：真取数在这里发生，判定与措辞在 home-widget-layer.js。
+     *   absent 的卡写「未接通」，data-widget-value 留空 —— 界面上不会出现一个像真读数的 0。 */
+    renderWidgetLayer() {
+        const host = (typeof window !== 'undefined' && window) ? window.VirtualPhone : null;
+        const reads = readWidgetSources(host);
+        const face = widgetFace(reads);
+        return renderWidgetCards(reads, (text) => this._escapeHtml(text), face);
+    }
+
     renderSmartContextWidget() {
         const bridge = window.VirtualPhone?.lonshaBridge;
         const hudLine = bridge?.getSceneHudLine?.() || '📍当前现场 · 离线感知';
