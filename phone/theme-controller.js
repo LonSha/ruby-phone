@@ -49,6 +49,9 @@ export const LAYER_ORDER = '@layer rp.reset, rp.tokens, rp.legacy, rp.base, rp.c
 /** v3.3：仓库根地址（皮肤路径相对它；与 index.js 的 ST_PHONE_BASE_URL 同值） */
 const RP_BASE_URL = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return ''; } })();
 import './design/lonsha-dynamic-color.js';   // 侧效导入：挂到 globalThis.LonShaDynamicColor（UMD）
+/* [P3-8] 主题令牌：语义/外观令牌 → CSS 变量，真正落到节点上；
+ *   对比度机检在 config/theme-tokens.js（contrastAudit），本文件只负责下发。 */
+import { createTheme, applyThemeTokens } from '../config/theme-tokens.js';
 
 export const PACKS = ['default', 'obsidian', 'huawei', 'pixel', 'material-you'];
 export const SCHEMES = ['auto', 'light', 'dark'];
@@ -212,6 +215,7 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
 
     function apply() {
         const scheme = resolveScheme();
+        const tokenFails = [];   // [P3-8] 令牌下发失败原因（进返回值，便于机检与排查）
         const pack = getPack();
         const ds = isDs2();
         const ui = isUiV2();
@@ -230,6 +234,10 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
             if (pack === 'default') el.removeAttribute('data-rp-pack'); else el.setAttribute('data-rp-pack', pack);
             if (ui && accent !== 'default') el.setAttribute('data-lt-accent', accent); else el.removeAttribute('data-lt-accent');
             applyCharacterVarsTo(el);
+            /* [P3-8] 令牌落到节点：颜色真的从令牌来（--rp-surface / --rp-on-surface …），
+             *   不再只是算出来给人看。落不上时 applyThemeTokens 如实报 no-style / no-theme。 */
+            const tokenReport = applyThemeTokens(el, createTheme({ mode: scheme }));
+            if (!tokenReport.ok) tokenFails.push(tokenReport.reason || 'partial');
         }
         if (pack === 'material-you') {
             const cached = get(KEYS.seed, '');
@@ -248,7 +256,10 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
             }));
         } catch (_e) { /* 忽略 */ }
         syncSkinRuntime(ios);
-        return { scheme, pack, ds, ui, accent, ios, iconStyle, refresh: isRefreshV4() };
+        return {
+            scheme, pack, ds, ui, accent, ios, iconStyle, refresh: isRefreshV4(),
+            tokens: tokenFails.length === 0 ? 'ok' : tokenFails.join(',')
+        };
     }
 
     function applyCharacterVarsTo(el) {

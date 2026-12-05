@@ -117,6 +117,135 @@ export function deriveAppPalette(baseHex, mode) {
     };
 }
 
+/* ============================================================
+ * [P3-8] 暗色对比度机检 + 令牌真正落到 DOM
+ * ------------------------------------------------------------
+ * 修前实测：本模块只算了 App 主色的 onAccent 对比度（deriveAppPalette），
+ *   语义令牌（surface / onSurface / onSurfaceMuted / accent / focusRing）之间的
+ *   对比度**从未被算过**，而 `createTheme()` 产出的令牌也**从未落到任何节点上**
+ *   （全仓只有 index.js 的自检 import 过它）—— 于是「颜色走令牌」只是算出来给人看，
+ *   界面上真正决定观感的仍是各处字面量。
+ *
+ * 两条口径：
+ *   ① 对比度可机检：文本对按 WCAG AA 正文 4.5:1，UI 元素（强调色 / 焦点环）按 3:1。
+ *      每一对都给读数（前景 / 背景 / 比值 / 门槛 / 是否达标），不许只看一个 ok。
+ *   ② 令牌落 DOM：token → CSS 变量（--rp-surface / --rp-on-surface-muted …），
+ *      数值类令牌补 px（radius / blur / borderWidth）。节点没有 style.setProperty 时
+ *      **如实报未落**，不假装已应用。
+ * ============================================================ */
+
+/** 必须机检的前景/背景对。kind=text 走 4.5，kind=ui 走 3（WCAG AA）。 */
+export const CONTRAST_PAIRS = Object.freeze([
+    { id: 'body-text', fg: 'onSurface', bg: 'surface', min: 4.5, kind: 'text' },
+    { id: 'secondary-text', fg: 'onSurfaceMuted', bg: 'surfaceAlt', min: 4.5, kind: 'text' },
+    { id: 'muted-on-surface', fg: 'onSurfaceMuted', bg: 'surface', min: 4.5, kind: 'text' },
+    { id: 'accent-on-surface', fg: 'accent', bg: 'surface', min: 3, kind: 'ui' },
+    { id: 'focus-ring-on-surface', fg: 'focusRing', bg: 'surface', min: 3, kind: 'ui' }
+]);
+
+/**
+ * 一个主题的对比度机检（亮/暗同一套口径，各自算各自的读数）。
+ * @param {{token?:Function, mode?:string}|null} theme
+ */
+export function contrastAudit(theme) {
+    const t = theme && typeof theme.token === 'function' ? theme : null;
+    if (!t) {
+        return {
+            kind: 'theme-contrast', ok: false, absent: true, mode: '', rows: [], fails: [],
+            note: '拿不到主题对象，对比度无从机检', writesNothing: true
+        };
+    }
+    const rows = [];
+    const fails = [];
+    for (const pair of CONTRAST_PAIRS) {
+        const fg = t.token(pair.fg);
+        const bg = t.token(pair.bg);
+        const ratio = contrastRatio(fg, bg);
+        const row = {
+            id: pair.id, fg: String(fg), bg: String(bg), min: pair.min, kind: pair.kind,
+            ratio, ok: false, reason: ''
+        };
+        if (ratio === null) {
+            row.reason = 'unparsable';
+            fails.push(pair.id + ':unparsable');
+        } else {
+            row.ok = ratio >= pair.min;
+            if (!row.ok) fails.push(pair.id + ':' + String(ratio) + '<' + String(pair.min));
+        }
+        rows.push(row);
+    }
+    let worst = null;
+    for (const r of rows) {
+        if (r.ratio === null) continue;
+        if (worst === null || r.ratio < worst.ratio) worst = r;
+    }
+    const parts = ['模式 ' + String(t.mode || '')];
+    parts.push(String(rows.length) + ' 对前景/背景');
+    parts.push(worst ? ('最低 ' + String(worst.ratio) + ':1（' + worst.id + '）') : '无可用读数');
+    parts.push(fails.length ? ('不达标 ' + String(fails.length) + ' 对') : '全部达标');
+    return {
+        kind: 'theme-contrast', ok: fails.length === 0, absent: false,
+        mode: String(t.mode || ''), rows, fails, note: parts.join(' / '), writesNothing: true
+    };
+}
+
+/** 数值类令牌：落到 CSS 变量时要补 px（颜色/阴影类原样）。 */
+const NUMERIC_TOKENS = Object.freeze(['radius', 'blur', 'borderWidth']);
+
+function kebabToken(name) {
+    return String(name).replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+}
+
+/**
+ * 令牌 → CSS 变量表（纯函数，不碰 DOM）。
+ * @param {{token?:Function}|null} theme
+ * @returns {Object<string,string>|null}
+ */
+export function themeCssVars(theme) {
+    const t = theme && typeof theme.token === 'function' ? theme : null;
+    if (!t) return null;
+    const out = {};
+    SEMANTIC_TOKENS.concat(APPEARANCE_TOKENS).forEach(function (k) {
+        const v = t.token(k);
+        if (v === null || v === undefined) return;
+        const px = NUMERIC_TOKENS.indexOf(k) !== -1 && typeof v === 'number';
+        out['--rp-' + kebabToken(k)] = px ? (String(v) + 'px') : String(v);
+    });
+    return out;
+}
+
+/**
+ * 把令牌真的落到一个节点上（style.setProperty）。落不上就如实报，不假装。
+ * @param {Object|null} root 目标节点（phone-panel 等）
+ * @param {{token?:Function}|null} theme
+ */
+export function applyThemeTokens(root, theme) {
+    const vars = themeCssVars(theme);
+    const out = { kind: 'theme-apply', ok: false, applied: [], reason: '', note: '', writesNothing: false };
+    if (vars === null) {
+        out.reason = 'no-theme';
+        out.note = '没有主题对象，令牌无处可落';
+        return out;
+    }
+    const style = root && root.style;
+    if (!style || typeof style.setProperty !== 'function') {
+        out.reason = 'no-style';
+        out.note = '目标节点没有 style.setProperty，令牌未落到界面上（不假装已应用）';
+        return out;
+    }
+    const names = Object.keys(vars).sort();
+    for (const name of names) {
+        try {
+            style.setProperty(name, vars[name]);
+            out.applied.push(name);
+        } catch (_e) { /* 单个令牌失败不阻断其余 */ }
+    }
+    out.ok = out.applied.length === names.length;
+    out.reason = out.ok ? '' : 'partial';
+    out.note = '已落 ' + String(out.applied.length) + ' / ' + String(names.length) + ' 个令牌到节点';
+    return out;
+}
+
 /**
  * @param {{mode?:'dark'|'light', appColors?:Object<string,string>, overrides?:Object}} input
  */
@@ -211,6 +340,20 @@ export function themeTokensSelfCheck() {
     const badOverride = createTheme({ mode: 'dark', overrides: { script: 'alert(1)' } });
     if (badOverride.rejected[0] !== 'unknown-token:script') bad.push('未知令牌应拒收（安全导入）');
 
+    /* [P3-8] 双模对比度机检：亮暗各自算，不许只看一边。 */
+    const auditDark = contrastAudit(dark);
+    if (!auditDark.ok) bad.push('深色对比度机检未过:' + auditDark.fails.join(','));
+    const auditLight = contrastAudit(light);
+    if (!auditLight.ok) bad.push('亮色对比度机检未过:' + auditLight.fails.join(','));
+    if (auditDark.rows.length !== CONTRAST_PAIRS.length) bad.push('对比度机检必须覆盖全部前景/背景对');
+    /* [P3-8] 令牌要能变成 CSS 变量（颜色原样、数值补 px）。 */
+    const vars = themeCssVars(dark);
+    if (!vars || !vars['--rp-surface'] || !vars['--rp-surface-alt'] || !vars['--rp-radius']) {
+        bad.push('令牌未产出 CSS 变量');
+    }
+    if (vars && vars['--rp-radius'] !== '18px') bad.push('数值令牌要补 px');
+    if (!applyThemeTokens(null, dark).reason) bad.push('没有节点时必须如实报未落');
+
     const text = exportTheme(dark);
     const back = importTheme(text);
     if (!back.ok) bad.push('导出应可导入');
@@ -231,6 +374,10 @@ export default {
     contrastRatio,
     mixHex,
     deriveAppPalette,
+    CONTRAST_PAIRS,
+    contrastAudit,
+    themeCssVars,
+    applyThemeTokens,
     createTheme,
     exportTheme,
     importTheme,
