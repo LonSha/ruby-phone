@@ -23,6 +23,9 @@ import { getAwayMode } from '../../config/away-mode.js';
 import { buildOpenDetail } from '../../config/app-open-detail.js';
 /* [R25-X6] 三档标签与挡下回执：口径来自 config/notify-tiers.js（本视图不另判一次）。 */
 import { tierOf, TIER_TABLE, summarizeReceipts } from '../../config/notify-tiers.js';
+/* [P3-2 统一收件箱] 跨 App 聚合 + 已读/未读/过期三态分开：口径在 config/notice-inbox.js。
+ *   这一层只印读数，不改 read（标记已读仍走 NotificationLog 那支笔）。 */
+import { noticeInboxFace } from '../../config/notice-inbox.js';
 /* [v4.99.7 · R11-X7] 中枢行反查不在这里 import 桥：
  *   视图**不许**自己去碰第二张表（v41000 F1 的规矩：映射只能有一处）。
  *   改为让 App 侧提供 `rowById()` 只读出口，视图只问不管。 */
@@ -92,6 +95,9 @@ export class NotificationCenterView {
             ? this.app.splitByParadigm(all)
             : { rows: all, hidden: [], applied: false, threshold: 'all', fallback: false, ok: true, why: '', paradigm: { ok: true, why: '', paradigm: null }, counts: { total: all.length, visible: all.length, hidden: 0 } };
         const rows = this._visibleRows(split.rows);
+        /* [P3-2] 收件箱读的是 feed 的全量行（范式隐藏与 chip 筛选只决定「这一屏看什么」）——
+         *   若拿 rows 来算，被范式收起来的未读会凭空消失，那正是「三样东西各说各话」。 */
+        const inbox = noticeInboxFace(all);
         /* [v18 · 业务引擎接入] 通知中心是本仓唯一的「离线通知队列」的家：
          *   temporal-notification-timeline-pixel-led 维护一份带时间轴的离线队列
          *   + 像素 LED 灯态（有未读就闪）。此前全仓零消费。
@@ -123,6 +129,7 @@ export class NotificationCenterView {
                     <button class="nc-act nc-danger" id="nc-clear" title="清空"><i class="fa-solid fa-broom"></i></button>
                 </div>
             </div>
+            <div class="nc-inbox" data-nc="inbox" data-inbox-state="${esc(inbox.state)}" data-inbox-unread="${String(inbox.counts.unread)}" data-inbox-read="${String(inbox.counts.read)}" data-inbox-expired="${String(inbox.counts.expired)}" data-inbox-apps="${String(inbox.appCount)}">${esc(inbox.note)}</div>
             <div class="nc-searchbar">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input id="nc-search" class="nc-search" type="search" placeholder="搜索通知" value="${esc(this._keyword)}" />
