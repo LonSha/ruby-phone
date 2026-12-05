@@ -48,6 +48,8 @@ export class MusicView {
         this._rt = childRuntime('music-view');
         this._floatingBtn = null;
         this._floatingPanel = null;
+        /* [P4-10] 常驻播放条（挂在全局安全舱里，跨 App 可见） */
+        this._nowBar = null;
         this._progressTimer = null;
         this._isDragging = false;
         this._cssInjected = false;
@@ -75,6 +77,8 @@ export class MusicView {
         if (this._floatingPanel) {
             this._updateFloatingPanelDOM();
         }
+        /* [P4-10] 条与浮标/面板同源刷新：任何播放态变化都只走 updateDisplay 一处。 */
+        this._updateNowPlayingBarDOM();
     }
 
     // ========== CSS 注入 ==========
@@ -403,6 +407,93 @@ export class MusicView {
                 fold.classList.toggle('is-open');
             });
         });
+    }
+
+    // ========== [P4-10] 常驻播放条 ==========
+
+    /**
+     * 挂载常驻播放条（幂等）。挂在 `_getFloatingContainer()` —— 与浮标/面板同一个
+     * documentElement 安全舱，因此跨 App、跨页面都在。
+     * 条**自己**决定显不显示（`nowPlaying().visible`），没歌时整条隐藏、不占位。
+     */
+    mountNowPlayingBar() {
+        if (this._nowBar) { this._updateNowPlayingBarDOM(); return this._nowBar; }
+        const bar = document.createElement('div');
+        bar.className = 'music-now-bar';
+        bar.id = 'music-now-bar';
+        Object.assign(bar.style, {
+            width: 'min(420px, calc(100vw - 24px))',
+            pointerEvents: 'auto',
+            zIndex: '2147483642',
+            boxSizing: 'border-box',
+            display: 'none'
+        });
+        /* 事件委托：条内 DOM 每次整块重建，监听只挂一次（否则每次刷新都在漏监听） */
+        bar.addEventListener('click', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest('[data-now-act]') : null;
+            const act = btn && btn.getAttribute('data-now-act');
+            if (!act) return;
+            e.stopPropagation();
+            e.preventDefault();
+            try {
+                if (act === 'toggle') {
+                    if (this.app.musicData.isPlaying) this.app.musicData.pause();
+                    else this.app.musicData.resume();
+                } else if (act === 'next') {
+                    this.app.musicData.next();
+                } else if (act === 'open') {
+                    this._openPanel();
+                }
+            } catch (err) { /* 播放器异常不拖垮 UI */ }
+            this.updateDisplay();
+        });
+        this._getFloatingContainer().appendChild(bar);
+        this._nowBar = bar;
+        this._updateNowPlayingBarDOM();
+        return bar;
+    }
+
+    /** 按当前读数重绘条内容（隐藏时不渲染任何行，避免读出「未知」占位）。 */
+    _updateNowPlayingBarDOM() {
+        const bar = this._nowBar;
+        if (!bar) return;
+        let v = null;
+        try { v = this.app.nowPlaying ? this.app.nowPlaying() : null; } catch (_e) { v = null; }
+        if (!v || !v.visible) {
+            bar.style.display = 'none';
+            bar.innerHTML = '';
+            return;
+        }
+        bar.style.display = 'flex';
+        /* 一行总述挂在 title 上：歌名被截断时，悬停/长按能看到完整状态。
+         *   文案走判据出口（nowPlayingLine），视图不另拼一句。 */
+        try { bar.title = this.app.nowPlayingLine ? this.app.nowPlayingLine() : ''; }
+        catch (_e) { bar.title = ''; }
+        const esc = (x) => this._escapeHtml(x);
+        const isPlaying = v.isPlaying === true;
+        bar.innerHTML =
+            '<button type="button" class="music-now-bar-main" data-now-act="open"'
+            + ' aria-label="展开播放器">'
+            + '<span class="music-now-bar-title">' + esc(v.title) + '</span>'
+            + (v.artist ? '<span class="music-now-bar-artist">' + esc(v.artist) + '</span>' : '')
+            + '</button>'
+            + '<span class="music-now-bar-time">' + esc(v.timeText || '') + '</span>'
+            + '<button type="button" class="music-now-bar-btn" data-now-act="toggle"'
+            + ' aria-label="' + (isPlaying ? '暂停' : '播放') + '">' + (isPlaying ? '⏸' : '▶') + '</button>'
+            + '<button type="button" class="music-now-bar-btn" data-now-act="next"'
+            + ' aria-label="下一首">⏭</button>'
+            + '<span class="music-now-bar-progress-wrap" aria-hidden="true">'
+            + '<span class="music-now-bar-progress" style="width:'
+            + (v.progress === null ? '0' : String(Math.round(v.progress * 100))) + '%"></span>'
+            + '</span>';
+    }
+
+    /** 卸载常驻播放条（随 destroyFloatingWidget 一并收干净）。 */
+    unmountNowPlayingBar() {
+        if (this._nowBar) {
+            this._nowBar.remove();
+            this._nowBar = null;
+        }
     }
 
     // ========== C. 悬浮窗 ==========
@@ -1351,6 +1442,8 @@ export class MusicView {
 
     destroyFloatingWidget() {
         this._closePanel();
+        /* [P4-10] 条与浮标同生共死：关掉音乐浮层就一并收掉，不留孤儿节点。 */
+        this.unmountNowPlayingBar();
         // [v2.28.0] resize 监听器、自愈轮询、进度轮询全部由实例域统一回收，
         //   不再逐个手写 removeEventListener / clearInterval（旧写法漏一个即永久泄漏）。
         this._resizeHandler = null;

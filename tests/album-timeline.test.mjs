@@ -223,6 +223,10 @@ test('A8 判据纯函数 + 复用相册桥判定 + 视图真插入', () => {
     assert.equal(/createdAt/.test(seg), false, '视图不许碰墙钟');
     assert.match(seg, /时间不详/, '时间不详要明说');
 
-    const css = fs.readFileSync(path.join(REPO, 'apps/album/album.v4.css'), 'utf8');
+    /* 样式必须落在**被注入的活 CSS**（ALBUM_CSS_URL → album.css）上：
+     *   album.v4.css 在仓里无人引用，写在那里等于没写（本项首版就踩了这个坑）。 */
+    const view2 = fs.readFileSync(path.join(REPO, 'apps/album/album-view.js'), 'utf8');
+    assert.match(view2, /ALBUM_CSS_URL = new URL\('\.\/album\.css/, '活 CSS 是 album.css');
+    const css = fs.readFileSync(path.join(REPO, 'apps/album/album.css'), 'utf8');
     assert.match(css, /\.album-timeline-strip\s*\{/);
 });

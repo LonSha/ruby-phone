@@ -15,6 +15,8 @@ import { MusicData } from './music-data.js';
 import { storyNowWallFallback } from '../../config/time-source.js';
 import { MusicAmbience } from './music-ambience.js';
 import { MusicView } from './music-view.js';
+/* [P4-10] 常驻播放条读数：判据在 config 侧，本层只把当前播放器读数递过去。 */
+import { nowPlayingBar, nowPlayingBarLine } from '../../config/now-playing-bar.js';
 
 export class MusicApp {
     constructor(phoneShell, storage) {
@@ -63,6 +65,34 @@ export class MusicApp {
 
     render() {
         this.view.renderSettings();
+    }
+
+    /**
+     * [P4-10] 常驻播放条读数（同一份读数给视图渲染，避免两次取数不一致）。
+     * 只读：不碰播放器、不写任何状态。
+     */
+    _nowPlayingInput() {
+        const d = this.musicData;
+        let track = null;
+        try { track = d?.getCurrentSong?.() || null; } catch (_e) { track = null; }
+        const audio = d?.audioPlayer;
+        return {
+            hasSource: !!d,
+            track: track ? { name: track.name, artist: track.artist } : null,
+            isPlaying: d?.isPlaying === true,
+            currentTime: audio ? audio.currentTime : null,
+            duration: audio ? audio.duration : null
+        };
+    }
+
+    /** [P4-10] 常驻播放条读数包（视图消费）。 */
+    nowPlaying(opts) {
+        return nowPlayingBar(this._nowPlayingInput(), opts);
+    }
+
+    /** [P4-10] 播放条一行总述（供诊断与宿主导出）。 */
+    nowPlayingLine(opts) {
+        return nowPlayingBarLine(this._nowPlayingInput(), opts);
     }
 
     handlePhoneNavigation() {
@@ -129,6 +159,11 @@ export class MusicApp {
         if (showFloating) {
             this.view.renderFloatingWidget();
         }
+        /* [P4-10] 常驻播放条**独立于悬浮球开关**：只要在放歌/有当前曲目就常驻一条。
+         *   否则用户关掉悬浮球后离开音乐 App，既看不到歌名也没有播放键 ——
+         *   而「关掉悬浮球」表达的是「不要那个圆点」，不是「不要播放控制」。 */
+        try { this.view.mountNowPlayingBar(); }
+        catch (e) { console.warn('[音乐] 常驻播放条挂载失败:', e); }
     }
 
     // 清空缓存（切换聊天时调用）

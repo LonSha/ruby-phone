@@ -1276,3 +1276,31 @@
     color: #9298a0;
     word-break: break-word;
 }
+/* ══════════ [P4-9] 时间线索引条 ══════════ */
+.album-timeline-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 12px;
+    margin: 4px 0 8px;
+    border-radius: 10px;
+    background: rgba(127, 127, 127, 0.10);
+    font-size: 12px;
+}
+.album-timeline-strip.is-read-failed,
+.album-timeline-strip.is-no-data { color: rgba(127, 127, 127, 0.95); }
+.album-timeline-span { font-weight: 600; }
+.album-timeline-months { display: flex; flex-wrap: wrap; gap: 6px; }
+.album-timeline-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: rgba(127, 127, 127, 0.16);
+}
+.album-timeline-chip small { opacity: 0.75; }
+.album-timeline-more,
+.album-timeline-busiest,
+.album-timeline-undated { opacity: 0.8; }
+.album-timeline-notes { display: flex; flex-wrap: wrap; gap: 10px; }
