@@ -20134,4 +20134,59 @@ html[data-ax-theme="dark"] #phone-panel-content :is(.axd-box, .te-card, .cph-box
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* ---------- [P4-13] 成就簿 · 分类图鉴（活 CSS：apps/achievement/achievement.css 全仓无人引用，
+ * 成就簿实际吃的是本文件 9964 行起的 .ach-* 段；故新样式必须写在这里） ---------- */
+.ach-codex {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 215, 0, 0.12);
+}
+.ach-codex-empty {
+  font-size: 12px;
+  color: #b9a9c9;
+  line-height: 1.5;
+}
+.ach-codex-head {
+  font-size: 11px;
+  font-weight: 600;
+  color: #d8b4fe;
+  letter-spacing: .02em;
+  margin-bottom: 4px;
+}
+.ach-codex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 6px;
+}
+.ach-codex-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ach-codex-secret { border-color: rgba(251, 191, 36, 0.28); }
+.ach-codex-cat { font-size: 11px; color: #e9d5ff; }
+.ach-codex-num { font-size: 13px; font-weight: 600; color: #fff; }
+.ach-codex-pct { font-size: 10px; color: #b9a9c9; }
+.ach-codex-recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.ach-codex-tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+}
+.ach-codex-more { font-size: 10px; color: #9d8fae; margin-top: 4px; }
 }

@@ -4,6 +4,8 @@
  * 零数据库依赖，跨会话/会话级双模存储
  */
 
+import { achievementCodex } from '../../config/achievement-codex.js';
+
 export class AchievementData {
   constructor(storage) {
     this.storage = storage;
@@ -24,6 +26,12 @@ export class AchievementData {
     } catch (e) {
       console.warn('[AchievementData] 加载 achievements.json 失败:', e);
     }
+    /* [P4-13] 目录是 async fetch 来的：首屏很可能在它到达之前就渲染完了。
+     *   修前实测后果：屏上是「0 / 0 项 · 0%」，与「目录为空」分不开。
+     *   这里只做一件事 —— 到货后通知宿主重渲染（回调由 App 绑，数据层不认识视图）。 */
+    try {
+      if (typeof this.onCatalogReady === 'function') this.onCatalogReady();
+    } catch (_e) { /* 重渲染失败不阻断加载 */ }
   }
 
   loadState() {
@@ -67,6 +75,15 @@ export class AchievementData {
   getCategories() {
     const cats = new Set(this.achievementsCatalog.map(a => a.cat));
     return Array.from(cats);
+  }
+
+  /**
+   * [P4-13] 图鉴读数（分类完成度 / 隐藏遮蔽面 / 最近解锁 / 对账归因）。
+   *   判定全在 config/achievement-codex.js（纯函数）；本方法只把两个真源递进去：
+   *   目录（async fetch 来的 666 条）与解锁记录（会话级 Map）。
+   */
+  codex() {
+    return achievementCodex({ catalog: this.achievementsCatalog, unlocked: this.unlockedMap });
   }
 
   getStats() {

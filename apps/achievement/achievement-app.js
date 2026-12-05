@@ -15,6 +15,11 @@ export class AchievementApp {
     this.data = new AchievementData(storage);
     this.view = new AchievementView(this);
 
+    /* [P4-13] 目录到货回调：首屏常在 fetch 之前渲染（屏上「0 / 0 项」），
+     *   到货后只在本页已经挂载过的情况下重渲一次（没挂载就不主动推屏）。 */
+    this._mounted = false;
+    this.data.onCatalogReady = () => { if (this._mounted) this.render(); };
+
     this._initGlobalEventListener();
   }
 
@@ -79,6 +84,7 @@ export class AchievementApp {
 
   render() {
     const screen = this.phoneShell.layerHost?.('achievement-main') || this.phoneShell.screen;
+    this._mounted = true;
     this.view.render(screen);
   }
 }
