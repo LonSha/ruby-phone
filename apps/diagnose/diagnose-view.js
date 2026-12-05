@@ -1162,6 +1162,27 @@ export class DiagnoseView {
         }
         return html;
     }
+    /** [P3-18] 外壳验收表卡：八张脸一行一条「达标 / 读数」，读数就是现算出来的那个。
+     *  掉红的脸直接点名（带 reading 原因），不做「部分通过」的糊弄表述。 */
+    _shellAcceptanceHtml(pkg) {
+        const face = (pkg && pkg.shellAcceptance) || null;
+        const line = face && typeof face.line === 'string' && face.line
+            ? face.line
+            : '外壳验收：读不到（诊断包未带这一面）—— 这是「没这个读数」，不是「达标」';
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(line) + '</div>';
+        const rows = (face && Array.isArray(face.rows)) ? face.rows : [];
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach((r) => {
+                const bad = (r.reading === 'ok') ? '' : ' dg-bad';
+                html += '<li class=' + Q + 'dg-row' + bad + Q + '>' + escapeHtml(r.face) + ' · '
+                    + escapeHtml(r.reading === 'ok' ? '达标' : String(r.reading)) + ' · '
+                    + escapeHtml(String(r.title || '')) + '</li>';
+            });
+            html += '</ul>';
+        }
+        return html;
+    }
     _bootBudgetHtml(pkg) {
         const face = (pkg && pkg.bootBudget) || null;
         let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(bootBudgetFaceText(face)) + '</div>';
@@ -2232,6 +2253,8 @@ export class DiagnoseView {
          *   的读数）—— 摆在前面的卡会让人以为「启动慢」是当前正在发生的事。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>启动耗时（谁拖慢了启动）</h3>' + this._bootTimingHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>首屏预算（超了哪一段）</h3>' + this._bootBudgetHtml(pkg) + '</section>');
+        /* [P3-18] 外壳验收表卡：八张脸现算读数（判据在 config/shell-acceptance.js）。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>外壳验收表（八张脸 · 可复算）</h3>' + this._shellAcceptanceHtml(pkg) + '</section>');
         /* [P3-17] 电池与性能卡：读数来自 pkg.batteryPerf（本视图不重算，也不补值）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>电池与性能（真读数；读不到会说原因）</h3>' + this._batteryPerfHtml(pkg) + '</section>');
         /* [R26-O6] 迁移矩阵卡：逐格可升/拒载（数据来自 pkg.migration）。 */

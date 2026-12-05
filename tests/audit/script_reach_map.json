@@ -3,11 +3,11 @@
   "generated_by": "scripts/reach-map.mjs",
   "note": "scripts/ 下每个脚本「谁跑到它」的总表。优先序：显式豁免（ALLOW，须写清为什么天生不接例行任务）> 被 npm script 跑到 > 被测试跑到 > 被别的代码引用 > 只在文档里；都落不到 = UNEXPLAINED。证据面纪律：注释不算跑到（先剥注释）、tests/audit/ 整目录不取证、脚本自己提到自己不算引用。",
   "source_dir": "scripts",
-  "total": 35,
+  "total": 36,
   "by_class": {
     "ALLOWED": 3,
     "REACHABLE_BY_TEST": 8,
-    "REACHABLE_BY_NPM": 24
+    "REACHABLE_BY_NPM": 25
   },
   "allow": [
     {
@@ -183,6 +183,11 @@
       "file": "session-writeback-audit.mjs",
       "class": "REACHABLE_BY_NPM",
       "evidence": "npm run session-writeback"
+    },
+    {
+      "file": "shell-acceptance.mjs",
+      "class": "REACHABLE_BY_NPM",
+      "evidence": "npm run shell-acceptance"
     },
     {
       "file": "source-derivation-audit.mjs",

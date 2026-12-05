@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "face": "badge",
+      "reading": "ok"
+    },
+    {
+      "face": "pager",
+      "reading": "ok"
+    },
+    {
+      "face": "theme",
+      "reading": "ok"
+    },
+    {
+      "face": "font",
+      "reading": "ok"
+    },
+    {
+      "face": "back",
+      "reading": "ok"
+    },
+    {
+      "face": "boot",
+      "reading": "ok"
+    },
+    {
+      "face": "floating",
+      "reading": "ok"
+    },
+    {
+      "face": "batteryPerf",
+      "reading": "ok"
+    }
+  ]
+}
