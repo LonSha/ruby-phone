@@ -32,6 +32,8 @@ import { ASK_RUN_STATES, askRunLine } from '../../config/ask-request.js';
  *   （`app.itemCustody()` 转交），视图只排版。 */
 import { traceLineOf, ASK_THREAD_LIMITS } from '../../config/memory-ask-thread.js';
 import { FACE_ATTR } from '../../config/empty-face.js';
+/* [P4-1] 插件档案：读数文案的唯一出处（视图不自己拼「六类齐/缺哪类/旧档」）。 */
+import { dossierMirrorLine } from '../../config/dossier-mirror.js';
 export class MemoryView {
   constructor(app) {
     this.app = app;
@@ -64,6 +66,9 @@ export class MemoryView {
     /* [v4.99.9 · R11-X9] 幕次页：按「幕」回看一段时间里发生过的程序，可切三视角。
      *   数据只读已落盘台账（`lpr_program_replay_v1`），**不按设定现生成**
      *   —— 生成出来的「回看」与存档对不上，等于另写一份历史。 */
+    /* [P4-1] 档案页：插件（LonSha）推来的 dossier-v1 六类档案 ——
+     *   手机侧此前**只认得记忆条数**，插件记的人物/地点/势力全看不到。 */
+    { id: 'dossier', label: '档案', icon: 'fa-address-book' },
     { id: 'replay', label: '幕次', icon: 'fa-clock-rotate-left' }
   ]);
   render(container) {
@@ -201,6 +206,56 @@ export class MemoryView {
   }
 
   /* ================= 体检页 ================= */
+  /* ================= 档案页（插件档案 · P4-1） ================= */
+  /**
+   * 渲染插件推来的六类档案。**只排版，不判定**：
+   *   「有没有档 / 哪类缺 / 是不是旧规格」全由 `dossierMirror` 判，本方法只把
+   *   它的 `kinds[].rows[].cells[]` 摊成卡片。空档与坏档刻意不同形 ——
+   *   空档提示「等上游推」，坏档提示「上游接错了」（处置相反）。
+   */
+  _dossierHtml(pkg) {
+    const m = pkg && pkg.dossier ? pkg.dossier : null;
+    if (!m || !m.present) {
+      const why = (m && m.why === 'bad-payload')
+        ? '插件推来的档案形状不对（按没接上处理）'
+        : '插件还没把档案推过来（记忆 App 已接好口，等上游推）';
+      return '  <div class="mem-none" style="padding:24px 16px;text-align:center;opacity:.8">' +
+        '<i class="fa-solid fa-address-book" style="margin-right:6px"></i>' + this._esc(why) + '</div>';
+    }
+    const parts = [];
+    parts.push('  <div class="mem-dossier-bar" style="padding:10px 14px;font-size:12px;opacity:.85">' +
+      this._esc(dossierMirrorLine(m)) + '</div>');
+    if (m.note) parts.push('  <div class="mem-dossier-note" style="padding:0 14px 8px;font-size:12px;opacity:.7">' +
+      this._esc(m.note) + '</div>');
+    for (let i = 0; i < m.kinds.length; i++) {
+      const k = m.kinds[i];
+      if (k.missing) continue;
+      const rows = [];
+      for (let j = 0; j < k.rows.length; j++) {
+        const r = k.rows[j];
+        const cells = [];
+        for (let c = 0; c < r.cells.length; c++) {
+          cells.push('<span class="mem-dossier-cell" style="margin-left:8px;opacity:.8"><i style="font-style:normal;opacity:.6">' +
+            this._esc(r.cells[c].col) + '</i> ' + this._esc(r.cells[c].value) + '</span>');
+        }
+        rows.push('<div class="mem-dossier-row" style="padding:6px 14px;font-size:13px;line-height:1.6;border-top:1px solid rgba(127,127,127,.16)"><b>' +
+          this._esc(r.id || '（无身份列）') + '</b>' + cells.join('') + '</div>');
+      }
+      const more = k.count > k.shown
+        ? '<div class="mem-dossier-more" style="padding:4px 14px 8px;font-size:11px;opacity:.6">另有 ' + (k.count - k.shown) + ' 行未显示</div>'
+        : '';
+      parts.push('  <div class="mem-dossier-card" style="margin:8px 12px;border-radius:10px;background:rgba(127,127,127,.06);overflow:hidden">' +
+        '<div class="mem-dossier-head" style="padding:10px 14px;font-size:14px;font-weight:600;display:flex;gap:6px;align-items:center">' +
+        '<i class="fa-solid ' + k.icon + '"></i> ' + this._esc(k.label) +
+        '<b style="margin-left:auto">' + k.count + '</b></div>' + rows.join('') + more + '</div>');
+    }
+    if (m.missingKinds && m.missingKinds.length) {
+      parts.push('  <div class="mem-dossier-note" style="padding:0 14px 10px;font-size:12px;opacity:.7">档里缺：' +
+        this._esc(m.missingKinds.join('、')) + '（没记，不是 0 个）</div>');
+    }
+    return parts.join('\n');
+  }
+
   _auditHtml(pkg) {
     const a = pkg.audit;
     if (!a) return '<div class="mem-none">体检读数不可用（已降级，不影响已有记忆）</div>';
@@ -1215,6 +1270,8 @@ export class MemoryView {
      *   它回答的是「这三个出口在不在、是哪一态」——不跑真问答（那是按钮的活），
      *   故本页首次打开不会付出全量扫描代价（与上游「诊断面不许有副作用」同纪律）。 */
     try { pkg.factFace = this.app.phoneFactFace(); } catch (_e) { pkg.factFace = null; }
+    /* [P4-1] 插件档案读数（现取，不缓存：插件推新档后重开这一页就该看到新的）。 */
+    try { pkg.dossier = this.app.dossierRead(); } catch (_e) { pkg.dossier = null; }
     if (!pkg.data) {
       this.container.innerHTML = '<div class="mem-root"' + this._memRootAttr() + '><div class="mem-none">记忆系统未初始化，请刷新酒馆后重试</div></div>';
       return;
@@ -1226,6 +1283,7 @@ export class MemoryView {
     if (this._tab === 'sense') body = this._senseHtml(pkg);
     else if (this._tab === 'scene') body = this._sceneHtml(pkg);
     else if (this._tab === 'ask') body = this._askHtml(pkg);
+    else if (this._tab === 'dossier') body = this._dossierHtml(pkg);
     else if (this._tab === 'audit') body = this._auditHtml(pkg);
     else if (this._tab === 'coverage') body = this._coverageHtml(pkg);
     /* [v4.99.9 · R11-X9] 幕次页：取数走 `app.replay*()`（唯一出口），本视图只排版。 */

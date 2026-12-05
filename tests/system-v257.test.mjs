@@ -240,7 +240,7 @@ test('F3 视图 _esc 四转义齐备（引号转成实体，不得转义成自�
   assert.ok(!viewSrc.includes('.replace(/' + DQ + '/g,' + SP + SQ + DQ + SQ + ')'), '" 到 " 是无转义（转义成自身=没转）');
 });
 
-test('F4 分页结构：页 id 唯一 + 非法分页回落 overview（v3.97.0 起六页，新增问往事）', () => {
+test('F4 分页结构：页 id 唯一 + 非法分页回落 overview（v3.97.0 起六页，新增问往事；P4-1 增「档案」页）', () => {
   const viewSrc = read('apps/memory/memory-view.js');
   const ids = [...viewSrc.matchAll(/id:\s*'([a-z]+)'/g)].map((m) => m[1]);
   /* [v3.97.0 · R3-X2] 新增第六页「问往事」：消费上游 memoryQaAnswer / memoryToolsEnvelope
@@ -249,7 +249,7 @@ test('F4 分页结构：页 id 唯一 + 非法分页回落 overview（v3.97.0 �
   /* [v4.99.9 · R11-X9] 新增第七页「幕次」：按幕回看已落盘的生活节目录，三视角可切。
    *   ★ 本条锁的是**页清单**（历史先例：v3.97.0 加第六页时同样改在这里），
    *     幕次页自身的行为判据在 `tests/system-v4999.test.mjs`，不在本档重复一遍。 */
-  assert.deepEqual([...new Set(ids)].sort(), ['ask', 'audit', 'coverage', 'overview', 'replay', 'scene', 'sense'].sort());
+  assert.deepEqual([...new Set(ids)].sort(), ['ask', 'audit', 'coverage', 'dossier', 'overview', 'replay', 'scene', 'sense'].sort());
   assert.ok(viewSrc.includes("this._tab = 'overview'"), '非法 _tab 必须回落 overview');
 });
 

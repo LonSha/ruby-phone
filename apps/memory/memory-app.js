@@ -18,6 +18,9 @@
  *   故 onChatChanged() 只丢弃上一次的取数现场，不持有任何数据副本。
  */
 import { MemoryView } from './memory-view.js';
+/* [P4-1] 插件档案投影（口径唯一出处）。本层只取数：桥在不在、给了什么态，
+ *   全由这一件回答；视图不自己判「有没有档案」，否则两处判必然分叉。 */
+import { dossierMirror } from '../../config/dossier-mirror.js';
 /* [v4.23.0 · R4-X2] 数值取值门（全仓唯一实现）。
  *   本版自己写进去的四处弱口径写法被 weak-coercion 门实测抓到：
  *   那个写法把「没给」与「给了 0」读成同一个数，而两者处置相反
@@ -1626,6 +1629,21 @@ export class MemoryApp {
 
   /* ========== R3-X1 · 手机事实回执取数（消费上游 phoneFactReceipt） ========== */
   /** 手机事实桥能力自述（面在位?/ 桥三态 / 四态是否穷尽）。只转发上游。 */
+  /**
+   * [P4-1] 插件档案读数（口在桥：`window.VirtualPhone.lonshaBridge.getDossierRead()`）。
+   *   桥不在（插件没装/没挂载）与桥抛错一律按「没收到」报，**不造空档**：
+   *   「没接上」要的是提示用户去装插件，不是给他看一张空白档案。
+   */
+  dossierRead() {
+    try {
+      const b = (typeof window !== 'undefined') ? window.VirtualPhone?.lonshaBridge : null;
+      if (!b || typeof b.getDossierRead !== 'function') return dossierMirror(null);
+      return b.getDossierRead();
+    } catch (_e) {
+      return dossierMirror(null);
+    }
+  }
+
   phoneFactFace() {
     try { return readPhoneFactFace(typeof window !== 'undefined' ? window : null); }
     catch (_e) { return readPhoneFactFace(null); }

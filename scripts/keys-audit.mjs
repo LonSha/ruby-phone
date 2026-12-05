@@ -656,6 +656,9 @@ const KEY_REGISTRY = [
   { key: 'mofo_generators', scope: 'global', note: '神灯生成器配置' },
   { key: 'mofo_deleted_item_ids', scope: 'global', note: '神灯删除记录' },
   { key: 'lonsha_bridge_v1', scope: 'global', note: 'LonSha 桥配置' },
+  /* [P4-1] 插件档案原文快照。归全局：档案是「这个世界里的人物/地点/势力」，
+   *   换聊天不该让同一部戏的名册消失（与 lonsha_bridge_v1 同一次归属判断）。 */
+  { key: 'lonsha_dossier_v1', scope: 'global', note: '插件档案原文快照（dossier-v1 六类）' },
   { key: 'lonsha_memory', scope: 'global', note: 'LonSha 记忆（全局）' },
   { key: 'queue_state', scope: 'global', note: 'NAI 队列状态' },
   // [v2.90.0] 间接属性键面补登记：以下 3 键无会话前缀命中，按实际落点归全局。

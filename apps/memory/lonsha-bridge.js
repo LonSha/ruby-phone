@@ -1,4 +1,8 @@
 import { sendPhoneEvent } from '../../config/phone-fact-contract.js';
+/* [P4-1] 插件档案投影的唯一实现（归一/截断/缺类/旧档判定全在那一件）。
+ *   本桥**只做收与落**：不自己数类、不自己补空列 —— 两处各判一份必然漂移，
+ *   而漂移的后果是「插件明明记了 6 类，手机说 3 类」这种不报错的错读数。 */
+import { dossierMirror } from '../../config/dossier-mirror.js';
 import { captureSessionToken, guardSessionWrite } from '../../config/session-gate.js';
 import { RubyPhoneLonShaBidirectionalFeedbackHub } from './ruby-phone-lonsha-bidirectional-feedback-hub.js';
 import { KeystrokeBiometricsTypingHesitation } from '../wechat/keystroke-biometrics-typing-hesitation.js';
@@ -32,6 +36,10 @@ import {
  * ======================================================== */
 
 export const LONSHA_BRIDGE_KEY = 'lonsha_bridge_v1';
+
+/** [P4-1] 插件档案原文的落盘键（与桥自身配置分开：档案是上游推来的只读快照，
+ *   本桥不改写它，只原样存、原样取）。 */
+const LONSHA_DOSSIER_KEY = 'lonsha_dossier_v1';
 
 /** [v3.3.0] 楼层取值门（删楼回滚族）：只认数字与非空数字字符串，其余如实 null。
  *  与 index.js 的 `stFloorOrNull`、`apps/place/place-data.js` 与 `config/*` 的 `numOrNull`
@@ -1079,6 +1087,32 @@ export class LonShaBridge {
             bm25Docs: this._bm25.N,
             longTerm: this.memoryCore?.longTerm?.length || 0
         };
+    }
+    /**
+     * [P4-1] 接插件档案：上游插件（同页面）把 dossier-v1 状态原样推来 ——
+     *   `window.VirtualPhone.lonshaBridge.ingestDossier(state)`。
+     *
+     * **只收不算**：归一/截断/缺类/旧档全在 `config/dossier-mirror.js` 一处判；
+     *   本桥只负责「落一份原文 + 把读数返回给调用方」。推来的形状不对时
+     *   读数照实报 `bad-payload`，**不吞、不降级成空档** ——
+     *   「上游接错了」和「上游还没推」处置相反（一个去修插件，一个只需等）。
+     *
+     * @param {object|string} payload 插件档案 state（或它的 JSON 串）
+     * @returns {object} dossierMirror 读数
+     */
+    ingestDossier(payload) {
+        const read = dossierMirror(payload);
+        if (read.present) {
+            try { this.storage?.set?.(LONSHA_DOSSIER_KEY, payload); } catch (_e) { /* 落盘失败不影响本次显示 */ }
+        }
+        return read;
+    }
+    /** [P4-1] 现取档案读数：盘上没有就报「没收到」（present:false），不冒充空档。 */
+    getDossierRead() {
+        let raw = null;
+        try { raw = this.storage?.get?.(LONSHA_DOSSIER_KEY); } catch (_e) { raw = null; }
+        if (raw === null || raw === undefined) return dossierMirror(null);
+        return dossierMirror(raw);
     }
     setEnabled(on) {
         this.enabled = !!on;
