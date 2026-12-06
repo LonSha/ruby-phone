@@ -23,7 +23,7 @@ test('E1 历史档：3.99.1 台账条目仍在 + 迭代段不可抹 + 视图收�
     const VER = '3.99.1';
     const ul = JSON.parse(read('update-log.json'));
     assert.ok(ul.versions[VER], '3.99.1 台账条目必须保留（历史不抹）');
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 157 '), '迭代 157 段不可抹');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 157 '), '迭代 157 段不可抹');
     const view = read('apps/taskentry/taskentry-view.js');
     assert.ok(view.includes('const brief = (fo.focus || []).map(function (x) { return byId[x.id]; }).filter(Boolean);'), '顺序投影写法在场');
     assert.ok(view.includes('if (fo.ok) {'), '分组条件只看 fo.ok');

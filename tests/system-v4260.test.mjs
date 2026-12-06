@@ -918,7 +918,7 @@ test('E1 五源同源（不锁死具体版本值，但必须一致且当版条�
     const items = (log.versions[ver] && log.versions[ver].items) || [];
     assert.ok(Array.isArray(items) && items.length >= 8, '当版公告至少 8 条');
     assert.ok(read('index.js').indexOf("const ST_PHONE_VERSION = '" + ver + "';") >= 0, 'index.js 版本常量必须同源');
-    assert.ok(read('ITERATION_LOG.md').indexOf('v' + ver) >= 0, 'ITERATION_LOG 必须记这一版');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf('v' + ver) >= 0, 'ITERATION_LOG 必须记这一版');
     /* ★ 下面这几条断的是「**v4.26.0 这一版**记全了」，故必须锁**自己那一版**的字面量，
      *   不能跟随 `pkg.version`：抬到下一版的那一刻，`ver` 会变成新版，
      *   而新版公告里当然没有本版的件名 ⇒ 判据会因「抬版」而转红 ——

@@ -1441,7 +1441,7 @@ test('L1 版本锚（下限形）+ 四源同版 + update-log 条目在册', () =
     const rec = log.versions[man.version];
     assert.ok(Array.isArray(rec.items) || Array.isArray(rec.changes), '本版记录必须有条目');
     /* 迭代日志必须真有本版段（边界文档的层）。 */
-    const iter = read('ITERATION_LOG.md');
+    const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     assert.ok(iter.includes(man.version), 'ITERATION_LOG.md 必须含本版号');
 });
 

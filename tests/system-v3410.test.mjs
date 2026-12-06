@@ -1384,7 +1384,7 @@ test('K1 版本锚（下限形）+ 四源同版 + update-log 条目在册', () =
     assert.ok(log.versions && log.versions[man.version], 'update-log.versions 必须有本版键');
     const rec = log.versions[man.version];
     assert.ok(Array.isArray(rec.items) || Array.isArray(rec.changes), '本版记录必须有条目');
-    assert.ok(read('ITERATION_LOG.md').includes(man.version), 'ITERATION_LOG.md 必须含本版号');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes(man.version), 'ITERATION_LOG.md 必须含本版号');
 });
 
 test('K2 交棒必须指向小鼠机余件的真实现状（路线图字面不成立时以实测为准）', () => {

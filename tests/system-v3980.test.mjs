@@ -370,7 +370,7 @@ test('E1 出生档落齐：3.98.0 在台账与迭代日志里不可抹（版本�
     assert.ok(ul.versions[VER], '台账必须有该版条目（历史不可抹）');
     assert.ok(Array.isArray(ul.versions[VER].items) && ul.versions[VER].items.length >= 8, '该版条目数须齐（构建期守卫）');
     assert.ok(ul.versions[VER].items.some((it) => it.startsWith('【版本升至')), '该版必须带收尾条「版本升至 X（五源同源）」');
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 155 — v' + VER), '该版迭代段不可抹');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 155 — v' + VER), '该版迭代段不可抹');
     /* 版本单调：入口常量必须是**不小于**该版的可数版本（下界形，不钉死当版）。 */
     const cur = (/const ST_PHONE_VERSION = '([^']+)'/.exec(IDX) || [])[1];
     const num = (v) => { const m = /^([0-9]+)[.]([0-9]+)[.]([0-9]+)$/.exec(String(v)); return m ? Number(m[1]) * 1000000 + Number(m[2]) * 1000 + Number(m[3]) : NaN; };

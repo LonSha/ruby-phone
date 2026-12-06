@@ -1490,7 +1490,7 @@ test('K1 版本锚（下限形）+ 四源同版 + update-log 条目在册', () =
     assert.ok(log.versions && log.versions[man.version], 'update-log.versions 必须有本版键');
     const rec = log.versions[man.version];
     assert.ok(Array.isArray(rec.items) || Array.isArray(rec.changes), '本版记录必须有条目');
-    assert.ok(read('ITERATION_LOG.md').includes(man.version), 'ITERATION_LOG.md 必须含本版号');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes(man.version), 'ITERATION_LOG.md 必须含本版号');
     /* 公告块与 update-log 逐字同源（本仓硬判据）。 */
     const items = rec.items || rec.changes;
     for (const it of items) assert.ok(src.includes(JSON.stringify(it)), '公告块必须与条目逐字同源');

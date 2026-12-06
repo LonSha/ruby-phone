@@ -213,7 +213,7 @@ test('F1 历史档（v4.00.0 起交棒为下限形）：3.99.2 台账条目仍�
     const ul = JSON.parse(read('update-log.json'));
     assert.ok(ul.versions[VER], '3.99.2 台账条目必须保留（历史不可抹）');
     assert.ok(ul.versions[VER].items.some((it) => it.startsWith('【版本升至')), '当版收尾条目必须留在台账里');
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 158 '), '迭代 158 段不可抹');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 158 '), '迭代 158 段不可抹');
     assert.ok(read(DATA_REL).includes('contentHashOf'), '改动面：指纹仍在');
     assert.ok(read(APP_REL).includes('findReusable'), '改动面：重接仍在');
     /* 下限形：不再锁 latest === 3.99.2（v4.00.0 已接管），只锁「入口版本不低于本版」。 */
@@ -224,7 +224,7 @@ test('F1 历史档（v4.00.0 起交棒为下限形）：3.99.2 台账条目仍�
 test('F2 历史档：3.99.1 台账条目仍在 + 迭代 157 段不可抹 + 入口版本不低于 3.99.1', () => {
     const ul = JSON.parse(read('update-log.json'));
     assert.ok(ul.versions['3.99.1'], '3.99.1 条目必须保留');
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 157 '), '迭代 157 段不可抹');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 157 '), '迭代 157 段不可抹');
     const cur = (read('index.js').match(/const ST_PHONE_VERSION = '(\d+\.\d+\.\d+)';/) || [])[1] || '0.0.0';
     const cmp = (a, b) => { const pa = a.split('.').map(Number), pb = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); } return 0; };
     assert.ok(cmp(cur, '3.99.1') >= 0, '入口版本不得低于 3.99.1（实测 ' + cur + '）');

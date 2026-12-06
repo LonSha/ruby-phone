@@ -364,7 +364,7 @@ test('E1 历史档：3.99.0 台账条目仍在 + 迭代段不可抹 + 入口版�
     const ul = JSON.parse(read('update-log.json'));
     assert.ok(ul.versions[VER], '3.99.0 台账条目必须保留（历史不抹）');
     assert.ok(Array.isArray(ul.versions[VER].items) && ul.versions[VER].items.length >= 6);
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 156 ' + chr8212() + ' v' + VER), '迭代 156 段不可抹');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 156 ' + chr8212() + ' v' + VER), '迭代 156 段不可抹');
     const cur = (IDX.match(/const ST_PHONE_VERSION = '(\d+\.\d+\.\d+)';/) || [])[1] || '0.0.0';
     assert.ok(cmpVer(cur, VER) >= 0, '入口版本不得低于 3.99.0（实测 ' + cur + '）');
 });

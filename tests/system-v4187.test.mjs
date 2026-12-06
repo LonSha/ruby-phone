@@ -243,5 +243,5 @@ test('V1 版本锚：本套件对应的 4.187.0 已进版本史', () => {
     const log = JSON.parse(read('update-log.json'));
     assert.equal(log.head, log.latest, 'update-log head 与 latest 必须同源');
     assert.ok(Object.prototype.hasOwnProperty.call(log.versions, '4.187.0'), '4.187.0 必须留在版本史里');
-    assert.ok(read('ITERATION_LOG.md').indexOf('v4.187.0') > 0, '迭代日志要记到 v4.187.0');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf('v4.187.0') > 0, '迭代日志要记到 v4.187.0');
 });

@@ -954,5 +954,5 @@ test('E1 五源同源（版本号不锁死具体值，但必须一致且当版�
     assert.ok(log.versions[ver], '当版条目必须存在');
     assert.ok(Array.isArray(log.versions[ver].items) && log.versions[ver].items.length >= 8, '当版公告至少 8 条');
     assert.ok(read('index.js').indexOf("const ST_PHONE_VERSION = '" + ver + "';") >= 0, 'index.js 版本常量必须同源');
-    assert.ok(read('ITERATION_LOG.md').indexOf('v' + ver) >= 0, 'ITERATION_LOG 必须记这一版');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf('v' + ver) >= 0, 'ITERATION_LOG 必须记这一版');
 });

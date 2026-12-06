@@ -214,6 +214,6 @@ test('V1 五源版本号不低于 4.197.0', () => {
   const mVer = idx.match(/ST_PHONE_VERSION\s*=\s*'([^']+)'/);
   assert.ok(mVer, 'index.js 必须能取到 ST_PHONE_VERSION 常量');
   assert.ok(cmp(mVer[1], '4.197.0') >= 0, 'index.js 的 ST_PHONE_VERSION 必须不低于 4.197.0，当前 ' + mVer[1]);
-  const iter = read('ITERATION_LOG.md');
+  const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
   assert.ok(iter.indexOf('4.197.0') >= 0, 'ITERATION_LOG.md 必须出现 4.197.0');
 });

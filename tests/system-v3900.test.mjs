@@ -445,6 +445,6 @@ test('v3900 E1 version anchor: five sources agree and not below 3.90.0', () => {
     const log = JSON.parse(read('update-log.json'));
     assert.ok(log.versions && log.versions[ver], 'update-log 必须有本版条目');
     assert.equal(log.latest, ver, 'update-log.latest 必须指向本版');
-    const itl = read('ITERATION_LOG.md');
+    const itl = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     assert.ok(itl.indexOf(ver) >= 0, 'ITERATION_LOG 必须记本版');
 });

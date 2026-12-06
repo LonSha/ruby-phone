@@ -212,6 +212,6 @@ test('V1 五源版本号不低于 4.193.0', () => {
     assert.ok(ul.versions[man.version], 'update-log.json 必须有当版条目');
     const idx = read('index.js');
     assert.ok(idx.indexOf("'" + man.version + "'") >= 0, 'index.js 必须出现当版号');
-    const iter = read('ITERATION_LOG.md');
+    const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     assert.ok(iter.indexOf(man.version) >= 0, 'ITERATION_LOG.md 必须出现当版号');
 });

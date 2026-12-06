@@ -545,5 +545,5 @@ test('v3930 E1. 五源同源且不低于 3.93.0', () => {
   assert.ok(log.versions && log.versions[ver], 'update-log 缺当版条目');
   assert.equal(log.head, ver, 'update-log.head 必须同源');
   assert.ok(IDX.indexOf('ST_PHONE_VERSION = \'' + ver + '\'') >= 0, 'index.js 版本常量必须同源');
-  assert.ok(read('ITERATION_LOG.md').indexOf(ver) >= 0, 'ITERATION_LOG 必须登记当版');
+  assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf(ver) >= 0, 'ITERATION_LOG 必须登记当版');
 });

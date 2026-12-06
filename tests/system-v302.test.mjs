@@ -524,7 +524,7 @@ test('v302 E2. 变更说明与实现同域 + 弹窗逐字同源 + TODO 不再把
         assert.ok(blk[0].includes(JSON.stringify(item)), '弹窗 items 逐字同源：' + item.slice(0, 24) + '…');
     }
     assert.match(blk[0], new RegExp('date: "' + entry.date + '"'), 'date 同源');
-    const iter = read('ITERATION_LOG.md');
+    const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     const mm = /- \*\*当前版本\*\*：`([0-9.]+)`/.exec(iter);
     assert.ok(mm, '迭代日志元信息须有「当前版本」一行');
     assert.equal(mm[1], JSON.parse(read('manifest.json')).version, '迭代日志元信息与 manifest 不一致（文档已腐坏）');

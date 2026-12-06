@@ -425,5 +425,5 @@ test('v3920 E1 version anchor: five sources agree and not below 3.92.0', () => {
     const log = JSON.parse(read('update-log.json'));
     assert.ok(log.versions && log.versions[ver]);
     assert.equal(log.latest, ver);
-    assert.ok(read('ITERATION_LOG.md').indexOf(ver) >= 0);
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf(ver) >= 0);
 });

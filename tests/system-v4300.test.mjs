@@ -690,7 +690,7 @@ test('E1 五源同源（不锁死具体版本值，但必须一致且当版条�
     const items = (log.versions[ver] && log.versions[ver].items) || [];
     assert.ok(Array.isArray(items) && items.length >= 8, '当版公告至少 8 条');
     assert.ok(read('index.js').indexOf("const ST_PHONE_VERSION = '" + ver + "';") >= 0);
-    assert.ok(read('ITERATION_LOG.md').indexOf('v' + ver) >= 0);
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf('v' + ver) >= 0);
     /* ★ 同 v4260 / v4270 / v4280 / v4290 的修法：这几条断的是「**v4.30.0 这一版**记全了」，
      *   故锁自己那一版的字面量，不跟随 `pkg.version` ——
      *   否则本套件会在抬到下一版时因「新版公告里没有本版件名」而转红。 */

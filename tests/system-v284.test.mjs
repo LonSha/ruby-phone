@@ -407,7 +407,7 @@ test('v284 15. 版本五源同源 + items 逐字一致，且本套件不早于 2
 });
 
 test('v284 16. 迭代文档必须登记本版三件事（版本号 / 缺陷形态 / 待办同款形态）', () => {
-  const iter = read('ITERATION_LOG.md');
+  const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
   assert.ok(/2\.84\.0/.test(iter), 'ITERATION_LOG 必须登记 2.84.0');
   assert.ok(/set\(/.test(iter) && /null/.test(iter),
     '必须写明本版缺陷形态（set(key, null) 不是删除）');

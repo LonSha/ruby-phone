@@ -790,5 +790,5 @@ test('V1 版本锚（下限形）+ 四源同源 + update-log 条目', () => {
         }
     }
     /* 迭代日志必须带上本版那一段。 */
-    assert.ok(read('ITERATION_LOG.md').includes(man.version), 'ITERATION_LOG.md 必须含当前版本段');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes(man.version), 'ITERATION_LOG.md 必须含当前版本段');
 });

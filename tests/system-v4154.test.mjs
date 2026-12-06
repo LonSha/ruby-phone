@@ -132,7 +132,7 @@ test('v4154 C2. 版本锚：五源同源且不低于 4.153.0（下限形，不�
     const man = JSON.parse(read('manifest.json'));
     const log = JSON.parse(read('update-log.json'));
     const idx = read('index.js');
-    const il = read('ITERATION_LOG.md');
+    const il = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     const ver = pkg.version;
     const cmp = (a, b) => {
         const A = a.split('.').map(Number), B = b.split('.').map(Number);

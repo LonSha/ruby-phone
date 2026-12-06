@@ -499,7 +499,7 @@ test('v301 D2. 变更说明与实现同域（提投影/业务/探针/判据）+ 
 });
 
 test('v301 D3. 文档面不说谎：迭代日志指向本版，且 TODO 不再把这两条写成待办', () => {
-    const iter = read('ITERATION_LOG.md');
+    const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     const man = JSON.parse(read('manifest.json'));
     const m = /- \*\*当前版本\*\*：`([0-9.]+)`/.exec(iter);
     assert.ok(m, '元信息须有「当前版本」一行');

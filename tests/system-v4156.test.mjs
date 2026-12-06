@@ -318,5 +318,5 @@ test('v4156 E4. 版本锚：版本下限形（v4156 交付的那批文件仍须�
      *   精确版本号归当前版的判据（system-v4157）管。 */
     assert.ok(read('index.js').includes('R21-X3 静音与勿扰的剧情内解释'), 'X3 桥注释必须在册');
     assert.ok(read('index.js').includes('【版本升至 4.155.0（五源同源）】R21-X3'), 'X3 交付标记必须在册');
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 275 · v4.155.0 · R21-X3'), 'X3 迭代账必须在册');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 275 · v4.155.0 · R21-X3'), 'X3 迭代账必须在册');
 });

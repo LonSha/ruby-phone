@@ -333,5 +333,5 @@ test('V1 版本锚：4.189.0 已进版本史（下限形，跟随当前版）', 
     assert.equal(log.head, pkg.version, '五源同源：update-log head 必须等于当前版本');
     assert.ok(Object.prototype.hasOwnProperty.call(log.versions, '4.189.0'), '4.189.0 必须已进版本史');
     assert.ok(read('index.js').indexOf("const ST_PHONE_VERSION = '" + pkg.version + "';") > 0, 'index.js 版本常量必须跟着抬版');
-    assert.ok(read('ITERATION_LOG.md').indexOf('迭代 305') > 0, '迭代日志必须留下 4.189.0 那一次');
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).indexOf('迭代 305') > 0, '迭代日志必须留下 4.189.0 那一次');
 });

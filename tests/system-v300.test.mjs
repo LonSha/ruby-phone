@@ -479,7 +479,7 @@ test('v300 D2. release note 与内置弹窗逐字同源 + 写到本版 + 保留�
 });
 
 test('v300 D3. 文档面不说谎：迭代日志元信息与 TODO 指向本版', () => {
-    const iter = read('ITERATION_LOG.md');
+    const iter = (read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md'));
     const man = JSON.parse(read('manifest.json'));
     const m = /- \*\*当前版本\*\*：`([0-9.]+)`/.exec(iter);
     assert.ok(m, '元信息须有「当前版本」一行');

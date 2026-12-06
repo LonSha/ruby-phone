@@ -65,7 +65,7 @@ test('A1: 五源版本同源且不低于 4.91.0', () => {
    *   「当版条目与公告块逐条一致」由当版套件 A1 接管。 */
   const items = (log.versions[BORN_V] || {}).items || [];
   assert.ok(items.length >= 8, '本版台账条目不得缩水，实得 ' + items.length);
-  assert.ok(read('ITERATION_LOG.md').includes('## 迭代 217 · v4.91.0'), '本版迭代段不可抹');
+  assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 217 · v4.91.0'), '本版迭代段不可抹');
   assert.ok(idx.includes('版本升至 ' + pkg), '公告块必须带当版收尾条');
   const annBody = idx.slice(idx.indexOf('items: [')).split('\n    ]')[0];
   assert.ok(annBody.split('\n        "').length - 1 >= 8, '当版公告块至少 8 条');

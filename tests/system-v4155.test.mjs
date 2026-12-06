@@ -183,5 +183,5 @@ test('v4155 C5. 版本锚：4.154.0 五源同源', () => {
     assert.equal(log.latest, ver, 'update-log.latest 同源');
     assert.ok(read('index.js').includes("ST_PHONE_VERSION = '" + ver + "'"), 'index 版本常量同源');
     assert.ok(read('update-log.json').includes('【版本升至 4.154.0（五源同源）】R21-X4'), '历史条目真源在场');
-    assert.ok(read('ITERATION_LOG.md').includes('## 迭代 274 · v4.154.0 · R21-X4'));
+    assert.ok((read('ITERATION_LOG.md') + read('docs/archive/iteration-log-001-184.md')).includes('## 迭代 274 · v4.154.0 · R21-X4'));
 });
