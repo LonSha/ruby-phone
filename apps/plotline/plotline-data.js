@@ -27,6 +27,8 @@ import { faceFieldState } from '../../config/world-bridge.js';
  *   与匹配方式如实归因全部走 `config/knowledge-contract.js` 这一份实现，本文件不重写。 */
 import { knowledgeFace, whoKnows, boundaryOf, unawareBlock, knowledgeLine } from '../../config/knowledge-contract.js';
 import { numOrNull as num } from '../../config/num-gate.js';
+import { clipText as clip } from '../../config/text-face.js';
+
 /** 归因文案（五态；与 readPlotlineFace 的 reason 一一对应，缺项即 UI 显示原始 reason，不静默） */
 export const PLOTLINE_REASONS = Object.freeze({
     'ready': '剧情线就绪',
@@ -60,11 +62,7 @@ export function defaultPlotlineSettings() {
 /* [v3.12.0] 此处原有本文件自持的一份取值助手 `num`（弱口径），实测**零调用**
  *  —— 全文件只有定义、没有任何使用点（floor 读数一律走内联写法，本轮已改走唯一实现）。
  *  删掉的理由不是洁癖：留着一份零调用的弱口径副本，会让下一个人以为「本文件已经有取数门」。 */
-/** 纯文本裁剪（防单条无界） */
-function clip(v, max = 160) {
-    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-    return s.length > max ? s.slice(0, max) + '…' : s;
-}
+
 /**
  * 来源归因：把「桥在不在 / 有没有快照 / 有没有剧情面 / 空不空」四种处境与「就绪」分开报。
  * 「剧情面」= outline 为对象（含 stage 结构）或 worldProg 为对象（含 promises/plotArcs/knowledge）。

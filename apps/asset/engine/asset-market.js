@@ -18,6 +18,8 @@ import __assetDep0 from './asset-library.js';
 import __assetDep1 from './calendar-grid.js';
 import __assetDep2 from './asset-keys.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-library.js': () => __assetDep0,
     '../../util/calendar-grid.js': () => __assetDep1,
@@ -126,7 +128,7 @@ function resolveKeys() {
 
 // ---- 小工具（与 core / settlement 同一套口径；不导出）----
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-function str(v) { return v == null ? '' : String(v); }
+
 function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
 function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 // 用户数据当键的 map：**赋值要防原型穿透**（G1 复审 N1/N2 的同一类：

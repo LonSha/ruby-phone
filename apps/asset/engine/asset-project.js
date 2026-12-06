@@ -19,6 +19,8 @@ import __assetDep1 from './asset-core.js';
 import __assetDep2 from './asset-market.js';
 import __assetDep3 from './asset-library.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-terms.js': () => __assetDep0,
     './asset-core.js': () => __assetDep1,
@@ -126,7 +128,7 @@ function libraryApi() {
 // 与账本层同形状的三个（core 也是从账本层借的）。这里**不 require 账本层**：
 // project 只需要这三个判据，而多一条 `require` 就多一条 bundle 顺序约束。
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-function str(v) { return v == null ? '' : String(v); }
+
 function arr(v) { return Array.isArray(v) ? v : []; }
 function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 

@@ -8,14 +8,14 @@
  * ======================================================== */
 'use strict';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 
 export const SD_STICKERS_MAX = 1000;
 export const SD_NAME_MAX = 60;
 export const SD_LEDGER_MAX = 120;
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -167,3 +167,5 @@ export function readingsOf(stickers, categories) {
         stickersLeft: SD_STICKERS_MAX - st.length
     };
 }
+export { listOf };
+export { isPlain };

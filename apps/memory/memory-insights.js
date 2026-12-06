@@ -38,6 +38,8 @@ import { lifecycleStage, LIFECYCLE } from '../../config/recall-filter.js';
 import { SUPERSEDE_STATUS } from '../../config/supersede-engine.js';
 import { numOrNull as num } from '../../config/num-gate.js';
 
+import { clipText as clip } from '../../config/text-face.js';
+
 /** 五感展示元数据（键必须与 memory-pool.SENSE_HINTS 逐字一致，缺键即该感维不显示） */
 export const SENSE_META = Object.freeze({
     smell: { label: '嗅觉', icon: '👃', color: '#a78bfa' },
@@ -66,11 +68,7 @@ export const AUDIT_GRADE = Object.freeze({
  *  旧实现是弱口径，实测把 `''` / `'  '` / `[]` / `true` / `false` 读成 0 / 0 / 0 / 1 / 0 ——
  *  本文件多处用 `num(x) || 0` / `num(x) ?? null` 区分「有读数」与「没读数」，
  *  弱口径会让「没给」伪装成「给了一个 0 读数」（与文件头那条纪律正好相反）。 */
-/** 纯文本裁剪（防单条无界撑爆界面） */
-function clip(v, max = 120) {
-    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-    return s.length > max ? s.slice(0, max) + '…' : s;
-}
+
 /** 时间戳容错解析（坏值返回 null，不返回 0 = 1970） */
 function ts(v) {
     if (!v) return null;

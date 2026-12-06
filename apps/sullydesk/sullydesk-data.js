@@ -22,6 +22,8 @@
  *   `true` → 1、`[5]` → 5）。排序键与引用键上的 0 是**合法读数**，与「没给」必须分得开。 */
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 /* ---------- 真源常量 ---------- */
 export const EG_CRED_NAME_WORDS = Object.freeze(['api_key', 'apikey', 'secret', 'token', 'authorization', 'auth', 'bearer', 'password', 'passwd', 'pwd', 'access_key', 'private_key', 'anon_key', 'credential']);
@@ -30,8 +32,6 @@ export const CG_FILTER_ALL = 'all';
 export const CG_FILTER_UNGROUPED = '__ungrouped__';
 export const SD2_LEDGER_MAX = 120;
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -204,3 +204,5 @@ export function dedupeReferences(refs) {
     }
     return { references: out, dropped: dropped };
 }
+export { listOf };
+export { isPlain };

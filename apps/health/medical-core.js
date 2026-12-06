@@ -11,6 +11,8 @@ import { categories as ILLNESS_CATEGORIES, illnesses as ILLNESS_LIBRARY } from '
  *   `false` 已判对，但 `[5]` 仍会经 `String([5]) === '5'` 穿越成 5（数组不是数值）。
  *   对外仍导出同名入口（本件内部与下游按名字取），不做第二份实现。 */
 import { numOrNull } from '../../config/num-gate.js';
+import { wideStr as str } from '../../config/text-face.js';
+
 export { numOrNull };
 
 // ---- 病程五型 ----
@@ -103,7 +105,7 @@ export const ACUTE_DAY_TOTAL = {
 export const DEFAULT_ACUTE_DAYS = 7;
 
 // ---- 基础工具 ----
-export function str(v) { return v == null ? '' : String(v); }
+
 export function clampIntDefault(v, dflt, lo, hi) {
     const n = numOrNull(v);
     return n == null ? dflt : Math.min(hi, Math.max(lo, Math.round(n)));

@@ -33,6 +33,8 @@ import { writeReceipt } from './write-receipt.js';
 import { buildOpenDetail } from './app-open-detail.js';
 import { tabSourceSelfCheck, tabMapOf, TABS_BY_APP } from './tab-source.js';
 import { toStr } from './text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from './array-face.js';
+
 export { toStr };
 
 /* 两条会话键：随会话隔离（键前缀 ^te_ 已在 config/storage.js 的会话族里，
@@ -152,8 +154,6 @@ export const TE_CARDS = Object.freeze([
     })
 ]);
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 function hasOwn(o, k) { return isPlain(o) ? Object.prototype.hasOwnProperty.call(o, k) : false; }
 
 /** 路由在场判定：该 appId 是否有懒加载路由（14 个内联分支按既有事实登记为在场）。 */
@@ -488,3 +488,4 @@ export function taskEntrySelfCheck() {
     if (filterCards([{ usable: false, withTab: 0, appOnly: 0 }], 'usable').length !== 0) problems.push('usable 没有滤掉不可用卡');
     return { cards: TE_CARDS.length, caps: TE_CAPS.length, problems: problems };
 }
+export { listOf };

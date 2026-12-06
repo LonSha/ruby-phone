@@ -93,7 +93,13 @@ test('A3 safeArr 三条立场（只认真数组 / 不拷贝 / 空数组不是兜
 
 test('A4 内核只导出被真消费的面（一个具名出口，且不许有 default 面）', () => {
     const named = Object.keys(AF).filter((k) => k !== 'default');
-    assert.deepEqual(named.sort(), ['safeArr'], '本版只收敛一条口径，只许一个具名出口');
+    /* [精简 B3] 原判据写死「恰一个出口」——那是一版一收的临时形状。纪律是「每条出口都必须
+     *   被产品端真消费」（dead-exports 门管这条），不是「出口个数恒为 1」。
+     *   本文件现收两条：safeArr（数组读取）+ plainObj（对象读取，13 份复制件的唯一实现）。 */
+    assert.deepEqual(named.sort(), ['plainObj', 'safeArr'],
+        'array-face 的出口集合：safeArr / plainObj');
+    assert.equal(named.includes('safeArrLoose') || named.includes('arrOr') || named.includes('safeList'), false,
+        '不许造同口径的变体出口或混淆别名');
     assert.equal('default' in AF, false, '不许有 default 出口（零消费面）');
     assert.equal(typeof AF.safeArrLoose, 'undefined', '不许造宽松口径副本');
     assert.equal(typeof AF.arrOr, 'undefined', '不许造带兜底值的变体');

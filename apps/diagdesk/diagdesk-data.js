@@ -265,10 +265,7 @@ export function typeInBook(type) {
 export function defaultText(type) {
     return DD_DEFAULT_TEXT[type] || DD_DEFAULT_TEXT.any;
 }
-/** 列表读法：不是列表一律回空列表（另由 shapeOf 报形状）。 */
-export function listOf(v) {
-    return Array.isArray(v) ? v : [];
-}
+
 /** 裁边：只报不截（回弹出的条数与留下的行）。 */
 export function trimRows(rows, max) {
     const list = listOf(rows);
@@ -299,6 +296,8 @@ export function two(n) {
     return v < 10 ? '0' + String(v) : String(v);
 }
 import { localParts } from '../../config/local-calendar.js';
+import { safeArr as listOf } from '../../config/array-face.js';
+
 export function stampOf(ms) {
     const d = localParts(ms);
     if (!d) return '';
@@ -773,3 +772,4 @@ export function intake(text, max) {
     if (keys.length > DD_ROLES_MAX) return Object.freeze({ ok: false, why: 'too_many', value: null });
     return Object.freeze({ ok: true, why: '', value: Object.freeze(parsed) });
 }
+export { listOf };

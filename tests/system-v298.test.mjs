@@ -425,10 +425,12 @@ test('v298 D4. 负控制：内核把 declared-empty 判据删掉 → C2 的真�
     assert.notEqual(broken, read('apps/place/place-data.js'), '破坏未发生（锚点没命中）');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v298-c2-'));
     try {
-        for (const rel of ['apps/place/place-data.js', SRC_REL]) {
+        /* [精简 B3] place-data 的 clip 已转调 config/text-face.js（唯一实现），
+         *   副本树必须带上它，否则负控制会报 MODULE_NOT_FOUND 假红。 */
+        for (const rel of ['apps/place/place-data.js', SRC_REL, 'config/text-face.js']) {
             const abs = path.join(dir, rel);
             fs.mkdirSync(path.dirname(abs), { recursive: true });
-            fs.writeFileSync(abs, rel === SRC_REL ? read(SRC_REL) : broken);
+            fs.writeFileSync(abs, rel === 'apps/place/place-data.js' ? broken : read(rel));
         }
         const mod = await import(pathToFileURL(path.join(dir, 'apps/place/place-data.js')).href
             + '?brk=' + Date.now());

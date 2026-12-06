@@ -1,7 +1,7 @@
 {
   "note": "类方法面冻结账本（R11-O2）。判据：公开方法名在**全仓除声明行外零出现**即记死。新增未登记即红；条目被真接线后应清理。口径见 scripts/lib/dead-surface.mjs 头注释。 【v4.95.0 · R11-O3】SubsystemOrchestrator.manageUsageParadigm 已人工摘除：产品端真接线（phone/home-screen.js 调 resolveAppOrder、apps/usage/usage-app.js 读范式键），门的复活告警点名了它。摘除方式为手工删条，非 --update。 【v4.96.0 · R11-O3 批次2】已人工摘除（非 --update）：方法面 SubsystemOrchestrator.manageRecoverySnapshot / theatreRule 两条为假驱动，已在 orchestrator 内退役（调用签名全错、返回形状对但内容空）；模块面 config/recovery-hub.js 与 config/portable-recovery-hub.js 已真接进 apps/backupdesk（拍点/差异/还原/包体体检），config/rule-theatre.js 已真接进 apps/theater（规则面板，独立于小剧场生成流）。 【v4.99.8 · R11-X4】本版新增的两条死方法当场被抓并修掉，故条数未增（315 → 315）：`BackupdeskApp.previewShare` 与 `BackupdeskApp.markShareRead` 此前只有判据在调、产品面零调用 —— 前者因为 `_shareVm` 里另写了一份 `sharePreviewOf`（同一件事两份口径），后者因为界面没有「记已读」入口。修法是**真接线**，不是写进账本：判据绿而对用户不存在，是本面最贵的一种假绿。 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，逐条手删，条数 315 → 311）：① `SmartGalleryVault.unlockVault` / `lockVault` / `queryPhotos` 三条 —— X9 把保险箱接进了相册的「回看」页：解锁走 `AlbumView.unlockVaultFromUI()` 真调 `unlockVault(pin)`（连错 3 次锁 30 秒的判据留在内核里，视图只转述它的话），「重新上锁」与离开回看页走 `lockVault()`，分区读数由 `replay-face-bridge.vaultPartitionOf()` 取代 `queryPhotos`；② `SubsystemOrchestrator.replayLifeExperience` —— 修前是纸面假驱动（`recordLifeProgram` / `getActPerspective` / `playbackProgramSummary` / `createReplayableProgram` 四处全传错参，每次调用都成功返回、每一项都是空的），本版按内核真实签名重写为 `(state, programSpec, actIndex, characterId)`，由回看面真调用。摘除前实测：`method-consumption-audit` 报「3 条基线方法已被重新消费」并逐条点名。 【v4.99.9 · R11-X9 行号校正】本版改动了 apps/album/album-data.js 与 apps/memory/memory-app.js，方法声明行号随之平移（E1 判据逐条对真源码，偏移即红）。此处**只按真源码重算 line 字段**，不改条目集合、不改 generated_at（非 --update：整本重写会把时间戳一起洗掉）。",
   "schema": "dead-method-baseline@1",
-  "generated_at": "2026-12-03T15:28:48.262Z",
+  "generated_at": "2026-12-06T03:47:38.151Z",
   "generated_version_hint": "auto",
   "rule": "只判增量。存量冻结是为了「不一次性清零牵连整批 App」（计划明令）。每条带 classInstantiated 以便分档处置。",
   "entries": [
@@ -9,7 +9,7 @@
       "rel": "apps/album/album-data.js",
       "cls": "AlbumData",
       "name": "isManagedImagePath",
-      "line": 610,
+      "line": 623,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -193,7 +193,7 @@
       "rel": "apps/chars/chars-app.js",
       "cls": "CharsApp",
       "name": "perspectivePack",
-      "line": 180,
+      "line": 183,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -201,7 +201,7 @@
       "rel": "apps/chars/chars-app.js",
       "cls": "CharsApp",
       "name": "perspectiveContrastLine",
-      "line": 182,
+      "line": 185,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -209,7 +209,7 @@
       "rel": "apps/chars/chars-app.js",
       "cls": "CharsApp",
       "name": "perspectiveTestimonyLine",
-      "line": 184,
+      "line": 187,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -217,7 +217,7 @@
       "rel": "apps/chars/chars-app.js",
       "cls": "CharsApp",
       "name": "resetPerspectiveScene",
-      "line": 190,
+      "line": 193,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -225,7 +225,7 @@
       "rel": "apps/chars/chars-app.js",
       "cls": "CharsApp",
       "name": "perspectiveRevoke",
-      "line": 208,
+      "line": 211,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -401,7 +401,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "archiveAt",
-      "line": 267,
+      "line": 272,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -409,7 +409,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "deltaCells",
-      "line": 406,
+      "line": 473,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -417,7 +417,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "flowCells",
-      "line": 414,
+      "line": 481,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -425,7 +425,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "versionCells",
-      "line": 422,
+      "line": 489,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -433,7 +433,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "fieldCells",
-      "line": 427,
+      "line": 494,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -441,7 +441,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "stepCells",
-      "line": 435,
+      "line": 502,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -449,7 +449,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "typeUnknownCount",
-      "line": 459,
+      "line": 526,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -465,7 +465,7 @@
       "rel": "apps/diagnose/diagnose-view.js",
       "cls": "DiagnoseView",
       "name": "resetSilence",
-      "line": 2092,
+      "line": 2131,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -473,7 +473,7 @@
       "rel": "apps/diary/diary-data.js",
       "cls": "DiaryData",
       "name": "setPageBg",
-      "line": 208,
+      "line": 211,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -481,7 +481,7 @@
       "rel": "apps/diary/diary-data.js",
       "cls": "DiaryData",
       "name": "getPageLineHeight",
-      "line": 321,
+      "line": 324,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -489,7 +489,7 @@
       "rel": "apps/diary/diary-data.js",
       "cls": "DiaryData",
       "name": "setPageLineHeight",
-      "line": 326,
+      "line": 329,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -497,7 +497,7 @@
       "rel": "apps/diary/diary-data.js",
       "cls": "DiaryData",
       "name": "generateEntryPhotos",
-      "line": 887,
+      "line": 908,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -505,7 +505,7 @@
       "rel": "apps/diary/diary-data.js",
       "cls": "DiaryData",
       "name": "setEntryOfflineHidden",
-      "line": 1226,
+      "line": 1247,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -824,14 +824,6 @@
     {
       "rel": "apps/memory/graph-bridge.js",
       "cls": "GraphBridge",
-      "name": "getCharacterNodes",
-      "line": 125,
-      "isStatic": false,
-      "classInstantiated": false
-    },
-    {
-      "rel": "apps/memory/graph-bridge.js",
-      "cls": "GraphBridge",
       "name": "pushPhoneMemories",
       "line": 254,
       "isStatic": false,
@@ -849,14 +841,6 @@
       "rel": "apps/memory/lonsha-bridge.js",
       "cls": "LonShaBridge",
       "name": "recordEvolutionLink",
-      "line": 322,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/lonsha-bridge.js",
-      "cls": "LonShaBridge",
-      "name": "hasSupersedingEvolution",
       "line": 335,
       "isStatic": false,
       "classInstantiated": true
@@ -864,8 +848,8 @@
     {
       "rel": "apps/memory/lonsha-bridge.js",
       "cls": "LonShaBridge",
-      "name": "getHudRead",
-      "line": 625,
+      "name": "hasSupersedingEvolution",
+      "line": 348,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -873,14 +857,6 @@
       "rel": "apps/memory/lonsha-bridge.js",
       "cls": "LonShaBridge",
       "name": "peekHolographicEvents",
-      "line": 710,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/lonsha-bridge.js",
-      "cls": "LonShaBridge",
-      "name": "acknowledgeHolographicEvents",
       "line": 723,
       "isStatic": false,
       "classInstantiated": true
@@ -888,8 +864,16 @@
     {
       "rel": "apps/memory/lonsha-bridge.js",
       "cls": "LonShaBridge",
+      "name": "acknowledgeHolographicEvents",
+      "line": 736,
+      "isStatic": false,
+      "classInstantiated": true
+    },
+    {
+      "rel": "apps/memory/lonsha-bridge.js",
+      "cls": "LonShaBridge",
       "name": "drainHolographicEvents",
-      "line": 727,
+      "line": 740,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -897,7 +881,7 @@
       "rel": "apps/memory/lonsha-bridge.js",
       "cls": "LonShaBridge",
       "name": "getEvolutionRead",
-      "line": 1069,
+      "line": 1082,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -905,7 +889,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "askCarryLine",
-      "line": 484,
+      "line": 492,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -913,7 +897,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "itemCustodySelfCheck",
-      "line": 536,
+      "line": 544,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -921,7 +905,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "settingImpactHasUpstream",
-      "line": 569,
+      "line": 577,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -929,7 +913,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "settingRewriteSelfCheck",
-      "line": 866,
+      "line": 874,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -937,7 +921,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "planLoreImportOutlet",
-      "line": 970,
+      "line": 978,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -945,7 +929,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "loreClasses",
-      "line": 973,
+      "line": 981,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -953,7 +937,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "loreLedger",
-      "line": 1339,
+      "line": 1347,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -961,7 +945,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "loreImportSelfCheck",
-      "line": 1345,
+      "line": 1353,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -969,7 +953,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "isAskingCanceled",
-      "line": 1589,
+      "line": 1597,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -977,7 +961,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "evidenceQuery",
-      "line": 1622,
+      "line": 1630,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -985,7 +969,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "phoneFactBatch",
-      "line": 1644,
+      "line": 1692,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -993,7 +977,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "phoneFactPlanEdit",
-      "line": 1650,
+      "line": 1698,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1001,7 +985,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "needsUserAction",
-      "line": 1677,
+      "line": 1725,
       "isStatic": true,
       "classInstantiated": true
     },
@@ -1121,7 +1105,7 @@
       "rel": "apps/music/music-app.js",
       "cls": "MusicApp",
       "name": "shareCurrentTrackToWechat",
-      "line": 225,
+      "line": 260,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1233,7 +1217,7 @@
       "rel": "apps/notifications/notifications-app.js",
       "cls": "NotificationCenterApp",
       "name": "ackHub",
-      "line": 183,
+      "line": 187,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1473,7 +1457,7 @@
       "rel": "apps/search/search-app.js",
       "cls": "SearchApp",
       "name": "restoredNeedsRequery",
-      "line": 605,
+      "line": 611,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1785,7 +1769,7 @@
       "rel": "apps/taskentry/taskentry-app.js",
       "cls": "TaskentryApp",
       "name": "tabSourceOf",
-      "line": 190,
+      "line": 246,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1793,7 +1777,7 @@
       "rel": "apps/taskentry/taskentry-app.js",
       "cls": "TaskentryApp",
       "name": "hiddenCards",
-      "line": 223,
+      "line": 279,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1801,7 +1785,7 @@
       "rel": "apps/taskentry/taskentry-app.js",
       "cls": "TaskentryApp",
       "name": "restoreReading",
-      "line": 238,
+      "line": 294,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2550,14 +2534,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "config/runtime-lifecycle.js",
-      "cls": "ManagedRuntime",
-      "name": "tagsOf",
-      "line": 319,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "config/short-video-live-hub.js",
       "cls": "ShortVideoLiveHub",
       "name": "publishVideo",
@@ -2921,7 +2897,7 @@
       "rel": "phone/home-screen.js",
       "cls": "HomeScreen",
       "name": "isHomeScreenVisible",
-      "line": 74,
+      "line": 85,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2929,7 +2905,7 @@
       "rel": "phone/home-screen.js",
       "cls": "HomeScreen",
       "name": "renderDiaryCard",
-      "line": 877,
+      "line": 952,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2937,7 +2913,7 @@
       "rel": "phone/home-screen.js",
       "cls": "HomeScreen",
       "name": "renderFeatureCard",
-      "line": 952,
+      "line": 1027,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2969,7 +2945,7 @@
       "rel": "phone/phone-shell.js",
       "cls": "PhoneShell",
       "name": "updateBatteryDisplay",
-      "line": 414,
+      "line": 418,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2977,7 +2953,7 @@
       "rel": "phone/phone-shell.js",
       "cls": "PhoneShell",
       "name": "createBackupImage",
-      "line": 1106,
+      "line": 1118,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2985,7 +2961,7 @@
       "rel": "phone/phone-shell.js",
       "cls": "PhoneShell",
       "name": "evaluatePhysicalLimit",
-      "line": 1121,
+      "line": 1133,
       "isStatic": false,
       "classInstantiated": true
     },

@@ -18,6 +18,8 @@
 import { dayKeyOf as pureDayKey } from '../../config/pure-time.js';
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 /* 本件对外仍导出同名入口（下游 -app.js 照旧 `import { numOrNull }`），不做第二份实现。 */
 export { numOrNull };
@@ -28,8 +30,6 @@ export const PM_PERIOD_MAX = 14;
 export const PM_ALERT_WINDOW = 3;
 export const PM_DAY_MS = 24 * 60 * 60 * 1000;
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -151,3 +151,5 @@ export function readingsOf(cycles, settings, nowMs) {
     for (const c of arr) symptoms += listOf(c.symptoms).length;
     return { cycles: arr.length, cycleLength: avg.cycleLength, periodLength: avg.periodLength, cycleSamples: avg.cycleSamples, periodSamples: avg.periodSamples, enough: avg.enough, status: st, symptomCount: symptoms };
 }
+export { listOf };
+export { isPlain };

@@ -34,6 +34,8 @@
 import { PhoneStorage } from './storage.js';
 import { numOrNull } from './num-gate.js';
 
+import { safeArr as listOf } from './array-face.js';
+
 export const CHECKUP_STATES = Object.freeze({
     NOT_READABLE: 'not-readable',
     EMPTY: 'empty',
@@ -46,10 +48,6 @@ const SCOPE_LABELS = Object.freeze({ chat: '会话', global: '全局' });
 
 function strOf(v) {
     return String(v == null ? '' : v).trim();
-}
-
-function listOf(v) {
-    return Array.isArray(v) ? v : [];
 }
 
 /** 字符数分档（只用于显示；判据内部一律用原始整数）。 */

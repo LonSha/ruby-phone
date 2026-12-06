@@ -900,6 +900,8 @@ function stageTree() {
     /* [v4.194.0 · 第四批] 本目录 app 的本地 toStr 复制件已转调 config/text-face.js，
      *   副本树必须带上它 —— 否则负控制报 MODULE_NOT_FOUND 假红（判据根本没跑到）。 */
     fs.copyFileSync(path.join(ROOT, 'config', 'text-face.js'), path.join(dir, 'config', 'text-face.js'));
+    /* [精简 B3] 各 data 层的 listOf / isPlain 已转调 config/array-face.js（唯一实现），副本树必须跟上。 */
+    fs.copyFileSync(path.join(ROOT, 'config', 'array-face.js'), path.join(dir, 'config', 'array-face.js'));
     /* [P4-15] 诊断案头的本机数据体检接进 config/storage-checkup.js（纯判据），
      *   它 import storage.js 与 num-gate.js —— 副本树必须带上，否则负控制报 MODULE_NOT_FOUND 假红。 */
     fs.copyFileSync(path.join(ROOT, 'config', 'storage-checkup.js'), path.join(dir, 'config', 'storage-checkup.js'));

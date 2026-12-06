@@ -12,6 +12,8 @@
  * ======================================================== */
 'use strict';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 
 /* ---------- 真源常量 ---------- */
@@ -21,8 +23,6 @@ export const FH_ITEMS_PER_PAGE_MAX = 16;
 export const FH_LEDGER_MAX = 120;
 export const FH_WIDGET_CELLS = Object.freeze({ custom: 4, clock: 8, photo: 4, note: 4, memory: 8, ins: 4 });
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function isInt(v) { return Number.isInteger(v); }
 export function trimRows(list, cap) {
     const arr = listOf(list);
@@ -151,3 +151,5 @@ export function readingsOf(layout, widgetCells) {
         dock: listOf(l.dock).length
     };
 }
+export { listOf };
+export { isPlain };

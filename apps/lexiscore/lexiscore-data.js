@@ -17,6 +17,8 @@
  *   0 在权重与阈值面上是**合法读数**，故「没给」与「给了 0」必须分得开。 */
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 /* 本件对外仍导出同名入口（下游 -app.js 照旧 `import { numOrNull }`），不做第二份实现。 */
 export { numOrNull };
@@ -28,8 +30,6 @@ export const LS_DEFAULT_TOP_K = 6;
 export const LS_DEFAULT_THRESHOLD = 0.3;
 export const LS_LEDGER_MAX = 120;
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -109,3 +109,5 @@ export function normalizeEntry(raw, index) {
         why: ''
     };
 }
+export { listOf };
+export { isPlain };

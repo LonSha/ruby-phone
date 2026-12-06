@@ -17,6 +17,8 @@
 import __assetDep0 from './asset-keys.js';
 import __assetDep1 from './asset-library.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-keys.js': () => __assetDep0,
     './asset-library.js': () => __assetDep1,
@@ -144,7 +146,7 @@ const setKey = (KEYS && typeof KEYS.setKey === 'function') ? KEYS.setKey
   };
 
 function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
-function str(v) { return v == null ? '' : String(v); }
+
 function arr(v) { return Array.isArray(v) ? v : []; }
 
 function normalizeConfig(raw) {

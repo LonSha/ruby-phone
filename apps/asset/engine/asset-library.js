@@ -14,6 +14,8 @@
  * ======================================================== */
 'use strict';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {};
 
 export default (function () {
@@ -126,7 +128,7 @@ const BASE_LIBRARY = [
 
 // ---- 小工具（与本仓既有写法同一套）----
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-function str(v) { return v == null ? '' : String(v); }
+
 // 一份可以进合并结果的**非空**字符串：空串与空白一律当"没这一格"（免得面板印出空白名字）
 function nonEmptyStr(v) { return v == null ? '' : String(v).trim(); }
 // 有限数（价格与幅度必须是数；`null` / `'abc'` / `NaN` 都不算）

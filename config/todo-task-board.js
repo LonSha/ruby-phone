@@ -36,6 +36,8 @@
  * ======================================================== */
 'use strict';
 
+import { safeArr as listOf } from './array-face.js';
+
 /** 两源标识（判据按此表逐词核）。 */
 export const TASK_BOARD_SOURCES = Object.freeze({ AGENDA: 'agenda', PUNCH: 'punch' });
 
@@ -86,10 +88,6 @@ const WHY_TEXT = Object.freeze({
 
 function strOf(v) {
     return String(v == null ? '' : v).trim();
-}
-
-function listOf(v) {
-    return Array.isArray(v) ? v : [];
 }
 
 /** 标题裁剪：只影响显示（`titleChars` 之外的部分用省略号），不影响任何计数。 */

@@ -41,6 +41,8 @@ import { toStr } from '../../config/text-face.js';
  *   故本件不再直接 import num-gate 不破坏那条判据。 */
 import { numOrNullOf } from './cardtable-data.js';
 
+import { safeArr as listOf } from '../../config/array-face.js';
+
 /* ── 牌面词表（封闭）──────────────────────────────────────── */
 export const CT_MAJOR = Object.freeze(['愚者', '魔术师', '女祭司', '女皇', '皇帝', '教皇', '恋人', '战车', '力量', '隐士', '命运之轮', '正义', '倒吊人', '死神', '节制', '恶魔', '塔', '星星', '月亮', '太阳', '审判', '世界']);
 export const CT_SUITS = Object.freeze(['权杖', '圣杯', '宝剑', '星币']);
@@ -60,7 +62,6 @@ export const CT_REJECT = Object.freeze({
 });
 
 /* ── 取数/列表面（薄转发，保持与 v3.51.0 逐字同义）────────── */
-function listOf(v) { return Array.isArray(v) ? v : []; }
 
 /** 塔罗 78 张自动拼名：0..21 大阿卡纳，22..77 四花色×14。越界给空串。 */
 export function tarotNameOf(index) {

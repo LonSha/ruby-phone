@@ -42,3 +42,13 @@
 export function safeArr(v) {
     return Array.isArray(v) ? v : [];
 }
+
+/**
+ * 对象读取（**只认真对象**：排掉 null 与数组）。与 13 份复制件逐字等价。
+ * 「不是对象」给 false —— 调用方自己决定怎么处置，本函数不造兜底值。
+ * @param {*} v 上游读数
+ * @returns {boolean}
+ */
+export function plainObj(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+}

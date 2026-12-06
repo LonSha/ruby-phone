@@ -16,6 +16,8 @@
 
 import __assetDep0 from './asset-keys.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-keys.js': () => __assetDep0,
 };
@@ -83,7 +85,7 @@ const setKey = (KEYS && typeof KEYS.setKey === 'function') ? KEYS.setKey
 // ---------------------------------------------------------------------------
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 function arr(v) { return Array.isArray(v) ? v : []; }
-function str(v) { return v == null ? '' : String(v); }
+
 function num(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
   if (typeof v === 'string' && v.trim() !== '') { const n = Number(v); return Number.isFinite(n) ? n : NaN; }

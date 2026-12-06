@@ -96,7 +96,13 @@ test('A3 toStr 三条立场（类型严格 / 不 trim / 空串不是兜底值）
 
 test('A4 内核只导出被真消费的面（一个具名出口，且不许有 default 面）', () => {
     const named = Object.keys(TF).filter((k) => k !== 'default');
-    assert.deepEqual(named.sort(), ['toStr'], '本版只收敛一条口径，只许一个具名出口');
+    /* [精简 B3] 原判据写死「恰一个出口」，那是一版一收的临时形状，不是纪律。
+     *   纪律是：**每条出口都必须被产品端真消费**（dead-exports 门本来就管这条），
+     *   且不许靠新增出口绕出口径 —— 故这里钉「出口集合」而不是「出口个数」。 */
+    assert.deepEqual(named.sort(), ['clipText', 'toStr', 'wideStr'],
+        'text-face 的出口集合：toStr（严格串）/ wideStr（宽口径不 trim）/ clipText（压白+截断）');
+    assert.equal(named.includes('toStrLoose') || named.includes('strOr') || named.includes('trimmed'), false,
+        '不许造同口径的变体出口');
     /* 刻意不设 export default：default 面若只有测试经 .default 取它，就是「仅测试消费的
      *   default 面」，dead-exports 门的 E11 会报红。本仓纪律是「不许留零消费出口」，
      *   不是「为了一致性补一个装饰出口」。 */

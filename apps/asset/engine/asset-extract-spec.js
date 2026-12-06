@@ -18,6 +18,8 @@ import __assetDep0 from './asset-terms.js';
 import __assetDep1 from './extract-core.js';
 import __assetDep2 from './asset-core.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-terms.js': () => __assetDep0,
     '../extract/extract-core.js': () => __assetDep1,
@@ -121,7 +123,7 @@ function notFoundJson() { return (EXTRACT && EXTRACT.NOT_FOUND_JSON) || NOT_FOUN
 
 // ---- 小工具（全部不修改入参；与 asset-project.js 同形的三个）----
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-function str(v) { return v == null ? '' : String(v); }
+
 function arr(v) { return Array.isArray(v) ? v : []; }
 
 // 分类 id 的**稳定五档**（§3.1 / §3.12①：**分类 id 是数据的身份，三档共用**；

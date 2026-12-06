@@ -26,6 +26,8 @@
 'use strict';
 import { faceFieldState } from '../../config/world-bridge.js';
 
+import { clipText as clip } from '../../config/text-face.js';
+
 /** 归因文案（六态；与 readSceneFace 的 reason 一一对应，缺项即 UI 显示原始 reason，不静默） */
 export const PLACE_REASONS = Object.freeze({
     'ready': '地点图景就绪',
@@ -118,11 +120,6 @@ function numOrNull(v) {
     if (typeof v === 'string' && !v.trim()) return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
-}
-/** 纯文本裁剪（防单条无界） */
-function clip(v, max = 200) {
-    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-    return s.length > max ? s.slice(0, max) + '…' : s;
 }
 
 /**

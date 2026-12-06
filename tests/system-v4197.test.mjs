@@ -146,7 +146,7 @@ test('C1 apps 与 config 下不再有 str 逐字等价定义', () => {
   assert.deepEqual(leftovers, [], '这 24 份之外不许再有同口径定义：' + leftovers.join(', '));
 });
 
-test('C2 str 的 10 种异口径刻意未动（不 trim 形 / max 截断形 / ?? 形等）', () => {
+test('C2 不 trim 形已收敛（零残留 + 真接线）；max 截断形仍刻意未动', () => {
   const all = [...walkJs('apps'), ...walkJs('config')];
   let noTrim = 0, maxCut = 0;
   for (const rel of all) {
@@ -157,8 +157,18 @@ test('C2 str 的 10 种异口径刻意未动（不 trim 形 / max 截断形 / ??
     // max 截断形
     if (/function\s+str\s*\(\s*v\s*,\s*max/.test(raw)) maxCut++;
   }
-  assert.ok(noTrim >= 9, '不 trim 形必须仍在场（实测 ' + noTrim + '）');
+  /* [精简 B3] 原判据写「不 trim 形必须仍在场 ≥9」，那是 v4.197.0 那版「只收一种口径」的
+   *   快照，不是纪律。那一形（`v == null ? '' : String(v)`，9 份逐字相同）本版已收敛进
+   *   config/text-face.js#wideStr：口径没变，实现只剩一处。所以本判据翻转为**零残留**，
+   *   并核对收敛点真的被这些文件用上了（否则就是「删了没接」）。
+   *   仍然刻意未动的是 **max 截断形**：多一个入参 = 另一个签名，合并它就是造假等价。 */
+  assert.equal(noTrim, 0, '不 trim 形必须已收敛（残留 ' + noTrim + ' 份）');
   assert.ok(maxCut >= 3, 'max 截断形必须仍在场（实测 ' + maxCut + '）');
+  let wideStrUsers = 0;
+  for (const rel of all) {
+    if (/wideStr(?:\s+as\s+str)?/.test(read(rel))) wideStrUsers += 1;
+  }
+  assert.ok(wideStrUsers >= 9, 'wideStr 必须被这些文件真用上（实测 ' + wideStrUsers + '）');
 });
 
 test('C3 str 与 toStr / safeStr 必须保持互不等价（不许被错误合并）', async () => {

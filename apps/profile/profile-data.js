@@ -25,6 +25,8 @@ import { faceFieldState } from '../../config/world-bridge.js';
  *   「记录时的原文 + 锚点时间」，显示时相对当前故事时间推算。四个纯助手各管一段，
  *   哪个都不许在这里就地重写（重写就是第二套口径，长岁会算错）。 */
 import { ageDisplay, ageDisplayOf, ageDisplayLine, weekdayLabel, relativeTimeLabel } from '../../config/story-time-rel.js';
+import { clipText as clip } from '../../config/text-face.js';
+
 /** 归因文案（五态；与 readProfileFace 的 reason 一一对应，缺项即 UI 显示原始 reason，不静默） */
 export const PROFILE_REASONS = Object.freeze({
     'ready': '档案就绪',
@@ -52,11 +54,7 @@ export function defaultProfileSettings() {
 /* [v3.12.0] 此处原有本文件自持的一份取值助手 `num`（弱口径），实测**零调用**（同 plotline）。
  *  本文件的人设/生活细节取值全走 `clip` / 原样透传，没有任何数值格 —— 故不需要取数门。
  *  若将来真的要在此读数值，请引用 `config/num-gate.js`，**不要**就地再写一份。 */
-/** 纯文本裁剪（防单条无界） */
-function clip(v, max = 120) {
-    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-    return s.length > max ? s.slice(0, max) + '…' : s;
-}
+
 /**
  * 来源归因：把「桥在不在 / 有没有快照 / 有没有档案面 / 空不空」四种处境与「就绪」分开报。
  * 「档案面」= protagonist 与 lifeDetails 至少有一项为对象/数组。

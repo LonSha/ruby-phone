@@ -28,8 +28,6 @@ export const SM_ELLIPSIS = '...';
 export const SM_FALLBACK_TITLE = '记忆碎片';
 export const SM_MEMORIES_MAX = 500;
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -112,6 +110,8 @@ export function parseSummaryText(rawText) {
 
 /* 标题组装（源 finalTitle：标题 - 条数范围 - 日期，日期 2026/10/2 形）。 */
 import { localParts } from '../../config/local-calendar.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export function composeTitle(title, msgRange, nowMs) {
     let out = toStr(title);
     if (msgRange) out += ' ' + toStr(msgRange).split('~').join('-');
@@ -179,3 +179,5 @@ export function normalizeMemories(raw) {
 export function readingsOf(memories, cursorA, cursorB, historyLen) {
     return { memories: listOf(memories).length, cursorNormal: numOrNull(cursorA) || 0, cursorTrue: numOrNull(cursorB) || 0, historyLen: numOrNull(historyLen) || 0, pendingNormal: Math.max(0, (numOrNull(historyLen) || 0) - (numOrNull(cursorA) || 0)) };
 }
+export { listOf };
+export { isPlain };

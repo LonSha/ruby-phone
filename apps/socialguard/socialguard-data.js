@@ -24,6 +24,8 @@
  *   是同一个 0（falsy）⇒ 界面统计与互动门对同一条记录给出相反结论。 */
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 /* 本件对外仍导出同名入口（下游 -app.js 照旧 `import { numOrNull }`），不做第二份实现。 */
 export { numOrNull };
@@ -37,8 +39,7 @@ export const SG_LEDGER_MAX = 120;
 export const SG_HISTORY_SUMMARY_MAX = 6;
 
 /* ---------- 基础工具 ---------- */
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
+
 /* ---------- 知情账单格判定（[v3.57.0·O3]） ----------
  * 「看过没」在源里只有一种可表示形态：`markSeen` 写进去的**正数**（首看时刻；
  * 拿不到时刻时写 1，见该函数）。故本判定只认「有限数且 > 0」，其余一律判「表示不了已看」：
@@ -199,7 +200,6 @@ export function visibleTo(post, actorId) {
     return aud.indexOf(actorId) >= 0;
 }
 
-
 /* 互动可见五分支（源 canSeeInteraction，语义逐支对齐）：
  *  ① 观者先得看得见帖子；② user 的赞/评带 persona 分身，只被「认识的那个分身」看见；
  *  ③ 互动者本人看不见帖子时，除作者与 user 外不许见；④ user / 作者本人 / all 档全可见；
@@ -350,3 +350,5 @@ export function readingsOf(posts, contacts, nowMs) {
         commentCount: comments
     };
 }
+export { listOf };
+export { isPlain };

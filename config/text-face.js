@@ -55,3 +55,25 @@
 export function toStr(v) {
     return (typeof v === 'string') ? v : '';
 }
+
+/**
+ * 宽口径文本读取：null/undefined 给空串，其余一律 String()（**不 trim**）。
+ * 与那 9 份 `v == null ? '' : String(v)` 复制件逐字等价。
+ * 与 toStr 的区别是口径不同、不是更宽松的同一件事：本函数**接受数字**（5 → '5'）。
+ * @param {*} v 上游读数
+ * @returns {string}
+ */
+export function wideStr(v) {
+    return v == null ? '' : String(v);
+}
+
+/**
+ * 压白 + 截断（超长补省略号）。与那 6 份复制件逐字等价。
+ * @param {*} v 上游读数
+ * @param {number} max 保留字符数
+ * @returns {string}
+ */
+export function clipText(v, max) {
+    const s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    return s.length > max ? s.slice(0, max) + '…' : s;
+}

@@ -59,6 +59,8 @@
  *   纯空格串 / 空数组 / 布尔假 仍被读成 0、布尔真 读成 1、单元素数组 读成 5。 */
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf } from '../../config/array-face.js';
+
 /* 本件对外仍导出同名入口（下游 -app.js 照旧按原名引入），不做第二份实现。 */
 export { numOrNull };
 /* ---------- 画布与上限（源：uterus_layout.js 的 UTERUS_CANVAS / MAX_DRAWN_FETUSES） ---------- */
@@ -154,7 +156,7 @@ export function hasKey(o, k) {
     if (!isPlain(o)) return false;
     return Object.prototype.hasOwnProperty.call(o, k);
 }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
+
 /* 类型册：胚型名在不在册里（**认不出的本件要另立一格**）。 */
 export function typeInBook(name) { return FETUS_TYPE_BOOK.indexOf(toStr(name)) >= 0; }
 /* 阶段归类：四态分开（空阶段 / 妊娠阶段 / 产程阶段 / 认不出来）。 */
@@ -1397,3 +1399,4 @@ export function trimRows(rows, cap) {
     if (list.length <= limit) return { rows: list.slice(0), dropped: 0 };
     return { rows: list.slice(list.length - limit), dropped: list.length - limit };
 }
+export { listOf };

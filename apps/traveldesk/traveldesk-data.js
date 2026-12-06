@@ -18,6 +18,8 @@
  *   金额与汇率面上的 0 是**合法读数**，与「没给」必须分得开。 */
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 export const TV_EXPENSES_MAX = 500;
 export const TV_PEOPLE_MAX = 20;
@@ -26,8 +28,6 @@ export const TV_CURRENCY_SYMBOLS = Object.freeze({ JPY: '¥', CNY: '¥', USD: '$
 export const TV_EXPENSE_TYPES = Object.freeze(['shared', 'split', 'private']);
 export const TV_LEDGER_MAX = 120;
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -169,3 +169,5 @@ export function readingsOf(expenses, people) {
     }
     return { expenses: arr.length, people: ps.length, publicTotal: Math.round(publicTotal * 100) / 100, perPerson: (ps.length > 0) ? Math.round((sharedTotal / ps.length) * 100) / 100 : 0 };
 }
+export { listOf };
+export { isPlain };

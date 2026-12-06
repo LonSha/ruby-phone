@@ -1,29 +1,17 @@
 {
   "note": " 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，条数 114 → 113）：`config/life-program-replay.js:8 STORAGE_KEY`（`evidence:\"name-clash\"`）此前是因为\"同名绑定在别处出现过、但本文件这一处零消费\"被记死的；X9 之后它被**真接线**：`config/replay-face-bridge.js` 以 `STORAGE_KEY as REPLAY_LEDGER_KEY` 转出，相册与记忆两侧的取数口都用这个常量去读盘（桥里刻意不写 `lpr_program_replay_v1` 字面量，两处写字面量就会有一处先漂）。摘除前实测：`bind-consumption-audit` 报「1 条基线项已复活（config/life-program-replay.js:8 STORAGE_KEY）」。",
-  "generated_at": "2026-11-20T20:14:26.239Z",
+  "generated_at": "2026-12-06T03:47:27.193Z",
   "generated_version_hint": "auto",
   "rule": "绑定级零消费冻结账本：新增项必须显式登记理由；条目被真接线后应清理。口径见 scripts/bind-consumption-audit.mjs 头注释。",
   "entries": [
     {
       "file": "apps/annidate/annidate-data.js",
       "name": "trimRows",
-      "line": 12,
+      "line": 14,
       "evidence": "name-clash",
       "refs": [
         "apps/cardtable/cardtable-app.js",
         "apps/cardtable/cardtable-data.js",
-        "apps/diagdesk/diagdesk-app.js",
-        "apps/diagdesk/diagdesk-data.js"
-      ]
-    },
-    {
-      "file": "apps/cardtable/cardtable-data.js",
-      "name": "isPlain",
-      "line": 13,
-      "evidence": "name-clash",
-      "refs": [
-        "apps/annidate/annidate-app.js",
-        "apps/annidate/annidate-data.js",
         "apps/diagdesk/diagdesk-app.js",
         "apps/diagdesk/diagdesk-data.js"
       ]
@@ -93,31 +81,31 @@
     {
       "file": "apps/health/medical-core.js",
       "name": "ACUTE_TO_CHRONIC_P",
-      "line": 26,
+      "line": 28,
       "evidence": "no-ref"
     },
     {
       "file": "apps/health/medical-core.js",
       "name": "clampIntDefault",
-      "line": 99,
+      "line": 101,
       "evidence": "no-ref"
     },
     {
       "file": "apps/health/medical-core.js",
       "name": "cnStatus",
-      "line": 108,
+      "line": 110,
       "evidence": "no-ref"
     },
     {
       "file": "apps/health/medical-core.js",
       "name": "severityGrade",
-      "line": 110,
+      "line": 112,
       "evidence": "no-ref"
     },
     {
       "file": "apps/periodmath/periodmath-data.js",
       "name": "trimRows",
-      "line": 17,
+      "line": 19,
       "evidence": "name-clash",
       "refs": [
         "apps/annidate/annidate-data.js",
@@ -129,7 +117,7 @@
     {
       "file": "apps/punchcard/punchcard-data.js",
       "name": "toggleItem",
-      "line": 161,
+      "line": 164,
       "evidence": "name-clash",
       "refs": [
         "apps/punchcard/punchcard-app.js",
@@ -154,7 +142,7 @@
     {
       "file": "apps/uterus/uterus-data.js",
       "name": "MENSTRUAL_STAGES",
-      "line": 18,
+      "line": 29,
       "evidence": "name-clash",
       "refs": [
         "apps/health/bio-engine.js",
@@ -165,7 +153,7 @@
     {
       "file": "apps/uterus/uterus-data.js",
       "name": "PREGNANCY_STAGES",
-      "line": 19,
+      "line": 30,
       "evidence": "name-clash",
       "refs": [
         "apps/health/bio-engine.js"
@@ -174,7 +162,7 @@
     {
       "file": "apps/uterus/uterus-data.js",
       "name": "MENSTRUAL_STAGE_DAYS",
-      "line": 21,
+      "line": 32,
       "evidence": "name-clash",
       "refs": [
         "apps/health/bio-engine.js",
@@ -184,7 +172,7 @@
     {
       "file": "apps/uterus/uterus-data.js",
       "name": "LABOR_STAGE_BASE_HOURS",
-      "line": 30,
+      "line": 41,
       "evidence": "name-clash",
       "refs": [
         "apps/health/bio-engine.js"
@@ -193,7 +181,7 @@
     {
       "file": "apps/uterus/uterus-data.js",
       "name": "LABOR_STAGE_INCREMENT",
-      "line": 31,
+      "line": 42,
       "evidence": "name-clash",
       "refs": [
         "apps/health/bio-engine.js"
@@ -223,10 +211,10 @@
       "line": 3,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -235,10 +223,10 @@
       "line": 4,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -262,13 +250,13 @@
     {
       "file": "config/creator-bundle-ecosystem.js",
       "name": "STORAGE_KEY",
-      "line": 4,
+      "line": 5,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -280,13 +268,13 @@
     {
       "file": "config/diff-editor-desk.js",
       "name": "STORAGE_KEY",
-      "line": 9,
+      "line": 10,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -325,22 +313,22 @@
       "line": 4,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
       "file": "config/joint-media-studio.js",
       "name": "STORAGE_KEY",
-      "line": 23,
+      "line": 24,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -400,10 +388,10 @@
       "line": 4,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -436,7 +424,7 @@
     {
       "file": "config/style-skin-v3.js",
       "name": "skinV3SelfCheck",
-      "line": 200,
+      "line": 205,
       "evidence": "no-ref"
     },
     {
@@ -448,13 +436,13 @@
     {
       "file": "config/user-work-package.js",
       "name": "STORAGE_KEY",
-      "line": 12,
+      "line": 13,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -463,10 +451,10 @@
       "line": 3,
       "evidence": "name-clash",
       "refs": [
+        "apps/bilibili/bili-data.js",
         "apps/games/board/board-data.js",
         "apps/games/catbox/catbox-data.js",
-        "apps/games/game2048/game2048-data.js",
-        "apps/games/guesswhat/guesswhat-data.js"
+        "apps/games/game2048/game2048-data.js"
       ]
     },
     {
@@ -478,7 +466,7 @@
     {
       "file": "phone/ui/rp-icons-bridge.js",
       "name": "_internals",
-      "line": 51,
+      "line": 170,
       "evidence": "name-clash",
       "refs": [
         "phone/ui/rp-skin-runtime.js"
@@ -563,7 +551,7 @@
     {
       "file": "phone/ui/rp-skin-runtime.js",
       "name": "_internals",
-      "line": 581,
+      "line": 620,
       "evidence": "name-clash",
       "refs": [
         "phone/ui/rp-icons-bridge.js"
@@ -573,10 +561,7 @@
       "file": "scripts/reach-map.mjs",
       "name": "CLASSES",
       "line": 13,
-      "evidence": "test-only",
-      "refs": [
-        "tests/reach-map.test.mjs"
-      ]
+      "evidence": "no-ref"
     },
     {
       "file": "tools/strip-emoji.mjs",

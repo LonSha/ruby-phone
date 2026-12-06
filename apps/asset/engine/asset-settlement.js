@@ -17,6 +17,8 @@
 import __assetDep0 from './asset-terms.js';
 import __assetDep1 from './asset-ledger.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-terms.js': () => __assetDep0,
     './asset-ledger.js': () => __assetDep1,
@@ -94,7 +96,7 @@ const LEDGER = resolveLedger();
 //    那一条是"同一个数只能有一个来路"，不是"省一个 require"能换的。
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 function arr(v) { return Array.isArray(v) ? v : []; }
-function str(v) { return v == null ? '' : String(v); }
+
 function num(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
   if (typeof v === 'string' && v.trim() !== '') { const n = Number(v); return Number.isFinite(n) ? n : NaN; }

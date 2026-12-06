@@ -27,6 +27,8 @@
 import { numOrNull } from '../../config/num-gate.js';
 import { toStr } from '../../config/text-face.js';
 
+import { safeArr as listOf, plainObj as isPlain } from '../../config/array-face.js';
+
 export { toStr };
 /* 牌组逻辑全部搬去 cardtable-core.js；这里**逐名转出**，导出面与 v3.51.0 逐字相同。
  * [v4.200.0] 从 `export * from` 改成显式名单：`export *` 是 dead-export 门禁 E9 的
@@ -41,8 +43,6 @@ export {
     pickCard, renumber, readingsOf,
 } from './cardtable-core.js';
 
-export function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
-export function listOf(v) { return Array.isArray(v) ? v : []; }
 export function trimRows(list, cap) {
     const arr = listOf(list);
     const c = (typeof cap === 'number' && cap > 0) ? Math.floor(cap) : arr.length;
@@ -52,3 +52,4 @@ export function trimRows(list, cap) {
 
 /* 薄转发：保住 v3.57.0 立下的导出名，实现只有 num-gate 一份。 */
 export function numOrNullOf(v) { return numOrNull(v); }
+export { listOf };

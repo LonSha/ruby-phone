@@ -18,6 +18,8 @@ import __assetDep0 from './asset-ledger.js';
 import __assetDep1 from './asset-core.js';
 import __assetDep2 from './asset-keys.js';
 
+import { wideStr as str } from '../../../config/text-face.js';
+
 const __REQ = {
     './asset-ledger.js': () => __assetDep0,
     './asset-core.js': () => __assetDep1,
@@ -123,7 +125,7 @@ function setKey(o, k, v) {
 // ---- 小工具（与账本层 / core 同一套口径；本文件不导出它们）----
 function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 function arr(v) { return Array.isArray(v) ? v : []; }
-function str(v) { return v == null ? '' : String(v); }
+
 function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
 function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 // 数认什么：**与账本层的 `num` 同一把尺子**（JSON 里存成字符串的数照旧认，`'abc'` / `''` /
