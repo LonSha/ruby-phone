@@ -1,433 +1,1354 @@
 {
-  "schema": "doc-path-claim-baseline@1",
-  "upstream_allowed": [
-    "tests/audit/dead_code_budget.js",
-    "tests/audit/dead_code_budget.json",
-    "tests/audit/open_face_registry.tsv",
-    "tests/audit/open_face_registry_inbound.tsv",
-    "tests/audit/scan_cross_repo_binding.mjs",
-    "tests/audit/scan_doc_truthfulness.mjs",
-    "tests/audit/scan_open_faces.mjs",
-    "tests/audit/scan_plan_currency.mjs",
-    "tests/audit/scan_ui_runtime.mjs",
-    "tests/audit/scan_version_guard.mjs",
-    "tests/audit/upstream_face_cache.js",
-    "tests/audit/upstream_face_lag.js",
-    "tests/audit/upstream_face_unconsumed.js",
-    "tests/run.mjs",
-    "tests/audit/module_consumption_ledger.json",
-    "tests/audit/realhost_readings.json",
-    "tests/audit/_realhost_suite.mjs",
-    "tests/audit/plan_currency.tsv"
-  ],
-  "fixtures_or_placeholders": [
-    "scripts/audit-y.mjs",
-    "scripts/fake-audit.mjs",
-    "tests/_xxx_run.mjs",
-    "tests/a.test.mjs",
-    "tests/empty.test.mjs",
-    "tests/mini.test.mjs",
-    "tests/system-v100.test.mjs",
-    "tests/system-v999.test.mjs",
-    "tests/system-vNNNN.test.mjs",
-    "tests/use.test.mjs",
-    "tests/x.test.mjs",
-    "tests/xxx.test.mjs"
-  ],
-  "known_aliases": {
-    "scripts/dead-export-baseline.js": "scripts/dead-export-baseline.json",
-    "scripts/dead-method-baseline.js": "scripts/dead-method-baseline.json",
-    "scripts/dead-module-baseline.js": "scripts/dead-module-baseline.json",
-    "scripts/bind-dead-baseline.js": "scripts/bind-dead-baseline.json",
-    "tests/audit/status-ledger.js": "tests/audit/status-ledger.json",
-    "scripts/lifecycle-baseline.js": "scripts/lifecycle-baseline.json"
-  },
-  "historical_records": [
-    {
-      "path": "scripts/avatar-frames/001.js",
-      "refs": [
-        "apps/avatarframe/avatarframe-data.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
+    "schema": "doc-path-claim-baseline@1",
+    "upstream_allowed": [
+        "tests/audit/dead_code_budget.js",
+        "tests/audit/dead_code_budget.json",
+        "tests/audit/open_face_registry.tsv",
+        "tests/audit/open_face_registry_inbound.tsv",
+        "tests/audit/scan_cross_repo_binding.mjs",
+        "tests/audit/scan_doc_truthfulness.mjs",
+        "tests/audit/scan_open_faces.mjs",
+        "tests/audit/scan_plan_currency.mjs",
+        "tests/audit/scan_ui_runtime.mjs",
+        "tests/audit/scan_version_guard.mjs",
+        "tests/audit/upstream_face_cache.js",
+        "tests/audit/upstream_face_lag.js",
+        "tests/audit/upstream_face_unconsumed.js",
+        "tests/run.mjs",
+        "tests/audit/module_consumption_ledger.json",
+        "tests/audit/realhost_readings.json",
+        "tests/audit/_realhost_suite.mjs",
+        "tests/audit/plan_currency.tsv"
+    ],
+    "fixtures_or_placeholders": [
+        "scripts/audit-y.mjs",
+        "scripts/fake-audit.mjs",
+        "scripts/other.mjs",
+        "scripts/self.mjs",
+        "scripts/x.mjs",
+        "tests/_xxx_run.mjs",
+        "tests/a.test.mjs",
+        "tests/empty.test.mjs",
+        "tests/mini.test.mjs",
+        "tests/system-v100.test.mjs",
+        "tests/system-v999.test.mjs",
+        "tests/system-vNNNN.test.mjs",
+        "tests/use.test.mjs",
+        "tests/x.test.mjs",
+        "tests/xxx.test.mjs",
+        "tools/gate-reach-map.mjs"
+    ],
+    "known_aliases": {
+        "scripts/dead-export-baseline.js": "scripts/dead-export-baseline.json",
+        "scripts/dead-method-baseline.js": "scripts/dead-method-baseline.json",
+        "scripts/dead-module-baseline.js": "scripts/dead-module-baseline.json",
+        "scripts/bind-dead-baseline.js": "scripts/bind-dead-baseline.json",
+        "tests/audit/status-ledger.js": "tests/audit/status-ledger.json",
+        "scripts/lifecycle-baseline.js": "scripts/lifecycle-baseline.json"
     },
-    {
-      "path": "scripts/build-artifact.js",
-      "refs": [
-        "apps/asset/engine/asset-holdings.js",
-        "apps/asset/engine/asset-keys.js",
-        "apps/asset/engine/asset-ledger.js",
-        "apps/asset/engine/asset-market.js",
-        "apps/asset/engine/asset-settlement.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/calculator.js",
-      "refs": [
-        "apps/health/bio-propagation.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/fetal_growth.js",
-      "refs": [
-        "apps/uterus/uterus-data.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "上游 st_bs_biotracker 的源件，本仓只登记规模、不读它（与 fetus_sprite.js 同一口径）"
-    },
-    {
-      "path": "scripts/semen_capacity.js",
-      "refs": [
-        "apps/uterus/uterus-data.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "上游 st_bs_biotracker 的源件，本仓只登记规模、不读它（与 fetus_sprite.js 同一口径）"
-    },
-    {
-      "path": "scripts/fetus_sprite.js",
-      "refs": [
-        "apps/uterus/uterus-data.js",
-        "docs/ref-upstream-2026-10.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/gen-surgery-preview.js",
-      "refs": [
-        "apps/health/surgery-library.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/lifecycle-baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/lifecycle-baseline.json",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/stage_config.js",
-      "refs": [
-        "apps/uterus/uterus-data.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/state_migration.js",
-      "refs": [
-        "ITERATION_LOG.md",
-        "apps/diagdesk/diagdesk-data.js",
-        "docs/ref-upstream-2026-10.md",
-        "scripts/doc-path-claim-baseline.json",
-        "tools/iter105_items.json",
-        "tools/iter105_seg.md",
-        "update-log.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/thought-chain/001.js",
-      "refs": [
-        "ITERATION_LOG.md",
-        "apps/cotdesk/cotdesk-data.js",
-        "scripts/doc-path-claim-baseline.json",
-        "tools/iter104_items.json",
-        "tools/iter104_seg.md",
-        "update-log.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/uterus_layout.js",
-      "refs": [
-        "apps/uterus/uterus-data.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/util/command-error-utils.js",
-      "refs": [
-        "config/upstream-failure.js",
-        "scripts/doc-path-claim-baseline.json",
-        "tools/recon9_ledger.md"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "scripts/world-info.js",
-      "refs": [
-        "config/worldbook-manager.js",
-        "scripts/doc-path-claim-baseline.json",
-        "scripts/import-resolve-check.mjs"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/_audit_lib.mjs",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json",
-        "scripts/upstream-face-audit.mjs"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/_repo_css.mjs",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json",
-        "tests/system-v3790.test.mjs"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/.tmp_v315_probe_1790708298427.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json",
-        "tests/_mirror_tree.mjs",
-        "tests/system-v3230.test.mjs"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/branch_play_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/bump-drill.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/catalog_reference_consumers.tsv",
-      "refs": [
-        "FOUR_RELEASE_PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/cheat-packs-before-v3160.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/lifecycle_declarative_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/long_chat_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/longlist_scale_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/memory_growth_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/perf_sampler_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/reading_find_scale_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/schedule_conflict_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/search_scale_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/gate_timing_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/perf_baseline.js",
-      "refs": [
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/probe_v289b.mjs",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/projection-absence.test.mjs",
-      "refs": [
-        "FOUR_RELEASE_PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/race_icons.test.mjs",
-      "refs": [
-        "apps/health/bio-races.js",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/system-v4870.test.mjs",
-      "refs": [
-        ".agents/notes/proposed/architecture/2026-10-29-product-optimization-v11.md",
-        "scripts/doc-path-claim-audit.mjs",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3213_projection_cache_freshness.test.mjs",
-      "refs": [
-        "FOUR_RELEASE_PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3214_evidence_workbench.test.mjs",
-      "refs": [
-        "FOUR_RELEASE_PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3215_repair_write_channel.test.mjs",
-      "refs": [
-        "FOUR_RELEASE_PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3220_relation_mutual_knowledge.test.mjs",
-      "refs": [
-        "FOUR_RELEASE_PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3221_scene_face_migration.test.mjs",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3253_open_face_registry.test.mjs",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3258_inbound_face_registry.test.mjs",
-      "refs": [
-        "ITERATION_LOG.md",
-        "PLAN.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/v3260_a1_narrative_generators.test.mjs",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tools/patch_v4920_home_icons.py",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json",
-        "update-log.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tools/takeover_v4480_anchors.py",
-      "refs": [
-        "ITERATION_LOG.md",
-        "scripts/doc-path-claim-baseline.json",
-        "tools/iter208_seg.md",
-        "update-log.json"
-      ],
-      "why": "历史迭代文档或旧架构规划中提及的旧路径"
-    },
-    {
-      "path": "tests/audit/forward_layer_ledger.json",
-      "refs": [
-        ".agents/notes/proposed/architecture/2026-11-11-product-optimization-v21.md",
-        "docs/planning/2026-11-11-product-evidence-v21.md",
-        "scripts/doc-path-claim-baseline.json",
-        "tests/system-v4146.test.mjs"
-      ],
-      "why": "R21-O7 声明的条件台账（「有动态构造路径就登记保留理由」）。实查两文件无动态构造路径 ⇒ 走规格给出的另一条合法分支「删净」（v4.146.0 删除 apps/games/games-data.js 与 games-view.js），台账按设计无需产生，故从未落盘。与 plan 台账既有语义的区别：它是「计划了、但另一条分支成立而永不需要存在」，不是「还没到期」。v4.150.0 到期时从 doc-path-claim-planned-deliverables.json 撤出、改用本类登记，保留 tests/system-v4146.test.mjs「删净 ⇒ 台账不得留陈旧保留理由」的条件式消费点可继续引用该文件名"
-    }
-  ]
+    "historical_records": [
+        {
+            "path": "scripts/avatar-frames/001.js",
+            "refs": [
+                "apps/avatarframe/avatarframe-data.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/build-artifact.js",
+            "refs": [
+                "apps/asset/engine/asset-holdings.js",
+                "apps/asset/engine/asset-keys.js",
+                "apps/asset/engine/asset-ledger.js",
+                "apps/asset/engine/asset-market.js",
+                "apps/asset/engine/asset-settlement.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/calculator.js",
+            "refs": [
+                "apps/health/bio-propagation.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/fetal_growth.js",
+            "refs": [
+                "apps/uterus/uterus-data.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "上游 st_bs_biotracker 的源件，本仓只登记规模、不读它（与 fetus_sprite.js 同一口径）"
+        },
+        {
+            "path": "scripts/fetus_sprite.js",
+            "refs": [
+                "apps/uterus/uterus-data.js",
+                "docs/ref-upstream-2026-10.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/gen-surgery-preview.js",
+            "refs": [
+                "apps/health/surgery-library.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/lifecycle-baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/lifecycle-baseline.json",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/semen_capacity.js",
+            "refs": [
+                "apps/uterus/uterus-data.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "上游 st_bs_biotracker 的源件，本仓只登记规模、不读它（与 fetus_sprite.js 同一口径）"
+        },
+        {
+            "path": "scripts/stage_config.js",
+            "refs": [
+                "apps/uterus/uterus-data.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/state_migration.js",
+            "refs": [
+                "ITERATION_LOG.md",
+                "apps/diagdesk/diagdesk-data.js",
+                "docs/ref-upstream-2026-10.md",
+                "scripts/doc-path-claim-baseline.json",
+                "tools/iter105_items.json",
+                "tools/iter105_seg.md",
+                "update-log.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/thought-chain/001.js",
+            "refs": [
+                "ITERATION_LOG.md",
+                "apps/cotdesk/cotdesk-data.js",
+                "scripts/doc-path-claim-baseline.json",
+                "tools/iter104_items.json",
+                "tools/iter104_seg.md",
+                "update-log.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/uterus_layout.js",
+            "refs": [
+                "apps/uterus/uterus-data.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/util/command-error-utils.js",
+            "refs": [
+                "config/upstream-failure.js",
+                "scripts/doc-path-claim-baseline.json",
+                "tools/recon9_ledger.md"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "scripts/world-info.js",
+            "refs": [
+                "config/worldbook-manager.js",
+                "scripts/doc-path-claim-baseline.json",
+                "scripts/import-resolve-check.mjs"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/_audit_lib.mjs",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json",
+                "scripts/upstream-face-audit.mjs"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/_repo_css.mjs",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json",
+                "tests/system-v3790.test.mjs"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/.tmp_v315_probe_1790708298427.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json",
+                "tests/_mirror_tree.mjs",
+                "tests/system-v3230.test.mjs"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/branch_play_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/bump-drill.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/catalog_reference_consumers.tsv",
+            "refs": [
+                "FOUR_RELEASE_PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/cheat-packs-before-v3160.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/forward_layer_ledger.json",
+            "refs": [
+                ".agents/notes/proposed/architecture/2026-11-11-product-optimization-v21.md",
+                "docs/planning/2026-11-11-product-evidence-v21.md",
+                "scripts/doc-path-claim-baseline.json",
+                "tests/system-v4146.test.mjs"
+            ],
+            "why": "R21-O7 声明的条件台账（「有动态构造路径就登记保留理由」）。实查两文件无动态构造路径 ⇒ 走规格给出的另一条合法分支「删净」（v4.146.0 删除 apps/games/games-data.js 与 games-view.js），台账按设计无需产生，故从未落盘。与 plan 台账既有语义的区别：它是「计划了、但另一条分支成立而永不需要存在」，不是「还没到期」。v4.150.0 到期时从 doc-path-claim-planned-deliverables.json 撤出、改用本类登记，保留 tests/system-v4146.test.mjs「删净 ⇒ 台账不得留陈旧保留理由」的条件式消费点可继续引用该文件名"
+        },
+        {
+            "path": "tests/audit/lifecycle_declarative_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/long_chat_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/longlist_scale_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/memory_growth_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/perf_sampler_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/reading_find_scale_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/schedule_conflict_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/audit/search_scale_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/gate_timing_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/perf_baseline.js",
+            "refs": [
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/probe_v289b.mjs",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/projection-absence.test.mjs",
+            "refs": [
+                "FOUR_RELEASE_PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/race_icons.test.mjs",
+            "refs": [
+                "apps/health/bio-races.js",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/system-v4870.test.mjs",
+            "refs": [
+                ".agents/notes/proposed/architecture/2026-10-29-product-optimization-v11.md",
+                "scripts/doc-path-claim-audit.mjs",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3213_projection_cache_freshness.test.mjs",
+            "refs": [
+                "FOUR_RELEASE_PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3214_evidence_workbench.test.mjs",
+            "refs": [
+                "FOUR_RELEASE_PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3215_repair_write_channel.test.mjs",
+            "refs": [
+                "FOUR_RELEASE_PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3220_relation_mutual_knowledge.test.mjs",
+            "refs": [
+                "FOUR_RELEASE_PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3221_scene_face_migration.test.mjs",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3253_open_face_registry.test.mjs",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3258_inbound_face_registry.test.mjs",
+            "refs": [
+                "ITERATION_LOG.md",
+                "PLAN.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tests/v3260_a1_narrative_generators.test.mjs",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tools/_fix_v4139_release_notes.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/_reset_v3810_bump.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/audit-event-subscribers.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/audit-orphan-modules.mjs",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/browser-readings.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump-drill-core.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump-drill.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3320.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3550.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3570.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3790.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3800.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3810.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3820.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3830.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3840.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3850.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3860.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3870.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3880.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3890.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3900.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3910.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3920.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3930.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3940.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3950.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3960.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3970.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3980.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3990.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3991.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v3992.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4100.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4101.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4102.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4103.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4104.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4105.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4110.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4120.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4130.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4140.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4150.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4160.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4170.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4180.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4190.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4200.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4210.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4220.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4230.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4240.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4250.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4260.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4270.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4280.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4290.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4300.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4310.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4320.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4330.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4910.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4940.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4950.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4960.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4970.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4990.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4991.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4992.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4993.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4994.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4995.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4996.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4997.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4998.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/bump_v4999.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/clear_method_ledger_o3_b2.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/compose_reading_find_baseline.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/doc3660.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen-dirtytalk.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen_app_ledger.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen_chat_render_snapshot.mjs",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen_pixel_icons.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen_plan_baseline.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen_status_ledger.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/gen_time_debt_readings.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/iter189_seg.md",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/iter235_seg.md",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/iter270_seg.md",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/layer3_remaining_plan.md",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/patch_mag7.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/patch_o2_css.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/patch_v4920_home_icons.py",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json",
+                "update-log.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tools/patch_x6e.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/rebind_v3640_baseline.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/rebuild_v3270.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/rebuild_v3280.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/rebuild_v3320.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/rebuild_v3330.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v3750.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v3900.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v3910.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v3930.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4110.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4139.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4144.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4300.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4990.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4992.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4993.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4994.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4995.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4996.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4998.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_baselines_v4999.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/refresh_doc_readings.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/release_zip.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/relocate_method_baseline.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/smoke3340.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/smoke3350.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/smoke3360.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/smoke_assert3350.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/smoke_assert3360.mjs",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/sync_css_v4460.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/sync_css_v4470.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/sync_update_log.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/sync_v4151_announce.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/takeover_v4440_anchors.py",
+            "refs": [
+                "update-log.json"
+            ],
+            "why": "一次性工具脚本，2026-12-06 精简时删除（历史迭代记录中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/takeover_v4480_anchors.py",
+            "refs": [
+                "ITERATION_LOG.md",
+                "scripts/doc-path-claim-baseline.json",
+                "tools/iter208_seg.md",
+                "update-log.json"
+            ],
+            "why": "历史迭代文档或旧架构规划中提及的旧路径"
+        },
+        {
+            "path": "tools/v3233_clean_baseline.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/v3233_final_selfcheck.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        },
+        {
+            "path": "tools/v3233_final_verify.py",
+            "refs": [
+                "docs"
+            ],
+            "why": "一次性工具脚本 / 示例路径，2026-12-06 精简时删除（历史文档中的旧路径，不代表现状）"
+        }
+    ]
 }

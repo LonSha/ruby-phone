@@ -279,7 +279,6 @@ export class MagazineApp {
     empty() { return emptyFace(this.face); }
     readings() { return Object.assign({}, this._readings); }
     faceOf() { return this.face; }
-    projFace() { return this._proj; }
 
     /* ---------- 写面 ---------- */
     /** 产「可复制的要求文本」（源在这一步直连模型；本件只产文本）。 */
@@ -327,18 +326,6 @@ export class MagazineApp {
         }
         if (this._current === want) this._current = '';
         return { removed };
-    }
-    /** 改稿件类型（源 `changeArticleType` 直接改字段、连规范化都不走）。 */
-    retype(id, type) {
-        const a = this.articleById(id);
-        if (!a) return { ok: false, reason: 'not_found' };
-        if (!MAGAZINE_TYPES.includes(type)) return { ok: false, reason: 'bad_type' };
-        const idx = this.articles.indexOf(a);
-        const next = normalizeArticle(Object.assign({}, a, { type }), idx);
-        this.articles = this.articles.slice();
-        this.articles[idx] = next;
-        this._persistContent();
-        return { ok: true, article: next };
     }
     /** 写译文（源把译文当普通字符串塞进 `article.translation`，不做任何长度约束）。 */
     setTranslation(id, text) {
