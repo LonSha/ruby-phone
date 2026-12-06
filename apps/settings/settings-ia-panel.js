@@ -29,6 +29,38 @@ import {
  *  本文件只负责把它画出来 —— 差异判定仍然只有 settings-ia.js#iaResetPlan 一份实现。 */
 import { settingsDrift } from '../../config/settings-drift.js';
 
+/* [P4-18] 帮助与边界：条目在 config/help-boundary.js（每条都带 source），
+ *  核对口在本文件 —— **真源今天还导出不导出这个名字**只能由 import 面回答，
+ *  所以这里按 import 把八处真源逐个引进来，缺一个条目就会被判 source-missing。 */
+import { HELP_ENTRIES, HELP_STATES, helpBoundaryIndex, helpBoundaryAudit, helpBoundaryLine } from '../../config/help-boundary.js';
+import { HANDOFF_STATES } from '../../config/backup-handoff.js';
+import { EXPORT_POLICIES } from '../../config/export-redact.js';
+import { BACKUP_MARK } from '../../config/data-backup.js';
+import { DEMO_STATES } from '../../config/offline-demo-report.js';
+import { CHECKUP_STATES } from '../../config/storage-checkup.js';
+import { DRIFT_STATES } from '../../config/settings-drift.js';
+import { TASK_BOARD_STATES } from '../../config/todo-task-board.js';
+import { CODEX_MASK_TEXT } from '../../config/achievement-codex.js';
+
+/* 核对表：source 字符串 → 真源对象。**没有这一格的条目一律判不可信**（不放过、不猜）。 */
+const HELP_SOURCES = {
+    'config/backup-handoff.js#HANDOFF_STATES': HANDOFF_STATES,
+    'config/export-redact.js#EXPORT_POLICIES': EXPORT_POLICIES,
+    'config/data-backup.js#BACKUP_MARK': BACKUP_MARK,
+    'config/offline-demo-report.js#DEMO_STATES': DEMO_STATES,
+    'config/storage-checkup.js#CHECKUP_STATES': CHECKUP_STATES,
+    'config/settings-drift.js#DRIFT_STATES': DRIFT_STATES,
+    'config/todo-task-board.js#TASK_BOARD_STATES': TASK_BOARD_STATES,
+    'config/achievement-codex.js#CODEX_MASK_TEXT': CODEX_MASK_TEXT,
+};
+
+function helpSourceOk(source) {
+    const key = String(source == null ? '' : source);
+    if (!Object.prototype.hasOwnProperty.call(HELP_SOURCES, key)) return false;
+    const v = HELP_SOURCES[key];
+    return v !== undefined && v !== null;
+}
+
 export const IA_PANEL_ID = 'r25-ia-panel';
 const IA_STYLE_ID = 'r25-ia-style';
 const MAX_HITS = 40;
@@ -119,7 +151,20 @@ function injectStyle(doc) {
         '#' + IA_PANEL_ID + ' .r25-ia-drift-unknown .r25-ia-drift-head{color:#a15c00;}',
         '#' + IA_PANEL_ID + ' .r25-ia-drift-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;}',
         '#' + IA_PANEL_ID + ' .r25-ia-drift-row{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:1px 6px;font-size:10px;color:#7a5a12;white-space:nowrap;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift-more{font-size:10px;color:#8a8a8a;margin-top:2px;}'
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-more{font-size:10px;color:#8a8a8a;margin-top:2px;}',
+        /* [P4-18] 帮助与边界段：一屏一块，条目按组排；出处对不上的条目整块转红（不可信要看得出来）。 */
+        '#' + IA_PANEL_ID + ' .r25-ia-help{font-size:11px;color:#3f4d63;line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px dashed #e6e6e6;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-head{color:#0b6bcb;font-weight:600;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-audit{font-size:10px;color:#2f6b4f;margin:2px 0 4px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-audit.r25-ia-help-bad{color:#a33a2a;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-group{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-gname{font-size:11px;color:#5a5a5a;font-weight:600;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-gcount{font-size:10px;color:#9a9a9a;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-item{background:#fff;border:1px solid #e6e6e6;border-radius:8px;padding:5px 8px;margin-top:4px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-item.r25-ia-help-item-bad{background:#fff3f0;border-color:#e8b4a6;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-title{font-size:11px;color:#222;font-weight:600;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-what{font-size:10px;color:#555;margin-top:2px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-boundary{font-size:10px;color:#8a5a1f;margin-top:2px;}'
     ].join('\n');
     (doc.head || doc.documentElement).appendChild(style);
 }
@@ -166,6 +211,12 @@ export function mountIaPanel(root, opts) {
     driftBox.className = 'r25-ia-drift';
     driftBox.id = 'r25-ia-drift';
 
+    /* [P4-18] 帮助与边界段：一进设置就能看到「这台机能做什么 / 不能做什么」，
+     *  每条都带一句真实限度，且出处可核对（对不上的条目会在界面上被点名「不可信」）。 */
+    const helpBox = doc.createElement('div');
+    helpBox.className = 'r25-ia-help';
+    helpBox.id = 'r25-ia-help';
+
     const foot = doc.createElement('div');
     foot.className = 'r25-ia-foot';
 
@@ -194,6 +245,7 @@ export function mountIaPanel(root, opts) {
     panel.appendChild(groupsBox);
     panel.appendChild(resultsBox);
     panel.appendChild(driftBox);
+    panel.appendChild(helpBox);
     panel.appendChild(foot);
     panel.appendChild(sheet);
 
@@ -215,6 +267,37 @@ export function mountIaPanel(root, opts) {
 
     function setStatus(text) {
         status.textContent = String(text == null ? '' : text);
+    }
+
+    /**
+     * [P4-18] 渲染帮助与边界。
+     *   ★ 帮助可以短，但**不许无法核对**：audit 逐条拿 source 去问核对表，
+     *   指不回去的条目在界面上直接标「出处对不上」，用户就不该照它做。
+     */
+    function renderHelp() {
+        const audit = helpBoundaryAudit({ entries: HELP_ENTRIES, check: helpSourceOk });
+        const indexH = helpBoundaryIndex(HELP_ENTRIES);
+        const badIds = {};
+        for (const m of audit.missing) badIds[m.id] = m.source;
+        let html = '';
+        html += '<div class="r25-ia-help-head">帮助与边界（这台机能做什么 / 不能做什么）</div>';
+        html += '<div class="r25-ia-help-audit' + (audit.state === HELP_STATES.OK ? '' : ' r25-ia-help-bad') + '">'
+            + esc(helpBoundaryLine(audit)) + '</div>';
+        for (const g of indexH.groups) {
+            html += '<div class="r25-ia-help-group"><span class="r25-ia-help-gname">' + esc(g.name) + '</span>'
+                + '<span class="r25-ia-help-gcount">' + String(g.count) + ' 条</span></div>';
+            for (const it of g.items) {
+                const bad = Object.prototype.hasOwnProperty.call(badIds, it.id);
+                html += '<div class="r25-ia-help-item' + (bad ? ' r25-ia-help-item-bad' : '') + '">';
+                html += '<div class="r25-ia-help-title">' + esc(it.title)
+                    + (bad ? ('（出处对不上：' + esc(it.source) + '）') : '') + '</div>';
+                html += '<div class="r25-ia-help-what">' + esc(it.what) + '</div>';
+                html += '<div class="r25-ia-help-boundary">边界：' + esc(it.boundary) + '</div>';
+                html += '</div>';
+            }
+        }
+        helpBox.innerHTML = html;
+        return { audit, index: indexH };
     }
 
     /**
@@ -488,6 +571,10 @@ export function mountIaPanel(root, opts) {
         }
     }
 
+    /* 帮助段在这里渲染一次就够：内容只随**代码**变，不随用户操作变（无需重渲染）。 */
+    const helpRead = renderHelp();
+    api.help = helpRead;
+
     api.mountPointId = panel.parentNode && panel.parentNode.id ? panel.parentNode.id : '';
     /* 读数上屏：写到真实 DOM 节点的 dataset 上（写 JS 对象是写进虚空 —— R25-O4 踩过）。
      * 空组数单独一个读数：它不是「0 项」的同义词，是「这一组一个可识别设置项都没有」。 */
@@ -497,7 +584,7 @@ export function mountIaPanel(root, opts) {
         doc.body.dataset.iaEmptyGroups = String(index.absentGroups.length);
     }
     if (typeof window !== 'undefined' && window.VirtualPhone) {
-        window.VirtualPhone._r25O5 = { api, index, note: iaPanelNote(index), selfCheck: settingsIaSelfCheck(), drift: api.drift };
+        window.VirtualPhone._r25O5 = { api, index, note: iaPanelNote(index), selfCheck: settingsIaSelfCheck(), drift: api.drift, help: helpRead };
     }
     return { ok: true, api, index };
 }
