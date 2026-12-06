@@ -7539,9 +7539,18 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
         `;
 
         // 🔥 面板本体单独挂到根层，避免工具面板 transform 影响 fixed 抽屉定位
+        /* [v4.219.0 · 首帧作用域] 4 个 `data-rp-*` 直接写在标记里，不再等 theme-controller 补。
+         *   病灶（真机 v4.218.0 实测 + 本轮浏览器探针复核）：外壳是懒创建的，createTopPanel()
+         *   跑在 theme.start() 之后，此刻 roots() 恒为空 ⇒ apply() 一次也没落到面板上，
+         *   而 v4 刷新层（rp-refresh-v4.css / rp-app-shell.css / 102 个 App 的公共语汇）
+         *   全部以 `[data-rp-refresh="4"]` 为作用域 ⇒ 命中 0，用户看到的是**旧手机**：
+         *   深色壳、平直圆角、没有 iOS 26 的玻璃层 —— 也就是「背景黑的烂的、不像 iOS」。
+         *   theme-controller 仍然是唯一权威：它在 apply() 里按用户的开关**覆盖或移除**这些属性
+         *   （关掉 v4 / v2 外观时会被 removeAttribute），标记里写的是与默认档一致的初值。
+         *   两条判据钉住它：tests/browser/scenarios/style-scope-first-paint.scen.js。 */
         const panelHTML = `
             <div id="phone-panel-holder" class="drawer" style="background:transparent!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; border:none!important;">
-                <div id="phone-panel" class="phone-panel-hidden" style="display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; position:absolute !important; width:0 !important; height:0 !important; overflow:hidden !important;">
+                <div id="phone-panel" class="phone-panel-hidden" data-rp-ds="2" data-rp-ui="2" data-rp-ios="3" data-rp-refresh="4" style="display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; position:absolute !important; width:0 !important; height:0 !important; overflow:hidden !important;">
                     <div id="phone-panel-header" class="fa-solid fa-grip drag-grabber" style="display:none !important;"></div>
                     <div id="phone-panel-content">
                     </div>

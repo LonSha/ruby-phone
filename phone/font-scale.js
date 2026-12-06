@@ -396,6 +396,55 @@ export function createFontScaleManager(deps) {
         return { loaded: false, injected: true, href: HREF, rules: 0 };
     }
 
+    /** [v4.219.0] 「表在、规则是 0」的延迟复核（只重试一次，不循环）。
+     *  `ensureDesignSystemLoaded` 的 loaded 判据是「页面里有一张 href 对得上的样式表」，
+     *  这**不**等于它真有规则：宿主把 rp-entry.css 读成 404 / 缓存截断时，<link> 照样在、
+     *  cssRules 恒为 0 —— 自证于是说「加载好了」，warn 不打、兜底不注入，
+     *  用户看到的还是裸 DOM（同一句「背景黑的烂的、UI 不像 iOS」）。
+     *  这里补的正是这条缝：1.5s 后仍为 0 规则 ⇒ 摘死表 + 带 cache-bust 重注入一次 + error 级诊断，
+     *  并把结论落到 window.__rpDesignSystem，让用户能把读数贴回来。
+     *  为什么是延迟而不是把自证改成 async：调用点（index.js 4 处 + browser 场景 + 方法表）
+     *  都按同步返回值用，改契约会牵动无关面；延迟复核是纯增量。 */
+    function verifyDesignSystemLater(first) {
+        const HREF = first.href;
+        const report = (state, rules, note) => {
+            const payload = { loaded: state, rules, href: HREF, note, at: Date.now() };
+            try { window.__rpDesignSystem = payload; } catch (_e) { /* 无 window：忽略 */ }
+            return payload;
+        };
+        if (typeof setTimeout !== 'function') return report('skip', first.rules, 'no-timer');
+        report('pending', first.rules, 'deferred-verify');
+        setTimeout(() => {
+            let sheet = null;
+            try {
+                for (const sh of Array.from(document.styleSheets || [])) {
+                    if (sh.href && sh.href.split('?')[0] === HREF) { sheet = sh; break; }
+                }
+            } catch (_e) { sheet = null; }
+            let rules = 0;
+            try { rules = sheet && sheet.cssRules ? sheet.cssRules.length : 0; } catch (_e) { rules = 0; }
+            if (rules > 0) return report(true, rules, 'ok');
+            try {
+                for (const l of Array.from(document.querySelectorAll('link[rel="stylesheet"]') || [])) {
+                    if (l.href && l.href.split('?')[0] === HREF) l.remove();
+                }
+            } catch (_e) { /* 忽略 */ }
+            try {
+                const l = document.createElement('link');
+                l.rel = 'stylesheet';
+                l.setAttribute('data-rp-design-system', 'entry');
+                l.href = HREF + '?rp-v=' + Date.now();
+                document.head.appendChild(l);
+            } catch (_e) { /* 注入不了：读数里如实说 */ }
+            try {
+                console.error('[RubyPhone] 设计系统样式表存在但 0 条规则（宿主读成 404 / 缓存截断），'
+                    + '已按 cache-bust 重注入一次：' + HREF + '?rp-v=…'
+                    + ' 若界面仍是「背景发黑、不像 iOS」，请强制刷新（清扩展缓存）后回报 window.__rpDesignSystem。');
+            } catch (_e) { /* 无 console：不影响功能 */ }
+            return report(false, rules, 'empty-sheet-reinjected');
+        }, 1500);
+        return report('pending', first.rules, 'deferred-verify');
+    }
     async function ensureGlobalPhoneCSS() {
         /* [v4.200.0 · 样图层收口] 这里**不再**把根 phone.css 原样注入 <style>。
          * ------------------------------------------------------------
@@ -424,7 +473,9 @@ export function createFontScaleManager(deps) {
          *   宿主没读到这一步时（旧版 SillyTavern / 扩展缓存 / manifest 未生效），
          *   浏览器不会报错，页面只剩零散规则 —— 用户看到的就是「背景黑的烂的、
          *   UI 不像 iOS」。这是环境事实，必须由代码自己量出来，不能靠猜。 */
-        ensureDesignSystemLoaded();
+        const dsReport = ensureDesignSystemLoaded();
+        /* 「表在」不等于「样式在」：0 规则时排一次延迟复核（见 verifyDesignSystemLater 注释）。 */
+        if (dsReport && dsReport.loaded && !(dsReport.rules > 0)) verifyDesignSystemLater(dsReport);
         const styleId = 'st-phone-global-css';
         const existing = document.getElementById(styleId);
         /* 旧注入（任何版本）都必须摘掉：它带着 2008 处 !important，留着就继续压皮肤层。
