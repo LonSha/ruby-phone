@@ -138,8 +138,11 @@ test('A4 七类纪念页素材齐备,且每类都有中文标签', () => {
  * 新口径:每一处 import 都必须是本仓**自身零 import** 的纯函数内核面
  * (num-gate 与各 *-face.js),且被导入面自身也不许多 import。
  * 抽成函数是为了让 D 组能对它做负控制(否则放宽即假绿)。
+ * v4.235.0 起：契约件家族共用的 `resolveWin`（7 份逐字相同）收敛成 config/contract-kit.js，
+ * 它自身零 import、只做宿主对象解析，按**同一条**口径进白名单 —— 边界管的是「依赖面的性质」
+ * （本仓自身零 import 的纯函数面），不是名单长度；被导入面自身的零 import 断言仍在。
  */
-const ZERO_IMPORT_FACES = ['./num-gate.js', './loose-str-face.js'];
+const ZERO_IMPORT_FACES = ['./num-gate.js', './loose-str-face.js', './contract-kit.js'];
 const checkZeroImportBoundary = (src, readFn) => {
     const imports = src.match(/^import .*$/gm) || [];
     for (const one of imports) {

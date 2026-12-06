@@ -239,6 +239,16 @@ async function brokenMod(anchor, replacement) {
     const dir = tmp('rp_v3202_');
     const rel = path.join(dir, 'broken.mjs');
     fs.writeFileSync(rel, src.split(anchor).join(replacement));
+    /* 破坏副本只搬了这**一个**文件，而契约件现在会 import 同目录的零依赖叶子
+     *   （num-gate / loose-str-face / contract-kit）。不把叶子一起搬过去，导入会在
+     *   临时目录里落空 —— 判据红在「模块找不到」上，而不是红在被破坏的那条判据上。
+     *   那是**假红**：看起来像判据生效了，其实什么也没观测到。
+     *   故按 src 自己的 import 清单逐个复制（清单变了自动跟着变，不写死文件名）。 */
+    for (const dep of (src.match(/^import\s[^;\n]*from\s+'\.\/[^']+';$/gm) || [])) {
+        const rel1 = dep.slice(dep.lastIndexOf("'./") + 3, dep.lastIndexOf("'"));
+        const from = path.join(ROOT, 'config', rel1);
+        if (fs.existsSync(from)) fs.copyFileSync(from, path.join(dir, rel1));
+    }
     return import(pathToFileURL(rel).href);
 }
 

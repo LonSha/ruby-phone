@@ -61,6 +61,8 @@
 /* ★ 数值取值门走**全仓唯一实现**（config/num-gate.js），不在本文件就地再写一份。 */
 import { str } from './loose-str-face.js';
 import { numOrNull as floorOrNull } from './num-gate.js';
+import { resolveWin } from './contract-kit.js';
+
 /** 上游插件全局名（与其它契约模块读的是同一个） */
 const LONSHA_PLUGIN_GLOBAL = 'LonShaMemory';
 /** 上游视角卡模块全局名（contrast 出口的模块路） */
@@ -147,11 +149,7 @@ export const PCX_LIMITS = Object.freeze({
 function arr(v) { return Array.isArray(v) ? v : []; }
 function obj(v) { return (v && typeof v === 'object') ? v : null; }
 /** 宿主窗口（注入优先，回落全局） */
-function resolveWin(win) {
-    if (win && typeof win === 'object') return win;
-    try { return (typeof globalThis !== 'undefined' && globalThis) ? globalThis : null; }
-    catch (_e) { return null; }
-}
+
 /** 取上游插件引擎（两种取法：全局插件对象的本体 / 它自述的引擎面）。 */
 function engineOf(w) {
     if (!w) return null;

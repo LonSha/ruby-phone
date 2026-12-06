@@ -51,6 +51,8 @@
  *   配套门禁 scripts/weak-coercion-audit.mjs 会守这一面。 */
 import { str } from './loose-str-face.js';
 import { numOrNull as floorOrNull } from './num-gate.js';
+import { resolveWin } from './contract-kit.js';
+
 /** 上游插件全局名(与其它契约模块读的是同一个) */
 const LONSHA_PLUGIN_GLOBAL = 'LonShaMemory';
 /** 上游视角卡模块的全局名(上游 `_perspectiveCardLib()` 取的就是它) */
@@ -98,11 +100,7 @@ export const PERSPECTIVE_LIMITS = Object.freeze({
 });
 
 /** 宿主窗口(注入优先,回落全局) */
-function resolveWin(win) {
-    if (win && typeof win === 'object') return win;
-    try { return (typeof globalThis !== 'undefined' && globalThis) ? globalThis : null; }
-    catch (_e) { return null; }
-}
+
 /** 取上游模块本体:先看注入的 win 上有没有模块全局,再回落插件引擎的方法面。 */
 function resolveModule(w) {
     if (!w) return null;

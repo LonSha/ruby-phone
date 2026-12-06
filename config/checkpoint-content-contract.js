@@ -43,6 +43,8 @@
  * ============================================================ */
 'use strict';
 
+import { resolveWin } from './contract-kit.js';
+
 /** 上游引擎全局名（与 `apps/memory/graph-bridge.js` 读的是同一个；此处唯一收口，别处不再写） */
 const LONSHA_ENGINE_GLOBAL = 'LonShaMemory';
 
@@ -68,11 +70,6 @@ const ENGINE_FACE_METHOD = 'compareBranchCheckpointsDeep';
 const ENGINE_FACE_LINES = 'checkpointContentDiffLines';
 
 /** 宿主窗口（注入优先，回落全局；与 config/story-clock.js 的探针同规格） */
-function resolveWin(win) {
-    if (win && typeof win === 'object') return win;
-    try { return (typeof globalThis !== 'undefined' && globalThis) ? globalThis : null; }
-    catch (_e) { return null; }
-}
 
 /** 安全取引擎（宿主怪 getter 一律降级成 null，绝不外抛） */
 function engineOf(win) {

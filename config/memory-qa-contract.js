@@ -38,6 +38,8 @@
  * ============================================================ */
 'use strict';
 
+import { resolveWin } from './contract-kit.js';
+
 /** 上游插件全局名（与 config/phone-fact-contract.js 读的是同一个；此处唯一收口） */
 const LONSHA_PLUGIN_GLOBAL = 'LonShaMemory';
 
@@ -66,11 +68,6 @@ export const MEMORY_TOOLS_KEYS = Object.freeze([
 export const MEMORY_TOOLS_STATES = Object.freeze(['ok', 'empty', 'unknown', 'unavailable', 'partial']);
 
 /** 宿主窗口（注入优先，回落全局） */
-function resolveWin(win) {
-    if (win && typeof win === 'object') return win;
-    try { return (typeof globalThis !== 'undefined' && globalThis) ? globalThis : null; }
-    catch (_e) { return null; }
-}
 
 /** 安全取上游插件实例（宿主怪 getter 一律降级成 null，绝不外抛） */
 function pluginOf(win) {

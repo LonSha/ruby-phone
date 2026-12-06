@@ -31,6 +31,8 @@
  *   就把「请你选一个」重新变成「静默算给第一个人」—— 那正是 R3-O1 修掉的缺陷形态。
  * ============================================================ */
 'use strict';
+
+import { resolveWin } from './contract-kit.js';
 /** 上游插件全局名（与 config/phone-fact-contract.js 读的是同一个；此处唯一收口） */
 const LONSHA_PLUGIN_GLOBAL = 'LonShaMemory';
 /** 面状态（本模块自己的五态） */
@@ -44,11 +46,7 @@ export const ENTITY_FACE_STATES = Object.freeze({
 /** 单条候选的恒定键面（逐字对齐上游 index.js::entityCandidatesFor 的映射体） */
 export const ENTITY_CANDIDATE_KEYS = Object.freeze(['id', 'name', 'via', 'matchedAlias', 'blockedBy']);
 /** 宿主窗口（注入优先，回落全局） */
-function resolveWin(win) {
-    if (win && typeof win === 'object') return win;
-    try { return (typeof globalThis !== 'undefined' && globalThis) ? globalThis : null; }
-    catch (_e) { return null; }
-}
+
 /** 安全取上游插件实例（宿主怪 getter 一律降级成 null，绝不外抛） */
 function pluginOf(win) {
     try {

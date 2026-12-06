@@ -35,6 +35,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(root, p));
+/* 契约件是「零 import 叶子 + 一个共用小件」的写法。判据钉的是**依赖面的性质**
+ *   （只许 import 本仓自身零 import 的纯函数面），不是 import 的行数 —— 把行数当标准，
+ *   每次纯函数面收敛都会误红一次（v4.197.0 已对 num-gate / loose-str-face 这么改过，
+ *   v4.235.0 又把 7 份逐字相同的 resolveWin 收成 config/contract-kit.js）。
+ *   名单本身不是判据：每个被导入面都在这里**真读一遍**复核零 import（依赖会传递）。 */
+const ZERO_IMPORT_FACES = ['./num-gate.js', './loose-str-face.js', './array-face.js', './text-face.js', './contract-kit.js'];
+const checkFaceImports = (name, src) => {
+    for (const one of (src.match(/^import .*$/gm) || [])) {
+        const hit = ZERO_IMPORT_FACES.find((f) => one.indexOf("'" + f + "'") >= 0);
+        assert.ok(hit, name + ' 只许 import 本仓自身零 import 的纯函数面，实测: ' + one);
+        const face = read('config/' + hit.slice(2));
+        assert.equal((face.match(/^import .*$/gm) || []).length, 0,
+            '被导入面自身必须零 import（否则依赖会传递），实测 ' + hit);
+    }
+};
 
 const FACT_REL = 'config/phone-fact-contract.js';
 const QA_REL = 'config/memory-qa-contract.js';
@@ -105,10 +120,8 @@ test('A1 三模块在位于 check 链可达路径，且都是只读（不写 sto
         assert.ok(src.includes('writesNothing') || name === FACET_REL,
             name + ' 必须自述只读（writesNothing）');
     }
-    // 三模块均无副作用导入（除唯一取值实现 num-gate）
-    for (const [name, src] of [[FACT_REL, FACT], [QA_REL, QA]]) {
-        assert.ok(!/^import /m.test(src), name + ' 不应有副作用导入');
-    }
+    // 三模块均无副作用导入（只许本仓自身零 import 的纯函数面）
+    for (const [name, src] of [[FACT_REL, FACT], [QA_REL, QA]]) checkFaceImports(name, src);
     assert.equal((FACET.match(/^import /gm) || []).length, 1, 'search-facets 只许导入全仓唯一取值实现');
     assert.ok(FACET.includes("from './num-gate.js'"), '数值取值必须走 num-gate（W1 门禁点名的那一族）');
 });
@@ -438,7 +451,7 @@ test('F1 结构：消费层在位、只读自述、无副作用导入、上游�
     assert.ok(exists(ENTITY_REL), ENTITY_REL + ' 必须存在');
     assert.ok(!/\.setItem\s*\(|indexedDB|localStorage\s*\.\s*set/.test(ENTITY), '消费层不得写 storage');
     assert.ok(ENTITY.includes('writesNothing'), '必须自述只读');
-    assert.ok(!/^import /m.test(ENTITY), '不应有副作用导入');
+    checkFaceImports(ENTITY_REL, ENTITY);
     assert.equal((ENTITY.match(/LONSHA_PLUGIN_GLOBAL = 'LonShaMemory'/g) || []).length, 1,
         '上游全局名须唯一收口（两处各写一份探测=本仓治过的重复形态）');
     assert.ok(ENTITY.includes("face: 'entityMapping'"), '面标识须与上游登记表 face 同名');

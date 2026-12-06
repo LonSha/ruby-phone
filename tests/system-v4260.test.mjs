@@ -206,8 +206,11 @@ function mkContainer(width, els) {
  * 锤的是意图（不许就地再写第二份取数口径、不碰 IO / 上游桥），不是行数本身。
  * 新口径：每条 import 都必须是本仓**自身零 import** 的纯函数内核面（num-gate 与各 *-face.js），
  * 且 num-gate 必须在场。抽成函数是为了让 D99 能对它做负控制（否则放宽即假绿）。
+ * v4.235.0 起：契约件家族共用的 `resolveWin`（7 份逐字相同）收敛成 config/contract-kit.js，
+ * 它自身零 import、只做宿主对象解析，按**同一条**口径进白名单 —— 边界管的是「依赖面的性质」
+ * （本仓自身零 import 的纯函数面），不是名单长度；被导入面自身的零 import 断言仍在。
  */
-const ZERO_IMPORT_FACES = ['./num-gate.js', './loose-str-face.js'];
+const ZERO_IMPORT_FACES = ['./num-gate.js', './loose-str-face.js', './contract-kit.js'];
 const checkZeroImportBoundary = (src, readFn) => {
     const imports = (src.match(/^import .*$/gm) || []);
     for (const one of imports) {

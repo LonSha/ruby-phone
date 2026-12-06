@@ -41,6 +41,8 @@
 import { str } from './loose-str-face.js';
 import { numOrNull } from './num-gate.js';
 
+import { resolveWin } from './contract-kit.js';
+
 'use strict';
 
 /** 上游插件全局名(与其它契约模块读的是同一个) */
@@ -97,14 +99,7 @@ export const ALBUM_LIMITS = Object.freeze({
     label: 24           /* 人物标签截断长度 */
 });
 
-
-
 /** 宿主窗口(注入优先,回落全局) */
-function resolveWin(win) {
-    if (win && typeof win === 'object') return win;
-    try { return (typeof globalThis !== 'undefined' && globalThis) ? globalThis : null; }
-    catch (_e) { return null; }
-}
 
 /** 对侧身份键:优先 id,只有名字时退化并如实标 byName。 */
 function identityOf(obj, keys) {
