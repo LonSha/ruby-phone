@@ -73,7 +73,7 @@ export class HoneyData {
         const contact = wechatData.getContactByName?.(safeHostName)
             || (wechatData.getContacts?.() || []).find(item => this._normalizeHostNameKey(item?.name || '') === hostKey);
         if (!contact) return false;
-        const chat = contact?.id ? wechatData.getChatByContactId?.(contact.id) : null;
+        const chat = contact.id ? wechatData.getChatByContactId?.(contact.id) : null;
         if (chat?.honeyInviteState?.decision === 'accepted') return true;
         if (typeof wechatData.isHoneyHistoryInjectionEnabledForChat === 'function' && chat?.id) {
             return wechatData.isHoneyHistoryInjectionEnabledForChat(chat.id);

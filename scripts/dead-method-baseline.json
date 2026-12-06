@@ -2113,7 +2113,7 @@
       "rel": "apps/weibo/weibo-data.js",
       "cls": "WeiboData",
       "name": "checkHotSearchChanged",
-      "line": 2289,
+      "line": 2288,
       "isStatic": false,
       "classInstantiated": true
     },

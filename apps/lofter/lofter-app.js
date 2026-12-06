@@ -653,7 +653,7 @@ export class LofterApp {
     statsOf(id) {
         const a = this.articleById(id);
         if (!a) return null;
-        const st = (a && a.stats) ? a.stats : { hearts: 0, favorites: 0, comments: 0 };
+        const st = a.stats ? a.stats : { hearts: 0, favorites: 0, comments: 0 };
         return {
             hearts: formatCount(st.hearts), favorites: formatCount(st.favorites),
             comments: formatCount(st.comments),

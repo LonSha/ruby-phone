@@ -1376,7 +1376,7 @@ export class WeiboData {
         } else {
             this.saveRecommendPosts(posts);
             this._syncLikedRecommendPost(post);
-            if (post?.isUserPost) this._syncUserPostMirror(post);
+            if (post.isUserPost) this._syncUserPostMirror(post);
         }
         return post;
     }
@@ -1502,7 +1502,7 @@ export class WeiboData {
             this._syncUserPostMirror(post);
         } else {
             this.saveRecommendPosts(posts);
-            if (post?.isUserPost) this._syncUserPostMirror(post);
+            if (post.isUserPost) this._syncUserPostMirror(post);
         }
         return post;
     }
@@ -2009,22 +2009,21 @@ export class WeiboData {
                 throw new Error('评论解析失败，AI未返回有效评论，请重试');
             }
 
-            if (newComments.length > 0) {
-                if (!post.commentList) post.commentList = [];
-                post.commentList.push(...newComments);
-                post.comments = post.commentList.length;
+            /* 上面 length === 0 已经 throw 走人，这里再判 length > 0 恒为真 —— 去掉一层缩进。 */
+            if (!post.commentList) post.commentList = [];
+            post.commentList.push(...newComments);
+            post.comments = post.commentList.length;
 
-                // 保存
-                if (source === 'recommend') {
-                    this.saveRecommendPosts(posts);
-                    if (post?.isUserPost) this._syncUserPostMirror(post);
-                } else if (source === 'user') {
-                    this.saveUserPosts(posts);
-                    this._syncUserPostMirror(post);
-                } else {
-                    const detail = this.getHotSearchDetail(hotSearchTitle);
-                    this.saveHotSearchDetail(hotSearchTitle, detail);
-                }
+            // 保存
+            if (source === 'recommend') {
+                this.saveRecommendPosts(posts);
+                if (post.isUserPost) this._syncUserPostMirror(post);
+            } else if (source === 'user') {
+                this.saveUserPosts(posts);
+                this._syncUserPostMirror(post);
+            } else {
+                const detail = this.getHotSearchDetail(hotSearchTitle);
+                this.saveHotSearchDetail(hotSearchTitle, detail);
             }
 
             return newComments;

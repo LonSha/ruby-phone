@@ -715,9 +715,9 @@ export class DiagnoseView {
                 + '<span class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(r.text) + '</span>'
                 + '</div>').join('') + '</div>';
         }
-        const sample = (face && face.sample) || {};
-        const verdict = (face && face.verdict) || {};
-        const live = (face && face.live) || {};
+        const sample = face.sample || {};
+        const verdict = face.verdict || {};
+        const live = face.live || {};
         html += '<div class=' + Q + 'dg-note' + Q + '>本机上游面:<b>'
             + escapeHtml(String(live.state || 'unusable')) + '</b>'
             + '(能替沉默作证:' + (live.silentCapable ? '是' : '否') + ')。'

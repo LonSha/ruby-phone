@@ -1319,7 +1319,7 @@ export class ApiManager {
 
     _extractStreamContent(chunk) {
         if (!chunk) return { content: '', reasoning: '', finishReason: '', error: null };
-        const payload = chunk?.data && typeof chunk.data === 'object'
+        const payload = chunk.data && typeof chunk.data === 'object'
             && (chunk.data.choices || chunk.data.candidates || chunk.data.error)
             ? chunk.data
             : chunk;

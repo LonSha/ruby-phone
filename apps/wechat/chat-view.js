@@ -392,8 +392,8 @@ export class ChatView {
 
     _getContactForChat(chat = null) {
         if (!chat) return null;
-        const contactId = String(chat?.contactId || '').trim();
-        const chatName = String(chat?.name || '').trim();
+        const contactId = String(chat.contactId || '').trim();
+        const chatName = String(chat.name || '').trim();
         return (contactId ? this.app.wechatData?.getContact?.(contactId) : null)
             || this.app.wechatData?.findContactByNameLoose?.(chatName, { includeChats: false })
             || (this.app.wechatData?.getContacts?.() || [])
@@ -1718,7 +1718,7 @@ export class ChatView {
             if (!contact) return;
 
             const isWechatContact = contacts.some((item) => item === contact
-                || (item?.id && contact?.id && String(item.id) === String(contact.id)));
+                || (item?.id && contact.id && String(item.id) === String(contact.id)));
             if (!isWechatContact) return;
 
             const contactKey = String(contact.id || contact.name || memberName).trim();
@@ -14749,7 +14749,7 @@ renderChatRoom(chat) {
         currentView.querySelectorAll('.message-action-menu, .wechat-time-marker-menu').forEach(menu => menu.remove());
 
         // 获取消息元素并判断对齐方向。优先用 message id 定位，避免隐藏/过滤消息导致 DOM 顺序和数据下标偏移。
-        const messageId = String(message?.id || '').trim();
+        const messageId = String(message.id || '').trim();
         const allMessageElements = Array.from(messagesDiv.querySelectorAll('.chat-message'));
         const messageElement = messageId
             ? allMessageElements.find(el => String(el?.dataset?.messageId || '').trim() === messageId)
@@ -15167,7 +15167,7 @@ renderChatRoom(chat) {
         const currentView = this.getCurrentWechatView();
         const messagesDiv = currentView?.querySelector('#chat-messages');
         if (!messagesDiv) return;
-        const targetMessageId = String(message?.id || '').trim();
+        const targetMessageId = String(message.id || '').trim();
         const messageElements = Array.from(messagesDiv.querySelectorAll('.chat-message'));
         const messageEl = targetMessageId
             ? messageElements.find(el => String(el?.dataset?.messageId || '').trim() === targetMessageId)

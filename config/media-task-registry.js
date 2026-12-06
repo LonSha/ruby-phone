@@ -177,7 +177,7 @@ export function duplicateGuard(tasks, key) {
     if (!k) return { skip: false, reason: '' };
     const hit = list.find((t) => String(t?.key || '').trim() === k);
     if (!hit) return { skip: false, reason: '' };
-    const state = String(hit?.state || '').trim();
+    const state = String(hit.state || '').trim();
     if (state === 'waiting' || state === 'running') {
         return { skip: true, reason: '同键任务' + (MTR_STATE_LABELS[state] || state) + '，不重复发起' };
     }

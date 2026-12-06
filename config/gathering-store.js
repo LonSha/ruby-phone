@@ -46,7 +46,7 @@ function writeJson(storage, value) {
 export function readGatherings(storage) {
     const parsed = readJson(storage);
     if (!parsed) return [];
-    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.list) ? parsed.list : []);
+    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.list) ? parsed.list : []);
     return normalizeGatherings(list);
 }
 
