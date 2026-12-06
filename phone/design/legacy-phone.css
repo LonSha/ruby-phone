@@ -20198,6 +20198,52 @@ html[data-ax-theme="dark"] #phone-panel-content :is(.axd-box, .te-card, .cph-box
 .ach-codex-more { font-size: 10px; color: #9d8fae; margin-top: 4px; }
 
 
+/* ---------- [P4-17] 离线演示：诊断台读数段 + 手机面板角标 ---------- */
+.dd-root .dd-demo-head {
+  font-size: 11px;
+  color: var(--lt-text-2, #3f4d63);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+.dd-root .dd-demo-live { color: #2f6b4f; }
+.dd-root .dd-demo-unbound { color: #a33a2a; }
+.dd-root .dd-demo-drift { color: #8a5a1f; }
+.dd-root .dd-demo-unknown { color: #4a5a6a; }
+.dd-root .dd-demo-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  margin-top: 3px;
+  font-size: 10px;
+}
+.dd-root .dd-demo-k { color: #6b7280; }
+.dd-root .dd-demo-v { color: #1f2937; text-align: right; word-break: break-all; }
+
+/* 面板角标：?offline=1 时由启动那一轮挂 data-offline-demo。
+ * 实测要点：它是**提示**不是控件，故 pointer-events: none（绝不挡任何点击），
+ * 放顶部居中、字号 9px，高度只有一行；不参与布局（position: fixed）。
+ * 角标只说一件事：「你看到的是演示数据」—— 这是本项最要紧的一句，不能只写在诊断台里。 */
+#phone-panel[data-offline-demo="1"]::before {
+  content: "演示模式 · 数据只在内存";
+  position: fixed;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9500;
+  padding: 1px 10px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(17, 24, 39, 0.82);
+  color: #f8fafc;
+  font-size: 9px;
+  line-height: 14px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
 /* ---------- [P4-15] 诊断案头 · 本机数据体检段（.dd-root 作用域，随 diagdesk 段） ---------- */
 .dd-root .dd-store-head {
   font-size: 11px;

@@ -174,6 +174,7 @@ export class DiagdeskView {
         parts.push(this._textBlock());
         parts.push(this._sourceBlock());
         parts.push(this._storeBlock());
+        parts.push(this._demoBlock());
         return parts.join('');
     }
     _problemsBlock() {
@@ -283,6 +284,38 @@ export class DiagdeskView {
         parts.push(this._box('本机数据体检（键清单 + 体积 + 熔断违反）',
             '只读：不裁剪、不迁移、不写任何键', inner));
         return parts.join('');
+    }
+
+    /**
+     * [P4-17] 离线演示段：这台机现在是不是在演示、演示数据在哪、真存档动没动。
+     *   五态分开画：正常模式 / 标记在了但没接管 / 演示数据不是标准那份 / 键面读不到 / 真读数。
+     *   「没接管」与「键面读不到」都不许画成「演示成功」「存档干净」。
+     */
+    _demoBlock() {
+        const d = this.app.demoCheckup();
+        let inner = '';
+        inner += '<div class="dd-demo-head dd-demo-' + this._esc(String(d.state || '')) + '">' + this._esc(d.line || '') + '</div>';
+        if (d.state === 'demo-live') {
+            inner += '<div class="dd-demo-row"><span class="dd-demo-k">演示数据（内存宿主）</span><span class="dd-demo-v">'
+                + this._esc(String(d.seed.contacts) + ' 联系人 / ' + String(d.seed.messages) + ' 消息 / ' + String(d.seed.photos) + ' 照片')
+                + '</span></div>';
+            inner += '<div class="dd-demo-row"><span class="dd-demo-k">内存宿主键数</span><span class="dd-demo-v">'
+                + this._esc(d.memKeys === null ? '读不到' : String(d.memKeys)) + '</span></div>';
+            inner += '<div class="dd-demo-row"><span class="dd-demo-k">真存档（照常可写）</span><span class="dd-demo-v">'
+                + this._esc(String(d.real.total) + ' 键（会话面 ' + String(d.real.chat) + ' / 全局面 ' + String(d.real.global) + '）')
+                + '</span></div>';
+            const added = Array.isArray(d.delta && d.delta.added) ? d.delta.added : [];
+            const removed = Array.isArray(d.delta && d.delta.removed) ? d.delta.removed : [];
+            if (added.length) inner += '<div class="dd-demo-row"><span class="dd-demo-k">进入演示后新增</span><span class="dd-demo-v">' + this._esc(added.join('、')) + (d.delta.addedTotal > added.length ? this._esc(' 等 ' + String(d.delta.addedTotal) + ' 个') : '') + '</span></div>';
+            if (removed.length) inner += '<div class="dd-demo-row"><span class="dd-demo-k">进入演示后移除</span><span class="dd-demo-v">' + this._esc(removed.join('、')) + (d.delta.removedTotal > removed.length ? this._esc(' 等 ' + String(d.delta.removedTotal) + ' 个') : '') + '</span></div>';
+        } else if (d.state === 'demo-unbound') {
+            inner += '<div class="dd-demo-row"><span class="dd-demo-k">为什么没接管</span><span class="dd-demo-v">' + this._esc(d.why || '') + '</span></div>';
+        } else if (d.state === 'demo-drift') {
+            inner += '<div class="dd-demo-row"><span class="dd-demo-k">与标准种子不符</span><span class="dd-demo-v">'
+                + this._esc('标准是 ' + String(d.expect.contacts) + ' / ' + String(d.expect.messages) + ' / ' + String(d.expect.photos)) + '</span></div>';
+        }
+        return this._box('离线演示（?offline=1 这台机是不是在演示）',
+            '只读：不建会话、不改标记、不写任何键', inner);
     }
 
     _sourceBlock() {

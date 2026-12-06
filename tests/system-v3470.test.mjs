@@ -904,6 +904,10 @@ function stageTree() {
      *   它 import storage.js 与 num-gate.js —— 副本树必须带上，否则负控制报 MODULE_NOT_FOUND 假红。 */
     fs.copyFileSync(path.join(ROOT, 'config', 'storage-checkup.js'), path.join(dir, 'config', 'storage-checkup.js'));
     fs.copyFileSync(path.join(ROOT, 'config', 'num-gate.js'), path.join(dir, 'config', 'num-gate.js'));
+    /* [P4-17] 诊断案头的离线演示段接进 config/offline-demo-report.js，它又 import host-adapter.js
+     *   （取 DEMO_SEED 一份真源）与 num-gate.js —— 副本树缺一个就报 MODULE_NOT_FOUND 假红。 */
+    fs.copyFileSync(path.join(ROOT, 'config', 'offline-demo-report.js'), path.join(dir, 'config', 'offline-demo-report.js'));
+    fs.copyFileSync(path.join(ROOT, 'config', 'host-adapter.js'), path.join(dir, 'config', 'host-adapter.js'));
     const ad = path.join(dir, 'apps', 'diagdesk');
     fs.mkdirSync(ad, { recursive: true });
     for (const f of ['diagdesk-data.js', 'diagdesk-app.js', 'diagdesk-view.js']) {

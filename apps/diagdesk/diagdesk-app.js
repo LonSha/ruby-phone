@@ -56,6 +56,9 @@ import {
 import { DiagdeskView } from './diagdesk-view.js';
 /* [P4-15] 本机数据体检的判据在 config/storage-checkup.js（纯函数）；本件只做取数。 */
 import { storageCheckup } from '../../config/storage-checkup.js';
+/* [P4-17] 离线演示读数：标记认没认、会话建没建、演示数据是不是标准那份、真存档增减。 */
+import { offlineDemoReport, offlineDemoLine } from '../../config/offline-demo-report.js';
+import { parseBootFlags } from '../../config/host-adapter.js';
 import { writeReceipt, collectReceipt } from '../../config/write-receipt.js';
 import { toStr } from '../../config/text-face.js';
 export const DD_ARCHIVE_KEY = 'diagdesk_archive';
@@ -376,6 +379,31 @@ export class DiagdeskApp {
      *   逐键大小由**本方法**测量（判据层 config/storage-checkup.js 不读存储）。
      *   读不出值 ⇒ 返回 null（判据层记进 unsized），**不填 0**：0 字与「读不出」是两件事。
      */
+    /* [P4-17] 离线演示：这台机现在到底是不是在演示。
+     *   为什么放这儿：诊断台本来就是「这台机现在是什么状态」的地方，而离线演示最容易出的错
+     *   不是「跑不起来」，是「跑起来了但没人说，用户把演示数据当成自己的存档」。
+     *   ★ 只读：不建会话、不改标记、不写任何键（会话在启动那一轮已建好，这里只读它）。 */
+    demoCheckup() {
+        let flags = { offline: false };
+        try {
+            const loc = (typeof location !== 'undefined') ? location : null;
+            flags = parseBootFlags(String((loc && loc.search) || '') + String((loc && loc.hash) || ''));
+        } catch (_e) { flags = { offline: false }; }
+        let demo = null;
+        try {
+            demo = (typeof window !== 'undefined' && window.VirtualPhone && window.VirtualPhone._offlineDemo)
+                ? window.VirtualPhone._offlineDemo : null;
+        } catch (_e) { demo = null; }
+        let keys = { readable: false, chat: [], global: [], why: '存储层没有枚举口' };
+        try {
+            if (this.storage && typeof this.storage.enumerateKeys === 'function') keys = this.storage.enumerateKeys();
+        } catch (_e) {
+            keys = { readable: false, chat: [], global: [], why: '枚举报错：' + String((_e && _e.message) || _e) };
+        }
+        /* 一行总述也走判据模块的唯一实现（视图不自己拼这句话，否则同一句话两份口径）。 */
+        const report = offlineDemoReport({ flags: flags, demo: demo, realKeys: keys });
+        return Object.assign({}, report, { line: offlineDemoLine(report) });
+    }
     storeCheckup() {
         let raw = { readable: false, chat: [], global: [], why: '' };
         try {

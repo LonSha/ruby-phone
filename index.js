@@ -195,7 +195,7 @@ import { styleLazySelfCheck } from './config/style-lazy.js';
 import { appManifestSelfCheck } from './config/app-manifest.js';
 import { appLifecycleSelfCheck } from './config/app-lifecycle.js';
 import { phoneArchiveSelfCheck } from './config/phone-archive.js';
-import { hostAdapterSelfCheck } from './config/host-adapter.js';
+import { hostAdapterSelfCheck, parseBootFlags, createOfflineSession } from './config/host-adapter.js';
 import { settingsRegistrySelfCheck } from './config/settings-registry.js';
 import { cheatLazySelfCheck } from './config/cheat-lazy.js';
 import { feedbackSelfCheck, phoneNotice } from './config/phone-feedback.js';
@@ -2816,6 +2816,54 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
                 } catch (_ce) {
                     window.VirtualPhone[_ck] = { ok: false, bad: ['self-check threw'], sample: '' };
                 }
+            }
+            /* [P4-17] 离线演示：地址带 ?offline=1 时，这台机**真的**建一份内存演示会话。
+             *   修前实测：config/host-adapter.js（R24-X5）三件套 / 固定种子 / 入口标记 parseBootFlags /
+             *   离线会话全都在，自检也全绿，但**产品端零接线** —— 全仓没有一处读 ?offline=1，
+             *   也没有一处告诉用户「你看到的是演示数据」。文件头写着「?offline=1 时用它替换宿主」，
+             *   一句没人执行的话，比没写更坏。
+             *   ★ 本块只做三件事：认标记 / 建演示会话 / 记下真存档键面（给事后对拍用）。
+             *     不替换整机 storage：那是启动路径上的大改（所有模块都直接摸 storage），
+             *     收益远小于风险；故演示数据活在内存宿主里，真存档照常可写，
+             *     读数由诊断台的「离线演示」段如实报（含「本版没替换整机存储层」这句实话）。 */
+            try {
+                const _loc = (typeof location !== 'undefined') ? location : null;
+                const _flags = parseBootFlags(String((_loc && _loc.search) || '') + String((_loc && _loc.hash) || ''));
+                if (_flags.offline) {
+                    const _demo = createOfflineSession();
+                    let _rk = { readable: false, chat: [], global: [], why: '存储层没有枚举口' };
+                    try {
+                        _rk = (storage && typeof storage.enumerateKeys === 'function')
+                            ? storage.enumerateKeys()
+                            : { readable: false, chat: [], global: [], why: '存储层没有枚举口' };
+                    } catch (_rkErr) { _rk = { readable: false, chat: [], global: [], why: '枚举抛错：' + String((_rkErr && _rkErr.message) || _rkErr) }; }
+                    window.VirtualPhone._offlineDemo = {
+                        at: Date.now(),
+                        entry: String(_demo.entry || '?offline=1'),
+                        ok: _demo.ok === true,
+                        counts: (_demo.counts && typeof _demo.counts === 'object') ? _demo.counts : null,
+                        stats: (_demo.mem && typeof _demo.mem.stats === 'function') ? _demo.mem.stats() : null,
+                        realKeysBefore: {
+                            readable: _rk.readable === true,
+                            chat: Array.isArray(_rk.chat) ? _rk.chat.slice() : [],
+                            global: Array.isArray(_rk.global) ? _rk.global.slice() : [],
+                        },
+                    };
+                    /* 屏上角标：不写存档、只挂一个属性（样式在 phone.css 的 data-offline-demo 那段）。 */
+                    try {
+                        const _panel = document.querySelector('#phone-panel');
+                        if (_panel) _panel.setAttribute('data-offline-demo', '1');
+                    } catch (_pnlErr) { /* 面板还没挂上就只留读数 */ }
+                }
+            } catch (_offlineErr) {
+                /* 演示装不上不许拖累手机本体，但要留下「没装上」的痕迹（诊断台读得到）。 */
+                try {
+                    window.VirtualPhone._offlineDemo = {
+                        at: Date.now(), entry: '?offline=1', ok: false,
+                        why: String((_offlineErr && _offlineErr.message) || _offlineErr),
+                        counts: null, stats: null, realKeysBefore: null,
+                    };
+                } catch (_e2) { /* 连格子都挂不上就只能看控制台 */ }
             }
             /* [v4.156.0 · R21-X9] 剧情周回顾的事件账聚合（只读）：四源各自 storyAt 是剧情毫秒，
              *   聚合后挂 _x9Events 给日记封面那个消费点与桥判。每条必须带可回源三元组
