@@ -402,7 +402,7 @@ import {
     BACKUP_SCHEMA_VERSION, BACKUP_DIM_KEYS, BACKUP_ENTRY_STATES,
     buildBackupPack, backupPackLine, backupPlanLine,
     planBackupImport, commitBackupPlan, undoBackupPlan,
-    normalizeBackupEntries, backupSelfCheck, migrateBackupPack,
+    normalizeBackupEntries, backupSelfCheck, migrateBackupPack, readBackupPack,
 } from './config/data-backup.js';
 import {
     CAPABILITY_IDS, capHealthSummary, capHealthReport, crossRepoNotice,
@@ -6561,7 +6561,17 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
             }
 
             if (action === 'preview' || action === 'commit') {
-                const pack = face.pack;
+                /* [P4-16] 包可以从**外面带进来**：backupdesk 的交接面把用户贴进来的一段文本
+                 *   解析成包（config/backup-handoff.js）后随意图一起交上来。为什么不在这里自己解文本：
+                 *   解析容错与「这一段完不完整」是交接模块的家。这里只做一件事 —— 用同一套
+                 *   readBackupPack 判魔标 / 版本，再走下面同一条迁移与计划链路，**不开第二条导入路**
+                 *   （第二条路就是下一个口径分叉：两份 plan、两份冲突、两次撤销）。 */
+                let pack = face.pack;
+                if (p.pack && typeof p.pack === 'object' && !Array.isArray(p.pack)) {
+                    const rb = readBackupPack(p.pack);
+                    if (!rb.accepted) return { ok: false, note: '带进来的这段不是可用的备份包：' + String(rb.why), kind: 'pack-refused' };
+                    pack = rb.pack;
+                }
                 if (!pack) return { ok: false, note: '还没有导出任何包（先导一次）', kind: 'no-pack' };
                 const mig = migrateBackupPack(pack, BACKUP_SCHEMA_VERSION);
                 if (!mig.pack) return { ok: false, note: '包不可用：' + mig.why, kind: 'migrate-refused', migrate: mig };

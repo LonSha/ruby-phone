@@ -127,3 +127,21 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* [P4-16] 交接面：只读预览与粘贴框。面与字成对给，深浅两档都跟着 --lt-* 走；
+ * 粘贴框是输入面，故用 surface-1（比预览的 surface-2 更亮），免得看着像「不能输入」。 */
+#phone-panel[data-rp-refresh="4"] .bk-handoff-text {
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.12));
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-2, #475569);
+}
+
+#phone-panel[data-rp-refresh="4"] .bk-paste {
+  border-color: var(--lt-line, rgba(15, 23, 42, 0.12));
+  background: var(--lt-surface-1, #ffffff);
+  color: var(--lt-text-1, #0f172a);
+}
+
+#phone-panel[data-rp-refresh="4"] .bk-note-bad {
+  color: var(--lt-danger, #a33a2a);
+}

@@ -163,10 +163,44 @@ export class BackupdeskView {
         h += this._head(vm);
         h += this._range(vm);
         h += this._plan(vm);
+        h += this._handoff(vm);
         h += this._snap(vm);
         h += this._machine(vm);
         h += this._growth(vm);
         h += this._share(vm);
+        h += '</div>';
+        return h;
+    }
+    /**
+     * [P4-16] 包的交接面：这份包怎么带走、别人给的包怎么贴回来。
+     *   两侧刻意分成两块而不是合成一个输入框：**导出的文本是只读的**（它是产物），
+     *   贴回来的文本是可改的（它是输入）—— 混成一个框，用户会以为自己改的是「要导出的那份」。
+     *   ★ 屏上那份导出文本是**截断预览**：真文本在 App 里（复制按钮取的是 App 里那一份），
+     *     因为一份备份可能有几十万字，整个塞进 DOM 会把界面拖死。
+     */
+    _handoff(vm) {
+        const h2 = vm.handoff || {};
+        let h = '<div class="bk-box bk-handoff"><h3>带着走 / 贴回来（导出之后包能离开这台机）</h3>';
+        h += '<div class="bk-note">' + esc(h2.exportLine || '') + '</div>';
+        if (h2.ready) {
+            h += '<pre class="bk-handoff-text" data-bk-handoff-text>' + esc(String(h2.text || '').slice(0, 300)) + '</pre>';
+            h += '<div class="bk-note">上面只是开头一段（共 ' + String(h2.chars) + ' 字符 / ' + String(h2.entries) + ' 键）；复制按钮拿的是完整那段。</div>';
+        } else {
+            h += '<pre class="bk-handoff-text" data-bk-handoff-text></pre>';
+        }
+        h += '<div class="bk-acts">';
+        h += '<button class="bk-btn bk-btn-go" data-bk-hact="copy">复制可带走的文本</button>';
+        h += '</div>';
+        h += '<div class="bk-note">把一段备份文本贴回这里（可以是本机导出的，也可以是别的机／别的日子导出的）：</div>';
+        h += '<textarea class="bk-paste" data-bk-paste rows="4" spellcheck="false">' + esc(String(h2.pasteRaw || '')) + '</textarea>';
+        h += '<div class="bk-note' + (h2.pasteBad ? ' bk-note-bad' : '') + '">' + esc(h2.pasteLine || '') + '</div>';
+        if (h2.pasteHead) h += '<div class="bk-note">这段开头：' + esc(h2.pasteHead) + '</div>';
+        h += '<div class="bk-acts">';
+        h += '<button class="bk-btn" data-bk-hact="judge">判这段包</button>';
+        h += '<button class="bk-btn" data-bk-hact="preview"' + (h2.pasteUsable ? '' : ' disabled') + '>按这段预览导入（只读）</button>';
+        h += '<button class="bk-btn" data-bk-hact="commit"' + (h2.pasteUsable ? '' : ' disabled') + '>按这段确认导入</button>';
+        h += '</div>';
+        h += '<div class="bk-note">按这段导入走的是同一条咽喉链路（迁移 → 计划 → 冲突处置 → 撤销），不是第二条导入路。</div>';
         h += '</div>';
         return h;
     }
@@ -357,6 +391,30 @@ export class BackupdeskView {
             const line = el.querySelector('[data-bk-grow-verdict]');
             if (line) line.textContent = self._growVerdictLine(v);
         }
+        /* [P4-16] 交接面：复制 / 判包 / 按这段预览 / 按这段导入。
+         *   ★ 复制取的是 **App 里那一份完整文本**（屏上的是截断预览），且失败不冒充成功：
+         *     没有 navigator.clipboard 就什么都不做，不弹「已复制」。 */
+        const pasteEl = el.querySelector('[data-bk-paste]');
+        el.querySelectorAll('[data-bk-hact]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                const act = b.getAttribute('data-bk-hact');
+                if (act === 'copy') {
+                    const text = (self.app._handoff && self.app._handoff.text) ? self.app._handoff.text : '';
+                    if (!text) { self.app.handoffExport(); return; }
+                    try {
+                        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(text).catch(function () { /* 复制失败不冒充成功 */ });
+                        }
+                    } catch (_e) { /* 同上：拿不到剪贴板就当没复制 */ }
+                    return;
+                }
+                if (act === 'judge') {
+                    self.app.handoffRead(pasteEl ? pasteEl.value : '');
+                    return;
+                }
+                self.app.handoffApply(act);
+            });
+        });
         /* [v4.99.8 · R11-X4] 分享面：四个动作对应 App 上四个口（pick / viewer 是纯视图态，
          *   draft / revoke 走内核）。★ 「预览」不是动作 —— 选人之后就自动算，
          *   让它成一个按钮会让人以为「点了才算过一遍」。 */

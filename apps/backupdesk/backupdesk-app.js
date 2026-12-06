@@ -13,6 +13,10 @@
 'use strict';
 import { BACKUP_DIM_KEYS, BACKUP_ENTRY_STATES, backupPackLine, backupPlanLine, backupSelfCheck } from '../../config/data-backup.js';
 import { BackupdeskView } from './backupdesk-view.js';
+/* [P4-16] 包的交接：包对象 ↔ 可携带文本（纯判据在 config/backup-handoff.js）。
+ *   为什么接在这里：本 App 已经是「导出 → 计划 → 提交 → 撤销」的受控面，而**包本身能不能
+ *   离开这台机、能不能再回来**是同一件事的两头 —— 此前只有内存里的那份，刷新即失。 */
+import { packToText, textToPack, handoffLine, HANDOFF_STATES } from '../../config/backup-handoff.js';
 /* [v4.96.0 · R11-O3 第二批] 恢复中心内核接到本 App（此前 importers 只有 orchestrator 与 tests，
  *   产品端零消费 ⇒ 那两个方法与这两件内核一起被记死）。为什么接在这里：本 App 已经是
  *   「导出包 → 逐条计划 → 确认提交 → 撤销」的受控恢复面，而**恢复快照**（拍点 / 差异 / 选择性还原）
@@ -87,6 +91,11 @@ export class BackupdeskApp {
         /* [v4.99.8 · R11-X4] 创作者包导入计划的读数（导入前先看清楚会装哪几类、有没有被安全阻断）。
          *   它是「这一次审阅」的产物，换会话必须丢；包体本体不在本件手里（宿主给什么审什么）。 */
         this._bundlePlan = null;
+        /* [P4-16] 交接面的实例态：导出文本读数、贴进来的原文与其判定。三者都是「这一次点出来的」，
+         *   换会话必须丢（上一个会话的包贴到新会话 = 用户会拿别人的包去恢复这一段）。 */
+        this._handoff = null;
+        this._paste = null;
+        this._pasteRaw = '';
     }
     host() {
         try {
@@ -445,6 +454,60 @@ export class BackupdeskApp {
             flashBad: this._shareFlashBad,
         };
     }
+    /* ============ [P4-16] 包的交接面：带得走 / 贴得回来 ============
+     * 为什么在这儿：本 App 是「导出 → 计划 → 提交 → 撤销」的受控面，而包能离开这台机再回来是
+     *   同一件事的另一头 —— 此前 export 只把 pack 留在内存里（视图只读一句读数），刷新即失；
+     *   preview / commit 只认 face.pack，换机 / 换天 / 重装之后的包没有入口进来。
+     * ★ 本层只做两件事：把包交给判据模块变成文本、把文本交给判据模块变成包。
+     *   落盘仍然只走 act 的 commit 分支（不在这里写任何键）。
+     */
+    handoffExport() {
+        const host = this.host();
+        const pack = (host && host.pack) ? host.pack : null;
+        this._handoff = packToText(pack);
+        this.render();
+        return this._handoff;
+    }
+    /** 判一段贴进来的文本。判不过就把旧的可恢复包丢掉 —— 留着它，用户会照着上一次的判定去点导入。 */
+    handoffRead(text) {
+        this._pasteRaw = (typeof text === 'string') ? text : '';
+        this._paste = textToPack(this._pasteRaw);
+        if (!this._paste.pack) this._paste = Object.assign({}, this._paste, { pack: null });
+        this.render();
+        return this._paste;
+    }
+    /** 用贴进来的包走同一条咽喉链路（预览 / 导入）；没有可用包就不发动作。 */
+    handoffApply(kind) {
+        const k = String(kind || '');
+        if (k !== 'preview' && k !== 'commit') return { ok: false, note: '交接面只有预览与导入两个动作' };
+        const picked = (this._paste && this._paste.pack) ? this._paste.pack : null;
+        if (!picked) {
+            this._flash = '贴进来的这段还不能用（先判一次包）';
+            this._flashBad = true;
+            this.render();
+            return { ok: false, note: this._flash };
+        }
+        return this.act(k, { pack: picked });
+    }
+    _handoffVm() {
+        const host = this.host();
+        const out = this._handoff || packToText((host && host.pack) ? host.pack : null);
+        const paste = this._paste || textToPack('');
+        return {
+            exportLine: handoffLine(out),
+            text: out.text || '',
+            chars: out.chars || 0,
+            entries: out.entries || 0,
+            fingerprint: out.fingerprint || '',
+            ready: out.state === HANDOFF_STATES.READY,
+            pasteRaw: this._pasteRaw || '',
+            pasteLine: handoffLine(paste),
+            pasteHead: paste.head || '',
+            pasteEntries: paste.entries || 0,
+            pasteUsable: !!(paste.pack),
+            pasteBad: !paste.pack,
+        };
+    }
     async act(action, extra) {
         const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
         if (!vp || typeof vp.applyBackupAction !== 'function') {
@@ -502,6 +565,8 @@ export class BackupdeskApp {
             machine: this._machineVm(),
             /* [R25-O6] 占用面（只读测量：谁在占、排序、清理差异预览）。 */
             growth: this._growthVm(),
+            /* [P4-16] 包的交接面（可带走文本 / 贴回来）。 */
+            handoff: this._handoffVm(),
             /* [v4.99.8 · R11-X4] 分享与迁移审阅面（起草 / 收件人视角预览 / 撤回留痕）。 */
             share: this._shareVm(),
         };
@@ -713,6 +778,10 @@ export class BackupdeskApp {
         this._growthDelta = null;
         this._growthObserved = null;
         this._bundlePlan = null;
+        /* [P4-16] 交接面的实例态一并丢：上一个会话的可带走文本与贴进来的包都不属于这一段。 */
+        this._handoff = null;
+        this._paste = null;
+        this._pasteRaw = '';
         this.render();
     }
     destroy() { this._view = null; }
