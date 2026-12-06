@@ -8,6 +8,16 @@
 · 最刺眼的是**万行级却没有面**：`asset` **9402 行 / 7 处**、`memory` **9966 / 30**。
 
 所以 O1 到 O15 逐个给「零交互 / 近零交互」的 App 装上真页面，O16 到 O17 拆两只巨兽，O18 治「万行无面」。
+### 但这套口径已被实测推翻（2026-12-06，执行前审计）
+**「交互绑定数」量的是 `addEventListener|onclick=`，不是「有没有页面」。** 逐目录实测（`files / js 行 / css 行 / 交互 / render* / 导出的 View 类`）：
+`album` 10 件 / 2877 / 2496 / 55 / 65 / `AlbumView`+`AlbumApp` —— 相册**早就有完整照片 UI**；
+`caphealth` 314 / 7 / `CaphealthView`、`accessdesk` 357 / 7 / `AccessdeskView`、`sullydesk` 370 / 7、`ledger` 365 / 3、`tarot` 370 / 3、`lexiscore` 302 / 9、`freehome` 336 / 9、`keyboard` 350 / 4 —— **O8~O15 的九个目标全都已有页面**，交互数少只是「静态列表不挂监听」。
+`asset` 9402 / 7、`memory` 9966 / 30 也各有 `AssetView` / `MemoryView`。
+另外「注册但没有目录的 12 个」不是死图标：它们是**寄居在别的 app 目录里的子 App**（`wwrules` → `apps/games/werewolf/werewolf-rules-app.js`，`musiccore` → `apps/music/music-core-app.js`，见 `config/app-lazy-routes.js`），
+`o1-app-enumeration.scen.js` 真跑一遍得 `home-reachable-ids 107/106 missing=[]`，**106 个入口全可点开、零盒 0、未命中 0**。
+⇒ **真正剩下的缝只有两类**：① 7 个引擎目录（O2~O7 那批）确实没有面，但它们是引擎、要接进已注册 App（见各条「落点（勘误后）」）；
+② `asset` / `memory` 是「万行无面」的真嫌疑，但那也要先量「它的 7 / 30 处交互分别落在哪一页」，不许拿行数当结论。
+**纪律（新）**：任何「某 App 没有页面」的断言，必须先贴 `render*` 计数与 `*View` 类名，否则不许立项。
 纪律：门禁、判据、审计脚本是每一项交付的默认附属，不占条目；三态不塌（有 / 没有 / 判不了必须不同形）。
 
 ## 执行前勘误（2026-12-06，改写 O2~O7 的前提）
