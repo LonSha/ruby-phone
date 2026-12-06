@@ -7547,7 +7547,8 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
          *   深色壳、平直圆角、没有 iOS 26 的玻璃层 —— 也就是「背景黑的烂的、不像 iOS」。
          *   theme-controller 仍然是唯一权威：它在 apply() 里按用户的开关**覆盖或移除**这些属性
          *   （关掉 v4 / v2 外观时会被 removeAttribute），标记里写的是与默认档一致的初值。
-         *   两条判据钉住它：tests/browser/scenarios/style-scope-first-paint.scen.js。 */
+         *   两条判据钉住它：tests/browser/scenarios/home-wallpaper-visible.scen.js（首帧属性 + 壁纸可见性）、
+         *   tests/shell-first-paint-scope.test.mjs（标记里必须有这 4 个属性 + 负控制）。 */
         const panelHTML = `
             <div id="phone-panel-holder" class="drawer" style="background:transparent!important; box-shadow:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; border:none!important;">
                 <div id="phone-panel" class="phone-panel-hidden" data-rp-ds="2" data-rp-ui="2" data-rp-ios="3" data-rp-refresh="4" style="display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; position:absolute !important; width:0 !important; height:0 !important; overflow:hidden !important;">
