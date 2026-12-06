@@ -1162,6 +1162,47 @@ export class DiagnoseView {
         }
         return html;
     }
+    /** [R27-O5] 网络面：制式 / 信号 / 热点 / 叙事提示词。
+     *  一行总述与逐行读数**都来自诊断内核**（device-faces.js），本视图只做转义与排版 ——
+     *  同 _batteryPerfHtml 的范式：读不到的那一行必须把原因原样印出来，
+     *  绝不留空、绝不印 0（0 格会被读成「无服务」，0% 会被读成「已关机」）。 */
+    _networkFaceHtml(pkg) {
+        const face = (pkg && pkg.networkFace) || null;
+        const line = face && typeof face.line === 'string' && face.line
+            ? face.line
+            : '网络面：读不到（诊断包没带这一面）—— 这是「没这个读数」，不是「无服务」';
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(line) + '</div>';
+        const rows = (face && Array.isArray(face.rows)) ? face.rows : [];
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach((r) => {
+                const bad = (r.ok === true) ? '' : ' dg-bad';
+                const shown = (r.ok === true) ? String(r.value || '') : ('读不到 · ' + String(r.why || '没说原因'));
+                html += '<li class=' + Q + 'dg-row' + bad + Q + '>' + escapeHtml(r.label) + ' · ' + escapeHtml(shown) + '</li>';
+            });
+            html += '</ul>';
+        }
+        return html;
+    }
+    /** [R27-O7] 硬件面：电量 / 电源档位 / 温度 / 环境光 / 运动 / 屏幕损伤。口径同网络面。 */
+    _hardwareFaceHtml(pkg) {
+        const face = (pkg && pkg.hardwareFace) || null;
+        const line = face && typeof face.line === 'string' && face.line
+            ? face.line
+            : '硬件面：读不到（诊断包没带这一面）—— 这是「没这个读数」，不是「电量 0%」';
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(line) + '</div>';
+        const rows = (face && Array.isArray(face.rows)) ? face.rows : [];
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach((r) => {
+                const bad = (r.ok === true) ? '' : ' dg-bad';
+                const shown = (r.ok === true) ? String(r.value || '') : ('读不到 · ' + String(r.why || '没说原因'));
+                html += '<li class=' + Q + 'dg-row' + bad + Q + '>' + escapeHtml(r.label) + ' · ' + escapeHtml(shown) + '</li>';
+            });
+            html += '</ul>';
+        }
+        return html;
+    }
     /** [P3-18] 外壳验收表卡：八张脸一行一条「达标 / 读数」，读数就是现算出来的那个。
      *  掉红的脸直接点名（带 reading 原因），不做「部分通过」的糊弄表述。 */
     _shellAcceptanceHtml(pkg) {
@@ -2257,6 +2298,8 @@ export class DiagnoseView {
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>外壳验收表（八张脸 · 可复算）</h3>' + this._shellAcceptanceHtml(pkg) + '</section>');
         /* [P3-17] 电池与性能卡：读数来自 pkg.batteryPerf（本视图不重算，也不补值）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>电池与性能（真读数；读不到会说原因）</h3>' + this._batteryPerfHtml(pkg) + '</section>');
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>网络（制式 / 信号 / 热点 · 引擎 hardware-core 直出）</h3>' + this._networkFaceHtml(pkg) + '</section>');
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>硬件（电量 / 电源档 / 温度 / 环境光 · 同一内核）</h3>' + this._hardwareFaceHtml(pkg) + '</section>');
         /* [R26-O6] 迁移矩阵卡：逐格可升/拒载（数据来自 pkg.migration）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>存储迁移矩阵（哪版能升、哪版明确拒载）</h3>' + this._migrationMatrixHtml(pkg) + '</section>');
         /* [R26-O4] 日志闸卡：分级/采样计数来自 pkg.logGate（本视图不重算）。 */

@@ -34,6 +34,10 @@ import {
     projectionFreshnessText
 } from '../../config/world-bridge.js';
 import { backGuardReport } from '../../config/back-guard.js';
+/* [R27-O5/O7] 硬件面 / 网络面：引擎（apps/hardware/hardware-core.js）的唯一可见出口。
+ *   为什么挂在诊断内核而不是新开 App：这两个目录**不是注册 App**（APPS 里没有它们），
+ *   玩家面要落在已注册的 App 上 —— 诊断中心是现成的落点，且它本来就是「一切读数面的出口」。 */
+import { collectDeviceFaces, envFromWindow } from './device-faces.js';
 /* [R24-O5 边界] 媒体缓存读数面：内核与挂载钩子都在 config/，本文件只把它读成一张卡。
  *   为什么必须在这里露一面：计划书 O5 第 4 条要求「读数暴露到洞察 App 的一个分页」——
  *   内核有 stats() 而没人读，就是本仓反复出现的「登记面不算交付」。 */
@@ -839,6 +843,14 @@ export function collectDiagnose(win, storage) {
     const bootBudgetSc = safe(() => bootBudgetFace(w), null) || null;
     /* [P3-17] 电池与性能面板：与状态栏/采样器同一真源，只做装配。 */
     const batteryPerfSc = safe(() => batteryPerfFace(w), null) || null;
+    /* [R27-O5/O7 · 引擎第一次有面] 硬件面与网络面：真源是 apps/hardware/hardware-core.js
+     *   （信号→制式的梯子、电量、电源档、AP 扫描、四条提示词全在内核里）。
+     *   这里刻意**不在渲染时才取**：诊断包一次取齐，视图只转义输出 ——
+     *   与「视图不自拼结论」同一条纪律。环境从宿主 window 上取真值，取不到就是空包
+     *   （= 每一行如实报「读不到 + 原因」，不许拿 0 顶替）。 */
+    const deviceFacesSc = safe(() => collectDeviceFaces(envFromWindow(w), at), null) || null;
+    const deviceNetSc = deviceFacesSc ? deviceFacesSc.network : null;
+    const deviceHwSc = deviceFacesSc ? deviceFacesSc.hardware : null;
     /* [P3-18] 外壳验收表：与脚本用的是同一份判据（口子只有一处）。 */
     const shellAcceptanceSc = safe(() => shellAcceptanceFace(), null) || null;
     /* [R25-X1] 崩溃边界面：边界实例由宿主安装（index.js 的 phone:openApp 通路 + 全局
@@ -2399,7 +2411,7 @@ export function collectDiagnose(win, storage) {
             };
         } catch (_e) { return null; }
     })();
-    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
+    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
 }
 
 /** [v3.83.0 · 计划 R-O7] 诊断处置面的一行读数（视图不自拼）。
