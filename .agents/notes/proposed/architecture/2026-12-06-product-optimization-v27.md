@@ -41,6 +41,18 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 挂到已注册的**线索/案件面**（`social` 的动态流里的案件卡，或 `phone` 的「调查」入口页），页面归属写进那一页的路由表。
 **做什么**：1. 一页「调查」列出全部案件及状态（未结 / 已结 / 已归档）；2. 点案件进线索列表，每条给来源与获得时间；3. 支持把两条线索标记为相关，标记后同案列表里出现一条连线说明。
 **验收口径**：未结案件数 + 已结 + 已归档 = 案件总数；标记相关的两条在列表里带同一关联组标识；**入口必须从已注册 App 点得进去**（不是只存在于引擎里）。
+**交付（2026-12-07 已落地第一片，可复核）**：落点 = 已注册的 `archive`（档案）第 6 个页签「案卷」。
+`apps/archive/case-face.js`（新，150 行）：物证行 / 矛盾对 / 取证异常 / 对质线索四段，全部由内核产出——
+`detectEvidenceContradictions` 判矛盾（本文件不重算两两比对）、`reconstructForensicTimeline` 判异常、
+`resolveInvestigationDirectives` + `generateForensicDirectives` 出对质句。
+`archive-view.js` 加 `_casePanel()` 与 `case` 分派；`archive-app.js` 的 `setTab` 白名单加 `case`（不加就点了也进不去）。
+判据：`tests/apps-archive-case-face.test.mjs`（9 条，含「读不到 / 空案卷 / 有内容」三态不同形、「同一地点不成对」「>1 小时不成对」负控制）。
+证据：`_probe-case.scen.js` 真 Chromium 7 ok/0 fail。实读：空案卷 `state=empty` + `空 ≠ 没矛盾`；
+挂两条矛盾物证后 `state=ok nodes=2 contra=1`，矛盾句 `时间间隔仅 30 分钟，但 wechat 记录在“公司”，而 wallet 记录在“奢侈品店”`。
+**发现（勘误补记）**：内核 `registerEvidenceNode` 会把畸形 timestamp 兜底成 `Date.now()`、非法 source 归为 `MEMO` ——
+   所以「时间读不到 / 未登记来源」两档只有宿主自写节点时才出现；判据按这个真口径写，没有假装内核会保留畸形值。
+**未做（诚实边界）**：① 「案件」实体与状态（未结/已结/已归档）在本仓内核里**不存在**，只有证据节点与矛盾对，所以「案件总数对账」这条验收无对象；
+   ② 把两条线索标记相关的写入（`cluesLinks`）未做 —— 本片只读。
 ## O3 · 音频有页面
 **缺什么**：`audio` 交互 0 —— 录音与播放能力在，玩家不知道有。
 **落点（勘误后）**：`audio` 不是注册 App；落点是已注册的 `album`（相册的「录音」分区）或 `phone`（通话录音列表），不新开 App。

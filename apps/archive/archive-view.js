@@ -28,6 +28,10 @@ import { AR_TEXT_MAX, AR_LOG_MAX, AR_TABLE_MAX, AR_BUNDLE_MAX, AR_TABLE_SHAPES }
 import { writeLanded } from '../../config/write-receipt.js';
 /* [v4.109.0 · R13-O6] 空态四态（统一属性常量）。本件三处空态里第一处已是「读不到 ≠ 没有」，只缺机器可读属性。 */
 import { FACE_ATTR } from '../../config/empty-face.js';
+/* [R27-O2] 案卷面：`apps/investigation/` 引擎接进档案（用户口径「并进去」，不新开 App）。 */
+import { caseFace } from './case-face.js';
+import { createInitialEvidenceMatrixState } from '../investigation/cross-app-evidence-chain-matrix.js';
+import { createInitialForensicState } from '../investigation/cross-device-forensic-timeline-reconstructor.js';
 /** 转义要 replace 的几个字符 —— 用**拼装形**，不写实体字面量。 */
 const AMP = String.fromCharCode(38);
 const LT = String.fromCharCode(60);
@@ -43,7 +47,9 @@ const TABS = [
     { key: 'ledger', label: '台账' },
     /* [v4.28.0 · R4-X4] 支线结局：选哪条结果成为后续正史（**只读选择预览**，
      *   落卷与撤回归上游 owner）。 */
-    { key: 'canon', label: '支线结局' }
+    { key: 'canon', label: '支线结局' },
+    /* [R27-O2] 案卷：物证链 / 矛盾裁决 / 跨设备取证（只读；登记归剧情侧）。 */
+    { key: 'case', label: '案卷' }
 ];
 /** 四态色调（**键面取真源**，不写标识符形 —— 本仓 J7 形态）。 */
 const FACE_TONE = Object.freeze({
@@ -146,6 +152,7 @@ export class ArchiveView {
         else if (tab === 'face') parts.push(this._facePanel());
         else if (tab === 'reset') parts.push(this._resetPanel());
         else if (tab === 'canon') parts.push(this._canonPanel());
+        else if (tab === 'case') parts.push(this._casePanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="arc-flash">' + this._esc(this._flash) + '</div>');
         return parts.join('');
@@ -158,6 +165,78 @@ export class ArchiveView {
             parts.push('<button class="arc-tab' + (t.key === cur ? ' on' : '') + '" data-act="tab" data-key="'
                 + this._esc(t.key) + '">' + this._esc(t.label) + '</button>');
         }
+        parts.push('</div>');
+        return parts.join('');
+    }
+    /* ---------- [R27-O2] 案卷面板 ----------
+     *  三态必须不同形：读不到（宿主一份状态都没给）/ 空案卷（给了但一条都没有）/ 有内容。
+     *  状态来源两级并**写在页上**：宿主 `VirtualPhone.investigation` → 否则内核 `createInitial*`。
+     *  为什么不去反查中枢实例：那会让档案成为第二个真源（本仓治过同族）。
+     */
+    _caseFaceSnapshot() {
+        let evidenceState = null;
+        let forensicState = null;
+        let source = '内核默认（宿主没挂案卷状态）';
+        try {
+            const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
+            const inv = (vp && vp.investigation) ? vp.investigation : null;
+            if (inv && inv.evidenceState && typeof inv.evidenceState === 'object') {
+                evidenceState = inv.evidenceState;
+                source = '宿主 VirtualPhone.investigation';
+            }
+            if (inv && inv.forensicState && typeof inv.forensicState === 'object') {
+                forensicState = inv.forensicState;
+                source = '宿主 VirtualPhone.investigation';
+            }
+        } catch (_e) {
+            evidenceState = null;
+            forensicState = null;
+            source = '读取抛错（不是「没有案件」）';
+        }
+        if (!evidenceState) evidenceState = createInitialEvidenceMatrixState();
+        if (!forensicState) forensicState = createInitialForensicState();
+        return { face: caseFace({ evidenceState, forensicState }), source };
+    }
+    _casePanel() {
+        const snap = this._caseFaceSnapshot();
+        const face = snap.face;
+        const parts = [];
+        parts.push('<div class="arc-case" data-case-state="' + this._esc(face.state) + '" data-case-source="' + this._esc(snap.source) + '">');
+        parts.push(this._sec('案卷', face.line));
+        if (face.summary) parts.push('<div class="arc-sec-note">' + this._esc(face.summary) + '</div>');
+        if (face.nodes.length) {
+            parts.push(this._sec('物证（' + String(face.nodes.length) + '）'));
+            for (const n of face.nodes) {
+                parts.push('<div class="arc-metric" data-case-node="' + this._esc(n.id) + '">'
+                    + '<span class="arc-metric-k">' + this._esc(n.timeText + ' · ' + n.sourceLabel + ' · ' + n.actor)
+                    + (n.isAlibi ? ' · 自称不在场' : '') + '</span>'
+                    + '<span class="arc-metric-v">' + this._esc(n.location + ' — ' + n.claim) + '</span></div>');
+            }
+        }
+        if (face.contradictions.length) {
+            parts.push(this._sec('矛盾（' + String(face.contradictions.length) + '）'));
+            for (const c of face.contradictions) {
+                parts.push('<div class="arc-metric" data-case-contra="' + this._esc(c.id) + '">'
+                    + '<span class="arc-metric-k">' + this._esc(c.actor) + '</span>'
+                    + '<span class="arc-metric-v">' + this._esc(c.reason) + '</span></div>');
+            }
+        }
+        if (face.anomalies.length) {
+            parts.push(this._sec('取证异常（' + String(face.anomalies.length) + '）'));
+            for (const a of face.anomalies) {
+                parts.push('<div class="arc-metric" data-case-anomaly="' + this._esc(a.type) + '">'
+                    + '<span class="arc-metric-k">' + this._esc(a.timeText + ' · ' + a.typeLabel) + '</span>'
+                    + '<span class="arc-metric-v">' + this._esc(a.description) + '</span></div>');
+            }
+        }
+        if (face.directives.length) {
+            parts.push(this._sec('对质线索（' + String(face.directives.length) + '）'));
+            for (const d of face.directives) {
+                parts.push('<div class="arc-note-item">' + this._esc(d) + '</div>');
+            }
+        }
+        parts.push('<div class="arc-sec-note">状态来源：' + this._esc(snap.source)
+            + '。本页只读：物证与取证事件的登记归剧情侧（`apps/investigation/` 内核），档案不替你造证据。</div>');
         parts.push('</div>');
         return parts.join('');
     }

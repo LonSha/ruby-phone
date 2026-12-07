@@ -725,7 +725,7 @@ export class ArchiveApp {
     }
     setTab(t) {
         const k = toStr(t);
-        const ok = ['pack', 'face', 'reset', 'ledger', 'canon'];
+        const ok = ['pack', 'face', 'reset', 'ledger', 'canon', 'case'];
         this._tab = ok.indexOf(k) >= 0 ? k : 'pack';
         return this._tab;
     }
