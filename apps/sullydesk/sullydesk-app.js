@@ -26,6 +26,14 @@ export class SullydeskApp {
         this._filterId = 'all';
         this._ledger = [];
         this._dropped = 0;
+        this._auditRead = null;   /* [R27-O10] 上一次审计读数到底读没读到（三种处境三种话） */
+        /* 本会话刚算出的结果：写盘是异步的，render() 里的 _probe() 回读不到，
+         *   只靠 _lastAudit 的话，刚审完的结果会被立刻抹掉（探针首跑就是这个 FAIL）。 */
+        this._freshAudit = null;
+        this._badJson = false;   /* 刚贴错 JSON：页面必须有话，不能让按钮看起来是坏的 */
+        /* 贴进来的原文：view 每次 render 都重写 innerHTML，不记原文的话
+         *   「先审一次、再用『预期含密钥』重审」就要重新贴一遍（探针抓到的）。 */
+        this._rawText = '';
     }
     _readRaw(key) {
         if (!this.storage || typeof this.storage.get !== 'function') return { ok: false, why: 'no_api', value: undefined };
@@ -55,15 +63,29 @@ export class SullydeskApp {
     _probe() {
         const a = this._readRaw(SD2_AUDIT_KEY);
         this._lastAudit = (a.ok && a.why === 'present' && isPlain(a.value)) ? a.value : null;
+        /* [R27-O10] 把「读没读到」原样留给视图：no_api / read_threw / absent / 脏值
+         *   是四种处境，旧版全压成 lastAudit=null，用户看到的是同一种沉默。 */
+        this._auditRead = (a.ok && a.why === 'present' && !isPlain(a.value)) ? { ok: false, why: 'present_bad' } : { ok: a.ok, why: a.why };
         const g = this._readRaw(SD2_LEDGER_KEY);
         this._ledger = (g.ok && g.why === 'present' && Array.isArray(g.value)) ? g.value : [];
     }
     /* 审计贴回的导出 JSON（源 auditExport + confirm 的案头化：只报不弹）。 */
     auditExportText(rawText, expectSecrets) {
+        this._rawText = toStr(rawText);
         let parsed = null;
-        try { parsed = JSON.parse(toStr(rawText)); } catch (e) { return { ok: false, why: 'bad_json' }; }
+        try { parsed = JSON.parse(toStr(rawText)); }
+        catch (e) {
+            /* 贴错 JSON 旧版直接 return —— 视图把返回值丢掉，于是点了没反应、什么都没有变。 */
+            this._badJson = true;
+            /* 这一次没有结果：别让上一次的结果冒充这一次的。 */
+            this._freshAudit = null;
+            this._log('audit', 'bad_json：贴进来的不是 JSON');
+            return { ok: false, why: 'bad_json' };
+        }
+        this._badJson = false;
         const r = auditExport(parsed, { expectSecrets: expectSecrets === true });
         this._lastAudit = r;
+        this._freshAudit = r;
         const w = this._writeRaw(SD2_AUDIT_KEY, r);
         this._log('audit', 'level=' + r.level + ' hits=' + String(r.hits.length) + ' saved=' + String(w.saved === true));
         return { ok: true, saved: w.saved, level: r.level, message: r.message, hits: r.hits };
@@ -79,11 +101,27 @@ export class SullydeskApp {
     fingerprint(text) { return fingerprintOf(text); }
     setTab(tab) { this._tab = toStr(tab) || 'guard'; this.render(); }
     clearLedger() { this._ledger = []; this._writeRaw(SD2_LEDGER_KEY, []); this.render(); }
-    onChatChanged() { this._probe(); this._dropped = 0; this.render(); }
+    onChatChanged() {
+        this._badJson = false;
+        this._freshAudit = null;   /* 上一个会话刚算的结果不许留到这一段 */
+        this._rawText = '';        /* 上一段贴的导出也不能留在这一段 */
+        this._probe();
+        this._dropped = 0;
+        this.render();
+    }
     render() {
         this._probe();
         if (!this._view) this._view = new SullydeskView(this);
         this._view.render(this._vm());
     }
-    _vm() { return { tab: this._tab, lastAudit: this._lastAudit, items: this._items, groups: this._groups, filterId: this._filterId, chips: this.chips(), ledger: this._ledger, dropped: this._dropped }; }
+    _vm() {
+        return {
+            tab: this._tab, lastAudit: this._freshAudit || this._lastAudit,
+            freshAudit: this._freshAudit !== null, rawText: this._rawText,
+            items: this._items, groups: this._groups,
+            filterId: this._filterId, chips: this.chips(), ledger: this._ledger, dropped: this._dropped,
+            /* [R27-O10] 三格读数：有没有读回、刚贴错过没有、台账上限是多少。 */
+            auditRead: this._auditRead, badJson: this._badJson === true, ledgerMax: SD2_LEDGER_MAX
+        };
+    }
 }

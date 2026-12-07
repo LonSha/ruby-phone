@@ -52,3 +52,21 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+/* [v3.59.0 · R27-O10] 审计三态与读数行：色调只用 token，且每类都同时带文字（不只靠颜色）。 */
+#phone-panel[data-rp-refresh="4"] .sd2-note {
+  color: var(--lt-text-3, #475569);
+  font-size: 12px;
+  line-height: 1.5;
+}
+#phone-panel[data-rp-refresh="4"] .sd2-tone-ok {
+  color: var(--lt-success, #15803d);
+}
+#phone-panel[data-rp-refresh="4"] .sd2-tone-warn {
+  color: var(--lt-warn, #b45309);
+}
+#phone-panel[data-rp-refresh="4"] .sd2-tone-bad {
+  color: var(--lt-danger, #b91c1c);
+}
+#phone-panel[data-rp-refresh="4"] .sd2-tone-muted {
+  color: var(--lt-text-3, #475569);
+}
