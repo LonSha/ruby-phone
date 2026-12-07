@@ -16,7 +16,11 @@ export const KB_REJECT = Object.freeze({
     notArray: 'not_array',
     notString: 'not_string',
     emptyQuery: 'empty_query',
-    tooLong: 'too_long'
+    tooLong: 'too_long',
+    /* [R27-O15] 两个新码：历史上「重复」被判成 not_array、「词表满」被判成 too_long，
+     *   码名与事实不符，页面照着码名翻译就必然说谎（「没加成：not_array」）。 */
+    duplicate: 'duplicate',
+    tableFull: 'table_full'
 });
 
 /** 草稿键：单一常量，进 keys-audit 登记，不再散拼。 */

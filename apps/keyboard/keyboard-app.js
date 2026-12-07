@@ -72,8 +72,10 @@ export class KeyboardApp {
     /** 加一条口癖：重复不加、超长拒。 */
     addSlang(s) {
         if (typeof s !== 'string' || !s.trim()) return { ok: false, reason: KB_REJECT.notString };
-        if (this.profile.slangs.indexOf(s) >= 0) return { ok: false, reason: KB_REJECT.notArray };
-        if (this.profile.slangs.length >= KB_LIMITS.maxProfile) return { ok: false, reason: KB_REJECT.tooLong };
+        /* [R27-O15] 重复 / 满表各有各的码。旧版把它们分别报成 not_array 与 too_long，
+         *   页面照着翻就成了「没加成：not_array」——用户根本不知道自己在犯哪个错。 */
+        if (this.profile.slangs.indexOf(s) >= 0) return { ok: false, reason: KB_REJECT.duplicate };
+        if (this.profile.slangs.length >= KB_LIMITS.maxProfile) return { ok: false, reason: KB_REJECT.tableFull };
         this.profile = { slangs: this.profile.slangs.concat([s]) };
         return { ok: true, reason: null, saved: this._saveProfile() };
     }
