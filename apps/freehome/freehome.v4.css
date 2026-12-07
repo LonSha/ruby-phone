@@ -52,3 +52,69 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+#phone-panel[data-rp-refresh="4"] .fh-gridsum {
+  color: var(--lt-text-2, #334155);
+}
+#phone-panel[data-rp-refresh="4"] .fh-page {
+  background: var(--lt-surface-2, #f1f5f9);
+  color: var(--lt-text-1, #0f172a);
+}
+#phone-panel[data-rp-refresh="4"] .fh-pagehead {
+  color: var(--lt-text-2, #334155);
+}
+#phone-panel[data-rp-refresh="4"] .fh-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 34px);
+  gap: 3px;
+}
+#phone-panel[data-rp-refresh="4"] .fh-cell {
+  border-radius: 6px;
+  font-size: 9px;
+  line-height: 1.1;
+  overflow: hidden;
+}
+#phone-panel[data-rp-refresh="4"] .fh-hole {
+  background: var(--lt-surface-1, #ffffff);
+  border: 1px dashed var(--lt-line, #cbd5e1);
+}
+#phone-panel[data-rp-refresh="4"] .fh-occ {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px;
+  background: var(--lt-surface-3, #e2e8f0);
+  color: var(--lt-text-1, #0f172a);
+}
+#phone-panel[data-rp-refresh="4"] .fh-occ[data-type="widget"] {
+  background: var(--lt-accent, #2563eb);
+  color: var(--lt-on-accent, #ffffff);
+}
+#phone-panel[data-rp-refresh="4"] .fh-occ[data-type="folder"] {
+  background: var(--lt-surface-glass, rgba(148, 163, 184, 0.35));
+  color: var(--lt-text-1, #0f172a);
+}
+#phone-panel[data-rp-refresh="4"] .fh-occ[data-auto="1"] {
+  border: 1px dashed var(--lt-line-strong, #94a3b8);
+}
+#phone-panel[data-rp-refresh="4"] .fh-spill {
+  color: var(--lt-danger, #b91c1c);
+}
+#phone-panel[data-rp-refresh="4"] .fh-lv-error .fh-txt {
+  color: var(--lt-danger, #b91c1c);
+}
+#phone-panel[data-rp-refresh="4"] .fh-lv-warn .fh-txt {
+  color: var(--lt-warn, #b45309);
+}
+#phone-panel[data-rp-refresh="4"] .fh-lv-unknown .fh-txt {
+  color: var(--lt-text-3, #64748b);
+}
+#phone-panel[data-rp-refresh="4"] .fh-code {
+  color: var(--lt-text-3, #64748b);
+  font-size: 10px;
+}
+#phone-panel[data-rp-refresh="4"] .fh-note {
+  color: var(--lt-text-2, #334155);
+}

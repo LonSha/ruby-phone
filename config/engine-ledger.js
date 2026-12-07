@@ -3,7 +3,7 @@
  * ------------------------------------------------------------
  * 生成：`node tools/gen_engine_ledger.mjs --write`
  * 校验：`node tools/gen_engine_ledger.mjs --check`
- * 口径：`face` = `<id>-app.js` + `*-view.js`（玩家看得见的那层）；
+ * 口径：`face` = `<id>-app.js` + `*-view.js` + `*-face.js`（玩家看得见的那层）；
  *       `kernel` = 其余 .js（引擎 / 数据 / 桥）；`unconsumed` = 内核里**没被 face 层 import** 的模块。
  * 这份数据的用途只有一个：让「为什么这么多行代码却没有界面」变成可复核的数，而不是散文。
  * ============================================================ */
@@ -25,15 +25,15 @@ export const ENGINE_LEDGER = {
   },
   "accounting": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 595,
-      "exports": 2
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 789,
+      "exports": 4
     },
     "kernel": {
-      "files": 2,
-      "lines": 466,
-      "exports": 19,
+      "files": 1,
+      "lines": 272,
+      "exports": 17,
       "unconsumed": [],
       "unconsumedTotal": 0
     }
@@ -70,15 +70,15 @@ export const ENGINE_LEDGER = {
   },
   "album": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 1788,
-      "exports": 5
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 1906,
+      "exports": 6
     },
     "kernel": {
-      "files": 3,
-      "lines": 1249,
-      "exports": 3,
+      "files": 2,
+      "lines": 1131,
+      "exports": 2,
       "unconsumed": [
         "album-image-picker.js"
       ],
@@ -102,15 +102,15 @@ export const ENGINE_LEDGER = {
   },
   "archive": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 1652,
-      "exports": 6
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 1802,
+      "exports": 7
     },
     "kernel": {
-      "files": 6,
-      "lines": 1163,
-      "exports": 54,
+      "files": 5,
+      "lines": 1013,
+      "exports": 53,
       "unconsumed": [
         "atomic-filesystem-snapshot-vault.js",
         "offline-airdrop-digital-legacy.js",
@@ -504,10 +504,10 @@ export const ENGINE_LEDGER = {
   },
   "freehome": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 180,
-      "exports": 4
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 447,
+      "exports": 12
     },
     "kernel": {
       "files": 1,
@@ -719,15 +719,15 @@ export const ENGINE_LEDGER = {
   },
   "lexiscore": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 213,
-      "exports": 4
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 335,
+      "exports": 6
     },
     "kernel": {
-      "files": 2,
-      "lines": 236,
-      "exports": 15,
+      "files": 1,
+      "lines": 114,
+      "exports": 13,
       "unconsumed": [],
       "unconsumedTotal": 0
     }
@@ -1239,15 +1239,15 @@ export const ENGINE_LEDGER = {
   },
   "settings": {
     "face": {
-      "files": 1,
-      "viewFiles": 0,
-      "lines": 12864,
-      "exports": 1
+      "files": 2,
+      "viewFiles": 1,
+      "lines": 13035,
+      "exports": 4
     },
     "kernel": {
-      "files": 10,
-      "lines": 2720,
-      "exports": 18,
+      "files": 9,
+      "lines": 2549,
+      "exports": 15,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
         "session-isolation-full-phone-mirror.js",
@@ -1276,15 +1276,15 @@ export const ENGINE_LEDGER = {
   },
   "shop": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 1006,
-      "exports": 4
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 1159,
+      "exports": 8
     },
     "kernel": {
-      "files": 3,
-      "lines": 617,
-      "exports": 32,
+      "files": 2,
+      "lines": 464,
+      "exports": 28,
       "unconsumed": [
         "on-demand-delivery-takeout-ecosystem.js"
       ],
@@ -1415,15 +1415,15 @@ export const ENGINE_LEDGER = {
   },
   "tarot": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 271,
-      "exports": 3
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 414,
+      "exports": 5
     },
     "kernel": {
-      "files": 2,
-      "lines": 296,
-      "exports": 8,
+      "files": 1,
+      "lines": 153,
+      "exports": 6,
       "unconsumed": [],
       "unconsumedTotal": 0
     }

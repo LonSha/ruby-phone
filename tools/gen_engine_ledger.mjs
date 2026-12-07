@@ -61,7 +61,7 @@ const lineCount = (code) => (code.length === 0 ? 0 : code.split('\n').length);
 
 /**
  * 口径（机器可判，不靠人给文件贴标签）：
- *   · face  = `<id>-app.js` + `*-view.js`（App 实例 / 视图 = 玩家看得见的那层）
+ *   · face  = `<id>-app.js` + `*-view.js` + `*-face.js`（App 实例 / 视图 / 展示面 = 玩家看得见的那层）
  *   · kernel = 剩下的所有 .js（引擎 / 数据投影 / 桥 = 判定与数据）
  * `unconsumed` = kernel 里**没有被任何 face 文件 import** 的模块（名字相对 App 目录）。
  */
@@ -73,7 +73,11 @@ function classify(id, files, dir) {
         const base = rel.split('/').pop();
         const isApp = base === id + '-app.js';
         const isView = /-view\.js$/.test(base) && !base.startsWith(id + '-app');
-        if (isApp || isView) face.push({ f, rel });
+        /* [R27-O14] `*-face.js` 也是展示层：它们只做「把内核算好的东西显示出来」，
+         *   不含判定，本该算面。旧口径漏了它，于是账目把展示层记进了内核，
+         *   越往后面越多（本轮已 8 个），「内核为什么这么厚」会被高估。 */
+        const isFace = /-face\.js$/.test(base);
+        if (isApp || isView || isFace) face.push({ f, rel });
         else kernel.push({ f, rel });
     }
     return { face, kernel };
@@ -121,7 +125,7 @@ const HEADER = `/* ============================================================
  * ------------------------------------------------------------
  * 生成：\`node tools/gen_engine_ledger.mjs --write\`
  * 校验：\`node tools/gen_engine_ledger.mjs --check\`
- * 口径：\`face\` = \`<id>-app.js\` + \`*-view.js\`（玩家看得见的那层）；
+ * 口径：\`face\` = \`<id>-app.js\` + \`*-view.js\` + \`*-face.js\`（玩家看得见的那层）；
  *       \`kernel\` = 其余 .js（引擎 / 数据 / 桥）；\`unconsumed\` = 内核里**没被 face 层 import** 的模块。
  * 这份数据的用途只有一个：让「为什么这么多行代码却没有界面」变成可复核的数，而不是散文。
  * ============================================================ */
