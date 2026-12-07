@@ -14,6 +14,9 @@
 'use strict';
 
 import { AX_LEVEL_LIST, AX_THEMES, markOf, overlapGuardOf } from '../../config/access-layers.js';
+/* [R27-O9] 「有没有数」由纯面先判：counts 缺席不许兜成四格 0、'unknown' 不许原样上屏、
+ *   自检问题要露出「另有几项」、动作留痕也要有读数。核心只转交，自己不另判。 */
+import { countsOf, focusRingOf, problemsOf, journalOf } from './audit-face.js';
 
 export const AXD_NO_ENTRY = '无障碍操作台入口不在位（咽喉未就绪）';
 export const AXD_NOTE_PENDING = '读数还没取到（咽喉那一轮尚未跑）';
@@ -76,6 +79,13 @@ export function buildAccessdeskVm(input) {
         narrowReason: previewPlan.reason || '',
         guard: guard,
         counts: (host && host.counts) || { ok: 0, fail: 0, unknown: 0, empty: 0 },
+        /* 上面那一格保持原样（既有判据钉着「没量过 = unknown」），
+         * 下面这四格是「给人看」的那份：先把「有没有数」答清楚，再谈数字。 */
+        hostPresent: !!host,
+        countsOut: countsOf(host, (host && host.counts) || null),
+        focusRingOut: focusRingOf(host ? host.focusRing : ''),
+        problems: problemsOf(src.selfCheck, 3),
+        journal: journalOf(src.journal, 5, src.journalDropped),
         focusRing: (host && host.focusRing) || 'unknown',
         /* ★ host 为 null 时 `(host && host.namesMissing) !== undefined` 恒为 true，
          *   随后真去读 host.namesMissing 就抛 TypeError —— 咽喉那一轮还没跑（host=null）

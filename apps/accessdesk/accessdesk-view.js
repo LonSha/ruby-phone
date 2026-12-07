@@ -10,6 +10,8 @@
  * ========================================================= */
 'use strict';
 import { esc } from '../../config/esc-face.js';
+/* [R27-O9] 读数「有没有」与「是多少」分开；焦点环的机器码翻人话；留痕文本一律来自纯面。 */
+import { countsText, journalLineOf } from './audit-face.js';
 const LEVEL_TEXT = { standard: '标准', enhanced: '增强', large: '大字号' };
 const THEME_TEXT = { auto: '跟随系统', light: '浅色', dark: '深色' };
 const SOURCE_TEXT = { user: '你自己选的', policy: '跟随系统设置', default: '默认值' };
@@ -75,7 +77,10 @@ export class AccessdeskView {
             h += '<div class="axd-warn">正在预览「' + esc(LEVEL_TEXT[vm.level] || vm.level) + '」—— 还没有保存（预览不写任何东西）</div>';
         }
         h += '<div class="axd-acts">';
-        h += '<button class="axd-btn" data-ax-act="level" data-ax-value="' + esc(vm.level) + '">按当前档保存</button>';
+        /* [R27-O9] 这个按钮必须真落盘：旧版它与档位选择钮同形（data-ax-act="level"），
+         *   绑定里一律走 preview，于是「按当前档保存」点了等于取消预览 —— 永远不写。
+         *   加 data-ax-save 把这一个钮单独拎出来，它才真走 setLevel。 */
+        h += '<button class="axd-btn" data-ax-act="level" data-ax-save="1" data-ax-value="' + esc(vm.level) + '">按当前档保存</button>';
         h += '<button class="axd-btn axd-btn-dim" data-ax-act="preview" data-ax-value="">退出预览</button>';
         h += '</div>';
         return h + '</div>';
@@ -103,7 +108,6 @@ export class AccessdeskView {
         return h + '</div>';
     }
     _states(vm) {
-        const c = vm.counts || {};
         const m = vm.stateMark || {};
         let h = '<div class="axd-box"><h3>状态怎么读</h3>';
         h += '<div class="axd-row"><span class="axd-k">本页</span><span class="axd-v axd-mark axd-tone-' + esc(m.tone || 'muted') + '">' +
@@ -114,22 +118,41 @@ export class AccessdeskView {
         h += '<span class="axd-legend-i axd-tone-muted">未知 ？</span>';
         h += '<span class="axd-legend-i axd-tone-muted">空 ○</span>';
         h += '</div>';
-        h += '<div class="axd-row"><span class="axd-k">本会话读数</span><span class="axd-v">成功 ' + String(c.ok) +
-            ' / 失败 ' + String(c.fail) + ' / 未知 ' + String(c.unknown) + ' / 空 ' + String(c.empty) + '</span></div>';
+        /* [R27-O9] 旧版这里印的是 vm.counts 的四格 —— 而 host 缺席时那四格是**兜底的 0**，
+         *   于是「读数还没取到」被写成了「成功 0 / 失败 0」。现在先答「有没有数」。 */
+        h += '<div class="axd-row"><span class="axd-k">本会话读数</span><span class="axd-v" data-axd-counts="' + esc(vm.countsOut && vm.countsOut.state || 'absent') + '">' +
+            esc(countsText(vm.countsOut)) + '</span></div>';
         h += '<div class="axd-note">颜色只是附加：上面每一行都带文字，去掉颜色也读得出差别。</div>';
         return h + '</div>';
     }
     _audit(vm) {
         const sc = vm.selfCheck || {};
-        const probs = sc.problems || [];
         let h = '<div class="axd-box"><h3>可达性自检</h3>';
         h += '<div class="axd-row"><span class="axd-k">桌面图标可读名</span><span class="axd-v">' +
             (vm.namesMissing === null ? '（未取数）' : (vm.namesMissing === 0 ? '全部有名字' : ('缺 ' + String(vm.namesMissing) + ' 个'))) + '</span></div>';
-        h += '<div class="axd-row"><span class="axd-k">焦点环</span><span class="axd-v">' +
-            (vm.focusRing === 'always' ? '常显（增强档）' : (vm.focusRing === 'auto' ? '跟随浏览器默认（标准档）' : esc(String(vm.focusRing)))) + '</span></div>';
-        h += '<div class="axd-self' + (probs.length ? ' axd-self-bad' : '') + '">' +
-            (probs.length ? ('自检 ' + String(probs.length) + ' 项：' + esc(probs.slice(0, 3).join('；'))) :
-                ('自检通过（' + String(sc.states || 0) + ' 态 / ' + String(sc.levels || 0) + ' 档 / ' + String(sc.bands || 0) + ' 字号档）')) + '</div>';
+        /* [R27-O9] 'unknown' 是机器码，旧版 esc 一下就上屏了。人话由 focusRingOf 给，
+         *   并且它明确区分「没取到」与「没有焦点环」——这两件事处置相反。 */
+        h += '<div class="axd-row"><span class="axd-k">焦点环</span><span class="axd-v axd-tone-' + esc(vm.focusRingOut && vm.focusRingOut.tone || 'muted') + '" data-axd-ring="' + esc(vm.focusRingOut && vm.focusRingOut.code || '') + '">' +
+            esc(vm.focusRingOut ? vm.focusRingOut.text : '焦点环读数还没取到') + '</span></div>';
+        const pr = vm.problems || { total: 0, shown: [], hidden: 0, bad: false, ran: false };
+        h += '<div class="axd-self' + (pr.bad ? ' axd-self-bad' : '') + '" data-axd-self-total="' + String(pr.total) + '">' +
+            (pr.bad ? ('自检 ' + String(pr.total) + ' 项：' + esc(pr.shown.join('；'))
+                + (pr.hidden > 0 ? ('（此处只列 3 项，另有 ' + String(pr.hidden) + ' 项没显示）') : ''))
+                : (pr.ran ? ('自检通过（' + String(sc.states || 0) + ' 态 / ' + String(sc.levels || 0) + ' 档 / ' + String(sc.bands || 0) + ' 字号档）')
+                    : '自检还没跑过（不是「通过」）')) + '</div>';
+        return h + '</div>';
+    }
+    /* 动作留痕：本会话点过什么、成了没成。空与「有记录」分开说。 */
+    _journal(vm) {
+        const j = vm.journal || { rows: [], text: '', empty: true, dropped: 0 };
+        let h = '<div class="axd-box"><h3>本页动作留痕</h3>';
+        h += '<div class="axd-note" data-axd-journal="' + (j.empty ? 'empty' : 'ok') + '">' + esc(j.text) + '</div>';
+        for (const e of j.rows) {
+            h += '<div class="axd-row axd-jrow' + (e.ok ? ' axd-jrow-ok' : ' axd-jrow-bad') + '"><span class="axd-k">#' + String(e.seq) + '</span>' +
+                '<span class="axd-v">' + esc(journalLineOf(e)) + '</span></div>';
+        }
+        if (j.dropped > 0) h += '<div class="axd-note">留痕只留最近 20 条，更早有 ' + String(j.dropped) + ' 条被挤掉</div>';
+        h += '<div class="axd-note">留痕只在本次会话里，不写存储、换会话即清空。</div>';
         return h + '</div>';
     }
     _html(vm) {
@@ -142,6 +165,7 @@ export class AccessdeskView {
         h += this._prefs(vm);
         h += this._states(vm);
         h += this._audit(vm);
+        h += this._journal(vm);
         if (vm.flash) h += '<div class="axd-flash' + (vm.flashBad ? ' axd-flash-bad' : '') + '" role="status">' + esc(vm.flash) + '</div>';
         return h + '</div>';
     }
@@ -156,6 +180,8 @@ export class AccessdeskView {
                 /* 档位按钮是**预览**不是立即落盘：换了档先让用户看见这一屏会怎么排，
                  *   确认（「按当前档保存」）之后才写 storage —— 见 box 里那一行提示。 */
                 if (act === 'level') {
+                    /* 保存钮：真写 storage（只有它带 data-ax-save）。 */
+                    if (b.getAttribute('data-ax-save') === '1') return self.app.setLevel(val);
                     const saved = (self.app._displayedFace && self.app._displayedFace.level) || 'standard';
                     return self.app.preview(val === saved ? '' : val);
                 }

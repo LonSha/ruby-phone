@@ -37,10 +37,16 @@ test('accessdesk-P1. 内核零时间零随机零宿主', () => {
     const hits = BANS.filter((b) => pure.includes(b));
     assert.deepEqual(hits, [], '内核里出现被禁符号：' + hits.join(', '));
 });
-test('accessdesk-P2. 内核只 import config 共享纯函数', () => {
+test('accessdesk-P2. 内核只 import config 共享纯函数与同目录 *-face.js', () => {
+    /* [R27-O9] 内核开始 import './audit-face.js'（读数/留痕纯面）。
+     *   口径不变：只许链接**共享纯函数**与**同目录只读面**，不许链视图/应用/宿主。 */
     const imports = [...read(CORE_PATH).matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
     assert.ok(imports.length > 0);
-    for (const p of imports) assert.match(p, /^\.\.\/\.\.\/config\//, '越界 import：' + p);
+    for (const p of imports) {
+        const okConfig = /^\.\.\/\.\.\/config\//.test(p);
+        const okFace = /^\.\/[a-z][a-z0-9-]*-face\.js$/.test(p);
+        assert.ok(okConfig || okFace, '越界 import：' + p);
+    }
 });
 
 /* ═══════════ B 组 · 行为 ═══════════ */
@@ -132,6 +138,12 @@ function negCopy(name, pairs) {
     NEG_DIRS.push(dir);
     fs.mkdirSync(path.join(dir, 'apps', 'accessdesk'), { recursive: true });
     fs.symlinkSync(path.join(ROOT, 'config'), path.join(dir, 'config'), 'dir');
+    /* [R27-O9] 内核现在 import './audit-face.js'：副本里只放被改写的那一件会
+     *   ERR_MODULE_NOT_FOUND，故把同目录其余文件 symlink 过去（被改写的一件随后覆盖写）。 */
+    for (const f of fs.readdirSync(path.join(ROOT, 'apps', 'accessdesk'))) {
+        if (f === name) continue;
+        fs.symlinkSync(path.join(ROOT, 'apps', 'accessdesk', f), path.join(dir, 'apps', 'accessdesk', f));
+    }
     const abs = path.join(dir, 'apps', 'accessdesk', name);
     fs.writeFileSync(abs, src, 'utf8');
     return pathToFileURL(abs).href + '?v=1';

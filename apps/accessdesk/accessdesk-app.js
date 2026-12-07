@@ -14,6 +14,9 @@ import { accessSelfCheck } from '../../config/access-layers.js';
 /* [v4.217.0] 「读数 -> 界面字段」的映射搬进纯内核 accessdesk-core.js：
  * 那段是纯计算，长在类上就只能靠假 shell 读 innerHTML 验，字段错位抓不住。 */
 import { buildAccessdeskVm, normalizePreviewLevel, flashOfNoEntry, flashOfPreview, flashOfAction } from './accessdesk-core.js';
+/* [R27-O9] 动作留痕：本会话内点过什么、成了没成。**纯内存**，不落盘、不进 storage ——
+ *   「留痕」在这里是给用户看这一屏发生过什么，不是审计日志。 */
+import { journalAdd, journalEntryOf, JOURNAL_MAX } from './audit-face.js';
 import { AccessdeskView } from './accessdesk-view.js';
 
 export class AccessdeskApp {
@@ -24,6 +27,18 @@ export class AccessdeskApp {
         this._flash = '';
         this._flashBad = false;
         this._previewLevel = '';    /* 只读预览用的档位（不落盘） */
+        this._journal = [];         /* 本会话动作留痕（内存） */
+        this._journalDropped = 0;
+        this._journalSeq = 0;
+    }
+    /** 记一条痕（内存）。结果对象原样带上咽喉的话，不留自己编的评语。 */
+    _record(action, value, result) {
+        this._journalSeq += 1;
+        const e = journalEntryOf(action, value, result, this._journalSeq);
+        const r = journalAdd(this._journal, e, JOURNAL_MAX);
+        this._journal = r.rows;
+        this._journalDropped += r.dropped;
+        return e;
     }
     host() {
         try {
@@ -49,8 +64,9 @@ export class AccessdeskApp {
             /* 预览是纯视图态：改的是「这一屏怎么排」，不落盘、不进 storage，
              *   故它不进白名单、也不经过咽喉 —— 它根本不写任何东西。 */
             this._previewLevel = normalizePreviewLevel(value);
-            this.render();
             const fp = flashOfPreview(this._previewLevel);
+            this._record('preview', this._previewLevel, { ok: true, note: fp.flash });
+            this.render();
             return { ok: true, note: fp.flash, kind: 'preview' };
         }
         const face = this._displayedFace;
@@ -58,6 +74,11 @@ export class AccessdeskApp {
         let r;
         try { r = await vp.applyAccessAction({ action: name, value: value, token: token }); }
         catch (e) { r = { ok: false, note: '执行失败：' + String(e.message || e) }; }
+        /* 先留痕再判世代：世代变了也要留（用户点了却没生效，正是最该留下的一条）。 */
+        this._record(name, value, r);
+        /* 落盘成功就别再挂着「正在预览」：否则页面继续喊「还没有保存」，
+         *   与刚写进去的事实自相矛盾（探针 axd-journal-after-save 钉这一条）。 */
+        if (name === 'level' && r && r.ok === true) this._previewLevel = '';
         const now = this.host();
         if (now && token !== undefined && now.token !== token) return r;
         const f2 = flashOfAction(r);
@@ -82,7 +103,9 @@ export class AccessdeskApp {
             selfCheck: accessSelfCheck(),
             previewLevel: this._previewLevel,
             flash: this._flash,
-            flashBad: this._flashBad
+            flashBad: this._flashBad,
+            journal: this._journal,
+            journalDropped: this._journalDropped
         });
     }
     selfCheck() { return accessSelfCheck(); }
@@ -91,6 +114,10 @@ export class AccessdeskApp {
         this._flash = '';
         this._flashBad = false;
         this._previewLevel = '';
+        /* 留痕也是实例态：上一个会话点过什么，不能出现在这一段。 */
+        this._journal = [];
+        this._journalDropped = 0;
+        this._journalSeq = 0;
         this.render();
     }
     destroy() { this._view = null; }
