@@ -23,6 +23,7 @@ import {
     baseHardwareState, applyEnvironment, powerModeOf, promptDirectivesOf,
     wirelessScanOf, damageProfileOf, baseScreenDamageState,
 } from '../hardware/hardware-core.js';
+import { numOrNull } from '../../config/num-gate.js';
 
 const NETWORK_LABEL = Object.freeze({
     [NETWORK_TYPE.WIFI]: 'Wi-Fi',
@@ -38,11 +39,7 @@ const MOTION_LABEL = Object.freeze({
 });
 const netLabel = (t) => NETWORK_LABEL[t] || String(t == null ? '' : t) || '读不到';
 const motionLabel = (m) => MOTION_LABEL[m] || String(m == null ? '' : m) || '读不到';
-const numOrNull = (v) => {
-    if (v === null || v === undefined || v === '') return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-};
+/* 数值取值门：全仓唯一实现在 `config/num-gate.js`（v3.12.0 纪律：不许就地再写一份）。 */
 
 /** 宿主环境 → `applyEnvironment` 的 prev / env 两包（纯函数，便于逐档造）。 */
 function envPacks(env) {

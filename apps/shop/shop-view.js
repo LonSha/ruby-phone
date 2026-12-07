@@ -16,6 +16,8 @@
  * ======================================================== */
 'use strict';
 import { SHOP_REASONS, SHOP_LIMITS, formatCents } from './shop-data.js';
+/* [R27-O4] `apps/darknet/` 不注册成新 App（用户口径「并进去」）：货架引擎接进商城的一页。 */
+import { bazaarFace, resolveWalletBalance, BAZAAR_DIAL_HINT, isDialCode } from './bazaar-face.js';
 
 const FACE_META = {
     [SHOP_REASONS.ready]: { icon: '\u2705', label: '目录里有商品', tone: 'ok' },
@@ -29,6 +31,7 @@ const TABS = [
     { key: 'store', label: '店' },
     { key: 'cart', label: '车' },
     { key: 'orders', label: '单' },
+    { key: 'bazaar', label: '暗市' },
     { key: 'settings', label: '设置' },
 ];
 /* [v4.215.0 · 照现实] 底栏真源别名：SHP_FACES 与 TABS 同一引用。 */
@@ -43,6 +46,8 @@ export class ShopView {
         this.storage = storage;
         this._root = null;
         this.tab = 'store';
+        /** 暗市暗号（纯视图态，只活到会话结束；不落盘 = 不进别人的店） */
+        this._dial = '';
         /** 当前看的分类（'' = 全部；纯视图态） */
         this._cat = '';
         /** 登记商品的草稿（纯视图态） */
@@ -335,6 +340,58 @@ export class ShopView {
         return parts.join('');
     }
 
+    /* ---------- 3.5 暗市（R27-O4：darknet 货架引擎接进商城） ---------- */
+    /** 本地小时（读不到就是 null —— 内核按 null 处理成「不在深夜」，不猜）。 */
+    _hour() {
+        try { return new Date().getHours(); } catch (_e) { return null; }
+    }
+    /**
+     * 暗市一页。**只判不卖**：内核 `orderVerdictOf` 已经能判「能不能下单」，
+     *   但把「余额读不到」算成不足（不许当有钱）—— 所以两种说法在这里必须分开写，
+     *   否则用户会以为自己钱不够。
+     */
+    _bazaarHTML() {
+        const win = (typeof window !== 'undefined') ? window : null;
+        const hour = this._hour();
+        const balance = resolveWalletBalance(win);
+        const face = bazaarFace({ dialCode: this._dial, hour, balance });
+        this._bzUnlocked = face.unlocked;
+        const parts = ['<section class="shp-page shp-bazaar">'];
+        parts.push('<h3 class="shp-list-title">暗市</h3>');
+        parts.push('<div class="shp-face shp-face-' + (face.unlocked ? 'ok' : 'warn') + '">'
+            + '<span class="shp-face-icon">' + (face.unlocked ? '\u{1f319}' : '\u{1f512}') + '</span>'
+            + '<span class="shp-face-label">' + this._esc(face.line) + '</span></div>');
+        if (face.banner) parts.push('<div class="shp-bazaar-banner">' + this._esc(face.banner) + '</div>');
+        parts.push('<label class="shp-field"><span>暗号</span>'
+            + '<input class="shp-input shp-input-dial" type="text" maxlength="16" data-in="dial"'
+            + ' placeholder="' + this._esc(BAZAAR_DIAL_HINT) + '" value="' + this._esc(this._dial) + '"></label>');
+        if (!face.unlocked) {
+            /* 空态不许写成「暂无数据」：进不去是**有条件的**，把条件原样写出来。 */
+            parts.push('<div class="shp-hint">进不去不是坏了，是<b>条件没到</b>：暗号 <code>'
+                + this._esc(BAZAAR_DIAL_HINT) + '</code> 之一，或者当地 1/2/3/4 点之间。'
+                + (hour === null ? '现在几点读不到（宿主没给时间）。' : ('现在 ' + this._esc(String(hour)) + ' 点。'))
+                + '内核口径：暗号命中就是能进，跟时段无关。</div>');
+            parts.push('</section>');
+            return parts.join('');
+        }
+        parts.push('<div class="shp-bazaar-list">');
+        if (!face.rows.length) parts.push('<div class="shp-empty">货架是空的 —— 内核目录给的就是空的，不是没加载。</div>');
+        for (const r of face.rows) {
+            parts.push('<div class="shp-bazaar-row' + (r.verdict.ok ? ' is-ok' : '') + '" data-bz="' + this._esc(r.id) + '">');
+            parts.push('<div class="shp-bazaar-main"><span class="shp-bazaar-name">' + this._esc(r.name) + '</span>'
+                + '<span class="shp-bazaar-price">' + this._esc(r.priceText) + '</span></div>');
+            parts.push('<div class="shp-bazaar-meta">库存 ' + this._esc(r.stockText) + ' · 风险 ' + this._esc(r.risk)
+                + (r.category ? ' · ' + this._esc(r.category) : '') + '</div>');
+            parts.push('<div class="shp-bazaar-verdict' + (r.verdict.ok ? ' is-ok' : '') + '">' + this._esc(r.verdict.text) + '</div>');
+            parts.push('</div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="shp-hint">这一页现在只<b>判</b>不<b>卖</b>：能不能下单交给内核判，判不了就写「判不了」。'
+            + '风险档按分类推（INTEL 高 / HARDWARE 中 / TOOL 低 / 其余未分级）—— 目录里没有 risk 字段，这里不编数。'
+            + '余额读不到 ≠ 余额不足：前者是没记账，后者是差钱。</div>');
+        parts.push('</section>');
+        return parts.join('');
+    }
     /* ---------- 4. 总装 ---------- */
 
     _buildHTML() {
@@ -353,7 +410,8 @@ export class ShopView {
         const page = this.tab === 'cart' ? this._cartHTML(proj, products, cart)
             : (this.tab === 'orders' ? this._ordersHTML(orders)
                 : (this.tab === 'settings' ? this._settingsHTML(proj, cats)
-                    : this._storeHTML(proj, cats, products, cart)));
+                    : (this.tab === 'bazaar' ? this._bazaarHTML()
+                        : this._storeHTML(proj, cats, products, cart))));
 
         const head = '<div class="shp-header"><h2>\u{1f6d2} 商城</h2>'
             + '<span class="shp-head-meta">' + this._esc(String(proj.productCount)) + ' 件 · 车 '
@@ -435,6 +493,14 @@ export class ShopView {
         const el = this._el(ev);
         const field = this._attr(el, 'data-in');
         if (!field) return;
+        if (field === 'dial') {
+            this._dial = el.value;
+            /* 暗号一命中就重绘**一次**（不是每键重绘，那会抢焦点）：
+             *   否则用户打完暗号页面毫无反应，只能怀疑自己打错了。 */
+            const now = isDialCode(this._dial);
+            if (now !== this._bzUnlocked) { this._bzUnlocked = now; this.refresh(); }
+            return;
+        }
         if (field === 'code') { this._codeInput = el.value; return; }
         if (field === 'cid') { this._catDraft.id = el.value; return; }
         if (field === 'cname') { this._catDraft.name = el.value; return; }

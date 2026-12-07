@@ -13,7 +13,7 @@ test('shop: each page keeps its action key and marks exactly one current button'
   const view = Object.create(ShopView.prototype);
   view.app = { tab: () => view.tab };
   view._proj = () => ({}); view._list = () => [];
-  for (const fn of ['_cartHTML', '_storeHTML', '_settingsHTML', '_ordersHTML']) view[fn] = () => '';
+  for (const fn of ['_cartHTML', '_storeHTML', '_settingsHTML', '_ordersHTML', '_bazaarHTML']) view[fn] = () => '';
   const keys = SHP_FACES.map(t => t.key);
   assert.ok(keys.length > 1);
   for (const active of keys) {

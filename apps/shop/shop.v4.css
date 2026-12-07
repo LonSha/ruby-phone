@@ -60,3 +60,32 @@
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] .shp-root { color: #e8eaed; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.shp-head-meta, .shp-tab, .shp-tab-n, .shp-mini) { color: #cfd8e3; }
 #phone-panel[data-rp-ios="3"][data-rp-refresh="4"] :is(.shp-tab.is-on, .shp-btn) { color: #3a1a00; }
+/* [R27-O4] 暗市一页（shop 的第五张脸）：只判不卖 —— 视觉上要一眼看出这是「货架」而不是「收银台」，
+   所以整页没有主按钮，只有行内的一句裁决。风险档用文字不用颜色编码（颜色在深色档会失真）。 */
+.shp-bazaar-banner {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: .4px;
+  line-height: 1.5;
+  color: #7cf7a8;
+  background: rgba(6, 22, 12, .78);
+  border: 1px solid rgba(64, 240, 128, .28);
+  overflow-wrap: anywhere;
+}
+.shp-bazaar-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.shp-bazaar-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(127, 127, 127, .08);
+  border: 1px solid rgba(127, 127, 127, .16);
+}
+.shp-bazaar-row.is-ok { border-color: rgba(52, 199, 89, .42); }
+.shp-bazaar-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.shp-bazaar-name { font-size: 14px; font-weight: 600; }
+.shp-bazaar-price { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shp-bazaar-meta { margin-top: 4px; font-size: 11.5px; opacity: .78; }
+.shp-bazaar-verdict { margin-top: 6px; font-size: 12px; color: #ffb86b; overflow-wrap: anywhere; }
+.shp-bazaar-verdict.is-ok { color: #34c759; }
