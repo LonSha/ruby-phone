@@ -380,3 +380,38 @@
 #phone-screen #yzp-settings-app.settings-app.settings-has-wallpaper .yzp-settings-body {
   background: transparent !important;
 }
+
+/* [R27-O6] 安全与隐私卡（`apps/security/` 引擎的面）。
+   风险档用**文字**不用色块：三档（低/中/高）在同一张卡里要能一眼分开，
+   但颜色在深色档会被宿主规则改写，文字不会。 */
+.yzp-settings-security-face .yzp-security-row {
+  align-items: flex-start;
+  gap: 4px;
+}
+.yzp-settings-security-face .yzp-security-risk {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 127, 127, .38);
+  font-size: 10px;
+  line-height: 15px;
+  vertical-align: 1px;
+  opacity: .82;
+  white-space: nowrap;
+}
+.yzp-settings-security-face .yzp-security-line {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.yzp-settings-security-face .yzp-security-why,
+.yzp-settings-security-face .yzp-security-confirm,
+.yzp-settings-security-face .yzp-security-panic,
+.yzp-settings-security-face .yzp-security-sum {
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: .78;
+  overflow-wrap: anywhere;
+}
+.yzp-settings-security-face .yzp-security-confirm { opacity: .92; }
+.yzp-settings-security-face .yzp-security-panic { margin-top: 6px; }
+.yzp-settings-security-face .yzp-security-sum { margin-top: 2px; }

@@ -14,6 +14,10 @@ import { parseJsonTolerant } from '../../config/json-symbol-repair.js';
 import { filterSettings as _r22FilterSettings, settingsFilterNote } from '../../config/settings-filter.js?v=4.157.0&r=20261116-r22';
 import { a11yAudit as _r22A11yAudit, a11yNote } from '../../config/a11y-audit.js?v=4.157.0&r=20261116-r22';
 import { mountSettingsDirectory } from './settings-directory.js';
+/* [R27-O6] 安全面：`apps/security/` 12 件引擎接进设置页（用户口径「并进去」，不新开 App）。 */
+import { securityFace, confirmTextOf, panicWipePreview } from './security-face.js';
+import { createInitialDuressVaultState } from '../security/biometrics-duress-panic-wipe-vault.js';
+import { createInitialFileSecurityState } from '../security/sandbox-file-encryption-leak-tracer.js';
 import { mountIaPanel } from './settings-ia-panel.js?v=4.157.0&r=20261119-r25o5';
 /* [v4.199.0 · R27-U1] 手机取色纯函数族：字符串 -> 颜色与 rgb <-> hsv 的唯一真源。
  *   本节只消费，不再本地实现：此前 7 个函数 + 1 个常量写在本文件里（149~231 行），
@@ -1257,6 +1261,58 @@ export class SettingsApp {
             : '设备读数：三域都没读到（不是「一切正常」）';
         return { rows, summary };
     }
+    /* [R27-O6] 安全面快照（`apps/security/` 引擎第一次有面）。
+     *   状态来源两级，**页上写明是哪一级**：
+     *     ① 宿主挂了 `VirtualPhone.security.{duressState,fileState}` → 用宿主的真状态；
+     *     ② 没挂 → 用内核自己的 `createInitial*`（那是「刚开机」的默认配置，不是本页编的读数）。
+     *   为什么不在这里判三态：三态判定与文案是 `security-face.js` 的单一实现，
+     *   本页只负责转义输出；若在这里再判一次，就会出现第二份口径（本仓治过同族）。
+     */
+    _securityFaceHtml() {
+        let duressState = null;
+        let fileState = null;
+        let source = '内核默认（宿主没挂安全状态）';
+        try {
+            const vp = window.VirtualPhone;
+            const sec = (vp && vp.security) ? vp.security : null;
+            if (sec && sec.duressState && typeof sec.duressState === 'object') {
+                duressState = sec.duressState;
+                source = '宿主 VirtualPhone.security';
+            }
+            if (sec && sec.fileState && typeof sec.fileState === 'object') {
+                fileState = sec.fileState;
+                source = '宿主 VirtualPhone.security';
+            }
+        } catch (_e) {
+            duressState = null;
+            fileState = null;
+            source = '读取抛错（不是「什么都没开」）';
+        }
+        if (!duressState) duressState = createInitialDuressVaultState();
+        if (!fileState) fileState = createInitialFileSecurityState();
+        const face = securityFace({ duressState, fileState });
+        const preview = panicWipePreview(duressState);
+        const esc = (v) => String(v === null || v === undefined ? '' : v)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '"');
+        const rows = face.items.map((it) => {
+            const tone = it.on === null ? 'unknown' : (it.on ? 'on' : 'off');
+            const confirm = confirmTextOf(it);
+            return '<div class="setting-item yzp-security-row" data-security-key="' + esc(it.key)
+                + '" data-security-state="' + esc(tone) + '">'
+                + '<div class="setting-label">' + esc(it.label) + '<span class="yzp-security-risk">' + esc(it.risk) + '风险</span></div>'
+                + '<div class="setting-value"><span class="yzp-security-line">' + esc(it.stateText) + '</span></div>'
+                + '<div class="setting-desc yzp-security-why">' + esc(it.why || ('关掉会发生什么：' + it.consequence)) + '</div>'
+                + (confirm ? '<div class="setting-desc yzp-security-confirm">' + esc(confirm) + '</div>' : '')
+                + '</div>';
+        }).join('');
+        return '<div class="setting-section yzp-settings-security-face" data-security-source="' + esc(source) + '">'
+            + '<div class="setting-section-title">\u{1f512} 安全与隐私</div>'
+            + rows
+            + '<div class="setting-desc yzp-security-panic">' + esc(preview.text) + '</div>'
+            + '<div class="setting-desc yzp-security-sum">' + esc(face.line)
+            + (face.summary ? (' · ' + esc(face.summary)) : '') + ' · 状态来源：' + esc(source) + '</div>'
+            + '</div>';
+    }
     render() {
         const context = this.storage.getContext();
         const isLobbyMode = this._isLobbyMode(context);
@@ -2364,6 +2420,7 @@ export class SettingsApp {
                         </div>`;
                         })()}
 
+                        ${this._securityFaceHtml()}
                         <div class="setting-section" style="padding: 10px 12px;">
                             <button id="setting-reset-all-prompts" class="setting-btn" style="width: 100%; padding: 9px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-success, #047857); border-radius: 10px; font-weight: 700;">
                                 <i class="fa-solid fa-rotate"></i> 一键更新所有提示词（恢复默认）

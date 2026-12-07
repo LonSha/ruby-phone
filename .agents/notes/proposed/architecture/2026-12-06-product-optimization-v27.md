@@ -76,6 +76,16 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 **落点（勘误后）**：`security` 不是注册 App；落点是已注册的 `settings`（设置 → 安全）里的一页。
 **做什么**：1. 一页「安全」给当前防护项清单（锁屏 / 加密 / 备份 / 权限）与各自一句话现状；2. 每项可单独开关并即时生效；3. 关掉高风险项要二次确认，确认文案写清关掉会发生什么。
 **验收口径**：关掉锁屏后重启 App 不再要求解锁；高风险项点一次不生效，必须过确认层。
+**交付（2026-12-07 已落地第一片，可复核）**：`apps/settings/security-face.js`（新，171 行）—— 七行读面：
+锁屏密码 / 胁迫暗码 / 胁迫指纹 / 恐慌擦除 / 绝密文件加密 / 泄露溯源 / 安全态势注入提示词，
+全部来自 `apps/security/` 两个内核（`generateDuressDirectives` / `generateSecurityLeakDirectives` 实调，不复制阈值）。
+`settings-app.js` 在「常规」页设备读数之后挂 `_securityFaceHtml()` 一张卡（`data-security-source` 自证状态来源）。
+判据：`tests/apps-settings-security-face.test.mjs`（9 条，含「读不到 ≠ 关着」「擦过之后不再待命」「预览只读不写」负控制）。
+证据：`_probe-security.scen.js` 真 Chromium 7 ok/0 fail，实读 `防护项 7 条：4 条开着 · 1 条读不到 · 高风险 3 条`，
+七行 `data-security-state` 全部落在 on/off/unknown，**无未捕获错误**。
+**未做（诚实边界，留给 O6b）**：① 开关的**写入**与宿主登录流程消费；② 点击的二段确认交互 ——
+   本片把确认文案（`confirmTextOf`）与后果预览（`panicWipePreview`）都算好了并渲染在页上，但还没有 `data-security-key` 的点击处理器。
+   所以「关掉锁屏后重启不再要求解锁」这条验收**未达成**，只达成了「关掉会发生什么写得清楚」。
 ## O7 · 硬件有页面
 **缺什么**：`hardware` 交互 0；本期刚把 8 个文件 637 行内核化成 `hardware-core.js`，八个壳只剩「取钟 + 写回」，**一个页面都没有**。
 **落点（勘误后）**：`hardware` 不是注册 App；落点是已注册的 `diagnose`（诊断 → 硬件）或 `settings`（关于本机）里的一页。
