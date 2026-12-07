@@ -43,3 +43,61 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* ============================================================
+ * [R27-O13] 命中分数列表（`_html` 的「上次查询」段内）
+ * 一行一条：序号 / 标题 / 分数；置顶另标。分数等宽数字，便于竖着比对大小。
+ * ============================================================ */
+.ls-hits {
+  margin-top: 8px;
+}
+.ls-hits-line {
+  font-size: 11px;
+  color: var(--lt-text-2, #475569);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.ls-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.08);
+  font-size: 12px;
+}
+.ls-hit-rank {
+  flex: 0 0 16px;
+  color: var(--lt-text-2, #94a3b8);
+  font-variant-numeric: tabular-nums;
+}
+.ls-hit-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lt-text-0, #0f172a);
+}
+.ls-hit-score {
+  flex: 0 0 auto;
+  color: var(--lt-text-0, #0f172a);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.ls-hit-pin {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  font-size: 10px;
+}
+.ls-hits-note {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--lt-text-1, #334155);
+}
+.ls-hits[data-score-state="empty"] .ls-hits-line,
+.ls-hits[data-score-state="unknown"] .ls-hits-line {
+  color: var(--lt-text-2, #64748b);
+}

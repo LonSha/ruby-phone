@@ -721,13 +721,13 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 188,
+      "lines": 213,
       "exports": 4
     },
     "kernel": {
-      "files": 1,
-      "lines": 114,
-      "exports": 13,
+      "files": 2,
+      "lines": 236,
+      "exports": 15,
       "unconsumed": [],
       "unconsumedTotal": 0
     }

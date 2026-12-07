@@ -6,6 +6,8 @@
 import { esc } from '../../config/esc-face.js';
 import { confirmDestroy } from '../../config/destructive-confirm.js';
 import { numeralText } from '../../config/num-face.js';
+/* [R27-O13] 命中分数面（只做展示换算，不重算分数）：`score-face.js`。 */
+import { scoreFace } from './score-face.js';
 const DASH = String.fromCharCode(45, 45);
 
 export class LexiscoreView {
@@ -40,7 +42,22 @@ export class LexiscoreView {
             '<textarea class="ls-input ls-input-sm" data-in="query"></textarea>' +
             '<button class="ls-btn" data-act="query">查询</button></div>';
         const q = vm.lastQuery;
-        if (q) h += '<div class="ls-sec"><h3>上次查询</h3><div class="ls-row"><span>' + esc(q.text || DASH) + '</span><span>切词 ' + numeralText(q.tokens) + ' · 命中 ' + numeralText(q.hits) + '</span></div></div>';
+        if (q) {
+            h += '<div class="ls-sec"><h3>上次查询</h3><div class="ls-row"><span>' + esc(q.text || DASH) + '</span><span>切词 ' + numeralText(q.tokens) + ' · 命中 ' + numeralText(q.hits) + '</span></div>';
+            /* [R27-O13] 命中列表 + 每条分数：分数来自 `selectEntries` 原样输出，本层不重算。 */
+            const sf = scoreFace({ rows: q.rows, tokens: q.tokens, text: q.text });
+            h += '<div class="ls-hits" data-score-state="' + esc(sf.state) + '">';
+            h += '<div class="ls-hits-line">' + esc(sf.line) + '</div>';
+            for (const r of sf.rows) {
+                h += '<div class="ls-hit" data-rank="' + String(r.rank) + '">';
+                h += '<span class="ls-hit-rank">' + String(r.rank) + '</span>';
+                h += '<span class="ls-hit-title">' + esc(r.title) + '</span>';
+                h += '<span class="ls-hit-score">' + esc(r.scoreText) + '</span>';
+                if (r.pinned) h += '<span class="ls-hit-pin">' + (r.byPinOnly ? '置顶·未过线' : '置顶') + '</span>';
+                h += '</div>';
+            }
+            h += '<div class="ls-hits-note">' + esc(sf.summary) + '</div></div></div>';
+        }
         h += '<div class="ls-sec"><h3>台账</h3>';
         if (!(vm.ledger || []).length) h += '<div class="ls-empty">台账还没有记录。</div>';
         for (const e of (vm.ledger || [])) h += '<div class="ls-row"><span>' + esc(e.action) + '</span><span>' + esc(e.detail || DASH) + '</span></div>';

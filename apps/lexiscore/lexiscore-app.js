@@ -87,7 +87,15 @@ export class LexiscoreApp {
     /* 查询：词法兜底选取，只报不写。 */
     query(queryText, opts) {
         const rows = selectEntries(this._entries, queryText, opts || {});
-        this._lastQuery = { text: toStr(queryText), tokens: tokenize(queryText).length, hits: rows.length };
+        /* [R27-O13] 留一份命中（含分数）给视图 —— 修前这里只存 tokens/hits，
+         *   `selectEntries` 算出的分数被直接丢掉，用户永远看不到「为什么这几条排前面」。
+         *   只留内存、不落盘（查询是瞬时读数，不是存档）。 */
+        this._lastQuery = {
+            text: toStr(queryText),
+            tokens: tokenize(queryText).length,
+            hits: rows.length,
+            rows: rows.slice(0, 12),
+        };
         this._log('query', 'tokens=' + String(this._lastQuery.tokens) + ' hits=' + String(rows.length));
         return { ok: true, rows: rows };
     }
