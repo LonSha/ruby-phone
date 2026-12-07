@@ -21,6 +21,7 @@ import {
 } from '../config/notify-tiers.js';
 import { dndSelfCheck } from '../config/dnd-schedule.js';
 
+import { settingsPageSource } from './_settings_page_source.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
@@ -273,7 +274,7 @@ test('X6-12 通知中心：档位标签与回执行都是真的（不是只定�
 });
 
 test('X6-13 设置页真能改：开关 + 时段 + 回执读数，且登记表补齐', () => {
-    const settings = read('apps/settings/settings-app.js');
+    const settings = settingsPageSource();
     assert.ok(settings.includes('renderNotifyTierSection'));
     assert.ok(settings.includes('bindNotifyTierEvents'));
     assert.ok(settings.includes('id="setting-notify-dnd-enabled"'));

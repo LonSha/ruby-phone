@@ -77,7 +77,13 @@ function classify(id, files, dir) {
          *   不含判定，本该算面。旧口径漏了它，于是账目把展示层记进了内核，
          *   越往后面越多（本轮已 8 个），「内核为什么这么厚」会被高估。 */
         const isFace = /-face\.js$/.test(base);
-        if (isApp || isView || isFace) face.push({ f, rel });
+        /* [R27-O17] `*-views/` 目录也是展示层：设置页把 12 段 `render*Section` 按页搬到
+         *   `apps/settings/settings-views/` 后，这 1,800 行全是「拼 HTML 串」的展示代码，
+         *   一行判定都没有。旧口径把「子目录 = 内核」一刀切，会把这层记进内核 ——
+         *   于是「内核为什么这么厚」被高估，而这层恰恰是最不该记进内核的那种。
+         *   口径仍机器可判：路径里出现 `-views/` 即以展示层计。 */
+        const isViewsDir = rel.indexOf('-views/') > 0;
+        if (isApp || isView || isFace || isViewsDir) face.push({ f, rel });
         else kernel.push({ f, rel });
     }
     return { face, kernel };
@@ -125,7 +131,7 @@ const HEADER = `/* ============================================================
  * ------------------------------------------------------------
  * 生成：\`node tools/gen_engine_ledger.mjs --write\`
  * 校验：\`node tools/gen_engine_ledger.mjs --check\`
- * 口径：\`face\` = \`<id>-app.js\` + \`*-view.js\` + \`*-face.js\`（玩家看得见的那层）；
+ * 口径：\`face\` = \`<id>-app.js\` + \`*-view.js\` + \`*-face.js\` + \`*-views/*.js\`（玩家看得见的那层）；
  *       \`kernel\` = 其余 .js（引擎 / 数据 / 桥）；\`unconsumed\` = 内核里**没被 face 层 import** 的模块。
  * 这份数据的用途只有一个：让「为什么这么多行代码却没有界面」变成可复核的数，而不是散文。
  * ============================================================ */

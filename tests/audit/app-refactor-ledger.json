@@ -201,8 +201,8 @@
   "rows": [
     {
       "dir": "accessdesk",
-      "js_files": 3,
-      "js_lines": 357,
+      "js_files": 4,
+      "js_lines": 548,
       "core_files": [
         "accessdesk-core.js"
       ],
@@ -213,8 +213,8 @@
     },
     {
       "dir": "accounting",
-      "js_files": 3,
-      "js_lines": 803,
+      "js_files": 4,
+      "js_lines": 1061,
       "core_files": [
         "accounting-data.js"
       ],
@@ -232,7 +232,7 @@
     {
       "dir": "achievement",
       "js_files": 3,
-      "js_lines": 303,
+      "js_lines": 392,
       "core_files": [
         "achievement-data.js"
       ],
@@ -260,8 +260,8 @@
     },
     {
       "dir": "album",
-      "js_files": 5,
-      "js_lines": 2819,
+      "js_files": 6,
+      "js_lines": 3037,
       "core_files": [
         "album-data.js"
       ],
@@ -278,7 +278,7 @@
     {
       "dir": "annidate",
       "js_files": 3,
-      "js_lines": 499,
+      "js_lines": 507,
       "core_files": [
         "annidate-data.js"
       ],
@@ -289,8 +289,8 @@
     },
     {
       "dir": "archive",
-      "js_files": 7,
-      "js_lines": 2586,
+      "js_files": 8,
+      "js_lines": 2815,
       "core_files": [
         "archive-data.js"
       ],
@@ -302,7 +302,7 @@
     {
       "dir": "asset",
       "js_files": 16,
-      "js_lines": 9386,
+      "js_lines": 9430,
       "core_files": [
         "asset-data.js"
       ],
@@ -338,7 +338,7 @@
     {
       "dir": "backupdesk",
       "js_files": 4,
-      "js_lines": 1140,
+      "js_lines": 1267,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -348,7 +348,7 @@
     {
       "dir": "bilibili",
       "js_files": 6,
-      "js_lines": 2943,
+      "js_lines": 2986,
       "core_files": [
         "bili-data.js"
       ],
@@ -404,8 +404,8 @@
     },
     {
       "dir": "caphealth",
-      "js_files": 3,
-      "js_lines": 314,
+      "js_files": 4,
+      "js_lines": 505,
       "core_files": [
         "caphealth-core.js"
       ],
@@ -417,7 +417,7 @@
     {
       "dir": "cardtable",
       "js_files": 4,
-      "js_lines": 483,
+      "js_lines": 485,
       "core_files": [
         "cardtable-core.js",
         "cardtable-data.js"
@@ -430,7 +430,7 @@
     {
       "dir": "chars",
       "js_files": 4,
-      "js_lines": 1243,
+      "js_lines": 1307,
       "core_files": [
         "chars-data.js"
       ],
@@ -453,8 +453,8 @@
     },
     {
       "dir": "clock",
-      "js_files": 3,
-      "js_lines": 729,
+      "js_files": 4,
+      "js_lines": 802,
       "core_files": [
         "clock-data.js"
       ],
@@ -534,7 +534,7 @@
     {
       "dir": "diagdesk",
       "js_files": 3,
-      "js_lines": 1751,
+      "js_lines": 1892,
       "core_files": [
         "diagdesk-data.js"
       ],
@@ -545,8 +545,8 @@
     },
     {
       "dir": "diagnose",
-      "js_files": 6,
-      "js_lines": 5583,
+      "js_files": 7,
+      "js_lines": 5957,
       "core_files": [
         "diagnose-data.js",
         "diagnose-reason-core.js"
@@ -564,7 +564,7 @@
     {
       "dir": "diary",
       "js_files": 3,
-      "js_lines": 4483,
+      "js_lines": 4535,
       "core_files": [
         "diary-data.js"
       ],
@@ -624,8 +624,8 @@
     },
     {
       "dir": "freehome",
-      "js_files": 3,
-      "js_lines": 331,
+      "js_files": 4,
+      "js_lines": 603,
       "core_files": [
         "freehome-data.js"
       ],
@@ -654,7 +654,7 @@
     {
       "dir": "games",
       "js_files": 43,
-      "js_lines": 22380,
+      "js_lines": 22391,
       "core_files": [
         "games-protocol-core.js"
       ],
@@ -678,7 +678,7 @@
     {
       "dir": "health",
       "js_files": 23,
-      "js_lines": 8203,
+      "js_lines": 8205,
       "core_files": [
         "descriptions-core.js",
         "family-core.js",
@@ -710,7 +710,7 @@
     {
       "dir": "honey",
       "js_files": 6,
-      "js_lines": 15210,
+      "js_lines": 15216,
       "core_files": [
         "honey-data.js",
         "honey-text-core.js"
@@ -764,8 +764,8 @@
     },
     {
       "dir": "keyboard",
-      "js_files": 4,
-      "js_lines": 350,
+      "js_files": 5,
+      "js_lines": 560,
       "core_files": [
         "keyboard-data.js"
       ],
@@ -777,7 +777,7 @@
     {
       "dir": "ledger",
       "js_files": 3,
-      "js_lines": 361,
+      "js_lines": 365,
       "core_files": [
         "ledger-data.js"
       ],
@@ -788,8 +788,8 @@
     },
     {
       "dir": "lexiscore",
-      "js_files": 3,
-      "js_lines": 296,
+      "js_files": 4,
+      "js_lines": 449,
       "core_files": [
         "lexiscore-data.js"
       ],
@@ -843,7 +843,7 @@
     {
       "dir": "magazine",
       "js_files": 3,
-      "js_lines": 2062,
+      "js_lines": 2049,
       "core_files": [
         "magazine-data.js"
       ],
@@ -859,7 +859,7 @@
     {
       "dir": "memory",
       "js_files": 16,
-      "js_lines": 9654,
+      "js_lines": 9989,
       "core_files": [
         "memory-data.js"
       ],
@@ -879,7 +879,7 @@
     {
       "dir": "memtable",
       "js_files": 3,
-      "js_lines": 1552,
+      "js_lines": 1555,
       "core_files": [
         "memtable-data.js"
       ],
@@ -932,7 +932,7 @@
     {
       "dir": "music",
       "js_files": 7,
-      "js_lines": 4455,
+      "js_lines": 4593,
       "core_files": [
         "music-core.js",
         "music-data.js"
@@ -950,7 +950,7 @@
     {
       "dir": "musicdesk",
       "js_files": 3,
-      "js_lines": 2536,
+      "js_lines": 2537,
       "core_files": [
         "musicdesk-data.js"
       ],
@@ -991,7 +991,7 @@
     {
       "dir": "notifications",
       "js_files": 6,
-      "js_lines": 1207,
+      "js_lines": 1266,
       "core_files": [
         "notifications-core.js"
       ],
@@ -1021,7 +1021,7 @@
     {
       "dir": "periodmath",
       "js_files": 3,
-      "js_lines": 479,
+      "js_lines": 488,
       "core_files": [
         "periodmath-data.js"
       ],
@@ -1033,7 +1033,7 @@
     {
       "dir": "phone",
       "js_files": 10,
-      "js_lines": 6235,
+      "js_lines": 6242,
       "core_files": [
         "phone-data.js",
         "phone-text-core.js"
@@ -1068,8 +1068,8 @@
     },
     {
       "dir": "pixiv",
-      "js_files": 3,
-      "js_lines": 3044,
+      "js_files": 4,
+      "js_lines": 3105,
       "core_files": [
         "pixiv-data.js"
       ],
@@ -1081,7 +1081,7 @@
     {
       "dir": "place",
       "js_files": 3,
-      "js_lines": 1726,
+      "js_lines": 1723,
       "core_files": [
         "place-data.js"
       ],
@@ -1110,7 +1110,7 @@
     {
       "dir": "plotline",
       "js_files": 4,
-      "js_lines": 1660,
+      "js_lines": 1658,
       "core_files": [
         "plotline-data.js"
       ],
@@ -1122,7 +1122,7 @@
     {
       "dir": "profile",
       "js_files": 3,
-      "js_lines": 583,
+      "js_lines": 581,
       "core_files": [
         "profile-data.js"
       ],
@@ -1134,7 +1134,7 @@
     {
       "dir": "punchcard",
       "js_files": 3,
-      "js_lines": 1117,
+      "js_lines": 1122,
       "core_files": [
         "punchcard-data.js"
       ],
@@ -1209,7 +1209,7 @@
     {
       "dir": "search",
       "js_files": 4,
-      "js_lines": 1480,
+      "js_lines": 1486,
       "core_files": [
         "search-core.js"
       ],
@@ -1232,8 +1232,8 @@
     },
     {
       "dir": "settings",
-      "js_files": 10,
-      "js_lines": 15207,
+      "js_files": 18,
+      "js_lines": 15821,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1254,8 +1254,8 @@
     },
     {
       "dir": "shop",
-      "js_files": 4,
-      "js_lines": 1404,
+      "js_files": 5,
+      "js_lines": 1623,
       "core_files": [
         "shop-data.js"
       ],
@@ -1283,7 +1283,7 @@
     {
       "dir": "socialguard",
       "js_files": 3,
-      "js_lines": 701,
+      "js_lines": 704,
       "core_files": [
         "socialguard-data.js"
       ],
@@ -1319,7 +1319,7 @@
     {
       "dir": "stickerdesk",
       "js_files": 3,
-      "js_lines": 386,
+      "js_lines": 391,
       "core_files": [
         "stickerdesk-data.js"
       ],
@@ -1330,8 +1330,8 @@
     },
     {
       "dir": "sullydesk",
-      "js_files": 3,
-      "js_lines": 367,
+      "js_files": 4,
+      "js_lines": 554,
       "core_files": [
         "sullydesk-data.js"
       ],
@@ -1343,7 +1343,7 @@
     {
       "dir": "summdesk",
       "js_files": 3,
-      "js_lines": 383,
+      "js_lines": 386,
       "core_files": [
         "summdesk-data.js"
       ],
@@ -1370,8 +1370,8 @@
     },
     {
       "dir": "tarot",
-      "js_files": 3,
-      "js_lines": 370,
+      "js_files": 4,
+      "js_lines": 567,
       "core_files": [
         "tarot-data.js"
       ],
@@ -1383,7 +1383,7 @@
     {
       "dir": "taskentry",
       "js_files": 2,
-      "js_lines": 477,
+      "js_lines": 582,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1410,7 +1410,7 @@
     {
       "dir": "tieba",
       "js_files": 3,
-      "js_lines": 1037,
+      "js_lines": 1065,
       "core_files": [
         "tieba-data.js"
       ],
@@ -1434,7 +1434,7 @@
     {
       "dir": "traveldesk",
       "js_files": 7,
-      "js_lines": 1554,
+      "js_lines": 1557,
       "core_files": [
         "traveldesk-data.js"
       ],
@@ -1458,7 +1458,7 @@
     {
       "dir": "uterus",
       "js_files": 3,
-      "js_lines": 2659,
+      "js_lines": 2904,
       "core_files": [
         "uterus-data.js"
       ],
@@ -1470,7 +1470,7 @@
     {
       "dir": "wallet",
       "js_files": 4,
-      "js_lines": 1272,
+      "js_lines": 1371,
       "core_files": [
         "wallet-data.js"
       ],
@@ -1492,7 +1492,7 @@
     {
       "dir": "weather",
       "js_files": 3,
-      "js_lines": 959,
+      "js_lines": 1047,
       "core_files": [
         "weather-data.js"
       ],
@@ -1536,7 +1536,7 @@
     {
       "dir": "weibo",
       "js_files": 6,
-      "js_lines": 8171,
+      "js_lines": 8176,
       "core_files": [
         "weibo-data.js",
         "weibo-text-core.js"
@@ -1598,7 +1598,7 @@
     {
       "dir": "xhs",
       "js_files": 3,
-      "js_lines": 773,
+      "js_lines": 794,
       "core_files": [
         "xhs-data.js"
       ],

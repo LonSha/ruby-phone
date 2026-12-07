@@ -3,7 +3,7 @@
  * ------------------------------------------------------------
  * 生成：`node tools/gen_engine_ledger.mjs --write`
  * 校验：`node tools/gen_engine_ledger.mjs --check`
- * 口径：`face` = `<id>-app.js` + `*-view.js` + `*-face.js`（玩家看得见的那层）；
+ * 口径：`face` = `<id>-app.js` + `*-view.js` + `*-face.js` + `*-views/*.js`（玩家看得见的那层）；
  *       `kernel` = 其余 .js（引擎 / 数据 / 桥）；`unconsumed` = 内核里**没被 face 层 import** 的模块。
  * 这份数据的用途只有一个：让「为什么这么多行代码却没有界面」变成可复核的数，而不是散文。
  * ============================================================ */
@@ -1239,10 +1239,10 @@ export const ENGINE_LEDGER = {
   },
   "settings": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 13035,
-      "exports": 4
+      "files": 9,
+      "viewFiles": 8,
+      "lines": 13272,
+      "exports": 21
     },
     "kernel": {
       "files": 9,

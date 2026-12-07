@@ -175,6 +175,16 @@ test('14 边界：本内核落在 config/ 而非 apps/settings/，因此不计�
 });
 
 
+/** 递归列出目录下全部 .js（相对 `apps/settings/` 的路径，顺序稳定）。 */
+function walkJs(dirUrl, prefix = '') {
+    const out = [];
+    for (const entry of fs.readdirSync(dirUrl, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+        const rel = prefix ? prefix + '/' + entry.name : entry.name;
+        if (entry.isDirectory()) out.push(...walkJs(new URL(entry.name + '/', dirUrl), rel));
+        else if (entry.name.endsWith('.js')) out.push(rel);
+    }
+    return out;
+}
 function lenOf(rel) {
     return fs.readFileSync(new URL(rel, import.meta.url), 'utf8').split('\n').length;
 }
@@ -183,8 +193,12 @@ test('15 台账 js_lines 与磁盘实读一致（口径：目录 .js 合计，�
     const led = JSON.parse(fs.readFileSync(new URL('../tests/audit/app-refactor-ledger.json', import.meta.url), 'utf8'));
     const row = led.rows.find((r) => r.dir === 'settings');
     // 台账 js_lines = apps/settings/ 下全部 .js 行数合计（settings-app.js 只是其中之一）
-    const dirFiles = fs.readdirSync(new URL('../apps/settings/', import.meta.url))
-        .filter((f) => f.endsWith('.js'));
+    /* [R27-O17] 口径澄清：`apps/settings/` 现在带子目录 `settings-views/`（按页拆出的视图层）。
+     *   台账生成器 `tools/gen_app_ledger.mjs` 是**递归**数的；本判据此前只数目录根 ——
+     *   两者在「目录里只有平铺文件」时恰好重合，一有子目录就分叉（实测 11 vs 18）。
+     *   以生成器为准（递归）：否则那 1,800 行视图层在台账里等于不存在，
+     *   而「记不全」正是这张台账要防的事。 */
+    const dirFiles = walkJs(new URL('../apps/settings/', import.meta.url));
     assert.equal(dirFiles.length, row.js_files, `台账 js_files=${row.js_files} 与磁盘 ${dirFiles.length} 不一致`);
     const actual = dirFiles.reduce((n, f) => n + lenOf(`../apps/settings/${f}`), 0);
     assert.equal(row.js_lines, actual,

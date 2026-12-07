@@ -134,7 +134,11 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   块与两个徽章/搜索框函数**里：折叠节几何（46→52 行高、去渐变/描边/投影）、分组标题
    *   与说明文字号下限、搜索框 iOS 形态、生效时机徽章只对「延后生效 / 未登记」上屏。
    *   没有新模块、没有新导出；棘轮方向不变（下次降下来要跟着重压）。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 12806);
+  /* [R27-O17] 12806 → 11334：设置页立 View 边界 —— 12 段 `render*Section` 的整函数体搬到
+   *   `apps/settings/settings-views/`（6 个页文件 + 1 个共享层），主文件只留一行委派。
+   *   这场搬家是**净减**：正文 1,778 行出了主文件，回来的是 12 行委派 + 若干行 import/注释。
+   *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11334);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 

@@ -11,6 +11,7 @@ import { LONSHA_BRIDGE_ID, readPushProbe } from '../config/world-bridge.js';
 import { storyNow } from '../config/time-source.js';
 import { TimeManager } from '../config/time-manager.js';
 
+import { settingsPageSource } from './_settings_page_source.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const numeric = (value) => String(value).split('.').map((part) => Number(part) || 0)
@@ -200,9 +201,11 @@ test('v4151 D3. 死出口面：内核导出恰好四个，测试消费不算产�
     const X2 = read('apps/memory/cross-repo-clock-alignment.js');
     const exported = [...X2.matchAll(/export (?:const|function) (\w+)/g)].map((m) => m[1]);
     assert.deepEqual(exported.sort(), ['CLOCK_ALIGNMENT_STATES', 'checkClockAlignment', 'parseClockToTimestamp', 'probeCrossRepoClockAlignment']);
-    const settings = read('apps/settings/settings-app.js');
+    const settings = settingsPageSource();
     assert.match(settings, /probeCrossRepoClockAlignment\(/, '设置页未消费对齐读数');
-    assert.match(settings, /\$\{this\._escapeHtml\(clockAlignment\.label\)\}/, '设置页未转义对齐文案');
+    /* [R27-O17] 这一句已搬进 settings-views/privacy.js，函数体里的 `this.` 逐字换成前置形参
+     *   `__app.`（页函数不绑定 this）。判据改为两形都认 —— 只认旧形会变成「搬完就恒红」。 */
+    assert.match(settings, /\$\{(?:this|__app)\._escapeHtml\(clockAlignment\.label\)\}/, '设置页未转义对齐文案');
     assert.ok(!/ClockAlignment\([^)]*\)[^;]*storage/.test(settings), '设置页疑似把读数写进存储');
 });
 

@@ -19,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { settingsPageSource } from './_settings_page_source.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const RB_REL = 'config/recycle-bin.js';
@@ -271,7 +272,7 @@ function judgeUiWiring(txt) {
 }
 
 test('D1 设置页真消费七个出口（防「内核写好了、产品端零消费」）', () => {
-    const src = readRel(SETTINGS_REL);
+    const src = settingsPageSource();
     const v = judgeUiWiring(src);
     assert.equal(v.ok, true, '★ 设置页必须真的调用这些出口（缺：' + v.missing.join(' / ') + '）');
     assert.ok(/id="recycle-bin-enabled"/.test(src), '开关必须有可点的实体控件');
@@ -364,7 +365,7 @@ test('E3 负控制：开关降级失效（关了还留痕），同款「关了�
 });
 
 test('E4 负控制：设置页停掉一个出口调用，D1 判据必须转红', () => {
-    const src = readRel(SETTINGS_REL);
+    const src = settingsPageSource();
     const anchor = "recycleBin.purgeBinEntry(this.storage, binId)";
     const hits = src.split(anchor).length - 1;
     assert.equal(hits, 1, '破坏锚点必须恰中 1 次（实测 ' + hits + '）');

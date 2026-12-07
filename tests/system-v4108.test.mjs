@@ -42,6 +42,7 @@ import {
 } from '../config/setting-effect.js';
 import { stageTreeWithDeps } from './_stage-tree.mjs';
 
+import { settingsPageSource } from './_settings_page_source.mjs';
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dir, '..');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -198,7 +199,7 @@ const NON_SETTING_IDS = [
 ];
 
 function collectSettingIds() {
-  const src = rd('apps/settings/settings-app.js');
+  const src = settingsPageSource();
   const ids = new Set();
   for (const m of src.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
     const tag = m[0];
@@ -223,7 +224,7 @@ test('C1: 覆盖率 100% —— 设置页每个真控件都必须登记（缺一
 });
 
 test('C2: 非设置项清单必须逐条真在设置页里存在（防清单过期替真控件的缺失打掩护）', () => {
-  const src = rd('apps/settings/settings-app.js');
+  const src = settingsPageSource();
   for (const id of NON_SETTING_IDS) {
     assert.ok(src.includes(id), `非设置项 ${id} 在设置页里已不存在 ⇒ 清单过期，必须撤掉`);
   }
@@ -342,7 +343,7 @@ test('E4: 把 stage 的 immediate 分支去掉（连 immediate 也记账）⇒ B
  * F 组：真接线（本仓反复付费的形态：函数写好了、零调用点）
  * ------------------------------------------------------------ */
 test('F1: 设置页真的走统一口（三档各至少一处调用点，不是只有工具函数）', () => {
-  const src = rd('apps/settings/settings-app.js');
+  const src = settingsPageSource();
   assert.ok(src.includes('applyChange'), '必须 import applyChange（否则统一口接不上）');
   assert.ok(src.includes('async _applySettingChange('), '统一口必须有定义');
   const calls = src.split('this._applySettingChange(').length - 1;
@@ -386,7 +387,7 @@ test('F2: 两个推进器真的挂在生命周期上，不是只定义不挂', (
 });
 
 test('F3: 界面提示真的逐项挂（黄标 = 漏登记的可见出口）', () => {
-  const src = rd('apps/settings/settings-app.js');
+  const src = settingsPageSource();
   assert.ok(src.includes('_renderEffectBadge'), '必须有挂标函数');
   assert.ok(src.includes('input[id], select[id], textarea[id]'), 'bindEvents 末尾必须扫全部带 id 的控件（只挂登记过的就不叫「漏登记可见」）');
   assert.ok(src.includes('时机未声明'), '未登记必须挂明确文案');

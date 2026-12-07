@@ -13,6 +13,12 @@
 > · [优化十八项](.agents/notes/proposed/architecture/2026-12-06-product-optimization-v27.md)
 > · [拓展十八项](.agents/notes/proposed/feature/2026-12-06-product-expansion-v27.md)。
 >
+> **交付进行中（2026-12-07）**：`R27-O17` 已落地 —— 设置页立 View 边界：12 段 `render*Section` 的整函数体搬到
+> `apps/settings/settings-views/`（6 个页文件 171/96/203/109/102/1,047 行 + `shared.js` 31 行），主文件
+> **12,863 → 11,334 行**，同名方法只留一行委派；12 个分区与改前基线**逐字节相同**（最大 83,100 字符）。
+> 判据 `tests/r27_o17_settings_view_boundary.test.mjs` **140/140 绿**（A 边界结构 / B 字节对拍 / C 负控制三件 / D 台账）。
+> 偏差与读取面迁移已写进 R27 总账「O17 交付」段。**下一个：`R27-O16`（wechat 四页边界 + 统一数据口 + 存档字节对拍）**。
+>
 > ---
 >
 > **第二十四期（2026-11-18，历史留档 · 陈旧，勿当现行读）**：`R24-O1～O9 / R24-X1～X9`

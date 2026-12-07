@@ -23,6 +23,7 @@ import {
 } from '../config/time-format.js';
 import { formatWechatChatListTime } from '../apps/wechat/chat-list-time.js';
 
+import { settingsPageSource } from './_settings_page_source.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
@@ -251,7 +252,7 @@ test('X4-11 会话列表：时刻与日期都真跟随（含跨年不省年）',
 });
 
 test('X4-12 设置页有控件，且两处登记表都被补齐', () => {
-    const settings = read('apps/settings/settings-app.js');
+    const settings = settingsPageSource();
     assert.ok(settings.includes('renderTimeFormatSection'), '设置页必须有这一节');
     assert.ok(settings.includes('bindTimeFormatEvents'), '设置页必须能改');
     for (const key of ['hourCycle', 'dateStyle', 'zone', 'zoneOffsetMinutes']) {
