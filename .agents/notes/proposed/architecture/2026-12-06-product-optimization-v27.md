@@ -172,3 +172,44 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 **缺什么**：`asset` **9402 行只有 7 处交互**、`memory` **9966 行只有 30 处** —— 代码量是别人的几十倍，玩家面却比 300 行的小 App 还薄。
 **做什么**：1. 各给一页只读总览：`asset` 列资源清单（名称 / 类型 / 大小 / 被谁用），`memory` 列记忆条数与最近写入；2. 每页给一条「为什么这么多代码却没有界面」的如实说明（哪部分是判定内核、哪部分是数据）；3. 两项各挑一个最该给玩家的操作（`asset` 释放无用资源、`memory` 删一条）做成真入口。
 **验收口径**：`asset` 释放后资源总数下降且释放条数与清单减少条数一致；`memory` 删一条后总数 -1 且该条不再被检索到。
+
+## R27 总账（2026-12-07 实测盘点 · 这就是「18 项」的真实分布）
+
+口径先说清：**O 系列只有 18 项**（O1~O18），58 项不存在；用户印象中的「72 项」应是把 O 系列 + X 系列 + lonsha L27 三张表加在一起。
+本表只盘 O 系列，X 与 L27 的单子在本仓 `.agents/notes/` 与 lonsha 仓，另行盘点。
+
+### 一、已交付（6 项，逐项有判据 + 真 Chromium 读数 + 提交）
+
+| 项 | 交付物 | 判据 | 真机读数 | 提交 |
+|---|---|---|---|---|
+| O2 调查 | `apps/archive/case-face.js` + `archive` 第 6 页签「案卷」 | `tests/apps-archive-case-face.test.mjs`（9 条） | `_probe-case` 7/7 | `ba92c17` |
+| O3 音频 | `apps/album/voice-forensics-face.js` + 声音页末段 | `tests/apps-album-voice-forensics.test.mjs`（8 条） | `_probe-voice` 7/7 | `0385511` |
+| O4 暗网 | `apps/shop/bazaar-face.js` + 商城第 5 张脸「暗市」 | `tests/apps-shop-bazaar-face.test.mjs`（9 条） | `_probe-bazaar` 8/8 | `b508eae` |
+| O5 网络 | `apps/diagnose/device-faces.js` 的 `networkFace` + 诊断页「网络」卡 | `tests/apps-diagnose-device-faces.test.mjs`（8 条） | `_probe-diagnose` 5/5 | `32c193f` |
+| O6 安全 | `apps/settings/security-face.js` + 设置「安全与隐私」卡 | `tests/apps-settings-security-face.test.mjs`（9 条） | `_probe-security` 7/7 | `7e881e6` |
+| O7 硬件 | 同一支 `device-faces.js` 的 `hardwareFace` + 诊断页「硬件」卡 | 同上 | 同上 | `32c193f` |
+
+### 二、前提被推翻（不是「没做」，是「不许照原样做」）
+
+| 项 | 原文 | 实测 | 处置 |
+|---|---|---|---|
+| O1 相册 | 「`album` 自己没有照片面」 | **完全错**：`album-view.js` 有 `album-grid` + `renderTile` + 图库/相簿/搜索三格 + 井字月分组 + 预览 + 时间角标（R21-X4），是完整的照片 App | **O1 结案：无对象**。要补的只剩「空态/错误态」细活，不立项 |
+| O3 音频 | 「`audio` 交互 0，玩家不知道有」 | 半错：`album-voice-view.js`（269 行，R13-O3）早就有音频页；真缝是 `apps/audio/` 7 件 404 行无面 | 已改为「接进那个音频页」并交付 |
+| O8~O15 | 「只有 1 处交互」 | `inter` 1~9 属实 **但每个都有 `*View`**（`CaphealthView` / `AccessdeskView` / `SullydeskView` / `LedgerView` / `TarotView` / `LexiscoreView` / `FreehomeView` / `KeyboardView`），`render*` 3~9 处 | 改判为「界面在、交互薄」：要做的是**真数据接线 + 空态/错误态 + 每项一个关键操作**，不是「装页面」 |
+| O16 微信 | 「42581 行挤一处」 | **属实**：`apps/wechat/` 106 文件 42581 行 / 395 处交互 / 275 处 render / 已有 `ChatView`、`ContactsView`、`MomentsView` 三个 View | 真拆：四页边界已在（会话/联系人/朋友圈/设置），缺的是**共享数据口 + 逐页对拍** |
+| O17 设置 | 「15356 行 332 处交互」 | **属实且更差**：`apps/settings/` 14 文件 **15584 行 / 329 处交互 / 0 个 View 类** —— 全仓唯一「万行且无 View」的真案例 | 真拆：先立 View 边界，再谈五页 |
+| O18 两件 | 「万行无面」 | 半错：`asset` 有 `AssetView`（9402 行 / 7 交互）、`memory` 有 `MemoryView` + `GraphView`（9966 行 / 30 交互）。**面在，但 7 处交互撑不起 9402 行** | 改判为「面薄 + 内核占比高」：要的是**如实说明哪部分是判定内核**，并各给一个真操作 |
+
+### 三、待做（O8~O18 共 11 项，按可验证性排序）
+
+1. **O18**（最省）—— 两件各加一页只读总览 + 一个真操作（`asset` 释放、`memory` 删一条），每页写清「这么多行为什么是内核」。
+2. **O8~O15**（八项同构）—— 每项一个「接线切片」：从该 App 的 `*View` 里挑一条最薄的路由，接真数据 + 空态 + 错误态 + 一个操作。可复用本轮的 face 模块模式。
+3. **O17**（最重）—— `settings` 15584 行无 View：先按「外观/通知/隐私/存储/关于」立 View 边界，再迁交互，最后对齐设置项总数。
+4. **O16**（次重）—— `wechat` 四页已有三个 View：补第四页 + 统一数据口 + 拆分前后存档字节对拍。
+
+### 四、本轮的纪律沉淀（下一轮直接照用）
+
+- **任何「某 App 没有页面」的断言，必须先贴 `inter / render* / *View 类名` 三个数**，否则不许立项（本轮 O1、O3、O8~O15 全部栽在这一条上）。
+- **面模块三件套**：`*Face()` 纯函数（只折参 + 排行）→ 视图只转义输出 → 判据必须含「三态不同形」与一条负控制。
+- **状态来源必须写在页上**（`data-*-source`）：宿主挂了真状态就用它，没挂就用内核 `createInitial*`，**并且说出来**。
+- **不可逆的东西不许做成开关**（恐慌擦除是状态位）；**只读面不许调写日志的内核函数**（`auditIncomingAudio`）。
