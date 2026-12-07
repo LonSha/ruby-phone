@@ -4,6 +4,8 @@
  * ======================================================== */
 'use strict';
 import { SPREADS } from './tarot-data.js';
+/* [R27-O12] 牌阵摆位 + 历史回看（纯函数）：`spread-face.js`。 */
+import { placePositions, historyReviewOf } from './spread-face.js';
 
 function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -50,6 +52,18 @@ export class TarotView {
         .tarot-history-item { background:rgba(15,23,42,0.4); border-radius:8px; padding:8px; font-size:11px; color:#cbd5e1; }
         .tarot-history-item b { color:#f8fafc; }
         .tarot-empty { padding:20px; text-align:center; color:#94a3b8; font-size:12px; }
+        .tarot-board { position:relative; height:280px; margin:6px 0 4px; }
+        .tarot-card.is-placed { position:absolute; width:64px; transform:translate(-50%,-50%);
+          padding:4px; border-radius:8px; }
+        .tarot-card.is-placed .tarot-card-back { height:44px; font-size:18px; }
+        .tarot-card.is-placed .tarot-pos { font-size:9px; }
+        .tarot-card.is-placed .tarot-card-name { font-size:10px; }
+        .tarot-card.is-placed .tarot-card-up { font-size:9px; line-height:1.25; }
+        .tarot-spread-note { font-size:10px; color:#a5b4fc; line-height:1.6; margin:2px 0 8px; }
+        .tarot-history-item { cursor:pointer; }
+        .tarot-hist-hint { font-size:10px; color:#818cf8; margin-top:3px; }
+        .tarot-review-close { width:100%; padding:8px; margin-bottom:8px; border-radius:8px;
+          border:1px solid #6366f1; background:rgba(99,102,241,0.15); color:#c7d2fe; font-size:12px; cursor:pointer; }
         </style>
         <div class="tarot-root">
           <div class="tarot-header">
@@ -110,15 +124,24 @@ export class TarotView {
         const askBtn = root.getElementById('tarot-ask');
         const draw = this.app.currentDraw;
         if (!draw) return;
-        const backHtml = draw.cards.map((c, i) => `
-          <div class="tarot-card" data-idx="${i}">
+        /* [R27-O12] 有坐标就按坐标摆（叠放牌错开），没坐标才退回网格 —— 
+         *   这条选择由 `placePositions` 决定并说明，视图不自己判断。 */
+        const placed = placePositions(draw.cards.map((c) => c.position));
+        const useBoard = placed.ok && !placed.fallback;
+        const oneCard = (c, k) => {
+            const pt = placed.points[k] || { x: 50, y: 50 };
+            const style = useBoard ? (' style="left:' + String(pt.x) + '%;top:' + String(pt.y) + '%"') : '';
+            return `
+          <div class="tarot-card${useBoard ? ' is-placed' : ''}" data-idx="${k}" data-stack="${pt.stack || 0}"${style}>
             <div class="tarot-pos">${esc(c.position.label)}</div>
             <div class="tarot-card-back">🌟</div>
-          </div>`).join('');
+          </div>`;
+        };
         box.innerHTML = `
-          <div class="tarot-spread-title">✦ ${esc(draw.spread.name)} ${draw.question ? '· ' + esc(draw.question) : ''}</div>
-          <div class="tarot-grid">${backHtml}</div>`;
-        // 点击翻牌
+          <div class="tarot-spread-title">✦ ${esc(draw.spread.name)}${draw.question ? ' · ' + esc(draw.question) : ''}</div>
+          <div class="${useBoard ? 'tarot-board' : 'tarot-grid'}" data-spread-mode="${useBoard ? 'coords' : 'grid'}"
+               data-spread-line="${esc(placed.line)}">${draw.cards.map(oneCard).join('')}</div>
+          <div class="tarot-spread-note">${esc(placed.summary)}</div>`;
         box.querySelectorAll('.tarot-card').forEach(cardEl => {
             cardEl.addEventListener('click', () => {
                 const idx = Number(cardEl.dataset.idx);
@@ -135,16 +158,46 @@ export class TarotView {
         this._renderHistory();
     }
 
+    /* [R27-O12] 历史回看：只读存档那一条，不重抽、不写 history。
+     *   存档没存坐标 ⇒ 这一档按标签顺序摆网格，不冒充当时的空间关系（face 里已写死）。 */
+    _renderReview(i) {
+        const box = document.getElementById('tarot-result');
+        const r = historyReviewOf(this.app.history, i);
+        if (!box) return;
+        const cards = r.cards.map((c, k) => `
+            <div class="tarot-card" data-review-card="${k}">
+              <div class="tarot-pos">${esc(c.position)}</div>
+              <div class="tarot-card-revealed" style="border-top:3px solid #8b5cf6">
+                <div class="tarot-card-name">${c.reversed ? '🔄 ' : ''}${esc(c.name)}</div>
+                <div class="tarot-card-up">${esc(c.reversedText)}：${esc(c.text)}</div>
+              </div>
+            </div>`).join('');
+        box.innerHTML = `
+          <button class="tarot-review-close" id="tarot-review-close">← 回到本次占卜</button>
+          <div class="tarot-spread-title">回看 · ${esc(r.spread)}${r.question ? ' · ' + esc(r.question) : ''}</div>
+          <div class="tarot-grid" data-review-state="${esc(r.state)}" data-review-line="${esc(r.line)}">${cards}</div>
+          <div class="tarot-spread-note">${esc(r.summary)}</div>`;
+        const close = box.querySelector('#tarot-review-close');
+        if (close) close.addEventListener('click', () => {
+            if (this.app.currentDraw) this._renderResult();
+            else { box.innerHTML = ''; }
+        });
+    }
+
     _renderHistory() {
         const root = document;
         const hist = root.getElementById('tarot-history');
         if (!hist) return;
         const items = this.app.history || [];
-        hist.innerHTML = items.length ? items.slice(0, 10).map(h => `
-          <div class="tarot-history-item">
+        hist.innerHTML = items.length ? items.slice(0, 10).map((h, i) => `
+          <div class="tarot-history-item" data-hist="${i}">
             <b>${esc(h.spread)}</b> ${dateStr(h.at)}<br>
             ${h.cards.map(c => esc(c.name) + (c.reversed ? '(逆)' : '')).join(' · ')}
             ${h.question ? `<div style="color:#94a3b8;margin-top:2px">问：${esc(h.question)}</div>` : ''}
-          </div>`).join('') : '<div class="tarot-empty">还没有占卜记录。洗一局吧 ✨</div>';
+            <div class="tarot-hist-hint">点一下回看牌面</div>
+</div>`).join('') : '<div class="tarot-empty">还没有占卜记录。洗一局吧 ✨</div>';
+        hist.querySelectorAll('[data-hist]').forEach((el) => {
+            el.addEventListener('click', () => this._renderReview(Number(el.dataset.hist)));
+        });
     }
 }
