@@ -5,6 +5,8 @@
  * ======================================================== */
 'use strict';
 import { ASSET_REASONS, uiTermsOf, categoryWordsOf } from './asset-data.js';
+/* [R27-O18] 引擎账目卡：`config/engine-ledger.js`（`tools/gen_engine_ledger.mjs` 生成）唯一消费点。 */
+import { engineLedgerFace, engineLedgerTotals } from '../../config/engine-ledger-face.js';
 
 function tw(T, key) {
     if (!T || typeof T !== 'object') return '';
@@ -55,6 +57,7 @@ export class AssetView {
             this._entryCard(face, T, cats, pkg),
             this._settleCard(face, T, pkg),
             this._settingsCard(T, pkg),
+            this._engineCard(),
             '  </div>',
             '</div>'
         ].join('\n');
@@ -155,6 +158,31 @@ export class AssetView {
         ].join('\n');
     }
 
+    /* [R27-O18] 引擎账目卡（只读）。
+     *   O18 原文说这件 App「9402 行只有 7 处交互 = 万行无面」；实测更像「面 618 行 / 内核 8784 行」。
+     *   这张卡就把这个比例摆出来，并点名**没被面层 import 的内核模块**——
+     *   于是「为什么代码这么多却没有界面」有了可复核的答案，不用靠人写散文。
+     */
+    _engineCard() {
+        const face = engineLedgerFace('asset');
+        const all = engineLedgerTotals();
+        const rows = face.rows.map((r) => '    <div class="as-row"><span class="as-k">' + this._esc(r.label)
+            + '</span><span class="as-v">' + this._esc(r.value) + '</span></div>').join('\n');
+        const list = face.unconsumed.length
+            ? '    <ul class="as-engine-list">' + face.unconsumed.map((n) => '<li>' + this._esc(n) + '</li>').join('') + '</ul>'
+            : '';
+        return [
+            '  <section class="as-card as-engine" data-engine-state="' + this._esc(face.state) + '" data-engine-app="asset">',
+            '    <div class="as-card-title">引擎账目</div>',
+            '    <div class="as-reason">' + this._esc(face.line) + '</div>',
+            rows,
+            list,
+            face.summary ? ('    <div class="as-note">' + this._esc(face.summary) + '</div>') : '',
+            '    <div class="as-note">全仓（' + this._esc(all.line) + '）。这些数是 `tools/gen_engine_ledger.mjs` 算的，'
+            + '`--check` 会在代码改动后漂移时变红 —— 所以它不是一段会过期的说明文。</div>',
+            '  </section>',
+        ].join('\n');
+    }
     _settingsCard(T, pkg) {
         const s = (pkg && pkg.settings) || {};
         const era = (pkg && pkg.era) || 'modern';

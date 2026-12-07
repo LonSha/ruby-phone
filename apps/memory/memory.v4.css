@@ -1030,3 +1030,50 @@
 }
 
 } /* @layer rp.skins.curated */
+
+/* ============================================================
+ * [R27-O18] 账目页（`_ledgerHtml()`）：把「多少行是内核」摊开。
+ * 与 as-engine 同构，但用 mem- 前缀避免跨 App 抢样式。
+ * ============================================================ */
+.mem-root[data-rp-mem="4"] .mem-ledger {
+  margin: 10px 12px 20px;
+}
+.mem-root[data-rp-mem="4"] .mem-ledger-line {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lt-text-0, #0f172a);
+  margin-bottom: 6px;
+}
+.mem-root[data-rp-mem="4"] .mem-ledger-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.08);
+}
+.mem-root[data-rp-mem="4"] .mem-ledger-k {
+  color: var(--lt-text-2, #475569);
+  font-size: 12px;
+}
+.mem-root[data-rp-mem="4"] .mem-ledger-v {
+  color: var(--lt-text-0, #0f172a);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mem-root[data-rp-mem="4"] .mem-ledger-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 11px;
+  color: var(--lt-text-2, #475569);
+  line-height: 1.6;
+}
+.mem-root[data-rp-mem="4"] .mem-ledger-note {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--lt-text-1, #334155);
+}
+.mem-root[data-rp-mem="4"] .mem-ledger[data-engine-state="unknown"] {
+  opacity: 0.75;
+}

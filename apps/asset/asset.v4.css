@@ -85,3 +85,48 @@
 #phone-panel[data-rp-refresh="4"] .as-empty {
   color: var(--lt-text-1, #0f172a);
 }
+
+/* ============================================================
+ * [R27-O18] 引擎账目卡（`_engineCard()`）
+ * 只读一页：左侧标签、右侧值，底下是未接线内核模块清单。
+ * 不改既有 as-row/as-k/as-v 语义 —— 那三个是引擎账目复用的既有行结构。
+ * ============================================================ */
+.as-engine .as-reason {
+  margin: 2px 0 8px;
+}
+.as-engine .as-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.08);
+}
+.as-engine .as-row:last-of-type {
+  border-bottom: none;
+}
+.as-engine .as-k {
+  flex: 0 0 auto;
+  color: var(--lt-text-2, #475569);
+  font-size: 12px;
+}
+.as-engine .as-v {
+  flex: 1 1 auto;
+  text-align: right;
+  color: var(--lt-text-0, #0f172a);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.as-engine .as-engine-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--lt-text-2, #475569);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.as-engine .as-engine-list li {
+  word-break: break-all;
+}
+.as-engine[data-engine-state="unknown"] {
+  opacity: 0.75;
+}

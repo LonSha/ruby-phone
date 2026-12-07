@@ -1,0 +1,148 @@
+/* ============================================================
+ * R27-O18 判据：引擎账目（`config/engine-ledger.js` + `config/engine-ledger-face.js`）
+ * ------------------------------------------------------------
+ * O18 原文断言「asset / memory 万行无面」。实测拆成两句：
+ *   ① **行数多是真**：asset 面 618 行 / 内核 8784 行；memory 面 3874 / 内核 6092。
+ *   ② **「无面」是假**：两件都有 View，只是界面撑不起内核的量。
+ * 所以本判据盯的不是「页面好不好看」，而是「账是不是**活的**」：
+ *   账目一旦和磁盘漂移就必须红 —— 那才配叫「如实说明」。
+ * ============================================================ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { ENGINE_LEDGER } from '../config/engine-ledger.js';
+
+/* 键清单就地算：账目表没有第二个导出（ENGINE_LEDGER_IDS 曾在，但产品端零消费，已按 dead-export 门删掉）。 */
+const ENGINE_LEDGER_IDS = Object.keys(ENGINE_LEDGER);
+import { engineLedgerFace, engineLedgerTotals } from '../config/engine-ledger-face.js';
+
+const SELF = new URL('../', import.meta.url);
+
+test('engine-ledger: 生成物与磁盘一致（漂移即红）', () => {
+  let out = '';
+  try {
+    out = execFileSync(process.execPath, ['tools/gen_engine_ledger.mjs', '--check'], { cwd: SELF, encoding: 'utf8' });
+  } catch (e) {
+    assert.fail('账目与 live 不一致：\n' + String((e && e.stderr) || e));
+  }
+  assert.ok(out.includes('一致'), '实际<' + out.trim() + '>');
+});
+
+test('engine-ledger: 表里每格都是「面 + 内核」两半，且行数为正整数', () => {
+  assert.ok(ENGINE_LEDGER_IDS.length >= 50, '实际<' + String(ENGINE_LEDGER_IDS.length) + '>');
+  for (const id of ENGINE_LEDGER_IDS) {
+    const e = ENGINE_LEDGER[id];
+    assert.ok(e && e.face && e.kernel, id + ' 缺半');
+    for (const half of ['face', 'kernel']) {
+      const h = e[half];
+      for (const k of ['files', 'lines', 'exports']) {
+        assert.ok(Number.isInteger(h[k]) && h[k] >= 0, id + '.' + half + '.' + k + ' = ' + String(h[k]));
+      }
+    }
+    /* audio 就是「内核 404 行、面层 0 个文件」的实证（R27-O3 发现）：允许 face 为空，
+     *   但不许出现「0 个文件却有行数」这种自相矛盾。 */
+    if (e.face.files === 0) {
+      assert.equal(e.face.lines, 0, id + '：0 个面层文件却有行数');
+      assert.equal(e.face.exports, 0, id + '：0 个面层文件却有导出');
+      assert.ok(e.kernel.lines > 0, id + '：面与内核都不为空 = 空壳账目');
+    }
+    assert.ok(e.face.lines + e.kernel.lines > 0);
+    assert.ok(e.kernel.unconsumedTotal >= 0);
+    /* 截断纪律：列出来的不许比总数多，也不许超过 24 */
+    assert.ok(e.kernel.unconsumed.length <= e.kernel.unconsumedTotal);
+    assert.ok(e.kernel.unconsumed.length <= 24);
+  }
+});
+
+test('engine-ledger: asset —— 内核确实是大头（O18 那半句真话）', () => {
+  const f = engineLedgerFace('asset');
+  assert.equal(f.state, 'ok');
+  assert.equal(f.rows.length, 5);
+  assert.ok(f.ratio.kernelSharePct >= 90, '实际<' + String(f.ratio.kernelSharePct) + '>');
+  assert.ok(f.ratio.kernelLines > f.ratio.faceLines * 5, '内核行数应远超面层');
+  assert.ok(f.unconsumedTotal >= 1, '应至少点名一个没被面层 import 的内核模块');
+  assert.ok(f.unconsumed.every((n) => typeof n === 'string' && n.length > 0 && !n.includes('\\')));
+  assert.ok(f.summary.includes('内核'), '实际<' + f.summary.slice(0, 40) + '>');
+  assert.ok(f.line.includes('面 ') && f.line.includes('内核 '));
+});
+
+test('engine-ledger: memory —— 面比内核还厚，所以结论必须换个说法', () => {
+  const f = engineLedgerFace('memory');
+  assert.equal(f.state, 'ok');
+  /* 实测更正：memory 也是内核占大头（61.1%），原以为「面比内核厚」是错的。
+   *   但它的**结论句必须与 asset 不同构**：memory 的面层 3874 行里有 1749 行的 memory-view，
+   *   界面是被一个大视图撑起来的，asset 则是面层只有 618 行。 */
+  assert.ok(f.ratio.kernelSharePct >= 55, '实际<' + JSON.stringify(f.ratio) + '>');
+  assert.ok(f.summary.includes('大头在内核'), '实际<' + f.summary.slice(0, 40) + '>');
+  assert.ok(f.ratio.faceLines !== engineLedgerFace('asset').ratio.faceLines);
+});
+
+test('engine-ledger: 没账目 → unknown，且不许说成「零内核」', () => {
+  const f = engineLedgerFace('no-such-app');
+  assert.equal(f.state, 'unknown');
+  assert.equal(f.ok, false);
+  assert.equal(f.rows.length, 0);
+  assert.equal(f.unconsumedTotal, null);
+  assert.equal(f.ratio, null);
+  assert.ok(f.summary.includes('没有账目 ≠ 没有内核'));
+  /* 负控制：三态不同形 —— unknown 那句不能与 ok 的 line 撞 */
+  assert.notEqual(f.line, engineLedgerFace('asset').line);
+});
+
+test('engine-ledger: 脏输入不许炸，也不许编数', () => {
+  assert.equal(engineLedgerFace('asset', null).state, 'unknown');
+  assert.equal(engineLedgerFace('asset', {}).state, 'unknown');
+  assert.equal(engineLedgerFace('asset', { asset: { face: null, kernel: null } }).state, 'unknown');
+  assert.equal(engineLedgerFace(null).state, 'unknown');
+  /* 半格账目（只有 face）：读不到就是读不到，不许补 0 冒充完整 */
+  const half = engineLedgerFace('x', { x: { face: { files: 1, lines: 10, exports: 1 }, kernel: null } });
+  assert.equal(half.state, 'unknown');
+});
+
+test('engine-ledger: 全仓汇总与逐格相加一致', () => {
+  const t = engineLedgerTotals();
+  assert.equal(t.apps, ENGINE_LEDGER_IDS.length);
+  let fl = 0; let kl = 0; let un = 0;
+  for (const id of ENGINE_LEDGER_IDS) {
+    fl += ENGINE_LEDGER[id].face.lines;
+    kl += ENGINE_LEDGER[id].kernel.lines;
+    un += ENGINE_LEDGER[id].kernel.unconsumedTotal;
+  }
+  assert.equal(t.faceLines, fl);
+  assert.equal(t.kernelLines, kl);
+  assert.equal(t.unconsumed, un);
+  assert.equal(t.total, fl + kl);
+  assert.ok(t.kernelSharePct > 0 && t.kernelSharePct < 100);
+  /* 负控制：空表不许出 NaN% */
+  const empty = engineLedgerTotals({});
+  assert.equal(empty.apps, 0);
+  assert.equal(empty.kernelSharePct, null);
+  assert.ok(!empty.line.includes('NaN'));
+});
+
+test('接线判据：两个面都真的挂上了，且没新注册 App', () => {
+  const av = readFileSync(new URL('../apps/asset/asset-view.js', import.meta.url), 'utf8');
+  const mv = readFileSync(new URL('../apps/memory/memory-view.js', import.meta.url), 'utf8');
+  assert.ok(av.includes("from '../../config/engine-ledger-face.js'"));
+  assert.ok(av.includes('this._engineCard()'), 'asset 的卡没进 body 列表');
+  assert.ok(av.includes('data-engine-state='));
+  assert.ok(mv.includes("from '../../config/engine-ledger-face.js'"));
+  assert.ok(/\{ id: 'ledger', label: '账目'/.test(mv), 'memory 少了账目页签');
+  assert.ok(mv.includes("this._tab === 'ledger'") && mv.includes('_ledgerHtml()'));
+  assert.ok(mv.includes('data-engine-state='));
+  /* 负控制：账目是「面」，不是新 App —— 桌面不许冒出 engine 一格 */
+  const apps = readFileSync(new URL('../config/apps.js', import.meta.url), 'utf8');
+  assert.ok(!/['"](engine|engine-ledger)['"]\s*[,:]/m.test(apps));
+});
+
+test('纪律判据：生成器头注释把「口径」写死，且不写时间戳', () => {
+  const src = readFileSync(new URL('../tools/gen_engine_ledger.mjs', import.meta.url), 'utf8');
+  /* 源码里反引号是转义过的（模板字符串），所以这里按「三段都在」判，不判字面串。 */
+  assert.ok(src.includes('口径') && src.includes('<id>-app.js') && src.includes('*-view.js'));
+  assert.ok(src.includes('kernel') && src.includes('unconsumed'));
+  assert.ok(src.includes('不写时间戳'));
+  const data = readFileSync(new URL('../config/engine-ledger.js', import.meta.url), 'utf8');
+  assert.ok(!/generatedAt|Generated at|20\d\d-\d\d-\d\dT/.test(data), '数据里不许有日期（会让每次生成都 diff）');
+  assert.ok(data.includes('不许手改'));
+});

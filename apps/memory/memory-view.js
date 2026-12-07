@@ -16,6 +16,8 @@ import { phoneNotice, phoneConfirm, phonePrompt } from '../../config/phone-feedb
  *   ③ 事件不累积：分页切换用容器级委托 + 幂等标志，重复 render 不叠加监听。
  */
 import { numOrNull } from '../../config/num-gate.js';
+/* [R27-O18] 引擎账目：`config/engine-ledger.js` 的消费点。 */
+import { engineLedgerFace, engineLedgerTotals } from '../../config/engine-ledger-face.js';
 /* [v4.13.0 · R4-O1] 出处靶心归一(纯函数)。本视图只用它排版:哪一行给按钮、
  *   按钮点了该去哪、去不成该说什么。**视图不自己判靶心形态** —— 自己判的话
  *   `kind` 会漂(chat / floor / chat-floor 迟早三种写法同时存在),而
@@ -58,9 +60,11 @@ export class MemoryView {
     this._rpViewer = '';
   }
 
-  /** 合法分页清单（顺序即界面顺序） */
+  /** [R27-O18] 账目页：`config/engine-ledger.js` 的消费点（引擎账目，只读）。 */
+    /** 合法分页清单（顺序即界面顺序） */
   static TABS = Object.freeze([
     { id: 'overview', label: '概览', icon: 'fa-chart-simple' },
+    { id: 'ledger', label: '账目', icon: 'fa-list-check' },
     { id: 'sense', label: '五感', icon: 'fa-hand-sparkles' },
     { id: 'scene', label: '场景', icon: 'fa-location-dot' },
     { id: 'ask', label: '问往事', icon: 'fa-comment-dots' },
@@ -132,6 +136,24 @@ export class MemoryView {
     if (!h.total && !h.malformed) return '';
     return '<div class="mem-secret-bar" style="padding:8px 14px;font-size:12px;opacity:.85">' +
       '<i class="fa-solid fa-mask"></i> ' + this._esc(secretHintLine(h)) + '</div>';
+  }
+  /* [R27-O18] 账目页：把「9966 行里有多少是内核」摆出来。
+   *   只读；数据来自 `config/engine-ledger.js`（生成物），本视图不扫文件、不猜行数。 */
+  _ledgerHtml() {
+    const face = engineLedgerFace('memory');
+    const all = engineLedgerTotals();
+    const rows = face.rows.map((r) => '<div class="mem-ledger-row"><span class="mem-ledger-k">' + this._esc(r.label)
+      + '</span><span class="mem-ledger-v">' + this._esc(r.value) + '</span></div>').join('');
+    const list = face.unconsumed.length
+      ? '<ul class="mem-ledger-list">' + face.unconsumed.map((n) => '<li>' + this._esc(n) + '</li>').join('') + '</ul>'
+      : '';
+    return '  <div class="mem-ledger" data-engine-state="' + this._esc(face.state) + '" data-engine-app="memory">' +
+      '<div class="mem-ledger-line">' + this._esc(face.line) + '</div>' +
+      rows + list +
+      (face.summary ? ('<div class="mem-ledger-note">' + this._esc(face.summary) + '</div>') : '') +
+      '<div class="mem-ledger-note">全仓（' + this._esc(all.line) + '）。数由 `tools/gen_engine_ledger.mjs` 算，'
+      + '代码一改 `--check` 就红，所以这一页不会变成过期说明。</div>' +
+      '</div>';
   }
   _overviewHtml(pkg) {
     const core = pkg.data;
@@ -1365,6 +1387,7 @@ export class MemoryView {
     else if (this._tab === 'coverage') body = this._coverageHtml(pkg);
     /* [v4.99.9 · R11-X9] 幕次页：取数走 `app.replay*()`（唯一出口），本视图只排版。 */
     else if (this._tab === 'replay') body = this._replayHtml();
+    else if (this._tab === 'ledger') body = this._ledgerHtml();
     else body = this._overviewHtml(pkg);
 
     const core = pkg.data;
