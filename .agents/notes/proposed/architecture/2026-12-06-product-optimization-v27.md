@@ -58,6 +58,16 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 **落点（勘误后）**：`audio` 不是注册 App；落点是已注册的 `album`（相册的「录音」分区）或 `phone`（通话录音列表），不新开 App。
 **做什么**：1. 一页「录音」列出全部音频条目与时长；2. 点条播放，播放中显示进度并允许暂停；3. 播放失败（文件缺失 / 解码失败）给具体原因，不静默。
 **验收口径**：条数与音频库条目数一致；删掉一条的底层文件后点播放，显示「文件缺失」而不是无声；入口从已注册 App 进得去。
+**交付（2026-12-07 已落地第一片，可复核）**：先纠前提 —— `apps/album/album-voice-view.js`（269 行，R13-O3）**早就有**一个音频页
+（「声音叙事」：时间轴 / 预演 / 改词），所以「音频交互 0」不成立。真缝是 `apps/audio/` 7 件 404 行没有任何面。
+落点 = 那个音频页的**末段**：`apps/album/voice-forensics-face.js`（新，118 行）做 AI 语音伪造检测面。
+判定全交内核（`analyzeAudioClip` 纯函数 / `generateTamperDetectionDirectives` / `generateVoiceTamperDirectives`），
+**不调** `auditIncomingAudio`（它会 push 一条假审计）。三档：`forged` / `suspicious`（有瑕疵未达阈值）/ `clean`。
+判据：`tests/apps-album-voice-forensics.test.mjs`（8 条，含「可疑 ≠ 伪造」「读不到不印 0」「干净时不注入伪造警报」负控制）。
+证据：`_probe-voice.scen.js` 真 Chromium 7 ok/0 fail，实读 `empty`（空 ≠ 没伪造）→ `forged`（置信度 100% + 3 条瑕疵）→ `clean`（0 条瑕疵）。
+**未做（诚实边界）**：① 录音条目库与播放（`covert-audio-voice-memo-recorder` 仍是 class，没有条目容器）；
+   ② 「删掉底层文件后点播放显示文件缺失」——本机根本没有音频文件，这条验收无对象；
+   ③ 空间音频 / 复古合成器 / 通话环境音三件仍是引擎，没有面。
 ## O4 · 暗网有页面
 **缺什么**：`darknet` 交互 0 —— 这是全仓最需要「界面」的地方：没有面就等于没有内容。
 **落点（已决 · 用户口径「并进去」）**：`darknet` **不注册成 App**，落点 = 已注册的 `shop`（商城）的第五张脸「暗市」。

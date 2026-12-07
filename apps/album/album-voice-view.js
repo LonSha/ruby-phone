@@ -30,6 +30,9 @@ import {
   runStatus,
 } from '../../config/voice-face-bridge.js';
 import { bannerOf } from '../../config/incoming-banner.js';
+/* [R27-O3] 音频取证段：`apps/audio/` 的伪造语音检测引擎接进这一页（用户口径「并进去」）。 */
+import { voiceForensicsFace } from './voice-forensics-face.js';
+import { createInitialVoiceDetectorState } from '../audio/ai-voice-deepfake-tamper-detector.js';
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -183,6 +186,7 @@ export class AlbumVoiceView {
             <div class="av-rows">${rowsHtml}</div>
           </section>
 
+          ${this._forensicsHtml()}
           <div class="av-foot">示例场景只是例子。改词只活在这一次打开里，离开即丢。</div>
         </main>
       </div>`;
@@ -190,6 +194,44 @@ export class AlbumVoiceView {
     this._bind();
   }
 
+  /* [R27-O3] 音频取证段（`apps/audio/` 7 件 404 行的第一次露面）。
+   *   只读：`voiceForensicsFace` 不调 `auditIncomingAudio`（那会往日志里 push 一条假审计）。
+   *   状态来源两级并写在段尾：宿主 `VirtualPhone.audio` → 否则内核 `createInitialVoiceDetectorState`。 */
+  _forensicsHtml() {
+    let detectorState = null;
+    let clip = null;
+    let source = '内核默认（宿主没挂声道）';
+    try {
+      const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
+      const au = (vp && vp.audio) ? vp.audio : null;
+      if (au && au.detectorState && typeof au.detectorState === 'object') {
+        detectorState = au.detectorState;
+        source = '宿主 VirtualPhone.audio';
+      }
+      if (au && au.clip && typeof au.clip === 'object') {
+        clip = au.clip;
+        source = '宿主 VirtualPhone.audio';
+      }
+    } catch (_e) {
+      source = '读取抛错（不是「没有伪造」）';
+    }
+    if (!detectorState && !clip) detectorState = createInitialVoiceDetectorState();
+    const face = voiceForensicsFace({ detectorState, clip });
+    const rows = face.rows.map((r) => `<div class="av-fr"><span class="av-fr-k">${esc(r.k)}</span><span class="av-fr-v">${esc(r.v)}</span></div>`).join('');
+    const arts = face.artefacts.length
+      ? '<ul class="av-dirty-list">' + face.artefacts.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>'
+      : '';
+    const dir = face.directives ? `<div class="av-note">${esc(face.directives)}</div>` : '';
+    return `
+      <section class="av-block" data-forensic-state="${esc(face.state)}" data-forensic-verdict="${esc(face.verdict)}">
+        <div class="av-block-title">音频取证 <span class="av-count">${esc(face.verdict)}</span></div>
+        <div class="av-note">${esc(face.line)}</div>
+        ${face.summary ? `<div class="av-note">${esc(face.summary)}</div>` : ''}
+        ${rows}${arts}${dir}
+        <div class="av-note">状态来源：${esc(source)}。判定阈值归内核（抖动<0.01 / 相位>0.5 / 噪声>0.7），本页不重算；
+          这一页也不播放、不写审计日志 —— 它只把内核的结论摆出来。</div>
+      </section>`;
+  }
   _bind() {
     document.getElementById('av-back')?.addEventListener('click', () => {
       this._run = null;
