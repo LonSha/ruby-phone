@@ -131,6 +131,14 @@ export function auditA11y(opts = {}) {
 
   /* --write：只写读数，不判；写完由调用方复跑 --check */
   if (opts.write) {
+    /* [R27-O17] 重写时必须**保住**人力签过的 `groups`（一页多文件的并账清单）：
+     *   `--write` 只该重算读数，不该顺手把「哪些文件算同一页」这件事抹掉 ——
+     *   抹掉之后下一次 --check 就会把「搬家」当成「下滑」。 */
+    let keptGroups = {};
+    try {
+      const prev = JSON.parse(fs.readFileSync(path.join(rootDir, BASELINE_PATH), 'utf8'));
+      if (prev && prev.groups && typeof prev.groups === 'object') keptGroups = prev.groups;
+    } catch (_e) { keptGroups = {}; }
     return {
       status: 'written',
       exitCode: 0,
@@ -138,9 +146,11 @@ export function auditA11y(opts = {}) {
       baseline: {
         schema: 'a11y-baseline@1',
         plan: 'R22-O3',
-        note: '纯图标按钮的可访问名覆盖基线。R1 要求 uncovered=0；R2 要求每文件 aria-label/role/tabindex 与总量不低于本台账。',
+        note: '纯图标按钮的可访问名覆盖基线。R1 要求 uncovered=0；R2 要求每文件 aria-label/role/tabindex 与总量不低于本台账。'
+          + 'groups：一页多文件时把成员并到台账键上再比（拆分搬家不等于下滑）。',
         generated_at: new Date().toISOString(),
         totals: measured.totals,
+        groups: keptGroups,
         perFile: measured.perFile,
       },
     };
@@ -166,8 +176,21 @@ export function auditA11y(opts = {}) {
   const uncovered = measured.iconOnlyUncovered.filter((v) => !allowed.has(v.file));
   const staleWhitelist = [...allowed.keys()].filter((f) => !measured.iconOnlyUncovered.some((v) => v.file === f));
 
-  const regressions = [];
+  /* [R27-O17] 「一页多文件」：`groups` 把若干文件并成**一个**计数单位（键=文件，值=并进去的台账键）。
+   *   设置页拆成主文件 + `settings-views/*.js` 之后，逐文件计数**必然**下滑 —— 那不是退化，是搬家。
+   *   但「下滑必须有人签字」这条不能松：故仍按单位守，只是单位从「文件」变成「页」；
+   *   成员清单写在台账里（谁并进去、并到哪儿，都是签过字的，不是代码里猜的）。
+   *   未登记的页（绝大多数文件）单位就是它自己，行为与旧口径完全一致。 */
+  const groups = (baseline && baseline.groups) || {};
+  const unitOf = (file) => (typeof groups[file] === 'string' && groups[file]) || file;
+  const measuredByUnit = {};
   for (const [file, cur] of Object.entries(measured.perFile)) {
+    const unit = unitOf(file);
+    const acc = measuredByUnit[unit] || (measuredByUnit[unit] = { ariaLabel: 0, role: 0, tabindex: 0 });
+    for (const k of ['ariaLabel', 'role', 'tabindex']) acc[k] += cur[k];
+  }
+  const regressions = [];
+  for (const [file, cur] of Object.entries(measuredByUnit)) {
     const base = baseline.perFile[file];
     if (!base) continue;                                  // 新文件不判下滑
     for (const k of ['ariaLabel', 'role', 'tabindex']) {

@@ -12,6 +12,15 @@
     "iconOnly": 295,
     "iconOnlyCovered": 295
   },
+  "groups": {
+    "apps/settings/settings-views/about.js": "apps/settings/settings-app.js",
+    "apps/settings/settings-views/appearance.js": "apps/settings/settings-app.js",
+    "apps/settings/settings-views/image-generation.js": "apps/settings/settings-app.js",
+    "apps/settings/settings-views/notification.js": "apps/settings/settings-app.js",
+    "apps/settings/settings-views/privacy.js": "apps/settings/settings-app.js",
+    "apps/settings/settings-views/shared.js": "apps/settings/settings-app.js",
+    "apps/settings/settings-views/storage.js": "apps/settings/settings-app.js"
+  },
   "perFile": {
     "apps/accessdesk/accessdesk-app.js": {
       "ariaLabel": 0,
