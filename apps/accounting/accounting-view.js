@@ -5,6 +5,8 @@
  * ======================================================== */
 import { ACCOUNTING_REASONS, formatMoney } from './accounting-data.js';
 import { LINK_STATUS } from '../../config/entity-link.js';
+/* [R27-O11] 明细 × 顶部三数的对账面（只读）：`reconcile-face.js`。 */
+import { reconcileFace } from './reconcile-face.js';
 
 const FACE_META = {
     [ACCOUNTING_REASONS.ready]: { icon: '\ud83d\udcd2', label: '账本已就绪', tone: 'ok' },
@@ -18,6 +20,8 @@ export class AccountingView {
         this.storage = storage;
         this._root = null;
         this._kind = 'expense';
+        /* [R27-O11] 对账卡的分类筛选；`all` = 不做筛选（只有这一档才对账）。 */
+        this._acFilter = 'all';
     }
     render() {
         const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
@@ -74,6 +78,8 @@ export class AccountingView {
 
         // 账本自检卡（可核对读数：净值 = 资产 − 负债）
         parts.push(this._selfCheckHTML());
+        // [R27-O11] 对账卡：明细逐条累加 vs 顶部本月三数
+        parts.push(this._reconcileHTML(stats));
 
         // 账户列表
         if (accounts.length > 0) {
@@ -129,7 +135,10 @@ export class AccountingView {
             parts.push('</div>');
         }
         // 流水
-        const recs = app.recordList().slice().reverse().slice(0, 30);
+        /* [R27-O11] 上游给了非数组（宿主异常/签名变更）时不许整页崩：
+         *   退化成「没有流水」，但**对账卡那边会把「读不到」如实说出来**（face 的 unknown 态）。 */
+        const recList = app.recordList();
+        const recs = (Array.isArray(recList) ? recList.slice() : []).reverse().slice(0, 30);
         if (recs.length > 0) {
             parts.push('<div class="ac-records">');
             parts.push('<h3>最近流水</h3>');
@@ -171,6 +180,56 @@ export class AccountingView {
      *   —— “算错了”与“本来就是这个数”在界面上**同形**，用户自己无法分辨。
      *   自检把“算式链没坏”变成一个可核对的读数（净值是否真的等于 资产 − 负债）。
      */
+
+    /* [R27-O11] 对账卡：明细按日分组 + 与顶部三数对账 + 分类筛选。
+     *   只读：不写 records、不重算 stats。筛选后**不假装还对得上账**（balanced 为 null）。
+     */
+    _reconcileHTML(stats) {
+        const records = this.app.recordList();
+        const f = reconcileFace({ records, stats, category: this._acFilter });
+        const parts = [];
+        const tone = f.state === 'ok' ? (f.balanced === true ? 'ok' : (f.balanced === false ? 'err' : 'dim'))
+            : (f.state === 'empty' ? 'warn' : 'err');
+        parts.push('<div class="ac-card ac-recon" data-recon-state="' + this._esc(f.state)
+            + '" data-recon-balanced="' + this._esc(f.balanced === null ? 'n/a' : String(f.balanced))
+            + '" data-recon-tone="' + tone + '">');
+        parts.push('<div class="ac-card-title">对账</div>');
+        parts.push('<div class="ac-recon-line">' + this._esc(f.line) + '</div>');
+        if (f.categories && f.categories.length) {
+            const opts = ['<option value="all"' + (f.filter === 'all' ? ' selected' : '') + '>全部</option>']
+                .concat(f.categories.map((c) => '<option value="' + this._esc(c.key) + '"'
+                    + (f.filter === c.key ? ' selected' : '') + '>' + this._esc(c.kindLabel === undefined
+                        ? (c.kind === 'income' ? '收入' : '支出') + ' · ' + c.category
+                        : (c.kind === 'income' ? '收入' : '支出') + ' · ' + c.category) + '</option>'));
+            parts.push('<label class="ac-recon-filter"><span>分类</span>'
+                + '<select id="ac-recon-filter">' + opts.join('') + '</select></label>');
+        }
+        if (f.groups && f.groups.length) {
+            parts.push('<div class="ac-recon-days">');
+            for (const g of f.groups) {
+                parts.push('<div class="ac-recon-day"><div class="ac-recon-dayhead"><span>' + this._esc(g.day) + '</span>'
+                    + '<span class="ac-recon-daysum">' + (g.income ? '+' + this._esc(g.incomeText) : '')
+                    + (g.income && g.expense ? ' · ' : '') + (g.expense ? '-' + this._esc(g.expenseText) : '') + '</span></div>');
+                for (const r of g.rows) {
+                    parts.push('<div class="ac-recon-row" data-recon-row="' + this._esc(r.id) + '">'
+                        + '<span class="ac-recon-time">' + this._esc(r.timeText) + '</span>'
+                        + '<span class="ac-recon-note">' + this._esc(r.note || r.category) + '</span>'
+                        + '<span class="ac-recon-amt ' + (r.kind === 'income' ? 'is-in' : 'is-out') + '">'
+                        + (r.kind === 'income' ? '+' : '-') + this._esc(r.amountText) + '</span></div>');
+                }
+                parts.push('</div>');
+            }
+            parts.push('</div>');
+        }
+        if (f.state === 'ok' && f.diff && f.balanced === false) {
+            parts.push('<div class="ac-recon-diff">差 收 ' + this._esc(formatMoney(f.diff.income))
+                + ' · 支 ' + this._esc(formatMoney(f.diff.expense))
+                + ' · 结 ' + this._esc(formatMoney(f.diff.balance)) + '</div>');
+        }
+        if (f.summary) parts.push('<div class="ac-recon-note">' + this._esc(f.summary) + '</div>');
+        parts.push('</div>');
+        return parts.join('\n');
+    }
     _selfCheckHTML() {
         const sc = this.app.selfCheck ? this.app.selfCheck() : null;
         if (!sc) {
@@ -203,6 +262,11 @@ export class AccountingView {
         } catch (_e) { return ''; }
     }
     _bindEvents() {
+        const reconSel = this._root.querySelector('#ac-recon-filter');
+        if (reconSel) reconSel.addEventListener('change', (e) => {
+            this._acFilter = e.target.value || 'all';
+            this.refresh();
+        });
         if (!this._root) return;
         const app = this.app;
         const q = (sel) => this._root.querySelector(sel);

@@ -27,13 +27,13 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 531,
+      "lines": 595,
       "exports": 2
     },
     "kernel": {
-      "files": 1,
-      "lines": 272,
-      "exports": 17,
+      "files": 2,
+      "lines": 466,
+      "exports": 19,
       "unconsumed": [],
       "unconsumedTotal": 0
     }

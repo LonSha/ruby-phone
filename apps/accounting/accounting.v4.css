@@ -160,3 +160,96 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* ============================================================
+ * [R27-O11] 对账卡（`_reconcileHTML`）：明细按日分组 + 与顶部三数对账。
+ * tone 三档：ok（对得上）/ err（对不上）/ dim（筛选中 or 无顶部三数）/ warn（空）。
+ * ============================================================ */
+.ac-recon-line {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lt-text-0, #0f172a);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.ac-recon[data-recon-tone="err"] .ac-recon-line {
+  color: var(--lt-danger, #b91c1c);
+}
+.ac-recon[data-recon-tone="dim"] .ac-recon-line {
+  color: var(--lt-text-2, #475569);
+}
+.ac-recon-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--lt-text-2, #475569);
+}
+.ac-recon-filter select {
+  flex: 1 1 auto;
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #fff;
+  color: var(--lt-text-0, #0f172a);
+}
+.ac-recon-day {
+  margin-bottom: 8px;
+}
+.ac-recon-dayhead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--lt-text-2, #475569);
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+.ac-recon-daysum {
+  font-variant-numeric: tabular-nums;
+}
+.ac-recon-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+}
+.ac-recon-time {
+  flex: 0 0 42px;
+  color: var(--lt-text-2, #94a3b8);
+  font-variant-numeric: tabular-nums;
+}
+.ac-recon-note {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lt-text-1, #334155);
+}
+.ac-recon-amt {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.ac-recon-amt.is-in {
+  color: var(--lt-ok, #047857);
+}
+.ac-recon-amt.is-out {
+  color: var(--lt-danger, #b91c1c);
+}
+.ac-recon-diff {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(185, 28, 28, 0.06);
+  color: var(--lt-danger, #b91c1c);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ac-recon .ac-recon-note:last-child {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--lt-text-1, #334155);
+}
