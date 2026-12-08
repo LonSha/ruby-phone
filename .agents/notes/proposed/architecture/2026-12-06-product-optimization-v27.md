@@ -169,8 +169,26 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 3. **逐页对拍地基**：`tests/_wechat_page_probe.mjs` 两件被测物 —— ① 设置页整页 HTML（给桩 app 渲染、sha256 落账）；② **存档字节**（给 WechatData 确定假 storage 跑「加联系人 / 改联系人 / 建会话 / 发两条消息 / 发两条朋友圈 / 删一条 / 改用户资料 / 落盘」四页操作序列，冻钟 + 冻随机，连跑三次同形）。拆分前后等价走两路证据：设置页 HTML 反向 `app.`→`this.` 与 HEAD 原块**逐字节相同**（530 行零 diff，一次性静态对拍）；`wechat-data.js` 相对 HEAD **零改动**，故存档字节必然同上。
 **判据**：`tests/r27_o16_wechat_view_boundary.test.mjs` **15/15 绿**（A 四页独立文件 / B 统一数据口 / C 设置页字节 / D 存档字节；负控制：篡改 hash · 注入第二个 `new WechatData` · 抹掉一个导出 · 空基线，逐条必红）。
 **诚实偏差 / 剩余批次（别当完成）**：
-- 计划验收「单文件行数均低于 12000」**尚未达成**：`chat-view.js` 仍 **18,455 行**。它不是渲染搬迁能一次解决的 —— 要按 R22-O1 / R22-O2 / R25-O1 既有的「整段方法搬进 `chat-*-core.js` + `Object.assign` 混入 + `body_sha256` 逐字节 + 原型补刀」形态**分批**拆到 <12000。本批刻意不动 chat-view 一刀（18k 行巨兽，一批一批来，每批都要快照/原型证据）。
+- 计划验收「单文件行数均低于 12000」**尚未达成**：`chat-view.js` 仍 **18,455 行**。它不是渲染搬迁能一次解决的 —— 要按 R22-O1 / R22-O2 / R25-O1 既有的「整段方法搬进 `chat-*-core.js` + `Object.assign` 混入 + `body_sha256` 逐字节 + 原型补刀」形态**分批**拆到 <12000。本批刻意不动 chat-view 一刀（18k 行巨兽，一批一批来，每批都要快照/原型证据）。 **→ 第二批已拆骨达成：`chat-view.js` 18,455 → 11,192 行（见下「O16 交付（第二批）」）。**
 - 这条落在 `tests/audit/wechat_page_boundary.json` 的 `remaining_work`，不是嘴上说说。
+
+### O16 交付（第二批，2026-12-08）—— chat-view 拆骨：媒体/表情 + 互动面板两内核出门，chat-view 11,192 行（<12000 达成）
+**做了什么**（承第一批「剩余批次」，兑现计划第 1 条剩余部分与验收「单文件 <12000」）：把 `chat-view.js`（18,455 行）按 R22-O1/O2/R25-O1 既有配方拆成两个新内核 ——
+1. **`apps/wechat/chat-media-core.js`（`chatMediaCore`，85 方法，2,362 行，源 `chat-view.js` L4632–L6978）**：媒体/表情/生图/表情包/快捷回复一族（`getTwemojiUrl`…`_readPersistentStickerCache` 前）。
+2. **`apps/wechat/chat-panel-core.js`（`chatPanelCore`，73 方法，4,942 行，源 L13519–L18446）**：红包/卡片/群设置/通话/互动面板一族（`handleMoreAction`…文件末尾）。
+两内核均为 `export const chatXxxCore = { name(...){...}, … };` 对象字面量（每方法尾 `},`，是对象属性分隔符的**语法形态差异，非改代码**）；`chat-view.js` 顶部 `import { … }`，类体之后 `Object.assign(ChatView.prototype, …)` 混入。**`chat-view.js` 18,455 → 11,192 行（<12000 达成）**；三文件 `node --check` 全通过。可裸搬实测：两内核方法体均**不引用** `chat-view.js` 模块作用域局部名（全仓该模块顶层只有 6 个常量 + `ChatView` 类名），其余自由名全是 import / 全局 / `this.*` / 方法内局部；以原型混入回归，`this` 仍绑定 ChatView 实例。
+**验收口径兑现**：
+- **「单文件行数均低于 12000」** → `chat-view.js` **11,192**、`chat-media-core.js` 2,362、`chat-panel-core.js` 4,942，均 < 12000；四页 + 五内核无任一超线。
+- **等价三层机器可验**：① `body_sha256` **逐字节**（158 个方法逐一 = 拆分前源文件原始行真值，`strip` 尾逗号后；158/158 全等）；② **单份实现**（这 158 个方法在 `chat-view.js` 里 0 次类方法定义）；③ **运行时原型**（真 `import ChatView`，`Object.getOwnPropertyNames(prototype)` 含全部搬走的方法）。
+**判据**：`tests/r27_o16_chat_split.test.mjs` **9/9 绿**（S1 逐字节 / S2 单份实现 / S3 运行时原型 / S4 blocklist 不引用 + 行数棘轮；负控制：篡改一条 `body_sha256` · 空基线 · 往 chat-view 塞回方法定义，逐条必红）。台账 `tests/audit/wechat_chat_split.json`（schema `wechat-chat-split@1`，两块各带每方法 `body_sha256`、`module_const_blocklist` 7 项、`view_lines_max` 11,192）。
+**同期不得不动的既有件（读取面跟着搬，不是重绑基线）**：
+- 闸 `tests/audit/scan_chat_render_split.mjs` 的 R8 **从「三个内核」扩到「五个内核」**：按 R25-O1 加第三内核的规矩，`extraCores` 要求 `chat-media-core` / `chat-panel-core` 各自 **import 在盘 + `Object.assign` 在 `class ChatView` 之后**，并把 assign 计数从 3 改 5 —— **不是只改数字**（只改数字等于给新内核开后门）。扩后该闸 OK：12 键渲染快照零差异、chat-view 行数只降不涨。
+- `tests/r22_o3_a11y.test.mjs` 的「微信返回按钮」抽查改为按**聊天页整体**（`chat-view` + 5 内核）读：该返回按钮随互动面板方法落到 `chat-panel-core.js`，断言语义不变（聊天页确有带 `aria-label="返回"` 且紧随 chevron 图标的返回按钮），只是不再写死单文件。
+- 四张快照台账按真读数 `--write` 重压：`file_size_ceiling.json`（50 大文件 / 合计 423,987 行）、`a11y_baseline.json`（aria 438 / 纯图标 310 全覆）、`app-refactor-ledger.json`（wechat 25→28 文件、登记两新内核及其杂质面）、`engine-ledger.js`。
+**诚实边界（别当「全链路真机验收」）**：
+- `body_sha256` 逐字节证的是「**方法体文本一字未变**」——对纯搬迁成立即逻辑等价；它不替代「每个交互点真机点击一遍」。
+- 本批**未跑真机交互回归**（chat-view 交互路径多）；存档字节对拍依赖 `wechat-data.js` 相对 HEAD 零改动（第一批已立并绿），本批只证「代码等同 + 行数达标 + 原型接通」，不证「每个弹窗/红包/通话点开行为」。真机点检留作后续在真 Chromium 上补。
+
 
 ## O17 · 设置拆页
 **缺什么**：`settings` 15356 行、332 处交互，找一项设置要翻很久。

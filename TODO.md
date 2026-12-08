@@ -20,8 +20,8 @@
 > `R27-O16` **第一批已落地**（2026-12-08）：微信第四页 **设置=`apps/wechat/settings-view.js`** 立起来（`showSettings` 530 行 HTML 整段搬出、
 > `this.`→`app.`、`wechat-app.js` 8,801→8,273 行）；**统一数据口**锁死（全仓唯一 `new WechatData`，四页都经 `app.wechatData`）；
 > **逐页字节/存档对拍地基**建好（设置页 HTML sha + 四页操作序列存档字节 sha，判据 `tests/r27_o16_wechat_view_boundary.test.mjs` **15/15 绿**）。
-> **下一步（O16 剩余批次）**：把 `chat-view.js`（仍 **18,455 行**）按 R22-O1/O2/R25-O1 的「整段方法搬 `chat-*-core.js` + 原型混入 + `body_sha256`」形态分批拆到 <12000
-> （`tests/audit/wechat_page_boundary.json` 的 `remaining_work` 有记录；计划验收的「单文件 <12000」尚未达成，如实标注）。
+> `R27-O16` **第二批已落地**（2026-12-08）：`chat-view.js` 拆骨 —— 媒体/表情内核 `apps/wechat/chat-media-core.js`（`chatMediaCore` 85 方法 2,362 行）+ 互动面板内核 `apps/wechat/chat-panel-core.js`（`chatPanelCore` 73 方法 4,942 行）按 R22-O1/O2/R25-O1 配方搬出（对象字面量 + 类体后 `Object.assign` 原型混入 / `body_sha256` 逐字节 **158/158** / 单份实现 / 运行时原型全在）；**`chat-view.js` 18,455 → 11,192 行**，计划验收「单文件 <12000」达成。判据 `tests/r27_o16_chat_split.test.mjs` **9/9 绿**（台账 `tests/audit/wechat_chat_split.json`）。
+> **O16 剩余 / 诚实边界**：代码等同 + 行数达标 + 原型接通已证；**未跑真机交互点检**（每个弹窗/红包/通话点开行为），留后续真 Chromium 补。
 >
 > ---
 >

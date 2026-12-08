@@ -1,0 +1,671 @@
+{
+  "schema": "wechat-chat-split@1",
+  "plan": "R27-O16",
+  "note": "微信 chat-view.js 拆第二大批的账（承接 R22-O1/O2/R25-O1）。两块：媒体/表情渲染内核 chat-media-core.js（getTwemojiUrl.._readPersistentStickerCache 前，85 方法）+ 互动面板内核 chat-panel-core.js（handleMoreAction..末尾，73 方法）。等价性三层机器可验：body_sha256 逐字节 + 单份实现 + 运行时原型；可裸搬的实测依据=方法体不引用 chat-view.js 模块作用域局部名（仅 6 常量）+ 不引用 ChatView 类名。行数是机器读数。",
+  "source": "apps/wechat/chat-view.js",
+  "lines_before_split": 18456,
+  "view_lines_max": 11192,
+  "module_const_blocklist": [
+    "LOBBY_LINK_CHARACTER_IDS_KEY",
+    "LOBBY_LINK_GROUP_IDS_KEY",
+    "WECHAT_STICKER_ALAPI_CACHE_KEY",
+    "WECHAT_STICKER_ALAPI_CACHE_MAX",
+    "WECHAT_STICKER_ALAPI_CACHE_TTL",
+    "CHAT_WINDOW_SIZE",
+    "ChatView"
+  ],
+  "batches": [
+    {
+      "const": "chatMediaCore",
+      "module": "apps/wechat/chat-media-core.js",
+      "module_lines_max": 2362,
+      "source_range": "L4632-L6978",
+      "what": "媒体/表情/生图/表情包/快捷回复 一族",
+      "method_count": 85,
+      "methods": [
+        {
+          "name": "getTwemojiUrl",
+          "body_sha256": "2662e6361b7df97b57b175e09cab1696719705527daa386d371df827bc95f3b5"
+        },
+        {
+          "name": "_getSiliconflowImageConfig",
+          "body_sha256": "181bf1c86d30c45abd814e16d992d23fc9624fb961d34b925019307475f6c546"
+        },
+        {
+          "name": "_buildSiliconflowPrompt",
+          "body_sha256": "51606b80de4b6ef91e136490bb7ffb8edae637fbf23c31898b7e47ace82cfefb"
+        },
+        {
+          "name": "_promptLikelyNeedsCharacter",
+          "body_sha256": "4f1a56cb73db57229b117ec0d53c3777365dd46f593b7e71cced40622bbb1485"
+        },
+        {
+          "name": "_buildSiliconflowNegativePrompt",
+          "body_sha256": "c09a0c89caf314c3ad8bcf3413af559764d6b1af69a148f31baa65982db83ea6"
+        },
+        {
+          "name": "_buildSiliconflowPositivePrompt",
+          "body_sha256": "1e7cc8e3f3c56a9cff2aa48c5226befd8e6157536f1bc1af785c6198ad6b5ddd"
+        },
+        {
+          "name": "_getVisibleChatMessagesContainer",
+          "body_sha256": "60d99887b2e28296a646f0c12e29edec5283a6bbc82c775a92b0d9edb694beb6"
+        },
+        {
+          "name": "_getCurrentChatRoom",
+          "body_sha256": "a9f3308f3be14f7596f9c0c8842c8bae5deaece9e408d1b345bf24379fb27e7a"
+        },
+        {
+          "name": "_escapeCssIdentifier",
+          "body_sha256": "ffb3f9178b9de0da0aa772f9ce88748fc7c5eda407d39a4feff3640768b0064b"
+        },
+        {
+          "name": "_refreshVisibleChatMessages",
+          "body_sha256": "ea8b23431162f1a51da3a884115e916f60801f814885c8cb716885f65c490456"
+        },
+        {
+          "name": "_toggleImagePromptCard",
+          "body_sha256": "5a7f9249136a6ac1164de765f317548fa3eec4a31c78eb27e882e92814fc8964"
+        },
+        {
+          "name": "_buildImagePromptEditPatch",
+          "body_sha256": "06e6e1660cec719ba969f1aff83726ccfc61efa0111bbbb210f63800feebb241"
+        },
+        {
+          "name": "openImagePromptEditor",
+          "body_sha256": "7617f5ea7c61ef0734656070604fbcdc37a1e8faf5daa5ef509f61ba892832f0"
+        },
+        {
+          "name": "_resolveWechatImageGenerationPrompt",
+          "body_sha256": "a3d28718db8830c75409afdbe5abb4c4303d20288a0cbf34597d2dcf7982e0c6"
+        },
+        {
+          "name": "generateImagePromptMessage",
+          "body_sha256": "4a546d8a0adfc6dab6c54fc3c157b0af37705a9649ea17f3f179079caa47d3ec"
+        },
+        {
+          "name": "_cleanupWechatImageAbort",
+          "body_sha256": "c417ff0531ea10a7b1a42053ad190f2cba4b3acaa915de32c8fe447339cfb359"
+        },
+        {
+          "name": "cancelImageGeneration",
+          "body_sha256": "bf5d5497ac4c45bc4b360a0d3b60ce5652ee878517d76c63a48dd59acb1c6fe7"
+        },
+        {
+          "name": "_persistWechatGeneratedImage",
+          "body_sha256": "b3d717775fdbb59405258bb82408969625b9853f4e37629112d513790785cd59"
+        },
+        {
+          "name": "_persistWechatGeneratedVideo",
+          "body_sha256": "9b39d1bb67a954794d2a6c7722a2f927aa36e37e4bd3373f589135cd6a5dcf3e"
+        },
+        {
+          "name": "_loadGeneratedWechatImageBlob",
+          "body_sha256": "e94a14dcf421d3858760531aa5f3265fff738b0d306eb40efef4564475fd6cf9"
+        },
+        {
+          "name": "_detectGeneratedWechatImageMime",
+          "body_sha256": "db55a8140549eb29178f210f1c49a14a9b4d14c11e9a6d5de037922e3e5ac907"
+        },
+        {
+          "name": "_simpleImageHash",
+          "body_sha256": "eb3871f537f274c8ddd0e88787e216a44b6583091f622a6debe87e78b00467c6"
+        },
+        {
+          "name": "_getManagedWechatGeneratedImageUrl",
+          "body_sha256": "794d1a6aa50916c87fc2dff2592517d09d6067bf178def7f477684c7db6b336f"
+        },
+        {
+          "name": "_collectManagedWechatGeneratedImages",
+          "body_sha256": "2545c9ab557d29a890f07bfe77beb6a53739e6eb6183a8f8217bfa26ec57028e"
+        },
+        {
+          "name": "_cleanupWechatGeneratedImages",
+          "body_sha256": "02d37505788ce3fe3fa94fc689bc686d3ec63ca7daffef3916eddb361e50dfb0"
+        },
+        {
+          "name": "_cleanupReplacedWechatGeneratedImage",
+          "body_sha256": "959fd65301b3fe8300bc91b622c7ebbd3da5615767ad73f08823bfc4dee68abe"
+        },
+        {
+          "name": "_openPhoneImageViewer",
+          "body_sha256": "269b0f0fecfa8efacdb6963fb3cdf066da50053a74f4a5028b3e567b631117b7"
+        },
+        {
+          "name": "_imageUrlToWechatReferenceDataUrl",
+          "body_sha256": "0ff6be04e0e851f96ed0c41ca55db07ae01f5ce729e381b12bc954bbfbf63d40"
+        },
+        {
+          "name": "_resolveWechatPersonalReferenceContact",
+          "body_sha256": "cfadeb54bf757a70bac4f6486a843f04d4efa7aeb9bbea4cbeca1d4acbaa0e4c"
+        },
+        {
+          "name": "_buildWechatImagePromptWithContactTags",
+          "body_sha256": "fd0bc3c36e893b8d7549ba130add3252f62cdb17aba576c96932ea41864b9251"
+        },
+        {
+          "name": "_buildWechatPersonalImageReferences",
+          "body_sha256": "c9fa67aa5d55c0878e4e9de94e1c20095dda02cd96e76e0819e4482335b69de4"
+        },
+        {
+          "name": "renderImagePromptCard",
+          "body_sha256": "53eee7e99c5f0dcb5348dcdc9a2663b31404fc7ecf81eb61102ce068ad7fc72d"
+        },
+        {
+          "name": "_formatWeiboCardForPrompt",
+          "body_sha256": "ff8561fbed5952db796156610b81abc3935c7b34618cf094862b6fcdd7ba6b2d"
+        },
+        {
+          "name": "_formatWangxiangTaskForPrompt",
+          "body_sha256": "db183b52298fecdba964fe31f94f1d25ecf24a8a03462a0dea3b1b2a2db50a38"
+        },
+        {
+          "name": "_formatMessageContentForPrompt",
+          "body_sha256": "b91d2300bff32d691970310fbd3da6e23f7ab802e2a036eed35bdae0040011ae"
+        },
+        {
+          "name": "_formatMusicListenMessageForPrompt",
+          "body_sha256": "ded1dd5ee7d4c5f8b6ec47b99328c1cd6404d080670d8897235d713693130b8d"
+        },
+        {
+          "name": "_normalizeImagePromptDisplayFields",
+          "body_sha256": "6670f3cc46d0a94f9c3558d280cb8e6af418883d978462df1f36df4662ecfb7e"
+        },
+        {
+          "name": "_looksLikeImagePromptMarkup",
+          "body_sha256": "862f38121b1dd2f1583b02bc9f3427ccb65fbc05a17b0cff097d0d5b43605905"
+        },
+        {
+          "name": "_parseImagePromptText",
+          "body_sha256": "37d42dfc379333b45eef62fc3a4399f4063c1816692fc2b8c3f3c59b6333944c"
+        },
+        {
+          "name": "_hasCjkText",
+          "body_sha256": "6d4d67b48e850832103bd06a306719b59160049701592e6b92d3fc98e32a8764"
+        },
+        {
+          "name": "_isWechatImageProviderOpenAI",
+          "body_sha256": "0fde521d5ad415e917649443b606cd1b7a28f024b2a57bc658d35ef263035ad1"
+        },
+        {
+          "name": "_formatImagePromptTagForPrompt",
+          "body_sha256": "7cddd044c4c447e288a935009698fc56cfb5173d82da05af2f1f52c30fbed061"
+        },
+        {
+          "name": "_getDefaultMusicCover",
+          "body_sha256": "0f3e36d8e8de7e1841613c7309fb41abe5a27656129b3d2618ca9ddf3e1de054"
+        },
+        {
+          "name": "_ensureMusicAppForInvite",
+          "body_sha256": "14b15ef216f2a7db73ff431c5b3fb83651809592c1f86a61f5e9ad26c118cea4"
+        },
+        {
+          "name": "acceptMusicInvite",
+          "body_sha256": "46914e56b0c911112ee31ed2dc0c63a18c08a7bb9d4f2b79cdcdc57a5f9d0d45"
+        },
+        {
+          "name": "rejectMusicInvite",
+          "body_sha256": "7d5f3cc1491e9984e74072596c0fcbefb684d509fca32eb68390bc58c16c883c"
+        },
+        {
+          "name": "renderTwemojiEmoji",
+          "body_sha256": "12845e70565dba68a3e979dc717fa1285048618aa060b2cdb965e5c6e522c297"
+        },
+        {
+          "name": "renderMorePanel",
+          "body_sha256": "11c219cccb50561e8609bc3dc72455b528cced241d80d5080fd492a29c0d2e1d"
+        },
+        {
+          "name": "_getQuickReplyItems",
+          "body_sha256": "c8986d4968662dca1c1f90a1e1c27e9261aad9cd2bc30b8b63c36eb5e94df04d"
+        },
+        {
+          "name": "_getQuickReplyConfig",
+          "body_sha256": "f6ba883ea75881c66e2d4d76a9fa7ebfee5aa5e3a963144a41fad90fbc96f8dd"
+        },
+        {
+          "name": "_getQuickReplyInputPlaceholder",
+          "body_sha256": "8dd89cc4b3cb175553f9db183c63201a5df1355e7b464d8e86a90a71c8fa505f"
+        },
+        {
+          "name": "_getQuickReplyDefaultTimeText",
+          "body_sha256": "e6fb769bf4be091725d97b042f914825095b936203b2f8d65ea63c4481036351"
+        },
+        {
+          "name": "_makeDateFromQuickReplyParts",
+          "body_sha256": "b5bbb8b7891d6ec32810adeec01b0a17a1771662ffdfd87a1617f8d654eb8b1d"
+        },
+        {
+          "name": "_getQuickReplyWeekday",
+          "body_sha256": "1ea24669d5fa0848060d9d75b6580f016b8adbe89bce4de861fa47e5a3fa6f5d"
+        },
+        {
+          "name": "_shiftQuickReplyWeekday",
+          "body_sha256": "147ee555da3b5ac3a130e2ec854910fe81cb25ff64f2e02c6288d1f424f2a3e5"
+        },
+        {
+          "name": "_parseQuickReplyTimeParts",
+          "body_sha256": "d54339de8f1b037431664769dd6a33657235232d16d7f9e588f6bebb5043df1c"
+        },
+        {
+          "name": "_formatQuickReplyTimeParts",
+          "body_sha256": "c69444f9da768b370064bf7b0d9d24f38d508fca37fba30ca3deefe69245285a"
+        },
+        {
+          "name": "_offsetQuickReplyDateParts",
+          "body_sha256": "26d7276fa1b31ba3e3c3df464f132f15d6ce14905c18a962ec266874d06d3e65"
+        },
+        {
+          "name": "_buildQuickReplySendText",
+          "body_sha256": "997e30d25191cdb7d1c0e7d5e63f8c096d98e4540acd7d528c3e89bf43e2aba9"
+        },
+        {
+          "name": "_resolveQuickReplySendText",
+          "body_sha256": "a3b5b320022648c5606dc59411001467a26aa77db47d01de1807ff9ff4ef7a9e"
+        },
+        {
+          "name": "_activateQuickReply",
+          "body_sha256": "be39741cf3237dd7faef6b688c2b15ac1ed574e916487a63e13c1d7ea7181387"
+        },
+        {
+          "name": "_sendActiveQuickReply",
+          "body_sha256": "d397bca9dffbf438ef2da483f14e567f0d7bec85c4a076bf202f422793f34f1d"
+        },
+        {
+          "name": "_setQuickReplyInputText",
+          "body_sha256": "0e4449e72ee02d9fd2b4d848d93785392a44406188eae776c14edbf7f2bad0aa"
+        },
+        {
+          "name": "_setQuickReplyTimeText",
+          "body_sha256": "14e2dfd45740d602e55d6435e7482c8b8fe29755bacc8e55a9340dc5fde9c10a"
+        },
+        {
+          "name": "_refreshQuickReplyTimePanel",
+          "body_sha256": "77265320a34b61f4b1c0a53f1d557dee75d7ff5304d7d4d420f55de011e19fbf"
+        },
+        {
+          "name": "_clearQuickReplyTimeScrollTimers",
+          "body_sha256": "2bb872e87658a574ff55ac84627b644fcec7fc0969277b8ab3a6cc233e2830cf"
+        },
+        {
+          "name": "_handleQuickReplyTimeOption",
+          "body_sha256": "be4428f4141834530c40b81e1fff1789c1cac7995e12706ed2d3919ce5849308"
+        },
+        {
+          "name": "_getCenteredQuickTimeOption",
+          "body_sha256": "f88d40de4f89ac0123f646feb72fa2387b7e3782fb5c452a1a2098567763a8c6"
+        },
+        {
+          "name": "_handleQuickReplyTimeColumnScroll",
+          "body_sha256": "25957926d090ff1f03c4835db98b16b8727a2c22c48db1e6ef2191d12bdd6888"
+        },
+        {
+          "name": "_scrollQuickReplyTimeSelectionIntoView",
+          "body_sha256": "3a1a8cb7323549e188deab1777ecaa3bce7d63062197790def02ab8173c1e800"
+        },
+        {
+          "name": "renderQuickReplyPanel",
+          "body_sha256": "b18b4447c52fcc29e0e16f877e18ecd2c360783f3baceba6141c33b10c9308cf"
+        },
+        {
+          "name": "parseEmoji",
+          "body_sha256": "efdce2bbcd7acae1844ca88c5c4d53c396d2089efc56dc0f46334401acdf4250"
+        },
+        {
+          "name": "normalizeCustomEmojiKeyword",
+          "body_sha256": "32cf8d8b7d17a4b8f1aa125683c845e5a20d38fe48e0744abf1163e0922f64d2"
+        },
+        {
+          "name": "findCustomEmojiByKeyword",
+          "body_sha256": "711b3e035cc6fc3ff26ac63cd24eb01bfdd900ddb33c24dfad141b5a043f7897"
+        },
+        {
+          "name": "normalizeStickerDirectImageUrl",
+          "body_sha256": "5705e22c777d0b0971d7a255e3ee67828db83c4ece4a9b5a9b0b3b72b02bd22c"
+        },
+        {
+          "name": "isReservedStickerLabel",
+          "body_sha256": "c6c9d11d00a8a4fe80d1060720b51887025a5e7358d9d157575aa018b30eaf7a"
+        },
+        {
+          "name": "parseDirectNamedStickerToken",
+          "body_sha256": "9c39cb48776cd2f768a4cde365f518380a88d55e791fbfdc55f50dde48287fcc"
+        },
+        {
+          "name": "renderDirectStickerImage",
+          "body_sha256": "03f4c1e1945726f07023bce245b0992a1a86ffa948e85d9cc352522129c2a2d6"
+        },
+        {
+          "name": "renderCustomEmojiStickerImage",
+          "body_sha256": "eddfea85fc50b8154bb73acd49905622faaa5fcc87cb2ce2ab58fc65cba88cd2"
+        },
+        {
+          "name": "_bindCustomEmojiImageRecovery",
+          "body_sha256": "2b88c10e757b026c6773d95e60b13d3a5bde7ba636777d4427c0afbbd2d50805"
+        },
+        {
+          "name": "renderTwemojiOutsideHtml",
+          "body_sha256": "3a280d526f75278afec1a1cb2a57206585b9d1ca12e9a2fdf8354b80bb69c669"
+        },
+        {
+          "name": "getSystemEmojiByStickerKeyword",
+          "body_sha256": "ecd28d3b7f251328e3e79102f65d49e0789b839f23574fe5f0d5f1a8c2ab3bb3"
+        },
+        {
+          "name": "escapeInlineStickerAttr",
+          "body_sha256": "d89a33e234b442e216cbffd7cb2d58bbabbf4203773f787198a338c304fadfb1"
+        },
+        {
+          "name": "buildStickerCacheKey",
+          "body_sha256": "5e7aa5b5ddff6eeff104b1ce863af15b8acbff6f0fbe3600a800c57855adc998"
+        },
+        {
+          "name": "_getStickerPersistentStorage",
+          "body_sha256": "87614d3b95accf4102582e6695180d94573ef8041d1b64da323dd17b56f271ea"
+        }
+      ]
+    },
+    {
+      "const": "chatPanelCore",
+      "module": "apps/wechat/chat-panel-core.js",
+      "module_lines_max": 4942,
+      "source_range": "L13519-L18446",
+      "what": "红包/转账/礼物/卡片(微博/扑克/狼人/卧底)/群设置/通话记录/TTS/通话长按 一族",
+      "method_count": 73,
+      "methods": [
+        {
+          "name": "handleMoreAction",
+          "body_sha256": "3c72637f7e99c3721e5a30a8874d6233f5dd46f2d40eda10534b34d675d93338"
+        },
+        {
+          "name": "noteGroupVoteHandoffReceipt",
+          "body_sha256": "81df120fc65c77206943bfd8c9ccfca57a8f7adc1d99d65795c7798b2a19ecc3"
+        },
+        {
+          "name": "confirmGroupVote",
+          "body_sha256": "646614b604c3ac72382dfba34f06a8408c64a53c49d2110dd5650bbd687b4ec7"
+        },
+        {
+          "name": "_buildMusicListeningContext",
+          "body_sha256": "9205f3343a44c7fff3cbc9bac153eb09f9663c488b6a0f94380ce79539be5cb3"
+        },
+        {
+          "name": "_formatMusicListenTime",
+          "body_sha256": "e1a78aba9b042fdf77b32de6db510bb41f9df7aa2687ebfe3fb98ee65afd6611"
+        },
+        {
+          "name": "showImageSourceSheet",
+          "body_sha256": "69a296442b9dc9d8f5d7610f84f0f5e8ff45a4961ca7e9fea17ccb0cffdc8f28"
+        },
+        {
+          "name": "hideImageSourceSheet",
+          "body_sha256": "50a2ed78a683422d5c267917eda025bdcc66fe3aae8a7a1e03d13dba52ad0bd4"
+        },
+        {
+          "name": "startHoneyInviteFromWechat",
+          "body_sha256": "bb7b178483ccd4d58361d584b5aa9cb66160f21d987f6c2b95ef22ab001fe4d6"
+        },
+        {
+          "name": "showTransferDialog",
+          "body_sha256": "48dbd03aff7386a6509582eb9d1196b8882ddd737e804fb9090c25217ee4277b"
+        },
+        {
+          "name": "showGiftDialog",
+          "body_sha256": "38f0be6505221731d610233cb981b528e484076c689c9f509352cade79d1fc2a"
+        },
+        {
+          "name": "_sendGift",
+          "body_sha256": "6834d84e06a4a6c6164b44ee410a0e14c7bb53a8c554adb7634ffa650d2ff997"
+        },
+        {
+          "name": "selectPhoto",
+          "body_sha256": "141da3d3ac54dadba6fc1973b40887ab12d61de72b347edccee903418f3015b7"
+        },
+        {
+          "name": "takePhoto",
+          "body_sha256": "f4d007dc94c5a8ef66921bd51006aec41385850d801cb20304717a335e5993e2"
+        },
+        {
+          "name": "showAvatarSettings",
+          "body_sha256": "6259e9fd55249eaf868367e0c7d873c89b5d825275e981190a2f717d878812cf"
+        },
+        {
+          "name": "_setHeaderStatusDot",
+          "body_sha256": "8a453b4495129542ceb5abff0bbca61e8a79becc6e7230183a2e504918a3d5da"
+        },
+        {
+          "name": "syncHeaderStatusDot",
+          "body_sha256": "91577e75362ab674e78b6c37bb5e20784d2346ebb36b2d7000ace627cb42b5c4"
+        },
+        {
+          "name": "showTypingStatus",
+          "body_sha256": "ba030600ac3447132de787c6e7b817f82c7eae28f42460328e8b250037087c2e"
+        },
+        {
+          "name": "hideTypingStatus",
+          "body_sha256": "d2d81a59d898a2dfb0e947d24fab1454a3e774e0e6a1db46764a28f2a6eefc56"
+        },
+        {
+          "name": "_getChatSettingsShellBackgroundConfig",
+          "body_sha256": "32b98ebced3e0f3f729cf7b594e49e89d71fc23bb683b6c920af1a8f41f590ba"
+        },
+        {
+          "name": "_getWechatCallBackgroundStyle",
+          "body_sha256": "22cfc97de41892f88a728f5fe75e1a4212e7f2c7294f2fd08a2be5549132be9a"
+        },
+        {
+          "name": "_clearPendingStateForChat",
+          "body_sha256": "828bd6d81cdbc0c32ef1d482ad67eb4c4afdfd634918196bff511571aa57a2c8"
+        },
+        {
+          "name": "showChatMenu",
+          "body_sha256": "42c3bc487771171d950687519a7f2923001515ac4e5b28a06f0e8f7b0ee6a050"
+        },
+        {
+          "name": "showBackgroundPicker",
+          "body_sha256": "d5a1e12ce6258225ab020b6d40e1d650ba8384e6d6b0db77b2d533a412449935"
+        },
+        {
+          "name": "openSharedPastPanel",
+          "body_sha256": "666ea5ee6322cbd55ee2da3720df33e27d2f85f497167607a5c31270d5c9c5f4"
+        },
+        {
+          "name": "openRumorSourcePanel",
+          "body_sha256": "c3a257fd51616ae1883cb5cd46abf470cde1ad68ee002e8cfc94e217176c8e34"
+        },
+        {
+          "name": "rumorFaceOf",
+          "body_sha256": "a390d8e4d0584a8ae64703cd3fc6c0877657e09632d10487bed5ac3fa864e80a"
+        },
+        {
+          "name": "showMessageMenu",
+          "body_sha256": "2b19dcdd01a9e6dfdd7a6efcdf1e90993e1ea7fdea07062c5a8f89bfa867141d"
+        },
+        {
+          "name": "viewCallTranscript",
+          "body_sha256": "fb771b1888f3a578169a16f44a68b28a60d46317f4ffec85a436406ab79d444f"
+        },
+        {
+          "name": "deleteMessage",
+          "body_sha256": "94554f317ce397e8f8341af3eb8437376dd2575ab625578049e2795d4eac8096"
+        },
+        {
+          "name": "deleteManualTimeMarker",
+          "body_sha256": "bd162dd3e8083d30bb8697e2d1dd480368dd0db663a719e95a63a21be262e5af"
+        },
+        {
+          "name": "recallMessage",
+          "body_sha256": "4179b5d888dad7f0832fe12cfd83cffd957034e71bb964539f731be63aeebd0a"
+        },
+        {
+          "name": "quoteMessage",
+          "body_sha256": "c3daed9ff816b4b60c458795373a5e816e36402a911b3ffe558cd743c778400e"
+        },
+        {
+          "name": "editMessage",
+          "body_sha256": "197ed916470086098b6f3ccbdc083ddb4af548e785a13138a263a32eec64c5b4"
+        },
+        {
+          "name": "_saveCallRecordTranscript",
+          "body_sha256": "27821b9ca2e0fcebe282b045b05717bb2f69cfc95818beab367dc9577c65417f"
+        },
+        {
+          "name": "regenerateLastAIMessage",
+          "body_sha256": "2487c784255534fab1b52de2394c504aac4d33706e9d2d96f719f9ad576107df"
+        },
+        {
+          "name": "showDeleteConfirm",
+          "body_sha256": "521378153fe5c474aae5fd3f2b50ec859eab57f75e323873c81b0f9726384886"
+        },
+        {
+          "name": "showBlockContactDialog",
+          "body_sha256": "457058a608b4a1190eb96f52acfa232300f94593478102e355f679d25b404cce"
+        },
+        {
+          "name": "startVideoCall",
+          "body_sha256": "52e9860ac229255645c5be4e33f8b8915a5a5abb8e297b62cb4d1a419910dce5"
+        },
+        {
+          "name": "askAIForCallDecision",
+          "body_sha256": "fd41aa454bb27b30d1d0aae72a94196f45a2deb7b7deceb610f5af8859e80dca"
+        },
+        {
+          "name": "extractContactMessageFromResponse",
+          "body_sha256": "5a0d697186f64558d3f12cea0b897e616aed4ece41ca19d7c051e27243f6bff2"
+        },
+        {
+          "name": "_getCurrentStoryTimeText",
+          "body_sha256": "5124c11390891f2e7240a285fb837497f327386004883df05eb08d75112ed8a8"
+        },
+        {
+          "name": "_resolveCallEndStoryTime",
+          "body_sha256": "e94c90a9fccdd431e49022b9eeabfe5553466cd5cefbf65a49545e7404499159"
+        },
+        {
+          "name": "_pruneCallSnapshots",
+          "body_sha256": "6c93b1a96a7f12857f68bc4fc909107b0acefb7915da85006317529251a31ab1"
+        },
+        {
+          "name": "addCallRecord",
+          "body_sha256": "f34e46ab65244fc788535610724700d42a9472f416a8f379bf235a5c0ed01aea"
+        },
+        {
+          "name": "showIncomingVoiceCall",
+          "body_sha256": "fe2e919cce98d0772c45d5d7677fad0c190a43e51685fb1b8d1017c68cbc2f44"
+        },
+        {
+          "name": "showIncomingVideoCall",
+          "body_sha256": "0795891f0985f00cf133cbc3b83909301f64a0f9ea0fc6949277166871691967"
+        },
+        {
+          "name": "startVoiceCall",
+          "body_sha256": "95c01c2659cfa3e9bdf5f93346622ad4655def7a6bec865f8a0a81afb9bc703a"
+        },
+        {
+          "name": "_normalizeCallReplyLines",
+          "body_sha256": "6a8b81e778b18f8f53977c8fa846b4f82b6fc7d2aaaa5c65294564ebf8dd292c"
+        },
+        {
+          "name": "sendCallMessageToAI",
+          "body_sha256": "8a149488b9e545e829320eb9f6fd82e36191320fdff5b2bad8f2b93966739121"
+        },
+        {
+          "name": "sendVideoCallMessageToAI",
+          "body_sha256": "5a6c7c8a8180603f1b0ae84c43880f39e90d6debdfa914c2c9df08331e4c861a"
+        },
+        {
+          "name": "notifyTransfer",
+          "body_sha256": "6e67ef3313a33655d81d55a877c93eb1aa756a7723a4c82fc3ef9dbbe462f73f"
+        },
+        {
+          "name": "showRedPacketDialog",
+          "body_sha256": "e239fa655552f75950bb6e308268db8c9914cc8c16d1b100c9c2f2d161124959"
+        },
+        {
+          "name": "showAddCustomEmojiDialog",
+          "body_sha256": "259eb3317030d0f39c2aad99394e92d0d362d5ff03da764f2d06ffbebe69affd"
+        },
+        {
+          "name": "manageCustomEmoji",
+          "body_sha256": "8e15a3d0328959a519dc065dddba73f4a6cc76adb5fb1e7a8a86fb3ac3b6180c"
+        },
+        {
+          "name": "notifyAI",
+          "body_sha256": "6d01bdceff8083352c47badbba68d652fc68aad164006d47047e6203be839ae9"
+        },
+        {
+          "name": "_claimGroupRedPacketForCurrentUser",
+          "body_sha256": "215139e8d84162ae6a991e650a874bdd5f95a78f40b4f60b89f32a8ec23c7ca3"
+        },
+        {
+          "name": "openRedPacket",
+          "body_sha256": "b6b9b5bc188231f2cc0f1bb92f20558d11e220ca64d00bd7b5246f319ee125a4"
+        },
+        {
+          "name": "_getTransferDetailPhoneTime",
+          "body_sha256": "ba4090b1bd39a507e93e16503a98776c0eb5cf2c9b7634d0ef7f37f7a925b4e3"
+        },
+        {
+          "name": "_formatTransferDetailTime",
+          "body_sha256": "f34db045c18122408fd744639ec0ffd74be7639bad064786ad8342eb58813ddc"
+        },
+        {
+          "name": "openTransferDetail",
+          "body_sha256": "47107090b1e6bf3b8258045b1520269b63da7b9ff792e9a6a90fbf93f7b66daa"
+        },
+        {
+          "name": "showGroupSettings",
+          "body_sha256": "b33dff8d4323a66d2a9e570d8fd83df282fb7f05566ee45116c2a3875c54dc17"
+        },
+        {
+          "name": "showAddMemberDialog",
+          "body_sha256": "de7a49c3130ca7e60b64bf86a2d498422544de964aa55a5d73b811459d84fa51"
+        },
+        {
+          "name": "_encodeDataToken",
+          "body_sha256": "317511b81f7bb5e7c4450c628b6c61c08475d7a32f2e5a971bd0c125d1b918db"
+        },
+        {
+          "name": "_decodeDataToken",
+          "body_sha256": "58c1339d18d3bf023c3a6ae49835a78db22bb072935854aa58a94bb714951774"
+        },
+        {
+          "name": "_escapeHtml",
+          "body_sha256": "52c887b6876ee5864b615c4d0842e3ad2de9d3a4c0e35dbacbca4bcf56c5d3fe"
+        },
+        {
+          "name": "_decodeHtmlEntities",
+          "body_sha256": "45e6efddec6abf8177725879d1589a15f24cffc98c80b9d2090f38cac60b4a8f"
+        },
+        {
+          "name": "_resolveCallTTSContent",
+          "body_sha256": "dd82ce876928f45e6fd11596f86c4b65ebee12e656a45f7fa57ff4bcedf75a22"
+        },
+        {
+          "name": "_resolveCallBubbleSenderName",
+          "body_sha256": "25a6daa969640376254572c3ae45a22259ef0203288497337dadf0b841d4421c"
+        },
+        {
+          "name": "stopWechatCallTTS",
+          "body_sha256": "f912d87a984578b2168a0723d2587a7f980d8cd430d538b3b4f661dd8e3c9644"
+        },
+        {
+          "name": "playWechatCallTTS",
+          "body_sha256": "f02ae1e8c7dd8213007e2d16b6da468da64566b45917540d5135538a6a45c665"
+        },
+        {
+          "name": "bindCallBubbleClickEvents",
+          "body_sha256": "54f68af903acde7748836c7157b23f69a01bacf730b08d293d512f2fec5e337a"
+        },
+        {
+          "name": "scrollToBottomIfNeeded",
+          "body_sha256": "4e32e000db6c2ef02507ff1ed5f372f778a57e5afd6bf347d957a7807130d463"
+        },
+        {
+          "name": "bindCallMessageLongPressEvents",
+          "body_sha256": "e8ee0ccef7c83bc1e52ada8654057f6353a99366458fa15611964f6b70e898a2"
+        }
+      ]
+    }
+  ]
+}

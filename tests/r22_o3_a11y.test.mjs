@@ -45,8 +45,12 @@ assert('新增的 aria-label 全部是中文语义（不是 aria-label="button" 
 
 /* 抽查三个语义点：返回 / 拒接 / 放大 */
 {
-  const chatSrc = fs.readFileSync(path.join(ROOT, 'apps/wechat/chat-view.js'), 'utf8');
-  assert('微信返回按钮带 aria-label="返回"', /<button aria-label="返回"[^>]*>\s*<i class="fa-solid fa-chevron-left"/.test(chatSrc));
+  /* [R27-O16] chat-view.js 已拆成 chat-view + 5 个内核（渲染/通话/文本/媒体表情/互动面板）；
+     「返回」按钮随互动面板方法落到 chat-panel-core.js。这里按「微信聊天页整体」抽查，
+     文件布局变了但断言语义不变（聊天页确有带 aria-label=返回 且紧随 chevron 图标的返回按钮）。 */
+  const chatSurface = ['chat-view.js', 'chat-render-core.js', 'chat-call-core.js', 'chat-text-core.js', 'chat-media-core.js', 'chat-panel-core.js']
+    .map((f) => fs.readFileSync(path.join(ROOT, 'apps/wechat', f), 'utf8')).join('\n');
+  assert('微信返回按钮带 aria-label="返回"', /<button aria-label="返回"[^>]*>\s*<i class="fa-solid fa-chevron-left"/.test(chatSurface));
   const phoneSrc = fs.readFileSync(path.join(ROOT, 'apps/phone/phone-view.js'), 'utf8');
   assert('通话页拒接按钮带 aria-label="拒接"', /aria-label="拒接"/.test(phoneSrc));
   assert('通话页接听按钮带 aria-label="接听"', /aria-label="接听"/.test(phoneSrc));

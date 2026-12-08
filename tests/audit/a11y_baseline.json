@@ -1,16 +1,16 @@
 {
   "schema": "a11y-baseline@1",
   "plan": "R22-O3",
-  "note": "纯图标按钮的可访问名覆盖基线。R1 要求 uncovered=0；R2 要求每文件 aria-label/role/tabindex 与总量不低于本台账。",
-  "generated_at": "2026-11-17T09:56:48.823Z",
+  "note": "纯图标按钮的可访问名覆盖基线。R1 要求 uncovered=0；R2 要求每文件 aria-label/role/tabindex 与总量不低于本台账。groups：一页多文件时把成员并到台账键上再比（拆分搬家不等于下滑）。",
+  "generated_at": "2026-12-08T03:23:56.458Z",
   "totals": {
-    "files": 442,
-    "buttons": 1548,
-    "ariaLabel": 350,
-    "role": 115,
-    "tabindex": 17,
-    "iconOnly": 295,
-    "iconOnlyCovered": 295
+    "files": 539,
+    "buttons": 1759,
+    "ariaLabel": 438,
+    "role": 186,
+    "tabindex": 23,
+    "iconOnly": 310,
+    "iconOnlyCovered": 310
   },
   "groups": {
     "apps/settings/settings-views/about.js": "apps/settings/settings-app.js",
@@ -30,11 +30,27 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/accessdesk/accessdesk-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/accessdesk/accessdesk-view.js": {
       "ariaLabel": 0,
       "role": 1,
       "tabindex": 0,
       "buttons": 5,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/accessdesk/audit-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -59,6 +75,14 @@
       "role": 0,
       "tabindex": 0,
       "buttons": 6,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/accounting/reconcile-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -95,6 +119,14 @@
       "iconOnlyCovered": 0
     },
     "apps/affairs/affairs-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/affairs/affairs-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -159,8 +191,8 @@
       "iconOnlyCovered": 2
     },
     "apps/album/album-view.js": {
-      "ariaLabel": 13,
-      "role": 2,
+      "ariaLabel": 15,
+      "role": 4,
       "tabindex": 0,
       "buttons": 15,
       "iconOnly": 7,
@@ -173,6 +205,14 @@
       "buttons": 10,
       "iconOnly": 1,
       "iconOnlyCovered": 1
+    },
+    "apps/album/voice-forensics-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
     },
     "apps/annidate/annidate-app.js": {
       "ariaLabel": 0,
@@ -191,10 +231,10 @@
       "iconOnlyCovered": 0
     },
     "apps/annidate/annidate-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 3,
+      "buttons": 7,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -239,6 +279,14 @@
       "iconOnlyCovered": 0
     },
     "apps/archive/atomic-filesystem-snapshot-vault.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/archive/case-face.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -398,6 +446,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/audio/audio-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/audio/contextual-voice-call-ambience-sim.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -474,7 +530,7 @@
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
-      "buttons": 16,
+      "buttons": 22,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -510,13 +566,37 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
-    "apps/bilibili/bili-view.js": {
-      "ariaLabel": 1,
+    "apps/bilibili/bili-format-app.js": {
+      "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
-      "buttons": 2,
-      "iconOnly": 1,
-      "iconOnlyCovered": 1
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/bilibili/bili-format-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 4,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/bilibili/bili-format.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/bilibili/bili-view.js": {
+      "ariaLabel": 15,
+      "role": 4,
+      "tabindex": 4,
+      "buttons": 46,
+      "iconOnly": 13,
+      "iconOnlyCovered": 13
     },
     "apps/block/block-app.js": {
       "ariaLabel": 0,
@@ -574,6 +654,30 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/call/call-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/call/call-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/call/call-view.js": {
+      "ariaLabel": 2,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 7,
+      "iconOnly": 1,
+      "iconOnlyCovered": 1
+    },
     "apps/call/contextual-cellular-call-acoustic-modulator.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -598,6 +702,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/caphealth/caphealth-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/caphealth/caphealth-view.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -606,7 +718,23 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/caphealth/health-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/cardtable/cardtable-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/cardtable/cardtable-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -626,7 +754,7 @@
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
-      "buttons": 4,
+      "buttons": 5,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -694,6 +822,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/clock/clock-counters.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/clock/clock-data.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -703,10 +839,10 @@
       "iconOnlyCovered": 0
     },
     "apps/clock/clock-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 2,
       "tabindex": 0,
-      "buttons": 2,
+      "buttons": 5,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -790,7 +926,39 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/daily/daily-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/daily/daily-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/daily/daily-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 4,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/darknet/darknet-bizarre-bazaar-engine.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/darknet/darknet-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -862,6 +1030,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/diagnose/device-faces.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/diagnose/diagnose-app.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -875,6 +1051,30 @@
       "role": 0,
       "tabindex": 0,
       "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/diagnose/diagnose-reason-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/diagnose/diagnose-reason-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/diagnose/diagnose-reason-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 7,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -951,8 +1151,8 @@
       "iconOnlyCovered": 0
     },
     "apps/doujin/doujin-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 19,
       "iconOnly": 0,
@@ -975,10 +1175,10 @@
       "iconOnlyCovered": 0
     },
     "apps/focus/focus-view.js": {
-      "ariaLabel": 0,
+      "ariaLabel": 2,
       "role": 0,
       "tabindex": 0,
-      "buttons": 9,
+      "buttons": 11,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -1006,6 +1206,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/freehome/grid-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/gacha/gacha-app.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -1023,10 +1231,10 @@
       "iconOnlyCovered": 0
     },
     "apps/gacha/gacha-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 5,
+      "buttons": 4,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -1134,6 +1342,30 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/games/games-protocol-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/games-protocol-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/games-protocol-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 13,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/games/guesswhat/guesswhat-data.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -1183,6 +1415,30 @@
       "iconOnlyCovered": 0
     },
     "apps/games/poker/poker-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/poker/poker-eval-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/poker/poker-eval-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 3,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/poker/poker-eval.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -1254,6 +1510,30 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/games/undercover/undercover-rules-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/undercover/undercover-rules-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 7,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/undercover/undercover-rules.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/games/undercover/undercover-view.js": {
       "ariaLabel": 21,
       "role": 18,
@@ -1263,6 +1543,30 @@
       "iconOnlyCovered": 8
     },
     "apps/games/werewolf/werewolf-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/werewolf/werewolf-rules-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/werewolf/werewolf-rules-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 8,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/games/werewolf/werewolf-rules.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -1295,6 +1599,14 @@
       "iconOnlyCovered": 0
     },
     "apps/hardware/dynamic-power-battery-physics.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/hardware/hardware-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -1542,9 +1854,33 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/honey/honey-text-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/honey/honey-text-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/honey/honey-text-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 6,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/honey/honey-view.js": {
-      "ariaLabel": 40,
-      "role": 12,
+      "ariaLabel": 41,
+      "role": 14,
       "tabindex": 2,
       "buttons": 78,
       "iconOnly": 39,
@@ -1582,6 +1918,38 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/investigation/investigation-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/iot/iot-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/iot/iot-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/iot/iot-view.js": {
+      "ariaLabel": 2,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 7,
+      "iconOnly": 1,
+      "iconOnlyCovered": 1
+    },
     "apps/iot/smart-home-ambient-iot-hub.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -1607,14 +1975,46 @@
       "iconOnlyCovered": 0
     },
     "apps/kettle/kettle-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 8,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/keyboard/keyboard-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/keyboard/keyboard-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/keyboard/keyboard-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 5,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/keyboard/pixel-ime-character-slang-predictor.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/keyboard/predict-face.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -1639,12 +2039,12 @@
       "iconOnlyCovered": 0
     },
     "apps/ledger/ledger-view.js": {
-      "ariaLabel": 0,
+      "ariaLabel": 1,
       "role": 0,
       "tabindex": 0,
-      "buttons": 0,
-      "iconOnly": 0,
-      "iconOnlyCovered": 0
+      "buttons": 1,
+      "iconOnly": 1,
+      "iconOnlyCovered": 1
     },
     "apps/lexiscore/lexiscore-app.js": {
       "ariaLabel": 0,
@@ -1670,6 +2070,38 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/lexiscore/score-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/line/line-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/line/line-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/line/line-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 6,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/lofter/lofter-app.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -1687,10 +2119,10 @@
       "iconOnlyCovered": 0
     },
     "apps/lofter/lofter-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 24,
+      "buttons": 26,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -1735,8 +2167,8 @@
       "iconOnlyCovered": 0
     },
     "apps/magazine/magazine-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 17,
       "iconOnly": 0,
@@ -1926,6 +2358,14 @@
       "iconOnly": 1,
       "iconOnlyCovered": 1
     },
+    "apps/moments/moments-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/moments/moments-dynamic-interaction-network.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -1958,11 +2398,19 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
-    "apps/mood/mood-view.js": {
+    "apps/mood/mood-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
       "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/mood/mood-view.js": {
+      "ariaLabel": 1,
+      "role": 1,
+      "tabindex": 0,
+      "buttons": 1,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -1982,6 +2430,30 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/music/music-core-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/music/music-core-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 4,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/music/music-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/music/music-data.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -1991,10 +2463,10 @@
       "iconOnlyCovered": 0
     },
     "apps/music/music-view.js": {
-      "ariaLabel": 4,
+      "ariaLabel": 7,
       "role": 0,
       "tabindex": 0,
-      "buttons": 15,
+      "buttons": 17,
       "iconOnly": 2,
       "iconOnlyCovered": 2
     },
@@ -2015,8 +2487,8 @@
       "iconOnlyCovered": 0
     },
     "apps/musicdesk/musicdesk-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 15,
       "iconOnly": 0,
@@ -2039,8 +2511,8 @@
       "iconOnlyCovered": 0
     },
     "apps/needsim/needsim-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 10,
       "iconOnly": 0,
@@ -2055,6 +2527,14 @@
       "iconOnlyCovered": 0
     },
     "apps/network/cellular-rf-proximity-radar.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/network/network-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -2126,6 +2606,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/notifications/notifications-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/notifications/npc-autonomous-notification-synthesizer.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -2183,10 +2671,10 @@
       "iconOnlyCovered": 0
     },
     "apps/periodmath/periodmath-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 4,
+      "buttons": 5,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2219,6 +2707,30 @@
       "role": 0,
       "tabindex": 0,
       "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/phone/phone-text-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/phone/phone-text-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/phone/phone-text-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 7,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2263,10 +2775,10 @@
       "iconOnlyCovered": 0
     },
     "apps/piggy/piggy-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 5,
+      "buttons": 6,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2286,11 +2798,19 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
-    "apps/pixiv/pixiv-view.js": {
+    "apps/pixiv/pixiv-discovery.js": {
       "ariaLabel": 0,
-      "role": 0,
+      "role": 2,
       "tabindex": 0,
-      "buttons": 32,
+      "buttons": 3,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/pixiv/pixiv-view.js": {
+      "ariaLabel": 1,
+      "role": 1,
+      "tabindex": 0,
+      "buttons": 34,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2311,8 +2831,8 @@
       "iconOnlyCovered": 0
     },
     "apps/place/place-view.js": {
-      "ariaLabel": 2,
-      "role": 0,
+      "ariaLabel": 3,
+      "role": 2,
       "tabindex": 0,
       "buttons": 13,
       "iconOnly": 2,
@@ -2367,8 +2887,8 @@
       "iconOnlyCovered": 0
     },
     "apps/plotline/plotline-view.js": {
-      "ariaLabel": 2,
-      "role": 0,
+      "ariaLabel": 3,
+      "role": 2,
       "tabindex": 0,
       "buttons": 10,
       "iconOnly": 2,
@@ -2415,10 +2935,10 @@
       "iconOnlyCovered": 0
     },
     "apps/punchcard/punchcard-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 5,
+      "buttons": 6,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2439,8 +2959,8 @@
       "iconOnlyCovered": 0
     },
     "apps/pvdesk/pvdesk-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 12,
       "iconOnly": 0,
@@ -2503,8 +3023,8 @@
       "iconOnlyCovered": 0
     },
     "apps/recall/recall-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 20,
       "iconOnly": 0,
@@ -2543,6 +3063,14 @@
       "iconOnlyCovered": 0
     },
     "apps/search/search-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/search/search-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -2630,6 +3158,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/security/security-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/security/system-full-snapshot-backup-engine.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -2678,6 +3214,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/settings/security-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/settings/session-isolation-full-phone-mirror.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -2687,12 +3231,84 @@
       "iconOnlyCovered": 0
     },
     "apps/settings/settings-app.js": {
-      "ariaLabel": 32,
+      "ariaLabel": 20,
       "role": 20,
-      "tabindex": 3,
-      "buttons": 111,
-      "iconOnly": 17,
-      "iconOnlyCovered": 17
+      "tabindex": 1,
+      "buttons": 58,
+      "iconOnly": 6,
+      "iconOnlyCovered": 6
+    },
+    "apps/settings/settings-directory.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/settings/settings-ia-panel.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/settings/settings-views/about.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 5,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/settings/settings-views/appearance.js": {
+      "ariaLabel": 0,
+      "role": 1,
+      "tabindex": 2,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/settings/settings-views/image-generation.js": {
+      "ariaLabel": 9,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 41,
+      "iconOnly": 8,
+      "iconOnlyCovered": 8
+    },
+    "apps/settings/settings-views/notification.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 2,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/settings/settings-views/privacy.js": {
+      "ariaLabel": 3,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 4,
+      "iconOnly": 3,
+      "iconOnlyCovered": 3
+    },
+    "apps/settings/settings-views/shared.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/settings/settings-views/storage.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 3,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
     },
     "apps/settings/usage-pattern-section.js": {
       "ariaLabel": 0,
@@ -2718,7 +3334,39 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/share/share-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/share/share-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/share/share-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 5,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/share/universal-sharesheet-intent-bus.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/shop/bazaar-face.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -2751,10 +3399,10 @@
       "iconOnlyCovered": 0
     },
     "apps/shop/shop-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 14,
+      "buttons": 15,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2763,6 +3411,30 @@
       "role": 0,
       "tabindex": 0,
       "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/social/social-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/social/social-data.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/social/social-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 4,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2807,8 +3479,8 @@
       "iconOnlyCovered": 0
     },
     "apps/soundkit/soundkit-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
       "buttons": 19,
       "iconOnly": 0,
@@ -2831,7 +3503,7 @@
       "iconOnlyCovered": 0
     },
     "apps/sourcebook/sourcebook-view.js": {
-      "ariaLabel": 0,
+      "ariaLabel": 1,
       "role": 0,
       "tabindex": 0,
       "buttons": 8,
@@ -2880,9 +3552,17 @@
     },
     "apps/sullydesk/sullydesk-view.js": {
       "ariaLabel": 0,
-      "role": 0,
+      "role": 1,
       "tabindex": 0,
       "buttons": 3,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/sullydesk/verdict-face.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2927,10 +3607,18 @@
       "iconOnlyCovered": 0
     },
     "apps/taobao/taobao-view.js": {
+      "ariaLabel": 19,
+      "role": 4,
+      "tabindex": 1,
+      "buttons": 22,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/tarot/spread-face.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
-      "buttons": 11,
+      "buttons": 0,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -2954,7 +3642,7 @@
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
-      "buttons": 3,
+      "buttons": 4,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -3015,12 +3703,12 @@
       "iconOnlyCovered": 0
     },
     "apps/tieba/tieba-view.js": {
-      "ariaLabel": 3,
-      "role": 0,
+      "ariaLabel": 13,
+      "role": 23,
       "tabindex": 0,
-      "buttons": 9,
-      "iconOnly": 3,
-      "iconOnlyCovered": 3
+      "buttons": 16,
+      "iconOnly": 2,
+      "iconOnlyCovered": 2
     },
     "apps/timeweaver/time-envelope-view.js": {
       "ariaLabel": 0,
@@ -3039,6 +3727,14 @@
       "iconOnlyCovered": 0
     },
     "apps/timeweaver/timeweaver-collector.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/timeweaver/timeweaver-core.js": {
       "ariaLabel": 0,
       "role": 0,
       "tabindex": 0,
@@ -3111,10 +3807,10 @@
       "iconOnlyCovered": 0
     },
     "apps/traveldesk/traveldesk-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 20,
+      "buttons": 21,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -3247,10 +3943,10 @@
       "iconOnlyCovered": 0
     },
     "apps/weather/weather-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 1,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 3,
+      "buttons": 5,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -3262,6 +3958,14 @@
       "iconOnly": 5,
       "iconOnlyCovered": 5
     },
+    "apps/wechat/chat-input-bind.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/wechat/chat-list-time.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -3269,6 +3973,22 @@
       "buttons": 0,
       "iconOnly": 0,
       "iconOnlyCovered": 0
+    },
+    "apps/wechat/chat-media-core.js": {
+      "ariaLabel": 0,
+      "role": 1,
+      "tabindex": 0,
+      "buttons": 9,
+      "iconOnly": 1,
+      "iconOnlyCovered": 1
+    },
+    "apps/wechat/chat-panel-core.js": {
+      "ariaLabel": 26,
+      "role": 1,
+      "tabindex": 0,
+      "buttons": 61,
+      "iconOnly": 23,
+      "iconOnlyCovered": 23
     },
     "apps/wechat/chat-read-cursor.js": {
       "ariaLabel": 0,
@@ -3302,6 +4022,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/wechat/chat-text-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/wechat/chat-view-windowed-stream.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -3311,12 +4039,12 @@
       "iconOnlyCovered": 0
     },
     "apps/wechat/chat-view.js": {
-      "ariaLabel": 40,
-      "role": 7,
+      "ariaLabel": 14,
+      "role": 5,
       "tabindex": 0,
-      "buttons": 92,
-      "iconOnly": 35,
-      "iconOnlyCovered": 35
+      "buttons": 22,
+      "iconOnly": 11,
+      "iconOnlyCovered": 11
     },
     "apps/wechat/contacts-view.js": {
       "ariaLabel": 7,
@@ -3375,12 +4103,20 @@
       "iconOnlyCovered": 0
     },
     "apps/wechat/moments-view.js": {
-      "ariaLabel": 6,
+      "ariaLabel": 7,
       "role": 3,
       "tabindex": 1,
-      "buttons": 16,
-      "iconOnly": 5,
-      "iconOnlyCovered": 5
+      "buttons": 17,
+      "iconOnly": 6,
+      "iconOnlyCovered": 6
+    },
+    "apps/wechat/settings-view.js": {
+      "ariaLabel": 2,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 22,
+      "iconOnly": 2,
+      "iconOnlyCovered": 2
     },
     "apps/wechat/smart-reply-chips-engine.js": {
       "ariaLabel": 0,
@@ -3415,12 +4151,12 @@
       "iconOnlyCovered": 0
     },
     "apps/wechat/wechat-app.js": {
-      "ariaLabel": 19,
-      "role": 1,
-      "tabindex": 1,
-      "buttons": 45,
-      "iconOnly": 14,
-      "iconOnlyCovered": 14
+      "ariaLabel": 20,
+      "role": 2,
+      "tabindex": 2,
+      "buttons": 24,
+      "iconOnly": 13,
+      "iconOnlyCovered": 13
     },
     "apps/wechat/wechat-data.js": {
       "ariaLabel": 0,
@@ -3454,11 +4190,35 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
-    "apps/weibo/weibo-view.js": {
-      "ariaLabel": 13,
-      "role": 1,
+    "apps/weibo/weibo-text-app.js": {
+      "ariaLabel": 0,
+      "role": 0,
       "tabindex": 0,
-      "buttons": 30,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/weibo/weibo-text-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/weibo/weibo-text-view.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 7,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
+    "apps/weibo/weibo-view.js": {
+      "ariaLabel": 14,
+      "role": 2,
+      "tabindex": 0,
+      "buttons": 32,
       "iconOnly": 14,
       "iconOnlyCovered": 14
     },
@@ -3494,6 +4254,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/workflow/workflow-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/workflow/workflow-design.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -3518,6 +4286,14 @@
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
+    "apps/worldpulse/worldpulse-core.js": {
+      "ariaLabel": 0,
+      "role": 0,
+      "tabindex": 0,
+      "buttons": 0,
+      "iconOnly": 0,
+      "iconOnlyCovered": 0
+    },
     "apps/worldpulse/worldpulse-engine.js": {
       "ariaLabel": 0,
       "role": 0,
@@ -3527,10 +4303,10 @@
       "iconOnlyCovered": 0
     },
     "apps/worldpulse/worldpulse-view.js": {
-      "ariaLabel": 0,
-      "role": 0,
+      "ariaLabel": 2,
+      "role": 4,
       "tabindex": 0,
-      "buttons": 4,
+      "buttons": 5,
       "iconOnly": 0,
       "iconOnlyCovered": 0
     },
@@ -3551,12 +4327,12 @@
       "iconOnlyCovered": 0
     },
     "apps/xhs/xhs-view.js": {
-      "ariaLabel": 3,
-      "role": 0,
+      "ariaLabel": 5,
+      "role": 1,
       "tabindex": 0,
-      "buttons": 6,
-      "iconOnly": 4,
-      "iconOnlyCovered": 4
+      "buttons": 10,
+      "iconOnly": 3,
+      "iconOnlyCovered": 3
     }
   }
 }

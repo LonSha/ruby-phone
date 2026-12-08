@@ -1571,13 +1571,13 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 32387,
+      "lines": 25124,
       "exports": 5
     },
     "kernel": {
-      "files": 21,
-      "lines": 10211,
-      "exports": 66,
+      "files": 23,
+      "lines": 17517,
+      "exports": 68,
       "unconsumed": [
         "chat-read-cursor.js",
         "group-scheduler.js",

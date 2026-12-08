@@ -1507,10 +1507,12 @@
     },
     {
       "dir": "wechat",
-      "js_files": 25,
-      "js_lines": 42581,
+      "js_files": 28,
+      "js_lines": 42641,
       "core_files": [
         "chat-call-core.js",
+        "chat-media-core.js",
+        "chat-panel-core.js",
         "chat-render-core.js",
         "chat-text-core.js",
         "wechat-data.js"
@@ -1523,6 +1525,17 @@
           "document": 5,
           "window": 2,
           "setTimeout": 2
+        },
+        "chat-media-core.js": {
+          "Date.now": 3,
+          "Math.random": 2,
+          "document": 2,
+          "window": 2
+        },
+        "chat-panel-core.js": {
+          "Date.now": 2,
+          "Math.random": 2,
+          "document": 19
         },
         "wechat-data.js": {
           "Date.now": 12,

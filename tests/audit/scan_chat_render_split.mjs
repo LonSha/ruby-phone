@@ -23,7 +23,7 @@
  * R22-O2 追加（通话界面内核 chat-call-core.js）：
  *   R6 逐字节：两个通话方法的 body_sha256 必须与台账里的源文件真值相同。
  *   R7 单份实现：两个方法在通话内核里各 1 次，chat-view.js 里 0 次（只留指针）。
- *   R8 混入接得上：三个内核各自 import + 在 class ChatView 之后 Object.assign 到原型
+ *   R8 混入接得上：五个内核各自 import + 在 class ChatView 之后 Object.assign 到原型
  *      （渲染内核 chatRenderCore / 通话内核 chatCallCore / 文本解析内核 chatTextCore）。
  *   R9 依赖面恰好 0 个 import（通话内核只用 this.* 与全局；多引一个都是把判定搬进来了）。
  *   R4b2 运行时补刀：原型上真拿到这两个方法。
@@ -325,8 +325,29 @@ export function checkMixin2(viewText) {
   } else if (classAt >= 0 && textMixAt < classAt) {
     problems.push('文本解析内核混入语句出现在 class 声明之前');
   }
-  if (assigns !== 3) {
-    problems.push('ChatView.prototype 的 Object.assign 语句有 ' + assigns + ' 处（应为 3：渲染内核 + 通话内核 + 文本解析内核）');
+  /* [R27-O16] 第四、第五个内核：媒体/表情渲染内核 chat-media-core、
+   *   互动面板内核 chat-panel-core。同 R25-O1 加第三个内核的规矩 ——
+   *   不只把数字从 3 改成 5，而是同时要求「import 在盘 + assign 在 class 之后」，
+   *   否则等于给新内核开后门（只加 assign 数字、import 缺失也放行）。 */
+  const extraCores = [
+    ['chatMediaCore', 'chat-media-core', '媒体/表情'],
+    ['chatPanelCore', 'chat-panel-core', '互动面板'],
+  ];
+  for (const [constName, modName, label] of extraCores) {
+    const imp = "import { " + constName + " } from './" + modName + ".js";
+    const asg = 'Object.assign(ChatView.prototype, ' + constName + ');';
+    if (!viewText.includes(imp)) {
+      problems.push("chat-view.js 缺 import { " + constName + " } from './" + modName + ".js…'");
+    }
+    const at = viewText.indexOf(asg);
+    if (at < 0) {
+      problems.push('chat-view.js 缺 ' + asg);
+    } else if (classAt >= 0 && at < classAt) {
+      problems.push(label + '内核混入语句出现在 class 声明之前');
+    }
+  }
+  if (assigns !== 5) {
+    problems.push('ChatView.prototype 的 Object.assign 语句有 ' + assigns + ' 处（应为 5：渲染 + 通话 + 文本解析 + 媒体/表情 + 互动面板）');
   }
   const pointers = viewText.split('已抽到 ./chat-call-core.js').length - 1;
   if (pointers !== 2) {
@@ -404,7 +425,7 @@ export function runChecks({ viewText, coreText, callCoreText, callLedger, snapsh
   if (typeof callCoreText === 'string' && callLedger && typeof callLedger === 'object') {
     push('R6', '通话内核 2 个方法 body_sha256 逐字节不变', checkBodySha(callCoreText, callLedger));
     push('R7', '通话 2 个方法各一份实现（内核 1 次 / 视图 0 次）', checkSingleImplementation2(callCoreText, viewText));
-    push('R8', '三个内核混入都接得上（渲染 / 通话 / 文本解析；import + class 之后 assign）', checkMixin2(viewText));
+    push('R8', '五个内核混入都接得上（渲染 / 通话 / 文本解析 / 媒体·表情 / 互动面板；import + class 之后 assign）', checkMixin2(viewText));
     push('R9', '通话内核依赖面恰好 0 个 import', checkCallCoreImports(callCoreText));
   } else {
     push('R6-R9', 'R22-O2 输入缺失（fail-closed）', { ok: false, problems: ['没有传入 callCoreText / callLedger'] });
