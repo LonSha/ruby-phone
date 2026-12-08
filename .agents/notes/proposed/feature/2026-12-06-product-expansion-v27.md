@@ -59,6 +59,13 @@
 **做什么**：1. 内核：四项按权重汇成 0~100 分与三档（安全 / 有隐患 / 危险），每项缺口给可执行修复动作；2. 面：安全页顶部给评分环，点环列出扣分项与「去修」按钮；3. 持久化：体检历史按天留点。
 **验收口径**：关掉锁屏后评分下降且扣分项点名锁屏；按「去修」开回后评分回到原值。
 
+### X7 交付（2026-12-08，可复核）
+- **面**：`apps/settings/security-score-face.js`（纯函数只读）——`securityScoreFace(items)` 把 `securityFace().items` 折成 **0~100 分 + 三档（安全/有隐患/危险）+ 扣分项点名**；`securityScoreSelfCheck`。纪律：**读不到 ≠ 0 分**（全项 on=null ⇒ state=unknown/score=null，不渲染 0/100）；只对 on===false 的真实「关着」按风险权重扣分，读不到的项不计分只标注。
+- **接线**：`settings-app.js` 的 `_securityFaceHtml` 在「安全与隐私」卡顶部加评分环（`data-security-score`），消费 `securityScoreFace(face.items)`；装配点跑一次 `securityScoreSelfCheck`。真实「关掉锁屏→评分下降并点名锁屏」由 securityFace 的 items 驱动，评分随之变。
+- **判据**：`tests/apps-settings-security-score-face.test.mjs` 7 条（读不到≠0分负控制 + 全开100安全 + 关高风险降分点名 + 三档各自可出现 + 读不到项不计分 + 视图真接线）。
+- **台账**：`file_size_ceiling.json`（settings-app 11,334 → 11,343；全仓 424,634）/ `engine-ledger.js` / `app-refactor-ledger.json`（settings 目录 +1 文件）均 `--write` 签字；`r23_o1` 字面随之压到 11,343；无新存储键（评分是派生读数，keys 门 0 新增）。
+- **诚实边界**：评分是「按当前各项开关/风险档折出的读数」，非历史趋势（体检历史按天留点未做）；评分权重（高30/中14/低6）是本片设定，可在 face 一处调整。
+
 ## X8 · 硬件仪表盘
 **缺什么**：硬件八项是八张静态卡，看不出「哪一项在变坏」。
 **做什么**：1. 内核：为每项记时序，超阈值标黄并给成因（高温 / 低电量 / 存储吃紧）；2. 面：仪表盘给八条迷你曲线与告警区，点告警跳到对应卡；3. 持久化：时序按分钟留点，告警确认状态落存档。

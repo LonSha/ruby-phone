@@ -16,6 +16,8 @@ import { a11yAudit as _r22A11yAudit, a11yNote } from '../../config/a11y-audit.js
 import { mountSettingsDirectory } from './settings-directory.js';
 /* [R27-O6] 安全面：`apps/security/` 12 件引擎接进设置页（用户口径「并进去」，不新开 App）。 */
 import { securityFace, confirmTextOf, panicWipePreview } from './security-face.js';
+/* [R27-X7] 安全整体评分（0~100 + 三档 + 扣分项）：纯面，本页只把评分环转义输出。 */
+import { securityScoreFace, securityScoreSelfCheck } from './security-score-face.js';
 import { createInitialDuressVaultState } from '../security/biometrics-duress-panic-wipe-vault.js';
 import { createInitialFileSecurityState } from '../security/sandbox-file-encryption-leak-tracer.js';
 import { mountIaPanel } from './settings-ia-panel.js?v=4.157.0&r=20261119-r25o5';
@@ -1227,6 +1229,12 @@ export class SettingsApp {
         if (!duressState) duressState = createInitialDuressVaultState();
         if (!fileState) fileState = createInitialFileSecurityState();
         const face = securityFace({ duressState, fileState });
+        /* [R27-X7] 整体评分环：由 face.items 折出 0~100 + 三档；读不到不给 0 分。 */
+        if (!this._x7SelfChecked) {
+            this._x7SelfChecked = true;
+            try { const wc = securityScoreSelfCheck(); if (wc && wc.problems && wc.problems.length) console.warn('[RubyPhone] R27-X7 安全评分自检未过：', wc.problems); } catch (_e) { /* 自检失败不阻断 */ }
+        }
+        const score = securityScoreFace(face.items);
         const preview = panicWipePreview(duressState);
         const esc = (v) => String(v === null || v === undefined ? '' : v)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '"');
@@ -1243,6 +1251,7 @@ export class SettingsApp {
         }).join('');
         return '<div class="setting-section yzp-settings-security-face" data-security-source="' + esc(source) + '">'
             + '<div class="setting-section-title">\u{1f512} 安全与隐私</div>'
+            + '<div class="setting-desc yzp-security-score" data-security-score="' + esc(score.state) + '">' + esc(score.line) + '</div>'
             + rows
             + '<div class="setting-desc yzp-security-panic">' + esc(preview.text) + '</div>'
             + '<div class="setting-desc yzp-security-sum">' + esc(face.line)

@@ -260,8 +260,8 @@
     },
     {
       "dir": "album",
-      "js_files": 6,
-      "js_lines": 3037,
+      "js_files": 7,
+      "js_lines": 3249,
       "core_files": [
         "album-data.js"
       ],
@@ -545,8 +545,8 @@
     },
     {
       "dir": "diagnose",
-      "js_files": 7,
-      "js_lines": 5957,
+      "js_files": 8,
+      "js_lines": 6104,
       "core_files": [
         "diagnose-data.js",
         "diagnose-reason-core.js"
@@ -1232,8 +1232,8 @@
     },
     {
       "dir": "settings",
-      "js_files": 18,
-      "js_lines": 15821,
+      "js_files": 19,
+      "js_lines": 15900,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1370,8 +1370,8 @@
     },
     {
       "dir": "tarot",
-      "js_files": 4,
-      "js_lines": 567,
+      "js_files": 5,
+      "js_lines": 725,
       "core_files": [
         "tarot-data.js"
       ],

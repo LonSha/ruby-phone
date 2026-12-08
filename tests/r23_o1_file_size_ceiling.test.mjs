@@ -140,7 +140,9 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   `apps/settings/settings-views/`（6 个页文件 + 1 个共享层），主文件只留一行委派。
    *   这场搬家是**净减**：正文 1,778 行出了主文件，回来的是 12 行委派 + 若干行 import/注释。
    *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11334);
+  /* [R27-X7] 11334 → 11343：安全页顶部加「整体评分环」——只付 1 行 import + 1 行 score 折参 +
+   *   1 行 ring 输出 + 自检守卫（净 +9 行）；判定/文案全在新文件 security-score-face.js。棘轮方向不变。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11343);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 

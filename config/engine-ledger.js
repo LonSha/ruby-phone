@@ -1239,10 +1239,10 @@ export const ENGINE_LEDGER = {
   },
   "settings": {
     "face": {
-      "files": 9,
-      "viewFiles": 8,
-      "lines": 13272,
-      "exports": 21
+      "files": 10,
+      "viewFiles": 9,
+      "lines": 13351,
+      "exports": 24
     },
     "kernel": {
       "files": 9,
