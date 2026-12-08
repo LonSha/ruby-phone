@@ -35,6 +35,8 @@ import { outcomeText, injectionFaceKeys } from '../../config/injection-contract.
 import { projectionLine } from '../../config/projection-contract.js';
 import { projectionFreshnessText } from '../../config/world-bridge.js';
 import { noteSilenceCycle, silenceAlerts, silenceLedgerFace, resetSilenceLedger } from '../../config/silence-guard.js';
+/* [R27-X6] 网络排查向导纯面（只读）：推荐现象 + 分步排查清单；本视图只转义排版。 */
+import { phenomena, wizardFor, recommendPhenomenon, recommendSelfCheck } from './network-wizard-face.js';
 
 const Q = String.fromCharCode(34);
 
@@ -55,6 +57,13 @@ export class DiagnoseView {
     constructor(app) {
         this.app = app;
         this._cssLoaded = false;
+        /* [R27-X6] 装配点自检：三现象首步不同形 / 读不到≠无信号 / 不擅自判死。失败不阻断首屏。 */
+        try {
+            const wc = recommendSelfCheck();
+            if (wc && Array.isArray(wc.problems) && wc.problems.length) {
+                console.warn('[RubyPhone] R27-X6 网络排查向导自检未过：', wc.problems);
+            }
+        } catch (_e) { /* 自检失败不阻断渲染 */ }
     }
 
     /** 自注入样式（幂等；已存在同 id 则不重注） */
@@ -1184,6 +1193,25 @@ export class DiagnoseView {
         }
         return html;
     }
+    /** [R27-X6] 网络排查向导（只读）：依当前读数推荐现象 + 三现象有序排查清单。
+     *  诊断中心是只读看板（零事件 / 零 storage），故这里只「给建议」，不做点击态 / 进度持久化；
+     *  信号格读不到时 recommendPhenomenon 判 unknown，绝不印成「无信号」。 */
+    _networkWizardHtml(pkg) {
+        const rec = recommendPhenomenon(pkg && pkg.networkFace);
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(rec.line) + '</div>';
+        phenomena().forEach(({ key, label }) => {
+            const w = wizardFor(key);
+            const head = '「' + label + '」' + (rec.key === key ? '（当前推荐）' : '');
+            html += '<div class=' + Q + 'dg-sub' + Q + '><b>' + escapeHtml(head) + '</b></div>';
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            w.steps.forEach((s) => {
+                html += '<li class=' + Q + 'dg-row' + Q + '>' + escapeHtml(String(s.n) + '. ' + s.title)
+                    + ' · 查：' + escapeHtml(s.check) + ' · 过：' + escapeHtml(s.pass) + ' · 不过：' + escapeHtml(s.fail) + '</li>';
+            });
+            html += '</ul>';
+        });
+        return html;
+    }
     /** [R27-O7] 硬件面：电量 / 电源档位 / 温度 / 环境光 / 运动 / 屏幕损伤。口径同网络面。 */
     _hardwareFaceHtml(pkg) {
         const face = (pkg && pkg.hardwareFace) || null;
@@ -2300,6 +2328,9 @@ export class DiagnoseView {
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>电池与性能（真读数；读不到会说原因）</h3>' + this._batteryPerfHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>网络（制式 / 信号 / 热点 · 引擎 hardware-core 直出）</h3>' + this._networkFaceHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>硬件（电量 / 电源档 / 温度 / 环境光 · 同一内核）</h3>' + this._hardwareFaceHtml(pkg) + '</section>');
+        /* [R27-X6] 网络排查向导：断网时下一步做什么（只读清单 + 现象推荐）。紧接网络/硬件读数卡之后，
+         *   不插在「网络↔硬件」之间（O5/O7 约定这两张「同一内核」卡紧邻）。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>网络排查向导（按现象给分步建议 · 只读）</h3>' + this._networkWizardHtml(pkg) + '</section>');
         /* [R26-O6] 迁移矩阵卡：逐格可升/拒载（数据来自 pkg.migration）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>存储迁移矩阵（哪版能升、哪版明确拒载）</h3>' + this._migrationMatrixHtml(pkg) + '</section>');
         /* [R26-O4] 日志闸卡：分级/采样计数来自 pkg.logGate（本视图不重算）。 */
