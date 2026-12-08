@@ -1337,7 +1337,8 @@ export class MemoryView {
       '<div class="mem-item-top"><span class="mem-role ' + roleCls + '">' + role + '</span>' + lonshaTag + tag + lcTag + supTag +
       (m.storyTime ? '<span class="mem-stime">' + this._esc(m.storyTime) + '</span>' : '') +
       '<span class="mem-time">' + this._fmt(m.createdAt) + '</span>' +
-      (m.pinned ? '<span class="mem-pin" title="已收藏">📌</span>' : '<span class="mem-pin-btn" title="收藏（不会被衰减清理）" data-mid="' + this._esc(m.id || '') + '">☆</span>') + '</div>' +
+      (m.pinned ? '<span class="mem-pin" title="已收藏">📌</span>' : '<span class="mem-pin-btn" title="收藏（不会被衰减清理）" data-mid="' + this._esc(m.id || '') + '">☆</span>') +
+      (m.id ? '<span class="mem-del-btn" title="删掉这一条记忆（总数 -1，之后检索不到）" data-del-mid="' + this._esc(m.id) + '">🗑</span>' : '') + '</div>' +
       '<div class="mem-item-text">' + this._esc(m.content) + '</div>' +
       '</div>';
   }
@@ -1482,6 +1483,13 @@ export class MemoryView {
         if (btn && this.container.contains(btn)) {
           const mid = btn.getAttribute('data-mid');
           if (mid && this.app.data?.pin?.(mid, true)) this._draw();
+          return;
+        }
+        // [R27-O18] 删一条（真操作）：按 id 删单条，删后总数 -1 且不再被检索（池副本一并摘）
+        const delBtn = e.target.closest('.mem-del-btn');
+        if (delBtn && this.container.contains(delBtn)) {
+          const did = delBtn.getAttribute('data-del-mid');
+          if (did) { try { this.app.data?.deleteEntry?.(did); } catch (_e) { /* 删除失败不炸视图 */ } this._draw(); }
           return;
         }
         /* [v4.13.0 · R4-O1] 出处跳转(容器级委托,幂等同上)。

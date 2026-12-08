@@ -859,7 +859,7 @@
     {
       "dir": "memory",
       "js_files": 16,
-      "js_lines": 9989,
+      "js_lines": 10041,
       "core_files": [
         "memory-data.js"
       ],

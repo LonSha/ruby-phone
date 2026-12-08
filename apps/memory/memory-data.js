@@ -646,6 +646,50 @@ export class MemoryCore {
         return true;
     }
 
+    // ---------------- [R27-O18] 删一条（真操作） ----------------
+    /**
+     * 按 id 删**单条**记忆（计划 O18 第 3 条「memory 删一条」）。
+     *   验收口径：删后总数 -1，且该条不再被检索到。
+     * 与 `clear()`（清空全部）/`invalidateFloorAt()`（按楼层整批失效）不同：这里只摘一条，
+     *   且**必须连记忆池里的同正文副本一起摘** —— 否则 `recall()` 的池触发仍能把删掉的条目
+     *   捞回来，「不再被检索」就成了空话（池条目无 longTerm id，只能按 content 认同一件事）。
+     * 找不到 id 时如实返回 `{ok:false,removed:0,reason:'not-found'}`，绝不假装删掉了。
+     * @returns {{ok:boolean, removed:number, id:string, content?:string, reason?:string}}
+     */
+    deleteEntry(memoryId) {
+        try {
+            const id = String(memoryId == null ? '' : memoryId).trim();
+            if (!id) return { ok: false, removed: 0, id: '', reason: 'no-id' };
+            const hit = this.longTerm.find(m => m && m.id === id) || this.shortTerm.find(m => m && m.id === id);
+            if (!hit) return { ok: false, removed: 0, id, reason: 'not-found' };
+            const content = String(hit.content || '');
+            const beforeLT = this.longTerm.length;
+            const beforeST = this.shortTerm.length;
+            this.longTerm = this.longTerm.filter(m => !(m && m.id === id));
+            this.shortTerm = this.shortTerm.filter(m => !(m && m.id === id));
+            let removed = (beforeLT - this.longTerm.length) + (beforeST - this.shortTerm.length);
+            // 记忆池同正文副本（池条目无 longTerm id，只能按 content 认）
+            if (content) {
+                const pool = this.pool && this.pool.pool;
+                if (pool) {
+                    for (const key of ['perception', 'spatial', 'temporal']) {
+                        const arr = pool[key];
+                        if (Array.isArray(arr)) {
+                            const b = arr.length;
+                            pool[key] = arr.filter(m => String((m && m.content) || '') !== content);
+                            removed += (b - pool[key].length);
+                        }
+                    }
+                    try { if (typeof this.pool._buildSensoryIndex === 'function') this.pool._buildSensoryIndex(); } catch (_e) { /* 索引重建失败不影响主流程 */ }
+                }
+            }
+            this._save(true);
+            return { ok: removed > 0, removed, id, content };
+        } catch (_e) {
+            return { ok: false, removed: 0, id: String(memoryId == null ? '' : memoryId), reason: 'error' };
+        }
+    }
+
     // ---------------- 统计 ----------------
     getStats() {
         const longStats = this.longTerm.map(m => calculateDecayScore(m)).reduce((a, b) => a + b, 0);

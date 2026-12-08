@@ -796,12 +796,12 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 3897,
+      "lines": 3905,
       "exports": 6
     },
     "kernel": {
       "files": 13,
-      "lines": 6092,
+      "lines": 6136,
       "exports": 55,
       "unconsumed": [
         "awakening-engine.js",

@@ -22,6 +22,7 @@
 > **逐页字节/存档对拍地基**建好（设置页 HTML sha + 四页操作序列存档字节 sha，判据 `tests/r27_o16_wechat_view_boundary.test.mjs` **15/15 绿**）。
 > `R27-O16` **第二批已落地**（2026-12-08）：`chat-view.js` 拆骨 —— 媒体/表情内核 `apps/wechat/chat-media-core.js`（`chatMediaCore` 85 方法 2,362 行）+ 互动面板内核 `apps/wechat/chat-panel-core.js`（`chatPanelCore` 73 方法 4,942 行）按 R22-O1/O2/R25-O1 配方搬出（对象字面量 + 类体后 `Object.assign` 原型混入 / `body_sha256` 逐字节 **158/158** / 单份实现 / 运行时原型全在）；**`chat-view.js` 18,455 → 11,192 行**，计划验收「单文件 <12000」达成。判据 `tests/r27_o16_chat_split.test.mjs` **9/9 绿**（台账 `tests/audit/wechat_chat_split.json`）。
 > **O16 剩余 / 诚实边界**：代码等同 + 行数达标 + 原型接通已证；**未跑真机交互点检**（每个弹窗/红包/通话点开行为），留后续真 Chromium 补。
+> `R27-O18` **已落地**（2026-12-08）：治「万行无面」——① 引擎账目 `tools/gen_engine_ledger.mjs`（`822b674`）把每个 App 劈成「面层 / 内核」两摞**逐文件数行**并点名「未被面层 import 的内核模块」；asset 页 `_engineCard` + memory 账目页签各挂一张只读总览。② **memory「删一条」做成真入口**：`MemoryCore.deleteEntry(id)` + 视图「最近沉淀」每行 `🗑`（`.mem-del-btn`，span 不触图标按钮 a11y 门），删单条**连记忆池同正文副本一起摘并重建感官索引** —— 删后总数 -1 且 `recall()` 不再命中；判据 `tests/r27_o18_memory_delete.test.mjs` **31/31 绿**（含负控制：只删 longTerm 不摘池副本则仍能检索到）。③ **`asset`「释放无用资源」改判不成立**（`apps/asset/` 是理财 App，无语义，硬造只会是假按钮），只交付「如实说明 + 引擎账目卡」这一半。台账 `file_size_ceiling`（memory-view 1,773→1,781、全仓 423,987→424,039）/ `app-refactor-ledger` / `engine-ledger`（memory 面 3,897→3,905、内核 6,092→6,136）已 `--write`。
 >
 > ---
 >
