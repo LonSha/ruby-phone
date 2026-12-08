@@ -157,6 +157,7 @@ export class PhoneStorage {
             //   与 ^focus_ 同族的单条前缀覆盖三键（无元字符、无需宽匹配登记）。
             //   账本随会话隔离：换角色不该看到上一个角色的账。
             /^accounting_/,
+            /^album_file_transcripts$/,
             // [v3.25.0] 存钱罐（piggy_settings / piggy_state）：
             //   与 ^focus_ / ^accounting_ 同族的单条前缀覆盖两键（无元字符、无需宽匹配登记）。
             //   罐随会话隔离：换角色后那是另一个角色的另一个罐。

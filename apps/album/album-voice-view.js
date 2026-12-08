@@ -35,6 +35,7 @@ import { voiceForensicsFace } from './voice-forensics-face.js';
 import { createInitialVoiceDetectorState } from '../audio/ai-voice-deepfake-tamper-detector.js';
 /* [R27-X4] 录音转写纯面：把 `apps/audio/` 的转写内核接进这一页（与 O3 取证段同款：只读摆内核读数）。 */
 import { transcriptFace, TRANSCRIPT_FAILURES } from '../audio/transcript-face.js';
+import { bindAlbumTranscripts } from './audio-file-transcript.js';
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -190,6 +191,11 @@ export class AlbumVoiceView {
 
           ${this._forensicsHtml()}
           ${this._transcriptHtml()}
+          <section class="av-block" id="av-file-asr"><h3>音频文件转写</h3>
+            <label>音频文件 <input type="file" accept="audio/*"></label>
+            <button class="av-btn" type="button" disabled>发送并转写</button>
+            <small>音频发送到设置中的识别服务。仅文字保存到当前会话。</small>
+            <div role="status"></div><ul></ul></section>
           <div class="av-foot">示例场景只是例子。改词只活在这一次打开里，离开即丢。</div>
         </main>
       </div>`;
@@ -237,7 +243,7 @@ export class AlbumVoiceView {
   }
   /* [R27-X4] 录音转写段（`apps/audio/` 转写内核的音频面出口，与 O3 取证段同款：只读）。
    *   三态不塌：已转写 / 尚未转写 / 三种失败态（可重试）各不同形；判定归内核 transcript-face，本页不重算。
-   *   诚实边界：转写开关与「重试」按钮未做 —— 本机没有转写模型管线；本页只摆内核读数，来源如实标注。 */
+   *   宿主 clip 是只读读数；文件转写由用户在独立的文件选择区发起。 */
   _transcriptHtml() {
     let clip = null;
     let source = '宿主 VirtualPhone.audio（音频条目）';
@@ -264,17 +270,15 @@ export class AlbumVoiceView {
         <div class="av-note">${esc(face.line)}</div>
         ${textHtml}${summaryHtml}
         <div class="av-note">三种失败态（可重试）：${esc(failRef)}。判定归内核 transcript-face，本页不重算；
-          转写开关与「重试」按钮未做（本机没有转写模型管线），这里只如实摆出内核读数。来源：${esc(source)}。</div>
+          来源：${esc(source)}。</div>
       </section>`;
   }
   _bind() {
+    this._stopFileAsr?.();
+    const panel = document.getElementById('av-file-asr');
+    if (panel) this._stopFileAsr = bindAlbumTranscripts(panel, this.app.storage, window.VirtualPhone?.asrManager);
     document.getElementById('av-back')?.addEventListener('click', () => {
-      this._run = null;
-      this._playing = '';
-      this._editing = '';
-      this.voiceMode = false;
-      this.app.albumView.replayMode = false;
-      this.app.albumView.render();
+      this.handleBack();
     });
     document.getElementById('av-restart')?.addEventListener('click', () => {
       this._run = null;
@@ -327,18 +331,20 @@ export class AlbumVoiceView {
 
   /** 返回键：从演出页退回相册主列表（不是退到应用库）。 */
   handleBack() {
+    this._stopFileAsr?.();
     /* 「退一层」：演出页 → 相册主列表；再由相册自己的 handleSwipeBack 决定下一步。
      * 返回 true 表示「这一层吃掉了返回」，不会一路退到应用库。 */
     this._run = null;
     this._playing = '';
     this._editing = '';
-    this.voiceMode = false;
+    this.app.voiceMode = false;
     this.app.albumView.replayMode = false;
     this.app.albumView.render();
     return true;
   }
 
   destroy() {
+    this._stopFileAsr?.();
     this._run = null;
     this._notice = null;
     this._editing = '';

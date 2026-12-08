@@ -260,8 +260,8 @@
     },
     {
       "dir": "album",
-      "js_files": 7,
-      "js_lines": 3284,
+      "js_files": 8,
+      "js_lines": 3383,
       "core_files": [
         "album-data.js"
       ],

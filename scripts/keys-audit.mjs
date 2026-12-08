@@ -292,6 +292,7 @@ const KEY_REGISTRY = [
   { key: 'focus_tasks', scope: 'chat', note: '[v3.21.0] 番茄钟任务清单（按会话隔离：换角色不该看到上一个角色的任务）' },
   { key: 'focus_sessions', scope: 'chat', note: '[v3.21.0] 番茄钟专注记录（最近 200 次，聚合口径见 focus-data.projectFocusStats）' },
   { key: 'accounting_settings', scope: 'chat', note: '[v3.22.0] 记账设置（月度预算 / 注入开关 / 流水上限）' },
+  { key: 'album_file_transcripts', scope: 'chat', note: '相册文件转写结果，不含原音频' },
   { key: 'accounting_accounts', scope: 'chat', note: '[v3.22.0] 账户列表（账户随会话隔离：换角色不该看到上一个角色的账）' },
   { key: 'accounting_records', scope: 'chat', note: '[v3.22.0] 收支流水（金额一律以分为整数存，方向由 kind 定）' },
   { key: 'piggy_settings', scope: 'chat', note: '[v3.25.0] 存钱罐设置（注入开关 / 注入笔数 / 流水上限）' },
