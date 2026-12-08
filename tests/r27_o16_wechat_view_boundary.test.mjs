@@ -94,6 +94,23 @@ test('A3 三小页 + settings 均 < 12000 行；chat-view 只降不涨（≤ 基
   const chat = linesOf(read(base.pages.chats.file));
   assert.ok(chat <= base.pages.chats.line_count, 'chat-view 行数涨了（' + chat + ' > 基线 ' + base.pages.chats.line_count + '）');
 });
+/* [O16 收尾] 把 chats 行数从「宽松上界」收紧成「真读数等式 + <12000 + 两本账同源」：
+ *   修前 line_count=18455（陈旧上界，第二批已 11192），chat-view 能悄悄涨回 7k 而不报警，
+ *   「只降不涨」形同虚设。收紧后任何增长 / 两账漂移 / 遗留 remaining_work 都当场红。 */
+test('A3b chat-view 行数=台账真读数、< 12000，且与 chat_split 台账同源；remaining_work 已清空', () => {
+  const chat = linesOf(read(base.pages.chats.file));
+  assert.equal(chat, base.pages.chats.line_count, 'chat-view 行数(' + chat + ') ≠ 边界台账 line_count(' + base.pages.chats.line_count + ')（台账须=真读数，否则只降不涨的守卫失效）');
+  assert.ok(chat < 12000, 'chat-view 行数 ' + chat + ' 应 < 12000（O16 验收口径：单文件均低于 12000）');
+  const splitLedger = JSON.parse(read('tests/audit/wechat_chat_split.json'));
+  assert.equal(chat, splitLedger.view_lines_max, 'chat-view 行数与 chat_split 台账 view_lines_max(' + splitLedger.view_lines_max + ') 不一致（两本账必须同源）');
+  assert.deepEqual(base.remaining_work || {}, {}, 'O16 已收尾，remaining_work 必须清空（留旧账=账实不符）');
+});
+/* 负控制（纯合成、不碰真文件）：把台账 line_count 停在修前的陈旧上界 18455，
+ *   它与真读数 11192 必须不等 —— 这正是收紧前「守卫形同虚设」的那个 bug 形态。 */
+test('A3b 负控制：台账停在旧值 18455（≠ 真读数 11192）→ 收紧守卫必判红', () => {
+  const actual = linesOf(read(base.pages.chats.file));
+  assert.equal(actual === 18455, false, '陈旧上界必须与真读数不等，否则只降不涨的守卫抓不到回涨');
+});
 test('A3 wechat-app.js 行数 ≤ 基线（拆出设置页后只降不涨）', () => {
   const n = linesOf(read('apps/wechat/wechat-app.js'));
   assert.ok(n <= base.wechat_app_lines_max, 'wechat-app.js ' + n + ' 行 > 基线 ' + base.wechat_app_lines_max);

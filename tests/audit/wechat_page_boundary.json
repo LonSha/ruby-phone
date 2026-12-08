@@ -6,8 +6,8 @@
     "chats": {
       "file": "apps/wechat/chat-view.js",
       "export": "ChatView",
-      "line_count": 18455,
-      "note": "会话页。拆分目标 12000（见 remaining_work），本轮未动，读数=基线，只降不涨。"
+      "line_count": 11192,
+      "note": "会话页（chat-view）。第二批拆骨后 11192 行（< 12000 达成，18,455→11,192）；行数是真读数，只降不涨，且须与 wechat_chat_split.json 的 view_lines_max 同源。"
     },
     "contacts": {
       "file": "apps/wechat/contacts-view.js",
@@ -41,7 +41,6 @@
     "note": "四页基本操作序列（加联系人/改联系人/建会话/发两条消息/发两条朋友圈/删一条/改用户资料/落盘）后整份 storage 排序序列化。"
   },
   "wechat_app_lines_max": 8273,
-  "remaining_work": {
-    "chat_view_under_12000": "未完成。chat-view.js 现 18455 行，需继续按 R22-O1/R22-O2/R25-O1 既有的「整段方法搬进 chat-*-core.js + Object.assign 混入 + body_sha256 逐字节 + 原型补刀」形态分批拆到 <12000。本批只做了设置页（第四页）+ 统一数据口 + 字节/存档对拍地基，未动 chat-view 一刀。"
-  }
+  "remaining_work": {},
+  "resolved": "O16 收尾（2026-12-08）：chat-view 拆骨已达成 < 12000（18,455 → 11,192，见「O16 交付（第二批）」与 wechat_chat_split.json）；本字段原记的「chat_view_under_12000 未完成」已清空。真机交互回归由 tests/browser/scenarios/_probe-wechat-o16.scen.js 13/13 覆盖（四页 会话/通讯录/发现/我 + 设置页 settings-view + 朋友圈 moments-view + 两拆分内核在真 Chromium 加载执行、无未捕获错误）。"
 }

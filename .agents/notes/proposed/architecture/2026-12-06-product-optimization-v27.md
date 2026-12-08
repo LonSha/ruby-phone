@@ -187,7 +187,25 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 - 四张快照台账按真读数 `--write` 重压：`file_size_ceiling.json`（50 大文件 / 合计 423,987 行）、`a11y_baseline.json`（aria 438 / 纯图标 310 全覆）、`app-refactor-ledger.json`（wechat 25→28 文件、登记两新内核及其杂质面）、`engine-ledger.js`。
 **诚实边界（别当「全链路真机验收」）**：
 - `body_sha256` 逐字节证的是「**方法体文本一字未变**」——对纯搬迁成立即逻辑等价；它不替代「每个交互点真机点击一遍」。
-- 本批**未跑真机交互回归**（chat-view 交互路径多）；存档字节对拍依赖 `wechat-data.js` 相对 HEAD 零改动（第一批已立并绿），本批只证「代码等同 + 行数达标 + 原型接通」，不证「每个弹窗/红包/通话点开行为」。真机点检留作后续在真 Chromium 上补。
+- 本批**未跑真机交互回归**（chat-view 交互路径多）；存档字节对拍依赖 `wechat-data.js` 相对 HEAD 零改动（第一批已立并绿），本批只证「代码等同 + 行数达标 + 原型接通」，不证「每个弹窗/红包/通话点开行为」。真机点检留作后续在真 Chromium 上补。 **→ 收尾批已补：`_probe-wechat-o16.scen.js` 真 Chromium 13/13（见下「O16 交付（收尾）」）。**
+
+### O16 交付（收尾，2026-12-08）—— 真机交互回归 + 台账校准：把两批悬着的「诚实边界」补齐
+
+两批交付的「诚实边界」都写着「未跑真机交互回归，留真 Chromium 补」。本批补这一刀，并顺手修掉一处**账实不符的弱守卫**。
+
+**做了什么**：
+1. **真机交互回归（真 Chromium 131 · 390x844）**：新增 `tests/browser/scenarios/_probe-wechat-o16.scen.js`（`_` 前缀=取证探针，按 `tests/browser/gate.mjs` 的 `listScenes()` 不进静态矩阵门，与 `_probe-ledger` 等同规），单跑 **13/13 全绿**：
+   - `wechat-app-open` 打开即渲染；`four-page-tabs` 四页 tab 齐（微信/通讯录/发现/我）；
+   - 四页逐个切过去各自根节点真出来：`.wechat-contacts` / `.wechat-discover` / `.wechat-profile` / 会话页（默认 `.wechat-empty`）；
+   - `page-settings-renders`：点「我→设置 `#wechat-settings-btn`」→ `#back-from-settings` + `#wechat-settings-change-moments-bg` 俱在、整页 HTML **29,312 字符**真渲染（第一批 `settings-view.js` 在运行时真跑）；`settings-back-ok` 返回正常；
+   - `page-moments-renders`：发现→朋友圈入口 `[data-discover="moments"]` → `#moments-post-btn` 在场（`moments-view.js` 页可进）；
+   - `core-media-loads-executes` / `core-panel-loads-executes`：两拆分内核**在浏览器里真 import 且执行** —— `chatMediaCore.getTwemojiUrl('😀')` 逐字返回 `…/1f600.svg`、`chatPanelCore.handleMoreAction` 是函数且方法数 **73**（不是只在 node 里被原型查到）；
+   - `no-console-error`：全程无未捕获错误。
+2. **台账校准（账实不符的弱守卫）**：`tests/audit/wechat_page_boundary.json` 的 `pages.chats.line_count` **停在第二批前的旧值 18,455**、`remaining_work` 仍写「未完成」—— 而实际早已 11,192。原判据只做 `chat <= line_count`（宽松上界），等于**允许 chat-view 悄悄涨回 7k 不报警**，守卫形同虚设。修正：`line_count` 校准为真读数 **11,192**、`remaining_work` 清空并留 `resolved` 说明；新增判据 **A3b** 把守卫收紧成「行数=台账真读数 + <12000 + 与 `wechat_chat_split.json.view_lines_max` 同源 + `remaining_work` 必空」，并配负控制（旧值 18,455 ≠ 真读数 11,192 必判红）。
+
+**判据**：`tests/r27_o16_wechat_view_boundary.test.mjs` **15 → 17/17 绿**（新增 A3b + 其负控制）。真机探针 13/13 单跑绿（取证读数，非静态矩阵门成员）。
+
+**诚实边界**：探针覆盖「四页能打开 + 关键页真渲染 + 两内核真加载执行 + 无未捕获错误」；它**不替代**「逐个红包/通话/生图弹窗的状态机全路径点检」，但把两批一直悬着的「真机交互回归」这条从「未做」变成「有可复跑的真读数」。
 
 
 ## O17 · 设置拆页
