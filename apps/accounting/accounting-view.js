@@ -3,8 +3,10 @@
  * 归因卡 + 净值卡 + 本月汇总 + 账本自检 + 账户列表 + 账户表单 + 记一笔 + 流水 + 设置
  * 归因文案表的键取 ACCOUNTING_REASONS 的**值**（连字符形），不另写一套下划线形。
  * ======================================================== */
-import { ACCOUNTING_REASONS, formatMoney } from './accounting-data.js';
+import { ACCOUNTING_REASONS, formatMoney, EXPENSE_CATEGORIES } from './accounting-data.js';
 import { LINK_STATUS } from '../../config/entity-link.js';
+/* [R27-X11] 分类预算面（只读折算 + 超支判定）：视图只排版。 */
+import { categoryBudgetFace, categoryBudgetSelfCheck } from './category-budget-face.js';
 /* [R27-O11] 明细 × 顶部三数的对账面（只读）：`reconcile-face.js`。 */
 import { reconcileFace } from './reconcile-face.js';
 
@@ -22,6 +24,12 @@ export class AccountingView {
         this._kind = 'expense';
         /* [R27-O11] 对账卡的分类筛选；`all` = 不做筛选（只有这一档才对账）。 */
         this._acFilter = 'all';
+        /* [R27-X11] 分类预算纯面一次性自检（不通过只告警，不阻断渲染）。 */
+        if (!AccountingView._x11Checked) {
+            const p = categoryBudgetSelfCheck();
+            if (p && p.problems && p.problems.length) console.warn('[R27-X11] category-budget face 自检不过：', p.problems);
+            AccountingView._x11Checked = true;
+        }
     }
     render() {
         const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
@@ -80,6 +88,8 @@ export class AccountingView {
         parts.push(this._selfCheckHTML());
         // [R27-O11] 对账卡：明细逐条累加 vs 顶部本月三数
         parts.push(this._reconcileHTML(stats));
+        // [R27-X11] 分类预算卡：本月分类支出 vs 分类月预算（只读折算 + 超支标红）
+        parts.push(this._categoryBudgetHTML(stats));
 
         // 账户列表
         if (accounts.length > 0) {
@@ -169,6 +179,15 @@ export class AccountingView {
         parts.push('<h3>\u2699\ufe0f 设置</h3>');
         parts.push('<label class="ac-toggle"><input type="checkbox" id="ac-inject" ' + (app.settings.injectToPrompt ? 'checked' : '') + '><span>月度收支注入 Prompt</span></label>');
         parts.push('<label class="ac-field"><span>月度预算（元，0=不设）</span><input type="number" id="ac-budget" min="0" step="1" value="' + Math.round(app.settings.monthlyBudget / 100) + '"></label>');
+        /* [R27-X11] 分类月预算输入：逐类一个（0 或空 = 不设，不是 0 限额）。 */
+        const cbMap = (app.settings.categoryBudgets && typeof app.settings.categoryBudgets === 'object') ? app.settings.categoryBudgets : {};
+        parts.push('<div class="ac-catbudgets"><div class="ac-catbudgets-title">分类月预算（元，0 或空 = 不设）</div>');
+        for (const c of EXPENSE_CATEGORIES) {
+            const v = Number(cbMap[c]) > 0 ? Math.round(Number(cbMap[c]) / 100) : 0;
+            parts.push('<label class="ac-field"><span>' + this._esc(c) + '</span>'
+                + '<input type="number" class="ac-catbudget" data-cat="' + this._esc(c) + '" min="0" step="1" value="' + v + '"></label>');
+        }
+        parts.push('</div>');
         parts.push('<div class="ac-hint">只注入月度事实（收入/支出/结余/最大支出项），逐笔流水不注入。</div>');
         parts.push('</div>');
         return parts.join('\n');
@@ -227,6 +246,44 @@ export class AccountingView {
                 + ' · 结 ' + this._esc(formatMoney(f.diff.balance)) + '</div>');
         }
         if (f.summary) parts.push('<div class="ac-recon-note">' + this._esc(f.summary) + '</div>');
+        parts.push('</div>');
+        return parts.join('\n');
+    }
+    /* [R27-X11] 分类预算卡：本月分类支出 vs 分类月预算。
+     *   只读折算：不写流水、不重算 stats。纪律见 `category-budget-face.js`：
+     *   不设预算 = unset（不限额，不是 0 限额、更不是超支）；超支只在 spent>budget 成立。
+     */
+    _categoryBudgetHTML(stats) {
+        const byCat = (stats && Array.isArray(stats.expenseByCat)) ? stats.expenseByCat : [];
+        const budgets = (this.app.settings && this.app.settings.categoryBudgets) ? this.app.settings.categoryBudgets : {};
+        const f = categoryBudgetFace(byCat, budgets);
+        const parts = [];
+        parts.push('<div class="ac-card ac-catbud' + (f.overCount > 0 ? ' has-over' : '') + '" data-catbud-over="' + f.overCount + '">');
+        parts.push('<div class="ac-card-title">分类预算</div>');
+        parts.push('<div class="ac-catbud-line">' + this._esc(f.line) + '</div>');
+        if (f.rows && f.rows.length) {
+            parts.push('<div class="ac-catbud-rows">');
+            for (const r of f.rows) {
+                const pct = r.usedPct === null ? 0 : Math.max(0, Math.min(999, r.usedPct));
+                let tail;
+                if (r.state === 'unset') {
+                    tail = '<span class="ac-catbud-unset">未设（不限额）</span>';
+                } else if (r.state === 'over') {
+                    tail = '<span class="ac-catbud-over">超 ' + this._esc(formatMoney(r.overAmount)) + '</span>';
+                } else {
+                    tail = '<span class="ac-catbud-remain">剩 ' + this._esc(formatMoney(r.remaining)) + '</span>';
+                }
+                const spentText = this._esc(formatMoney(r.spent)) + (r.budget > 0 ? ' / ' + this._esc(formatMoney(r.budget)) : '');
+                const bar = r.state === 'unset'
+                    ? ''
+                    : '<div class="ac-catbud-bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>';
+                parts.push('<div class="ac-catbud-row" data-catbud-state="' + this._esc(r.state) + '">'
+                    + '<span class="ac-catbud-cat">' + this._esc(r.category) + '</span>'
+                    + '<span class="ac-catbud-spent">' + spentText + '</span>'
+                    + tail + bar + '</div>');
+            }
+            parts.push('</div>');
+        }
         parts.push('</div>');
         return parts.join('\n');
     }
@@ -324,6 +381,19 @@ export class AccountingView {
             app.settings = { ...app.settings, monthlyBudget: Number.isFinite(yuan) && yuan > 0 ? yuan * 100 : 0 };
             app.saveSettings();
         });
+        /* [R27-X11] 分类预算输入：0/空 → 删掉该分类（不设，非 0 限额）；>0 → 以分存。改完重画以刷新进度卡。 */
+        for (const inp of this._root.querySelectorAll('.ac-catbudget')) {
+            inp.addEventListener('change', (e) => {
+                const cat = inp.dataset.cat;
+                if (!cat) return;
+                const yuan = parseInt(e.target.value, 10);
+                const next = { ...(app.settings.categoryBudgets || {}) };
+                if (Number.isFinite(yuan) && yuan > 0) next[cat] = yuan * 100; else delete next[cat];
+                app.settings = { ...app.settings, categoryBudgets: next };
+                app.saveSettings();
+                this.refresh();
+            });
+        }
     }
     _esc(s) {
         return String(s === null || s === undefined ? '' : s)

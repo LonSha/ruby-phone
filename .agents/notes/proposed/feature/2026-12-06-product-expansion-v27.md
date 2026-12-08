@@ -93,6 +93,13 @@
 **做什么**：1. 内核：按分类设月预算，实时算已用与剩余，超预算标红；2. 面：账本页给分类进度条，点条进该分类明细；3. 持久化：预算按月存，跨月自动重置并留上月结论。
 **验收口径**：把某分类预算调到已用值以下后进度条标红且显示超支额；跨月后预算回到设定值，上月结论仍在。
 
+### X11 交付（2026-12-08，可复核）
+- **面**：`apps/accounting/category-budget-face.js`（纯函数只读）——`normalizeCategoryBudgets`（只留正整数分，丢非法/非正）、`categoryBudgetFace(expenseByCat, budgets)`（把本月分类支出与分类预算对起来，返回 rows/overCount/setCount/line，超支/接近在前、unset 排最后）、`categoryBudgetSelfCheck`。纪律：**不设预算 = unset ≠ 超支 ≠ 0 限额**（要如实标「未设」）；**超支只在 spent>budget 成立**（spent==budget 不算超支，剩余恰为 0）；金额以分存（与账本一致）。
+- **接线**：`accounting-data.js` 的 `DEFAULT_ACCOUNTING_SETTINGS` 加 `categoryBudgets:{}` + `normalizeAccountingSettings` 走 `normalizeCategoryBudgets`；`accounting-view.js` 设置卡加「分类月预算」逐类输入（`.ac-catbudget`，0 或空 = 删掉该类=不设），change 写 `app.settings.categoryBudgets` 并 `saveSettings()+refresh()`；账本页加「分类预算」卡（消费 `categoryBudgetFace(stats.expenseByCat, settings.categoryBudgets)`，未设标「未设（不限额）」、超支标红显示超支额、接近档给百分比条）；装配点跑一次 `categoryBudgetSelfCheck`。
+- **判据**：`tests/apps-accounting-category-budget-face.test.mjs` 10 条（自检绿 · 不设≠超支≠0限额负控制 · 恰好用尽不算超支 · 超支额/剩余算对 · near 档 · 排序 · 规范化丢非法 · 数据层真接线 · 视图真接线）。
+- **台账**：`file_size_ceiling.json`（accounting-view 335 → 403；全仓 424,909 / 50 大文件）、`engine-ledger.js`、`app-refactor-ledger.json`（accounting 目录 4 → 5 文件，js_lines 1,061 → 1,229）均 `--write` 签字；复用 `accounting_settings` 键（categoryBudgets 存其中，keys 门 0 新增）。
+- **诚实边界**：① 「跨月自动重置并留上月结论」未做——本片只做**当月**已用/剩余/超支折算与设预算；跨月重置需月结快照机制，属另一层。② 「点条进该分类明细」未做——账本已有对账卡的分类筛选可替代查看；本片只做进度/超支读数，不新开下钻页。
+
 ## X12 · 塔罗日志
 **缺什么**：塔罗有历史，但没有「我当时问了什么、后来应验了吗」。
 **做什么**：1. 内核：每次抽牌可记问题与后续结果（应验 / 未应验 / 判不了），三者互斥；2. 面：历史列表每条给问题与结果标记，可回填结果；3. 持久化：回填留痕（何时填的），允许改判但保留旧值。
