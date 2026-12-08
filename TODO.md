@@ -13,11 +13,15 @@
 > · [优化十八项](.agents/notes/proposed/architecture/2026-12-06-product-optimization-v27.md)
 > · [拓展十八项](.agents/notes/proposed/feature/2026-12-06-product-expansion-v27.md)。
 >
-> **交付进行中（2026-12-07）**：`R27-O17` 已落地 —— 设置页立 View 边界：12 段 `render*Section` 的整函数体搬到
+> **交付进行中（2026-12-08）**：`R27-O17` 已落地 —— 设置页立 View 边界：12 段 `render*Section` 的整函数体搬到
 > `apps/settings/settings-views/`（6 个页文件 171/96/203/109/102/1,047 行 + `shared.js` 31 行），主文件
 > **12,863 → 11,334 行**，同名方法只留一行委派；12 个分区与改前基线**逐字节相同**（最大 83,100 字符）。
 > 判据 `tests/r27_o17_settings_view_boundary.test.mjs` **140/140 绿**（A 边界结构 / B 字节对拍 / C 负控制三件 / D 台账）。
-> 偏差与读取面迁移已写进 R27 总账「O17 交付」段。**下一个：`R27-O16`（wechat 四页边界 + 统一数据口 + 存档字节对拍）**。
+> `R27-O16` **第一批已落地**（2026-12-08）：微信第四页 **设置=`apps/wechat/settings-view.js`** 立起来（`showSettings` 530 行 HTML 整段搬出、
+> `this.`→`app.`、`wechat-app.js` 8,801→8,273 行）；**统一数据口**锁死（全仓唯一 `new WechatData`，四页都经 `app.wechatData`）；
+> **逐页字节/存档对拍地基**建好（设置页 HTML sha + 四页操作序列存档字节 sha，判据 `tests/r27_o16_wechat_view_boundary.test.mjs` **15/15 绿**）。
+> **下一步（O16 剩余批次）**：把 `chat-view.js`（仍 **18,455 行**）按 R22-O1/O2/R25-O1 的「整段方法搬 `chat-*-core.js` + 原型混入 + `body_sha256`」形态分批拆到 <12000
+> （`tests/audit/wechat_page_boundary.json` 的 `remaining_work` 有记录；计划验收的「单文件 <12000」尚未达成，如实标注）。
 >
 > ---
 >

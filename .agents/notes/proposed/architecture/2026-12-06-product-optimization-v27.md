@@ -162,6 +162,15 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 **缺什么**：`wechat` 42581 行、396 处交互挤在一处，任何改动都可能碰坏别处。
 **做什么**：1. 按玩家旅程拆成会话 / 联系人 / 朋友圈 / 设置四页，各自独立文件；2. 共享一套会话与消息数据口，不各读一份；3. 拆分前后逐页对拍：同样的操作序列产生同样的存档字节。
 **验收口径**：拆分后单文件行数均低于 12000；四页各跑一遍基本操作序列，存档字节与拆分前一致。
+### O16 交付（第一批，2026-12-08）—— 设置页立为第四页 · 统一数据口 · 逐页字节/存档对拍地基
+**做了什么**（对得上原「做什么」的前两条 + 第三条的地基；第三条的 chat-view 拆骨是**剩余批次**）：
+1. **四页各自独立文件**：会话=`chat-view.js`(ChatView) / 联系人=`contacts-view.js`(ContactsView) / 朋友圈=`moments-view.js`(MomentsView) 本就在；本轮补第四页 **设置=`apps/wechat/settings-view.js`** —— 把 `showSettings()` 里「setup 常量 + 整页 HTML 模板」（原 `wechat-app.js` L7150–L7679，530 行）**整段搬出**，唯一改动 `this.`→`app.`（传入的就是 WechatApp 实例，app===this），逻辑一字未改；事件绑定仍留 `showSettings()`。`wechat-app.js` **8,801 → 8,273 行**（−528）。
+2. **共享数据口**：全仓 `new WechatData` 只有 **1 处**（`wechat-app.js:73`），三 View + `settings-view` 全部经 `app.wechatData` 读数，不各持一份（判据 B 组钉住）。
+3. **逐页对拍地基**：`tests/_wechat_page_probe.mjs` 两件被测物 —— ① 设置页整页 HTML（给桩 app 渲染、sha256 落账）；② **存档字节**（给 WechatData 确定假 storage 跑「加联系人 / 改联系人 / 建会话 / 发两条消息 / 发两条朋友圈 / 删一条 / 改用户资料 / 落盘」四页操作序列，冻钟 + 冻随机，连跑三次同形）。拆分前后等价走两路证据：设置页 HTML 反向 `app.`→`this.` 与 HEAD 原块**逐字节相同**（530 行零 diff，一次性静态对拍）；`wechat-data.js` 相对 HEAD **零改动**，故存档字节必然同上。
+**判据**：`tests/r27_o16_wechat_view_boundary.test.mjs` **15/15 绿**（A 四页独立文件 / B 统一数据口 / C 设置页字节 / D 存档字节；负控制：篡改 hash · 注入第二个 `new WechatData` · 抹掉一个导出 · 空基线，逐条必红）。
+**诚实偏差 / 剩余批次（别当完成）**：
+- 计划验收「单文件行数均低于 12000」**尚未达成**：`chat-view.js` 仍 **18,455 行**。它不是渲染搬迁能一次解决的 —— 要按 R22-O1 / R22-O2 / R25-O1 既有的「整段方法搬进 `chat-*-core.js` + `Object.assign` 混入 + `body_sha256` 逐字节 + 原型补刀」形态**分批**拆到 <12000。本批刻意不动 chat-view 一刀（18k 行巨兽，一批一批来，每批都要快照/原型证据）。
+- 这条落在 `tests/audit/wechat_page_boundary.json` 的 `remaining_work`，不是嘴上说说。
 
 ## O17 · 设置拆页
 **缺什么**：`settings` 15356 行、332 处交互，找一项设置要翻很久。

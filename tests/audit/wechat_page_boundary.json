@@ -1,0 +1,47 @@
+{
+  "schema": "wechat-page-boundary@1",
+  "plan": "R27-O16",
+  "note": "微信四页边界的证据账。四页=会话(chat-view)/联系人(contacts-view)/朋友圈(moments-view)/设置(settings-view)。统一数据口=全仓唯一 new WechatData（wechat-app.js），三 View 与本轮新增 settings-view 都经 app.wechatData 取数。设置页渲染字节=renderWechatSettingsHtml 给桩 app 的整页 HTML 的 sha256（拆分前后同一段串：拆前在 showSettings 方法体，拆后原样搬进 settings-view.js，仅 this.→app.，已静态逐字节证明）。存档字节=给 WechatData 确定假 storage 跑四页基本操作序列后整份存档的 sha256（冻钟 + 冻随机，x3 同形）。",
+  "pages": {
+    "chats": {
+      "file": "apps/wechat/chat-view.js",
+      "export": "ChatView",
+      "line_count": 18455,
+      "note": "会话页。拆分目标 12000（见 remaining_work），本轮未动，读数=基线，只降不涨。"
+    },
+    "contacts": {
+      "file": "apps/wechat/contacts-view.js",
+      "export": "ContactsView",
+      "line_count": 1929
+    },
+    "moments": {
+      "file": "apps/wechat/moments-view.js",
+      "export": "MomentsView",
+      "line_count": 3181
+    },
+    "settings": {
+      "file": "apps/wechat/settings-view.js",
+      "export": "renderWechatSettingsHtml",
+      "line_count": 544,
+      "note": "设置页渲染面（本轮新增）。整页 HTML 原样从 showSettings() 方法体搬出，事件绑定仍留 wechat-app.js。"
+    }
+  },
+  "data_port": {
+    "single_new_wechat_data_file": "apps/wechat/wechat-app.js",
+    "new_wechat_data_count": 1,
+    "note": "全仓 apps/wechat 只有 wechat-app.js:73 一处 new WechatData(storage)；其余视图一律经 app.wechatData 读数，不各持一份。"
+  },
+  "settings_render": {
+    "sha256": "3153d32544b8bbbbb8549ec890234bbf0fc60c5c62a072e03d7896264c30e51d",
+    "length": 29659
+  },
+  "archive": {
+    "sha256": "4d01fd0f88c2edba3ef05f1aa01e0dc7d3b36efd499806b013a554a948f09139",
+    "key_count": 4,
+    "note": "四页基本操作序列（加联系人/改联系人/建会话/发两条消息/发两条朋友圈/删一条/改用户资料/落盘）后整份 storage 排序序列化。"
+  },
+  "wechat_app_lines_max": 8273,
+  "remaining_work": {
+    "chat_view_under_12000": "未完成。chat-view.js 现 18455 行，需继续按 R22-O1/R22-O2/R25-O1 既有的「整段方法搬进 chat-*-core.js + Object.assign 混入 + body_sha256 逐字节 + 原型补刀」形态分批拆到 <12000。本批只做了设置页（第四页）+ 统一数据口 + 字节/存档对拍地基，未动 chat-view 一刀。"
+  }
+}

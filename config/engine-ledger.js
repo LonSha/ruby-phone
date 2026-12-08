@@ -1569,10 +1569,10 @@ export const ENGINE_LEDGER = {
   },
   "wechat": {
     "face": {
-      "files": 4,
-      "viewFiles": 3,
-      "lines": 32370,
-      "exports": 4
+      "files": 5,
+      "viewFiles": 4,
+      "lines": 32387,
+      "exports": 5
     },
     "kernel": {
       "files": 21,
