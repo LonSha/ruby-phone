@@ -38,6 +38,10 @@
 **做什么**：1. 内核：按成交与纠纷累计卖家信誉分与三档标签（可靠 / 一般 / 有纠纷）；2. 面：条目行给信誉徽标，点开看纠纷条数与最近一次纠纷摘要；3. 持久化：信誉分随存档走，纠纷记录留痕不可删。
 **验收口径**：造一次纠纷后该卖家从「可靠」降为「一般」，徽标随之变；徽标档位与信誉分区间表逐条对得上。
 
+### X5 复审（2026-12-08，执行前核实 → 改判「无对象」，移入 A 桶）
+- **核实**：`apps/darknet/darknet-core.js` 的 `DARKNET_BAZAAR_CATALOG` 条目只有 `id/name/price/category/stock/desc`——**连「卖家名」都没有**（本条「缺什么」原写「有卖家名」亦不属实）；`darknet-bizarre-bazaar-engine.js` 的 `orderHistory` 只存订单、无纠纷记录。暗网目录 grep「卖家/纠纷/信誉/vendor/seller」0 命中。
+- **判决**：卖家信誉分与纠纷档**无真实数据源**，硬造即编数据。按纪律（同 O1「前提被推翻」口径）改判为**无对象**，移入 A 桶如实结案、不重造。C 桶真工作由 8 项收敛为 7 项（X5 出列）。
+
 ## X6 · 网络诊断向导
 **缺什么**：网络页只有读数，断了之后玩家不知道下一步做什么。
 **做什么**：1. 内核：按现象（无信号 / 有信号无流量 / 高延迟）给分步排查项，每步可自检并给结论；2. 面：一页诊断向导，逐步显示「检查什么 / 结果 / 下一步」；3. 持久化：诊断会话可保存并接着做。
@@ -72,6 +76,13 @@
 **缺什么**：塔罗有历史，但没有「我当时问了什么、后来应验了吗」。
 **做什么**：1. 内核：每次抽牌可记问题与后续结果（应验 / 未应验 / 判不了），三者互斥；2. 面：历史列表每条给问题与结果标记，可回填结果；3. 持久化：回填留痕（何时填的），允许改判但保留旧值。
 **验收口径**：未回填的条目标「待观察」而不是「未应验」；改判后旧值仍可查。
+
+### X12 交付（2026-12-08，可复核）
+- **面**：`apps/tarot/outcome-face.js`（纯函数只读）——四态 `OUTCOME_STATES`（pending 待观察 / fulfilled 应验 / unfulfilled 未应验 / unjudgeable 判不了），`normalizeOutcome`（脏值/缺省归待观察）、`outcomeOf`（返回 state/label/filled/changes）、`applyOutcome`（返回**新条目** + `outcomeHistory` 追加 `{from,to,at}`，改判保留旧值、不改入参）、`outcomeLineOf`（pending 明写「还没回填，不是未应验」）、`outcomeSelfCheck`。
+- **接线**：`tarot-app.js` 加 `setOutcome(index,next)`（越界返回 null；改判留痕；**复用同键 `ruby_tarot_history`，无需新键**；装配点跑 `outcomeSelfCheck`）；`tarot-view.js` 历史条目加结果标记（`data-outcome` / `data-outcome-line`）与回填按钮（`data-outcome-set`/`data-outcome-val`：应验/未应验/判不了/待观察，点按钮 `stopPropagation` 不误触发回看），回看详情页同样可回填。视图只消费 `outcomeOf/outcomeLineOf`，不自己重判档。
+- **判据**：`tests/apps-tarot-outcome-face.test.mjs` 9 条（自检绿 · 四态互斥 · 未回填≠未应验含负控制 · 脏值归位 · 回填/改判留痕且不改入参 · 读不到时刻记 null · 读数行 · 端到端落盘同键且越界 null · 视图真接线）。
+- **台账**：`file_size_ceiling.json`（全仓合计 424,408）/ `engine-ledger.js` 均 `--write` 签字；无新存储键（复用 `ruby_tarot_history`，keys 门 0 新增）。
+- **诚实边界**：真机交互探针（点回填按钮后重启仍显示）**尚未**跑，留作 X12 收尾再补（同 X2 先例：先落内核+判据+接线，探针随收尾补）。
 
 ## X13 · 手机大事记
 **缺什么**：每条 App 各自记事，没有一条跨 App 的时间线。

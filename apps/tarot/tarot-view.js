@@ -6,6 +6,8 @@
 import { SPREADS } from './tarot-data.js';
 /* [R27-O12] 牌阵摆位 + 历史回看（纯函数）：`spread-face.js`。 */
 import { placePositions, historyReviewOf } from './spread-face.js';
+/* [R27-X12] 结果回填读数：`outcome-face.js`（视图只排版输出，状态口径不在此重判）。 */
+import { outcomeOf, outcomeLineOf, OUTCOME_STATES } from './outcome-face.js';
 
 function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -14,6 +16,19 @@ function dateStr(ts) {
     const d = new Date(Number(ts) || Date.now());
     const p = n => String(n).padStart(2, '0');
     return `${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* [R27-X12] 结果回填：选项与按钮 HTML。视图只排版，四态口径全在 `outcome-face.js`。 */
+const OUTCOME_CHOICES = [
+    [OUTCOME_STATES.FULFILLED, '应验'],
+    [OUTCOME_STATES.UNFULFILLED, '未应验'],
+    [OUTCOME_STATES.UNJUDGEABLE, '判不了'],
+    [OUTCOME_STATES.PENDING, '待观察']
+];
+function outcomeButtonsHtml(i, state) {
+    return `<div class="tarot-outcome-btns">${OUTCOME_CHOICES.map(([val, label]) =>
+        `<button class="tarot-outcome-btn${state === val ? ' active' : ''}" data-outcome-set="${i}" data-outcome-val="${val}">${label}</button>`
+    ).join('')}</div>`;
 }
 
 export class TarotView {
@@ -62,6 +77,10 @@ export class TarotView {
         .tarot-spread-note { font-size:10px; color:#a5b4fc; line-height:1.6; margin:2px 0 8px; }
         .tarot-history-item { cursor:pointer; }
         .tarot-hist-hint { font-size:10px; color:#818cf8; margin-top:3px; }
+        .tarot-outcome-line { font-size:11px; color:#a5b4fc; margin-top:4px; }
+        .tarot-outcome-btns { display:flex; gap:6px; margin-top:5px; flex-wrap:wrap; }
+        .tarot-outcome-btn { flex:1; min-width:44px; padding:5px 6px; border-radius:7px; border:1px solid #4c1d95; background:rgba(76,29,149,0.25); color:#c7d2fe; font-size:11px; cursor:pointer; }
+        .tarot-outcome-btn.active { background:#6366f1; color:#fff; border-color:#818cf8; }
         .tarot-review-close { width:100%; padding:8px; margin-bottom:8px; border-radius:8px;
           border:1px solid #6366f1; background:rgba(99,102,241,0.15); color:#c7d2fe; font-size:12px; cursor:pointer; }
         </style>
@@ -172,15 +191,28 @@ export class TarotView {
                 <div class="tarot-card-up">${esc(c.reversedText)}：${esc(c.text)}</div>
               </div>
             </div>`).join('');
+        const entry = (this.app.history || [])[i];
+        const o = outcomeOf(entry);
         box.innerHTML = `
           <button class="tarot-review-close" id="tarot-review-close">← 回到本次占卜</button>
           <div class="tarot-spread-title">回看 · ${esc(r.spread)}${r.question ? ' · ' + esc(r.question) : ''}</div>
           <div class="tarot-grid" data-review-state="${esc(r.state)}" data-review-line="${esc(r.line)}">${cards}</div>
-          <div class="tarot-spread-note">${esc(r.summary)}</div>`;
+          <div class="tarot-spread-note">${esc(r.summary)}</div>
+          <div class="tarot-outcome-line" data-review-outcome="${esc(o.state)}">${esc(outcomeLineOf(entry))}</div>
+          ${outcomeButtonsHtml(i, o.state)}`;
         const close = box.querySelector('#tarot-review-close');
         if (close) close.addEventListener('click', () => {
             if (this.app.currentDraw) this._renderResult();
             else { box.innerHTML = ''; }
+        });
+        /* [R27-X12] 回看里也能回填：改完同步刷新回看与历史列表。 */
+        box.querySelectorAll('[data-outcome-set]').forEach((el) => {
+            el.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                this.app.setOutcome(Number(el.dataset.outcomeSet), el.dataset.outcomeVal);
+                this._renderReview(i);
+                this._renderHistory();
+            });
         });
     }
 
@@ -189,15 +221,28 @@ export class TarotView {
         const hist = root.getElementById('tarot-history');
         if (!hist) return;
         const items = this.app.history || [];
-        hist.innerHTML = items.length ? items.slice(0, 10).map((h, i) => `
-          <div class="tarot-history-item" data-hist="${i}">
+        hist.innerHTML = items.length ? items.slice(0, 10).map((h, i) => {
+            const o = outcomeOf(h);
+            return `
+          <div class="tarot-history-item" data-hist="${i}" data-outcome="${esc(o.state)}">
             <b>${esc(h.spread)}</b> ${dateStr(h.at)}<br>
             ${h.cards.map(c => esc(c.name) + (c.reversed ? '(逆)' : '')).join(' · ')}
             ${h.question ? `<div style="color:#94a3b8;margin-top:2px">问：${esc(h.question)}</div>` : ''}
+            <div class="tarot-outcome-line" data-outcome-line="${esc(o.state)}">${esc(outcomeLineOf(h))}</div>
+            ${outcomeButtonsHtml(i, o.state)}
             <div class="tarot-hist-hint">点一下回看牌面</div>
-</div>`).join('') : '<div class="tarot-empty">还没有占卜记录。洗一局吧 ✨</div>';
+          </div>`;
+        }).join('') : '<div class="tarot-empty">还没有占卜记录。洗一局吧 ✨</div>';
         hist.querySelectorAll('[data-hist]').forEach((el) => {
             el.addEventListener('click', () => this._renderReview(Number(el.dataset.hist)));
+        });
+        /* [R27-X12] 回填按钮：改/补结果后重渲染历史（点按钮不等于点条目，阻止冒泡到回看）。 */
+        hist.querySelectorAll('[data-outcome-set]').forEach((el) => {
+            el.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                this.app.setOutcome(Number(el.dataset.outcomeSet), el.dataset.outcomeVal);
+                this._renderHistory();
+            });
         });
     }
 }

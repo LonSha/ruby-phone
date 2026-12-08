@@ -5,6 +5,8 @@
 'use strict';
 import { SPREADS, drawCards, buildTarotInjection } from './tarot-data.js';
 import { TarotView } from './tarot-view.js';
+/* [R27-X12] 结果回填纯面：`outcome-face.js`（改判留痕 + 未回填≠未应验）。 */
+import { applyOutcome, outcomeSelfCheck } from './outcome-face.js';
 
 export class TarotApp {
     constructor(phoneShell, storage) {
@@ -15,6 +17,13 @@ export class TarotApp {
         this.currentDraw = null;
         this.view = new TarotView(this);
         this._load();
+        /* [R27-X12] 装配点自检：结果态互斥 / 未回填≠未应验 / 改判留痕。 */
+        try {
+            const oc = outcomeSelfCheck();
+            if (oc && Array.isArray(oc.problems) && oc.problems.length) {
+                console.warn('[RubyPhone] R27-X12 塔罗结果回填自检未过：', oc.problems);
+            }
+        } catch (e) { /* 自检失败不阻断首屏 */ }
     }
 
     _load() {
@@ -45,6 +54,16 @@ export class TarotApp {
         return this.currentDraw;
     }
 
+    // [R27-X12] 回填/改判某条历史的结果（应验 / 未应验 / 判不了 / 待观察）：
+    //   改判留痕、旧值保留；越界返回 null。存储复用同键 `ruby_tarot_history`（无需新键）。
+    setOutcome(index, next) {
+        const i = Number(index);
+        if (!Number.isInteger(i) || i < 0 || i >= this.history.length) return null;
+        this.history[i] = applyOutcome(this.history[i], next, Date.now());
+        this._save();
+        return this.history[i];
+    }
+
     // 生成给 AI 的解读提示 (<TAROT> 注入)
     buildInjection() {
         if (!this.currentDraw) return '';
@@ -63,5 +82,3 @@ export class TarotApp {
         this.view.render();
     }
 }
-
-export default TarotApp;
