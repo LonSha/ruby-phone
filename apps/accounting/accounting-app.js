@@ -22,6 +22,7 @@ import {
 } from './accounting-data.js';
 import { linkEntity } from '../../config/entity-link.js';
 import { AccountingView } from './accounting-view.js';
+import { observeBudgetMonth } from './category-budget-face.js';
 
 const SETTINGS_KEY = 'accounting_settings';
 const ACCOUNTS_KEY = 'accounting_accounts';
@@ -53,9 +54,9 @@ export class AccountingApp {
             const raw = this.storage.get(key);
             let arr = raw;
             if (typeof raw === 'string') {
-                try { arr = JSON.parse(raw); } catch (_e) { return { ok: true, arr: [] }; }
+                try { arr = JSON.parse(raw); } catch (_e) { return { ok: false, arr: [] }; }
             }
-            return { ok: true, arr: Array.isArray(arr) ? arr : [] };
+            return { ok: raw == null || Array.isArray(arr), arr: Array.isArray(arr) ? arr : [] };
         } catch (_e) { return { ok: false, arr: [] }; }
     }
 
@@ -69,6 +70,17 @@ export class AccountingApp {
         this._storageOk = storageOk;
         this.face = readAccountingFace({ storageOk, accounts: this.accounts });
         this.stats = projectAccounting(this.accounts, this.records, Date.now());
+        this._observeBudget();
+    }
+
+    _observeBudget() {
+        if (!this._storageOk || !this._settingsReadable) return;
+        const prev = this.settings.budgetMonths || [];
+        const next = observeBudgetMonth(prev, this.stats, this.settings.categoryBudgets);
+        if (JSON.stringify(next) !== JSON.stringify(prev)) {
+            this.settings = { ...this.settings, budgetMonths: next };
+            this.saveSettings();
+        }
     }
 
     /**
@@ -82,6 +94,7 @@ export class AccountingApp {
      */
     refresh() {
         this.stats = projectAccounting(this.accounts, this.records, Date.now());
+        this._observeBudget();
         this.face = readAccountingFace({ storageOk: this._storageOk, accounts: this.accounts });
         if (this._view) this._view.refresh();
     }
@@ -232,6 +245,7 @@ export class AccountingApp {
     }
 
     onChatChanged() {
+        this._loadSettings();
         this.probe();
         if (this._view) this._view.refresh();
     }
@@ -250,7 +264,8 @@ export class AccountingApp {
             const raw = this.storage ? this.storage.get(SETTINGS_KEY) : null;
             const obj = (typeof raw === 'string') ? JSON.parse(raw) : raw;
             this.settings = normalizeAccountingSettings(obj);
-        } catch (_e) { this.settings = { ...defaultAccountingSettings() }; }
+            this._settingsReadable = true;
+        } catch (_e) { this._settingsReadable = false; this.settings = { ...defaultAccountingSettings() }; }
     }
 
     saveSettings() {

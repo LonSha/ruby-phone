@@ -214,7 +214,7 @@
     {
       "dir": "accounting",
       "js_files": 5,
-      "js_lines": 1229,
+      "js_lines": 1280,
       "core_files": [
         "accounting-data.js"
       ],

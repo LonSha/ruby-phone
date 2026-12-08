@@ -92,3 +92,23 @@ export function categoryBudgetSelfCheck() {
 }
 
 export default { normalizeCategoryBudgets, categoryBudgetFace, categoryBudgetSelfCheck };
+// Keep observed months only. Never manufacture a zero-spend result for a skipped month.
+export function normalizeBudgetMonths(raw) {
+    if (!Array.isArray(raw)) return [];
+    const months = new Map();
+    for (const item of raw) {
+        if (typeof item?.month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(item.month)) continue;
+        if (!Number.isSafeInteger(item.over) || !Number.isSafeInteger(item.set)
+            || item.over < 0 || item.set < item.over || item.set < 0) continue;
+        months.set(item.month, { month: item.month, set: item.set, over: item.over });
+    }
+    return [...months.values()].sort((a, b) => a.month.localeCompare(b.month)).slice(-13);
+}
+
+export function observeBudgetMonth(previous, stats, budgets) {
+    const months = normalizeBudgetMonths(previous);
+    if (!stats?.monthKey || !Array.isArray(stats.expenseByCat)) return months;
+    const face = categoryBudgetFace(stats.expenseByCat, budgets);
+    if (!face.setCount && !months.some((m) => m.month === stats.monthKey)) return months;
+    return normalizeBudgetMonths([...months, { month: stats.monthKey, set: face.setCount, over: face.overCount }]);
+}

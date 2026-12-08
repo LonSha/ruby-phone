@@ -257,6 +257,14 @@ export class AccountingView {
         const byCat = (stats && Array.isArray(stats.expenseByCat)) ? stats.expenseByCat : [];
         const budgets = (this.app.settings && this.app.settings.categoryBudgets) ? this.app.settings.categoryBudgets : {};
         const f = categoryBudgetFace(byCat, budgets);
+        const details = new Map();
+        const ledger = reconcileFace({ records: this.app.recordList(), stats });
+        for (const day of ledger.groups) for (const row of day.rows) {
+            if (row.kind !== 'expense') continue;
+            if (!details.has(row.category)) details.set(row.category, []);
+            details.get(row.category).push('<li>' + this._esc(day.day + ' ' + row.timeText + ' · '
+                + (row.note || row.category) + ' · ' + row.amountText) + '</li>');
+        }
         const parts = [];
         parts.push('<div class="ac-card ac-catbud' + (f.overCount > 0 ? ' has-over' : '') + '" data-catbud-over="' + f.overCount + '">');
         parts.push('<div class="ac-card-title">分类预算</div>');
@@ -277,13 +285,18 @@ export class AccountingView {
                 const bar = r.state === 'unset'
                     ? ''
                     : '<div class="ac-catbud-bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>';
-                parts.push('<div class="ac-catbud-row" data-catbud-state="' + this._esc(r.state) + '">'
+                parts.push('<details data-catbud-state="' + this._esc(r.state) + '"><summary class="ac-catbud-row">'
                     + '<span class="ac-catbud-cat">' + this._esc(r.category) + '</span>'
                     + '<span class="ac-catbud-spent">' + spentText + '</span>'
-                    + tail + bar + '</div>');
+                    + tail + bar + '</summary><ul>' + (details.get(r.category) || ['<li>本月无支出明细</li>']).join('')
+                    + '</ul></details>');
             }
             parts.push('</div>');
         }
+        const history = (this.app.settings.budgetMonths || []).filter((m) => m.month < stats?.monthKey);
+        if (history.length) parts.push('<details><summary>往月预算结论</summary><ul>'
+            + history.slice().reverse().map((m) => '<li>' + this._esc(m.month) + ' · 已设 ' + m.set
+                + ' 项 · 超支 ' + m.over + ' 项</li>').join('') + '</ul></details>');
         parts.push('</div>');
         return parts.join('\n');
     }
@@ -391,7 +404,7 @@ export class AccountingView {
                 if (Number.isFinite(yuan) && yuan > 0) next[cat] = yuan * 100; else delete next[cat];
                 app.settings = { ...app.settings, categoryBudgets: next };
                 app.saveSettings();
-                this.refresh();
+                app.refresh();
             });
         }
     }
