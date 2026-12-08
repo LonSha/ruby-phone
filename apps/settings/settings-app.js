@@ -127,7 +127,7 @@ import {
     renderA11yTriadSection
 } from './settings-views/appearance.js';
 import { renderNotifyTierSection, renderShortcutSection } from './settings-views/notification.js';
-import { renderMemoryPermissionSection, renderTagFilterSection } from './settings-views/privacy.js';
+import { renderMemoryPermissionSection, renderTagFilterSection, renderFactVisibilitySummary } from './settings-views/privacy.js';
 import { renderRecycleBinSection } from './settings-views/storage.js';
 import { renderLobbyLinkSection } from './settings-views/about.js';
 import { renderImageGenerationSection } from './settings-views/image-generation.js';
@@ -4576,7 +4576,7 @@ export class SettingsApp {
                 const appId = String(e.target.dataset.appId || '').trim();
                 const permKey = String(e.target.dataset.permKey || '').trim();
                 if (!appId || !permKey) return;
-
+                const card = document.querySelector('[data-fact-summary]');
                 const allPerms = this._getMemoryPermissionMap();
                 const merged = {
                     ...this._getMemoryPermissionDefaults(appId),
@@ -4584,8 +4584,8 @@ export class SettingsApp {
                 };
                 merged[permKey] = !!e.target.checked;
                 allPerms[appId] = merged;
-
                 await this.storage.set('phone_memory_permissions', JSON.stringify(allPerms));
+                if (card?.isConnected) card.innerHTML = renderFactVisibilitySummary(this, this._getMemoryPermissionMap());
             });
         });
     }

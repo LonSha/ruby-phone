@@ -147,6 +147,8 @@
 - **台账**：`file_size_ceiling.json`（全仓 425,033 / 50 大文件）、`engine-ledger.js`、`app-refactor-ledger.json`（settings 目录 +1 文件）均 `--write` 签字；`settings_sections_baseline.json` 由 `node tools/capture-settings-sections.mjs --write` 重签（privacy.memoryPermission 18,455 字符）；无新存储键（复用 `phone_memory_permissions`，keys 门 0 新增）。
 - **诚实边界**：① 本片是**对既有记忆权限真源的只读汇总**，不新增「每类手机事实」的独立开关（那会与 per-App×机制的既有开关形成两个主人）；粒度仍是每 App × 三机制。② 「导出时随之带出」未做——记忆权限随存档走（`phone_memory_permissions` 已在存档里），但独立的「可见性导出包」未接（属 X18 备份/导入链路）。③ 汇总卡在三机制勾选后需**重开设置页/重画**才刷新（勾选处理只落 storage，不强制整页重绘）。
 
+**X14 后续交付**：勾选后从已保存权限刷新当前汇总，不重开页面。可单独下载六类应用的有效权限 JSON，不包含记忆正文。此下载不是整机备份恢复。
+
 ## X15 · 桌面小组件
 **缺什么**：桌面只有图标，一眼看不到任何状态。
 **做什么**：1. 内核：小组件按类型取数（时钟 / 电量 / 未读 / 健康 / 账本），取不到时显示「读不到」而不是 0；2. 面：长按桌面加小组件，可选类型与尺寸，可拖拽排序；3. 持久化：组件布局与选中类型落存档。

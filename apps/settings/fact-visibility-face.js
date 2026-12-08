@@ -66,6 +66,7 @@ export function factVisibilityFace(allPerms, defaultsFn) {
             label: def.label,
             visible,
             channels,
+            permissions: p,
             line: visible ? ('可见（' + channels.join('、') + '）') : '已对角色隐藏'
         });
     }

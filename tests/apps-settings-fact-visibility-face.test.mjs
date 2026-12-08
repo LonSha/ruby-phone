@@ -10,6 +10,7 @@ import {
     MEMORY_FACT_APPS, MEMORY_CHANNELS, resolveFactPerms,
     factVisibilityFace, factVisibilitySelfCheck
 } from '../apps/settings/fact-visibility-face.js';
+import { SettingsApp } from '../apps/settings/settings-app.js';
 
 const defaultsFn = (id) => {
     if (id === 'wechat') return { allowSummary: true, allowVector: true };
@@ -95,4 +96,34 @@ test('视图真接线：privacy.js 消费 face + 记忆权限真源，不另设�
     assert.match(privacy, /data-fact-visibility=/);
     /* 负控制：不得新增独立权限存储键（否则就是第二套开关）。 */
     assert.doesNotMatch(privacy, /phone_fact_visibility|phone-visibility/);
+});
+test('勾选后从已保存权限刷新当前汇总，离开后的旧卡不重写', async () => {
+    const app = Object.create(SettingsApp.prototype);
+    let stored = '{}';
+    const card = { isConnected: true, innerHTML: '' };
+    let change;
+    const input = { dataset: { appId: 'honey', permKey: 'allowTable' }, checked: true,
+        addEventListener: (_, handler) => { change = handler; } };
+    app.storage = { get: () => stored, set: (_, value) => { stored = value; } };
+    app._createSettingsScopedDocument = () => ({
+        querySelectorAll: s => s === '.phone-memory-perm' ? [input] : [],
+        querySelector: s => s === '[data-fact-summary]' ? card : null, getElementById: () => null
+    });
+    app._getMemoryPermissionDefaults = () => ({});
+    app.bindMemoryPermissionEvents();
+    await change({ target: input });
+    assert.match(card.innerHTML, /data-fact-visibility="honey" data-fact-visible="1"/);
+    input.checked = false;
+    await change({ target: input });
+    assert.match(card.innerHTML, /data-fact-visibility="honey" data-fact-visible="0"/);
+    card.isConnected = false;
+    input.checked = true;
+    await change({ target: input });
+    assert.equal(JSON.parse(stored).honey.allowTable, true);
+    const href = card.innerHTML.match(/href="data:application\/json;charset=utf-8,([^"]+)"/)[1];
+    const exported = JSON.parse(decodeURIComponent(href));
+    assert.equal(exported.schema, 'memory-permissions@1');
+    assert.deepEqual(Object.keys(exported.permissions), MEMORY_FACT_APPS.map(a => a.id));
+    assert.deepEqual(exported.permissions.honey, { allowSummary: false, allowTable: false, allowVector: false });
+    assert.match(card.innerHTML, /data-fact-visibility="honey" data-fact-visible="0"/);
 });

@@ -46,7 +46,6 @@ export function renderMemoryPermissionSection(__app) {
         const allPerms = __app._getMemoryPermissionMap();
         const clockAlignment = probeCrossRepoClockAlignment(typeof window !== 'undefined' ? window : null);
         /* [R27-X14] 角色可见汇总（派生读数；默认值取 __app 的唯一真源）。 */
-        const factVis = factVisibilityFace(allPerms, (id) => __app._getMemoryPermissionDefaults(id));
         return `
             <div class="setting-section" style="margin: 12px 0 8px; padding: 10px 12px;">
                 <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
@@ -142,9 +141,19 @@ export function renderMemoryPermissionSection(__app) {
             </details>
 
             ${''/* [R27-X14] 角色能看到什么（只读汇总）：真源是上方记忆权限开关，这里只折成一句话面，不另设开关。 */}
-            <div class="setting-section" style="margin: 8px 0 8px; padding: 10px 12px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff);">
+            <div class="setting-section" data-fact-summary style="margin: 8px 0 8px; padding: 10px 12px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff);">
+                ${renderFactVisibilitySummary(__app, allPerms)}
+            </div>`;
+}
+
+export function renderFactVisibilitySummary(__app, allPerms) {
+        const factVis = factVisibilityFace(allPerms, (id) => __app._getMemoryPermissionDefaults(id));
+        const permissions = Object.fromEntries(factVis.rows.map(r => [r.id, r.permissions]));
+        const download = encodeURIComponent(JSON.stringify({ schema: 'memory-permissions@1', permissions }, null, 2));
+        return `
                 <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a); margin-bottom: 6px;">👁 角色能看到什么（汇总）</div>
                 <div class="setting-desc" style="margin-bottom: 8px;">${__app._escapeHtml(factVis.line)}</div>
+                <a download="memory-permissions.json" href="data:application/json;charset=utf-8,${download}"><i class="fa-solid fa-download" aria-hidden="true"></i> 导出权限设置</a>
                 ${factVis.rows.map((r) => `
                     <div class="setting-item" data-fact-visibility="${r.id}" data-fact-visible="${r.visible ? '1' : '0'}" style="display:flex; align-items:center; justify-content:space-between; padding:4px 0;">
                         <span class="setting-label" style="font-size:13px; color:var(--lt-text-1, #0f172a);">${__app._escapeHtml(r.label)}</span>
@@ -152,7 +161,6 @@ export function renderMemoryPermissionSection(__app) {
                     </div>
                 `).join('')}
                 <div class="setting-info" style="margin-top:6px;">汇总读数：上方每个 App 只要开启任一记忆机制即「角色可见」，三机制全关则「已对角色隐藏」。开关在上方记忆权限区，这里只做汇总，不另设第二套开关。</div>
-            </div>
         `;
 }
 
