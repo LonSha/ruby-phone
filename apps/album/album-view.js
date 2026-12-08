@@ -68,6 +68,8 @@ export class AlbumView {
          *   与官方一致；搜索词也不跨次保留（留着会让下一次进来看不到全部照片）。 */
         this._face = 'library';
         this._search = '';
+        /* [R27-X2] 往年今日卡的展开态（现场态，换页即复位；已读态另落盘）。 */
+        this._thisDayOpen = false;
     }
 
     loadCSS() {
@@ -191,12 +193,41 @@ export class AlbumView {
                     <button type="button" id="album-select-toggle">选择</button>
                 </div>
             </div>`;
-        /* 图库 = 时间轴（剧情日分组，时间不详单独成组）；相簿 = 来源分组（哪个 App 存的）。 */
+        /* 图库 = 时间轴（剧情日分组，时间不详单独成组）；相簿 = 来源分组（哪个 App 存的）。
+         *   [R27-X2] 图库顶部加「往年今日」卡（只在有往年同日照片时出现，不占空态）。 */
         const body = (this._face === 'albums')
             ? this.renderSourceSections(visibleImages)
-            : this.renderStoryDaySections(visibleImages);
+            : (this.renderThisDayCard(visibleImages) + this.renderStoryDaySections(visibleImages));
         const tail = `<div class="album-total-count">共 ${this.images.length} 个项目${allSelected ? ' · 已全选' : ''}</div>`;
         return toolbar + body + tail;
+    }
+
+    /* ══════════ [R27-X2] 往年今日卡 ══════════
+     * 【只读，三态由 this-day-face 判】视图只排版：ok 才出卡（empty / unknown 不出，
+     *   免得空卡占位；但 face 层三态仍不同形供判据）。已读态来自落盘键。 */
+    renderThisDayCard(images = []) {
+        let face;
+        try { face = this.app.albumData.thisDay(images, window); } catch (_e) { return ''; }
+        if (!face || face.state !== 'ok' || !face.count) return '';
+        const readState = this.app.albumData.thisDayReadState(face.key);
+        const open = !!this._thisDayOpen;
+        const imgByPath = new Map((images || []).map((im) => [im.path, im]));
+        const yearsHtml = open ? face.years.map((y) => `
+            <div class="album-thisday-year">
+                <div class="album-thisday-year-head">${this.escapeHtml(String(y.yearsAgo))} 年前 · ${y.count} 张</div>
+                <div class="album-grid">${y.paths.map((p) => { const im = imgByPath.get(p); return im ? this.renderTile(im) : ''; }).join('')}</div>
+            </div>`).join('') : '';
+        const badge = readState === 'read'
+            ? '<span class="album-thisday-badge is-read">已读</span>'
+            : '<span class="album-thisday-badge is-unread">未读</span>';
+        return `<div class="album-thisday-card" data-thisday="1" data-thisday-key="${this.escapeAttr(face.key)}" data-thisday-count="${face.count}" data-thisday-read="${this.escapeAttr(readState)}">
+            <div class="album-thisday-head">
+                <div class="album-thisday-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> 往年今日 ${badge}</div>
+                <button type="button" class="album-thisday-toggle" id="album-thisday-toggle" aria-expanded="${open ? 'true' : 'false'}">${open ? '收起' : '展开'}</button>
+            </div>
+            <div class="album-thisday-line">${this.escapeHtml(face.line)}</div>
+            ${open ? `<div class="album-thisday-list">${yearsHtml}</div>` : ''}
+        </div>`;
     }
 
     /** 底栏（排在内容层之后，不覆盖内容；热区与 aria 都在 CSS/属性里交代）。 */
@@ -875,6 +906,13 @@ export class AlbumView {
         root.querySelector('#album-voice-entry')?.addEventListener('click', () => {
             this.sourceMenuOpen = false;
             this.app.openVoice?.();
+        });
+        /* [R27-X2] 往年今日卡：展开/收起；首次展开即记「今天已读」（落盘）。 */
+        root.querySelector('#album-thisday-toggle')?.addEventListener('click', () => {
+            const face = this.app.albumData.thisDay(this.images, window);
+            this._thisDayOpen = !this._thisDayOpen;
+            if (this._thisDayOpen && face && face.key) this.app.albumData.markThisDayRead(face.key);
+            this.render();
         });
         root.querySelector('#album-source-filter')?.addEventListener('click', () => {
             this.sourceMenuOpen = !this.sourceMenuOpen;

@@ -607,6 +607,7 @@ const KEY_REGISTRY = [
   { key: 'phone_images', scope: 'global', note: '图片库' },
   { key: 'phone_image_paths', scope: 'global', note: '图片路径索引' },
   { key: 'phone_album_upload_index', scope: 'global', note: '相册上传索引' },
+  { key: 'phone_album_thisday_read', scope: 'global', note: '相册往年今日已读标记（存已读到的剧情日期键）' },
   { key: 'phone_inline_reply_btn', scope: 'global', note: '行内回复按钮' },
   /* [v4.113.0 · R13-X3] 「就地办」动作条的总开关。
    *   刻意走**全局**而不是会话隔离：「这台手机要不要在消息下方长动作条」是用户对设备的偏好，

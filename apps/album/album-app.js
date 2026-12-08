@@ -35,6 +35,11 @@ export class AlbumApp {
         if (!photoTimeCheck?.ok) {
             console.warn('[RubyPhone] R21-X4 照片时间面自检未过：', photoTimeCheck);
         }
+        /* [R27-X2] 往年今日纯面装配自检：三态不同形 + 往年口径在装载时验一次。 */
+        const thisDayCheck = this.albumData.thisDaySelfCheck();
+        if (thisDayCheck && Array.isArray(thisDayCheck.problems) && thisDayCheck.problems.length) {
+            console.warn('[RubyPhone] R27-X2 往年今日自检未过：', thisDayCheck.problems);
+        }
 
         // [v2.25.0] 监听器改由实例字段持有：albumApp 在清数据时被置 null 重建，
         //   构造期直接 add 匿名函数会使每次重建净增 5 个全局监听器（泄漏）。

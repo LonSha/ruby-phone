@@ -48,7 +48,8 @@ import {
     storyStampOfAlbumPhoto,
     albumStoryGroupSelfCheck
 } from '../../config/album-story-face.js';
-import { storyNow } from '../../config/time-source.js';
+import { storyNow, storyNowMs } from '../../config/time-source.js';
+import { thisDayFace, thisDayReadState as readThisDayState, thisDaySelfCheck as coreThisDaySelfCheck } from './this-day-face.js';
 import { alignOne, photoTimeLabel, photoTimeSelfCheck as photoTimeCoreSelfCheck } from '../../config/photo-time-align.js';
 /* [P4-9] 时间线索引（月卷 / 跨度 / 最多一天 / 时间不详张数）。判据在 config 侧，
  *   本层只透传 —— 视图照旧只认 AlbumData 的出口，不直接 import config。 */
@@ -189,6 +190,28 @@ export class AlbumData {
         const photo = stamp.ms === null ? {} : { exif: { timestamp: stamp.ms } };
         return photoTimeLabel(alignOne(photo, storyNow(win, { readOnly: true })));
     }
+
+    /* ══════════ [R27-X2] 往年今日取数 + 已读态（只读；今天走剧情钟唯一口） ══════════
+     * 【为什么不在这里判「同月同日」】那是 `this-day-face.js` 的纯函数口径；
+     *   本层只把「剧情今天（storyNowMs）」与影像列表交给它，不写第二套日期比较。 */
+    thisDay(images, win) {
+        return thisDayFace(images, { nowMs: storyNowMs(win) });
+    }
+
+    /** 往年今日已读态（持久键 `phone_album_thisday_read` 存「已读到哪天」）。 */
+    thisDayReadState(todayKey) {
+        let stored = '';
+        try { stored = this.storage?.get?.('phone_album_thisday_read', '') ?? ''; } catch (_e) { stored = ''; }
+        return readThisDayState(stored, todayKey);
+    }
+
+    /** 记「今天这张往年今日卡已读」（存储失败不阻断渲染，只是下次仍显示未读）。 */
+    markThisDayRead(todayKey) {
+        try { this.storage?.set?.('phone_album_thisday_read', String(todayKey || '')); } catch (_e) { /* 降级：下次仍未读 */ }
+    }
+
+    /** [R27-X2] 往年今日纯面自检（装配点消费：三态不同形 + 往年口径）。 */
+    thisDaySelfCheck() { return coreThisDaySelfCheck(); }
 
     /* ══════════ [v4.99.9 · R11-X9] 回看面取数（只读已落盘记录，不生成内容） ══════════
      * 【为什么不在这里拼文案 / 不在这里判三态】

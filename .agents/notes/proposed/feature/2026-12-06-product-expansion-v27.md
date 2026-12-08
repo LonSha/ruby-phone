@@ -16,6 +16,13 @@
 **做什么**：1. 内核：按拍摄月日聚合同日条目，跨年也聚；2. 面：相册顶部给一张「往年今日」卡，点开列出往年同日照片与当时的事件；3. 持久化：卡片折叠状态与已读记录随存档走。
 **验收口径**：造一条去年同月同日的照片，卡片出现且条目数为 1；点开后卡片标为已读并在重启后仍是已读。
 
+### X2 交付（2026-12-08，可复核）
+- **面**：`apps/album/this-day-face.js`（纯函数只读）——`thisDayFace`（同月同日跨年聚合 · 三态 unknown/empty/ok · 年份倒序）、`thisDayReadState`、`thisDaySelfCheck`。
+- **接线**：`album-data.js` 的 `thisDay/thisDayReadState/markThisDayRead`（今天走 `storyNowMs` 唯一口；已读落新键 `phone_album_thisday_read`）；`album-view.js` 图库顶部「往年今日」卡（`data-thisday-count/read` + 展开按钮，展开即记已读）。
+- **判据**：`tests/apps-album-this-day-face.test.mjs` 7 条（三态不同形 + 往年口径排除今日/次日/时间不详 + 已读三态 + 视图真接线）。
+- **台账**：`file_size_ceiling.json`（album-view 1,315 → 1,353；全仓合计）/ `engine-ledger.js` / `keys` 登记 `phone_album_thisday_read` 均 `--write` 签字。
+- **诚实边界**：真机交互探针（往年同日照片注入）**尚未**跑，留作 X2 收尾再补（同 O16 先例：先落内核+判据+接线，探针随收尾补）。
+
 ## X3 · 线索墙
 **缺什么**：调查线索只能一条条读，看不出「谁和谁有关」。
 **做什么**：1. 内核：把线索之间的关联构成图（节点是线索与人物，边是可解释的关联理由）；2. 面：一页可拖拽的连线板，点边显示「为什么连在一起」；3. 持久化：手动加的边与节点位置都落存档。
