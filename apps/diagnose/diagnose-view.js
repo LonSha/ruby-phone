@@ -39,6 +39,8 @@ import { noteSilenceCycle, silenceAlerts, silenceLedgerFace, resetSilenceLedger 
 import { phenomena, wizardFor, recommendPhenomenon, recommendSelfCheck } from './network-wizard-face.js';
 /* [R27-X8] 硬件越线告警纯面（只读）：电量/温度阈值 + 成因；本视图只转义输出。 */
 import { hardwareTrendFace, hardwareTrendSelfCheck } from './hardware-trend-face.js';
+/* [R27-X16] 离线模式纯面（只读分级 + 待发队列模型）：诊断中心只读，故只做参照面。 */
+import { offlineModeFace, offlineModeSelfCheck } from './offline-mode-face.js';
 
 const Q = String.fromCharCode(34);
 
@@ -71,6 +73,13 @@ export class DiagnoseView {
             const hc = hardwareTrendSelfCheck();
             if (hc && Array.isArray(hc.problems) && hc.problems.length) {
                 console.warn('[RubyPhone] R27-X8 硬件告警自检未过：', hc.problems);
+            }
+        } catch (_e) { /* 自检失败不阻断渲染 */ }
+        /* [R27-X16] 装配点自检：三档并集=总数 / 在线无阻塞 / unknown 不臆断 / 待发 FIFO。 */
+        try {
+            const oc = offlineModeSelfCheck();
+            if (oc && Array.isArray(oc.problems) && oc.problems.length) {
+                console.warn('[RubyPhone] R27-X16 离线模式自检未过：', oc.problems);
             }
         } catch (_e) { /* 自检失败不阻断渲染 */ }
     }
@@ -1221,6 +1230,22 @@ export class DiagnoseView {
         });
         return html;
     }
+    /** [R27-X16] 离线模式（只读参照）：断网时可做什么 / 只读降级 / 不可用 + 待发队列模型说明。
+     *  诊断中心只读、模拟宿主无真实联网状态，故默认按 unknown 给「断网参照」，绝不臆断已离线。 */
+    _offlineModeHtml(pkg) {
+        const conn = (pkg && pkg.connectivity) || 'unknown';
+        const f = offlineModeFace(conn);
+        let html = '<div class=' + Q + 'dg-sub' + Q + ' data-offline-state=' + escapeHtml(f.state) + '>' + escapeHtml(f.line) + '</div>';
+        const usable = ' dg-row';
+        const bad = ' dg-row dg-bad';
+        html += '<ul class=' + Q + 'dg-list' + Q + '>';
+        f.canDo.forEach((l) => { html += '<li class=' + Q + usable + Q + '>✓ 可用 · ' + escapeHtml(l) + '</li>'; });
+        f.degraded.forEach((l) => { html += '<li class=' + Q + usable + Q + '>◐ 只读降级 · ' + escapeHtml(l) + '</li>'; });
+        f.cannotDo.forEach((l) => { html += '<li class=' + Q + bad + Q + '>✕ 必须联网 · ' + escapeHtml(l) + '</li>'; });
+        html += '</ul>';
+        html += '<div class=' + Q + 'dg-sub' + Q + '>待发队列：离线期间的操作按入队顺序补发（纯逻辑模型；本只读页不落盘）。</div>';
+        return html;
+    }
     /** [R27-O7] 硬件面：电量 / 电源档位 / 温度 / 环境光 / 运动 / 屏幕损伤。口径同网络面。 */
     _hardwareFaceHtml(pkg) {
         const face = (pkg && pkg.hardwareFace) || null;
@@ -2342,6 +2367,8 @@ export class DiagnoseView {
         /* [R27-X6] 网络排查向导：断网时下一步做什么（只读清单 + 现象推荐）。紧接网络/硬件读数卡之后，
          *   不插在「网络↔硬件」之间（O5/O7 约定这两张「同一内核」卡紧邻）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>网络排查向导（按现象给分步建议 · 只读）</h3>' + this._networkWizardHtml(pkg) + '</section>');
+        /* [R27-X16] 离线模式参照卡：断网时可做什么/不能做什么（只读；读不到联网状态不臆断断网）。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>离线模式（断网时可做什么 · 只读参照）</h3>' + this._offlineModeHtml(pkg) + '</section>');
         /* [R26-O6] 迁移矩阵卡：逐格可升/拒载（数据来自 pkg.migration）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>存储迁移矩阵（哪版能升、哪版明确拒载）</h3>' + this._migrationMatrixHtml(pkg) + '</section>');
         /* [R26-O4] 日志闸卡：分级/采样计数来自 pkg.logGate（本视图不重算）。 */

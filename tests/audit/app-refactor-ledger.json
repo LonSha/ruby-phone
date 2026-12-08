@@ -545,8 +545,8 @@
     },
     {
       "dir": "diagnose",
-      "js_files": 9,
-      "js_lines": 6211,
+      "js_files": 10,
+      "js_lines": 6365,
       "core_files": [
         "diagnose-data.js",
         "diagnose-reason-core.js"

@@ -147,6 +147,13 @@
 **做什么**：1. 内核：给每个联网功能标离线可用性（可离线 / 只读降级 / 必须联网），离线时按档降级并具名；2. 面：断网时顶栏出离线条，点开列出「现在能做什么 / 不能做什么」；3. 持久化：离线期间的操作进待发队列，恢复后按序补发并留痕。
 **验收口径**：断网后必须联网的功能按「不可用」具名而不是报错；恢复后待发队列按入队顺序补发，条数与入队一致。
 
+### X16 交付（2026-12-08，可复核 · 只读分级 + 队列模型版）
+- **面**：`apps/diagnose/offline-mode-face.js`（纯函数只读）——`OFFLINE_TIERS`（offline / read-only / online）、`NETWORK_FEATURES`（8 项闭集：微信/微博/日记/账本/本地音乐/地图/云端备份/记忆注入，各带离线档位）、`normalizeConnectivity`（只认 online/offline，其余 unknown）、`offlineModeFace(connectivity)`（折出 可用 / 只读降级 / 必须联网不可用 三档并**具名**不可用功能，在线则全可用）、待发队列**纯模型** `enqueueOfflineOp`（FIFO 入队、不改入参）/ `drainOfflineQueue`（按序补发、返回顺序与剩余）、`offlineModeSelfCheck`。
+- **接线**：`diagnose-view.js` 在网络排查向导卡之后加「离线模式（断网时可做什么 · 只读参照）」卡（`_offlineModeHtml`，`data-offline-state`），消费 `offlineModeFace(pkg.connectivity || 'unknown')`；装配点跑一次 `offlineModeSelfCheck`。
+- **判据**：`tests/apps-diagnose-offline-mode-face.test.mjs` 8 条（自检绿 · 三档并集=总数 · 离线具名不可用 · 在线无阻塞负控制 · 读不到≠断网负控制 · 待发队列 FIFO 且纯函数 · 档位闭集 · 视图真接线）。
+- **台账**：`file_size_ceiling.json`（全仓 425,187 / 50 大文件）、`engine-ledger.js`、`app-refactor-ledger.json`（diagnose 目录 +1 文件）均 `--write` 签字；无新存储键（本只读页零 storage）。
+- **诚实边界（重要）**：本机是模拟手机，无真实 `navigator.onLine`；诊断中心是只读看板（零事件、零 storage）。故：① 真实「断网检测 + 顶栏离线条」**未做**（没有真实联网状态可读，卡默认按 unknown 给断网参照、不臆断已离线）；② 「离线操作落盘 → 恢复后按序补发并留痕」只交付**纯逻辑模型**（`enqueueOfflineOp`/`drainOfflineQueue`），未接任何写口/持久化。这两项与只读无状态架构/模拟宿主正面冲突，如实留白，不硬塞。
+
 ## X17 · 应用权限面板
 **缺什么**：App 之间能互相读数据，但玩家没有任何授权面。
 **做什么**：1. 内核：每类数据（通讯录 / 相册 / 位置 / 账本 / 健康）挂权限，未授权时读取返回明确的「未授权」而非空；2. 面：一页权限面板逐 App 逐数据类型给开关，关掉后该 App 相关区域显示未授权并提供去授权入口；3. 持久化：授权状态随存档走，导入时按导入包为准并给差异清单。
