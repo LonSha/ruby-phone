@@ -72,7 +72,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 2095,
+      "lines": 2130,
       "exports": 10
     },
     "kernel": {
@@ -144,14 +144,14 @@ export const ENGINE_LEDGER = {
   },
   "audio": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 135,
+      "exports": 8
     },
     "kernel": {
       "files": 7,
-      "lines": 411,
+      "lines": 443,
       "exports": 18,
       "unconsumed": [
         "ai-voice-deepfake-tamper-detector.js",

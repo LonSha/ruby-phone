@@ -33,6 +33,8 @@ import { bannerOf } from '../../config/incoming-banner.js';
 /* [R27-O3] 音频取证段：`apps/audio/` 的伪造语音检测引擎接进这一页（用户口径「并进去」）。 */
 import { voiceForensicsFace } from './voice-forensics-face.js';
 import { createInitialVoiceDetectorState } from '../audio/ai-voice-deepfake-tamper-detector.js';
+/* [R27-X4] 录音转写纯面：把 `apps/audio/` 的转写内核接进这一页（与 O3 取证段同款：只读摆内核读数）。 */
+import { transcriptFace, TRANSCRIPT_FAILURES } from '../audio/transcript-face.js';
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -187,6 +189,7 @@ export class AlbumVoiceView {
           </section>
 
           ${this._forensicsHtml()}
+          ${this._transcriptHtml()}
           <div class="av-foot">示例场景只是例子。改词只活在这一次打开里，离开即丢。</div>
         </main>
       </div>`;
@@ -230,6 +233,38 @@ export class AlbumVoiceView {
         ${rows}${arts}${dir}
         <div class="av-note">状态来源：${esc(source)}。判定阈值归内核（抖动<0.01 / 相位>0.5 / 噪声>0.7），本页不重算；
           这一页也不播放、不写审计日志 —— 它只把内核的结论摆出来。</div>
+      </section>`;
+  }
+  /* [R27-X4] 录音转写段（`apps/audio/` 转写内核的音频面出口，与 O3 取证段同款：只读）。
+   *   三态不塌：已转写 / 尚未转写 / 三种失败态（可重试）各不同形；判定归内核 transcript-face，本页不重算。
+   *   诚实边界：转写开关与「重试」按钮未做 —— 本机没有转写模型管线；本页只摆内核读数，来源如实标注。 */
+  _transcriptHtml() {
+    let clip = null;
+    let source = '宿主 VirtualPhone.audio（音频条目）';
+    try {
+      const vp = (typeof window !== 'undefined') ? window.VirtualPhone : null;
+      const au = (vp && vp.audio) ? vp.audio : null;
+      if (au && au.clip && typeof au.clip === 'object') clip = au.clip;
+      else source = '内核默认（宿主没挂音频条目）';
+    } catch (_e) {
+      source = '读取抛错（不是「没有转写」）';
+    }
+    if (!clip) return `<section class="av-block" data-transcript-state="unavailable"><div class="av-block-title">录音转写</div><div class="av-note">${esc(source)}</div></section>`;
+    const face = transcriptFace(clip);
+    const summaryHtml = face.summary && face.summary.length
+      ? '<ul class="av-dirty-list">' + face.summary.map((s) => `<li>${esc(s)}</li>`).join('') + '</ul>'
+      : '';
+    const textHtml = face.text ? `<div class="av-line">${esc(face.text)}</div>` : '';
+    const failRef = TRANSCRIPT_FAILURES
+      .map((st) => transcriptFace({ transcript: { state: st } }).stateLabel)
+      .join(' / ');
+    return `
+      <section class="av-block" data-transcript-state="${esc(face.state)}">
+        <div class="av-block-title">录音转写 <span class="av-count">${esc(face.stateLabel)}</span></div>
+        <div class="av-note">${esc(face.line)}</div>
+        ${textHtml}${summaryHtml}
+        <div class="av-note">三种失败态（可重试）：${esc(failRef)}。判定归内核 transcript-face，本页不重算；
+          转写开关与「重试」按钮未做（本机没有转写模型管线），这里只如实摆出内核读数。来源：${esc(source)}。</div>
       </section>`;
   }
   _bind() {

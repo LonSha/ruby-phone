@@ -41,6 +41,14 @@
 **做什么**：1. 内核：音频条目可挂转写文本与三句摘要，转写失败分「无模型 / 超时 / 无法解码」三态；2. 面：音频详情页给转写开关与摘要区，失败时显示具体态并给重试；3. 持久化：转写与摘要随条目存档，重试不覆盖已成功的结果。
 **验收口径**：三态各自可造且文案不同；重试成功后摘要区从「失败」变为三句话，旧文本未被清空。
 
+### X4 交付（2026-12-08，可复核 · 内核 + 录音器数据模型 + 音频面只读段）
+- **内核面**：`apps/audio/transcript-face.js`（纯函数只读）——`TRANSCRIPT_STATES`（ok / no-model / timeout / undecodable / pending 五态闭集）、`TRANSCRIPT_FAILURES`（三失败态）、`normalizeState`（未知归 pending，不臆断成功）、`normalizeTranscript`（兼容 legacy 一句话摘要字符串、摘要截三句）、`transcriptFace`（state/stateLabel/text/summary/retryable/一行读数）、`applyTranscription`（**唯一**入档折点：原 state==='ok' 时原样返回=**重试不覆盖已成功**；纯函数不改入参；成功时同步 legacy `transcriptSummary`）、`transcriptSelfCheck`。纪律：三失败态不同形、未转写≠失败、未知不臆断为成功。
+- **接线一（录音器数据模型）**：`covert-audio-voice-memo-recorder.js` import 本面；`startRecording` 的 session 加 `transcript:{state:'pending',text:'',summary:[]}`；`stopRecording` 收到**结构化转写结果（对象）**时经 `attachTranscript` 应用（纯文本速记仍走 legacy 摘要，**canned 串不冒充已转写**）；`attachTranscript(id,result)` 是重试/再应用入口（越界 null），`sessionTranscript(id)` 读本面；`formatAudioPrompt` 经 `sessionTranscript` 读态、失败态如实标出（不把超时谎报成已转写）。**删除冗余 `retryTranscript` 别名**（一个事实一个主人：重试语义归 `applyTranscription`）。
+- **接线二（音频面 · O3 同款）**：`apps/album/album-voice-view.js` import 本面，在取证段之后加「录音转写（只读）」段（`_transcriptHtml`，`data-transcript-state`），读 `window.VirtualPhone.audio.clip` 走 `transcriptFace`，列已转写/摘要/失败态三档参考并如实标注来源；与 O3 取证段同款（audio 引擎并进 album 的音频页，不新注册 App）。
+- **判据**：`tests/apps-audio-transcript-face.test.mjs` 13 条（自检绿 · 三失败态不同形 · 未转写≠失败负控制 · 未知归 pending · legacy 兼容 · 重试不覆盖成功且纯函数 · 失败→成功更新 · 摘要截三句 · 录音器端到端 pending→timeout→ok→再喂失败仍 ok · stopRecording 结构化结果经 attach · formatAudioPrompt 失败态如实 · 数据模型真接线 · 音频面真接线且 audio 不注册成 App）。
+- **台账**：`file_size_ceiling.json`（全仓 425,389 / 50 大文件）、`engine-ledger.js`、`app-refactor-ledger.json` 已重签；方法台账只校正录音器两处声明行号。无新存储键。已测 session 导出后经 JSON 往返导入，原文和摘要保留。
+- **诚实边界（重要）**：① 「转写开关 + 摘要区 + 重试按钮」的**交互式详情页未建**——本机没有转写模型管线，音频页是只读（与 O3 取证段同款）；本片交付内核 + 录音器数据模型 + 音频面只读段，重试逻辑（不覆盖成功）已由 `applyTranscription` 钉在 face 内、可被将来的交互详情页直接复用。② 「转写随条目存档」的持久化——`transcript` 字段挂在 session 上随 `exportState/hydrateState` 走，但本仓录音器当前未被产品驱动、未接 storage 落盘（同 `formatAudioPrompt` 等既有方法是 dormant 基础设施），故真机持久化未触达，如实留白。
+
 ## X5 · 暗网信誉
 **缺什么**：暗网只有价格与卖家名，没有「这个卖家以前坑过人吗」。
 **做什么**：1. 内核：按成交与纠纷累计卖家信誉分与三档标签（可靠 / 一般 / 有纠纷）；2. 面：条目行给信誉徽标，点开看纠纷条数与最近一次纠纷摘要；3. 持久化：信誉分随存档走，纠纷记录留痕不可删。

@@ -9,6 +9,9 @@
  *   - 语音转文字智能速记: 自动提取音频对话要点，输出物证直通相册与司法对撞链。
  * ============================================================ */
 
+/* [R27-X4] 录音转写纯面（三态 + 三句摘要 + 重试不覆盖成功）：数据模型接线走本面。 */
+import { applyTranscription, transcriptFace } from './transcript-face.js';
+
 export class CovertAudioVoiceMemoRecorder {
     constructor(options = {}) {
         this.options = Object.assign({
@@ -29,6 +32,8 @@ export class CovertAudioVoiceMemoRecorder {
             durationSec: 0,
             keyPins: [],
             transcriptSummary: "",
+            /* [R27-X4] 结构化转写（三态 + 三句摘要）：初始「尚未转写」，与 legacy 一句话摘要并存。 */
+            transcript: { state: 'pending', text: '', summary: [] },
             status: "recording",
             startedAt: Date.now()
         };
@@ -54,14 +59,36 @@ export class CovertAudioVoiceMemoRecorder {
 
     stopRecording(transcript = "") {
         if (!this.currentActiveId) return null;
-        const current = this.recordingSessions.get(this.currentActiveId);
+        const id = this.currentActiveId;
+        const current = this.recordingSessions.get(id);
         if (!current) return null;
 
         current.status = "saved";
-        current.transcriptSummary = transcript || "【录音转文字完成】录下了现场关键对话录音物证。";
         current.durationSec = Math.max(5, Math.floor((Date.now() - current.startedAt) / 1000));
         this.currentActiveId = null;
+        /* [R27-X4] 结构化转写结果（对象）走唯一应用折点 attachTranscript（重试不覆盖已成功）；
+         *   纯文本速记（字符串）只落 legacy 摘要，结构化转写仍「尚未转写」——canned 串不冒充已转写。 */
+        if (transcript && typeof transcript === "object") {
+            return this.attachTranscript(id, transcript);
+        }
+        if (current.transcript?.state !== 'ok') current.transcriptSummary = typeof transcript === 'string' ? transcript : '';
         return current;
+    }
+
+    /** [R27-X4] 应用/重试一次转写结果：尊重「重试不覆盖已成功」（applyTranscription 保证）。
+     *  result：{state:'ok'|'no-model'|'timeout'|'undecodable', text, summary[]}。越界返回 null。 */
+    attachTranscript(id, result) {
+        const session = this.recordingSessions.get(id);
+        if (!session) return null;
+        const next = applyTranscription(session, result);
+        this.recordingSessions.set(id, next);
+        return next;
+    }
+
+    /** [R27-X4] 读某条录音的转写面（state/摘要/可重试/一行读数）；越界返回 null。 */
+    sessionTranscript(id) {
+        const session = this.recordingSessions.get(id);
+        return session ? transcriptFace(session) : null;
     }
 
     formatAudioPrompt() {
@@ -69,7 +96,12 @@ export class CovertAudioVoiceMemoRecorder {
         const latest = Array.from(this.recordingSessions.values()).slice(-2);
         const lines = ["【全息语音备忘录·暗中录音物证】"];
         for (const s of latest) {
-            lines.push(`- 录音 [${s.title}] (${s.durationSec}s, ${s.isCovert ? "息屏暗访" : "常规录音"}): \"${s.transcriptSummary}\" (标记了${s.keyPins.length}处疑点)`);
+            /* [R27-X4] 提示词出口带上转写面：失败态如实标出（无模型/超时/无法解码），
+             *   已转写/尚未转写沿用摘要文本，不把未转写谎报成已转写。 */
+            const face = this.sessionTranscript(s.id);
+            const stateTag = face && face.state !== 'ok' ? `〔${face.stateLabel}〕` : '';
+            const memo = face?.state === 'ok' ? face.text : (s.transcript ? s.transcriptSummary : '');
+            lines.push(`- 录音 [${s.title}] (${s.durationSec}s, ${s.isCovert ? "息屏暗访" : "常规录音"}): \"${memo}\"${stateTag} (标记了${s.keyPins.length}处疑点)`);
         }
         return lines.join("\n");
     }

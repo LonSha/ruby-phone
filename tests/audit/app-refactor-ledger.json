@@ -261,7 +261,7 @@
     {
       "dir": "album",
       "js_files": 7,
-      "js_lines": 3249,
+      "js_lines": 3284,
       "core_files": [
         "album-data.js"
       ],
@@ -313,8 +313,8 @@
     },
     {
       "dir": "audio",
-      "js_files": 7,
-      "js_lines": 411,
+      "js_files": 8,
+      "js_lines": 578,
       "core_files": [
         "audio-core.js"
       ],

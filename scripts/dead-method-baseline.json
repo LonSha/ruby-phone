@@ -65,7 +65,7 @@
       "rel": "apps/audio/covert-audio-voice-memo-recorder.js",
       "cls": "CovertAudioVoiceMemoRecorder",
       "name": "addPinMarker",
-      "line": 41,
+      "line": 46,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -73,7 +73,7 @@
       "rel": "apps/audio/covert-audio-voice-memo-recorder.js",
       "cls": "CovertAudioVoiceMemoRecorder",
       "name": "formatAudioPrompt",
-      "line": 67,
+      "line": 94,
       "isStatic": false,
       "classInstantiated": true
     },
