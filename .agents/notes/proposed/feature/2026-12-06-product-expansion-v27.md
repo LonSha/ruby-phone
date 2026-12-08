@@ -84,6 +84,17 @@
 - **台账**：`file_size_ceiling.json`（settings-app 11,334 → 11,343；全仓 424,634）/ `engine-ledger.js` / `app-refactor-ledger.json`（settings 目录 +1 文件）均 `--write` 签字；`r23_o1` 字面随之压到 11,343；无新存储键（评分是派生读数，keys 门 0 新增）。
 - **诚实边界**：评分是「按当前各项开关/风险档折出的读数」，非历史趋势（体检历史按天留点未做）；评分权重（高30/中14/低6）是本片设定，可在 face 一处调整。
 
+### X7 后续交付（2026-12-08，可复核 · 真读数 + 去修 + 按天历史）
+- **推翻的前提（重要）**：原片的 `_securityFaceHtml` 读的是 `window.VirtualPhone.security.{duressState,fileState}`，而全仓**从未给 `window.VirtualPhone.security` 赋值**（`rg` 0 处写点）——所以那一版评分环一直折的是 `createInitial*` 的「刚开机」默认值：页面写「已设 4 位密码」，背后没有任何一次真实写入。这是本仓典型的「不报错、不崩溃、只错读数」。
+- **真源**：安全状态唯一归属是 `config/device-runtime.js` 的 `DEVICE_RUNTIME_KEY='device_runtime_v1'`（会话键，`config/storage.js` + `scripts/keys-audit.mjs` 均已登记 chat 域）；模块私有 `read/save/moduleOf`，工厂为 `Duress.createInitialDuressVaultState` / `Security.createInitialFileSecurityState`。
+- **内核补口**：`config/device-runtime.js` 新增 `readSecurityStates(storage)`（唯一读面；模块未激活时返回 `duressState:null / fileState:null`，**绝不拿 `createInitial*` 顶替**）、`securityFixCatalog()`（9 条可执行动作，**表里刻意没有「恢复」项**）、`securityFixFor(item)`（读不到的项返回 null ⇒ 不出按钮）、`applySecurityFix(storage, fixId, params)`（返回 `{ok,changed}` / `{ok:false,error}`，绝不抛）。纪律：只有 `enable-runtime` 免「模拟已开启」前置；关锁屏=置空 `normalPin`（不删模块，以免连胁迫码一起丢）；密码须 4~8 位数字且不得与另一码相同（相同即拒绝）；`vault-encrypt-all` 只翻 `isEncrypted`；`leak-reset` 只归零 `leakIndex` 并追加一条 `accessLog`（访问记录保留）；恐慌擦除无反向动作。`enable-runtime` 会同时初始化 duress/security 两模块，避免「已开启却整页读不到」。
+- **历史内核**：`apps/settings/security-history.js`（唯一新存储键 `security_history_v1`，会话域，14 天保留）——`recordSecurityCheck` 脏点**逐条丢弃**（不整份作废）、`score===null` 不留点、同日覆盖、**不补造空白日**；`securityHistoryFace` 只有一天时 `delta=null` 且明写「还看不出趋势」。
+- **面板**：`apps/settings/security-panel.js`——`readSecuritySnapshot` / `securityPanelHtml` / `bindSecurityPanelEvents`。逐项出 `data-security-key/state/fix`，高风险按钮带 `data-security-highrisk` 先过 `phoneConfirm`（文案取内核 `consequence`），设码先过 `phonePrompt`；整页读不到时出一行**真能点**的「开启剧情设备模拟」（`data-security-fix="enable-runtime"`），其余按钮 `disabled`。`esc()` 用数字实体（v246/v257 踩过「转义成自身」）。
+- **接线**：`settings-app.js` 的 `_securityFaceHtml()` 收缩为一行 `return securityPanelHtml(this.storage);`，import 改为 `securityPanelHtml / bindSecurityPanelEvents`，`bindEvents()` 在 `mountDeviceRuntimeSection(...)` 后加一行绑定；旧注释挂点一并删除（`VirtualPhone.security` 出现次数归零）。
+- **判据**：`tests/apps-settings-security-panel-x7.test.mjs` 17 条 / 17 通过——A 组真读数 3 条（从未写过⇒七项全 unknown 且来源如实说「尚未落盘」／开模拟后真读 `device_runtime_v1`／未开启时拒绝且不落盘）、B 组去修 5 条（关锁屏降分点名且设回回原分／与胁迫码撞车与非数字均拒绝／擦除无恢复项／空保险库不给加密按钮／读不到不给修按钮且只留一条引导）、C 组历史 5 条（null/NaN 不留点／同日覆盖／超 14 天裁最早且无 1970 空白日／趋势文案与 delta／脏点逐条丢弃）、D 组接线 4 条（委派存在且无 `VirtualPhone.security`／按钮·历史·档位色／转义齐备／存储键归属）。
+- **台账**：`file_size_ceiling.json`（settings-app 11,343 → **11,291**，净减；扫描面 1,098 / 全仓 425,931）、`engine-ledger.js`、`app-refactor-ledger.json`（settings 目录 20 → 22 文件）均 `--write` 签字；`r23_o1` 字面随之压到 11,291；新增 `security_history_v1` 已入 `CHAT_DATA_PATTERNS` + `keys-audit`（keys 门 0 新增）。
+- **诚实边界**：① 历史只记「打开安全面那天」的分，**不后台采样**（本仓无定时器面，硬造会写出没观察到的点）；② 历史点随会话隔离，**不跨会话合并**（安全状态本身也只在本会话内）；③ 修复动作全是**开关态变更**，不做真实加解密/擦除（`config/device-runtime.js` 顶部已声明 narrative device simulation）；④ `_securityFaceHtml` 之外的设备模拟手动面板（`device-runtime-section.js`）保持原状，两者共用同一存储键但入口不同。
+
 ## X8 · 硬件仪表盘
 **缺什么**：硬件八项是八张静态卡，看不出「哪一项在变坏」。
 **做什么**：1. 内核：为每项记时序，超阈值标黄并给成因（高温 / 低电量 / 存储吃紧）；2. 面：仪表盘给八条迷你曲线与告警区，点告警跳到对应卡；3. 持久化：时序按分钟留点，告警确认状态落存档。

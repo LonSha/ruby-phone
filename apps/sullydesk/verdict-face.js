@@ -19,6 +19,7 @@
 'use strict';
 import { toStr } from '../../config/text-face.js';
 import { safeArr } from '../../config/array-face.js';
+import { EG_SECRET_WHY } from './sullydesk-data.js';
 
 /* ---------- ① 三档：名字、色调、以及「这一档该怎么办」 ---------- */
 /* 关键差别必须写在文案里：contains-secret 是**预期内**（配置备份本该带密钥），
@@ -67,12 +68,14 @@ export function hitsNoteOf(hits) {
 }
 
 /* ---------- ③ 命中原因：五个机器码各有中文名 ---------- */
+/* 键取内核常量（J7）：机器码由 sullydesk-data 的 EG_SECRET_WHY 给出，本面不另写一套。
+ *   手写键一旦与内核返回值不同形，五种原因会一律走兜底「命中原因没取到」。 */
 const WHY_TEXT = Object.freeze({
-    cred_name: '字段名像凭据',
-    sk_prefix: 'sk- 开头的密钥',
-    bearer: 'Bearer 令牌',
-    jwt: 'JWT 三段式令牌',
-    long_opaque: '32 位以上连续字符（长密钥兜底）'
+    [EG_SECRET_WHY.credName]: '字段名像凭据',
+    [EG_SECRET_WHY.skPrefix]: 'sk- 开头的密钥',
+    [EG_SECRET_WHY.bearer]: 'Bearer 令牌',
+    [EG_SECRET_WHY.jwt]: 'JWT 三段式令牌',
+    [EG_SECRET_WHY.longOpaque]: '32 位以上连续字符（长密钥兜底）'
 });
 export function whyTextOf(why) {
     const c = toStr(why);

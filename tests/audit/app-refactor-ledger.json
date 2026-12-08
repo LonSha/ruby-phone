@@ -405,7 +405,7 @@
     {
       "dir": "caphealth",
       "js_files": 4,
-      "js_lines": 505,
+      "js_lines": 514,
       "core_files": [
         "caphealth-core.js"
       ],
@@ -765,7 +765,7 @@
     {
       "dir": "keyboard",
       "js_files": 5,
-      "js_lines": 560,
+      "js_lines": 562,
       "core_files": [
         "keyboard-data.js"
       ],
@@ -1232,8 +1232,8 @@
     },
     {
       "dir": "settings",
-      "js_files": 20,
-      "js_lines": 16034,
+      "js_files": 22,
+      "js_lines": 16270,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1331,7 +1331,7 @@
     {
       "dir": "sullydesk",
       "js_files": 4,
-      "js_lines": 554,
+      "js_lines": 568,
       "core_files": [
         "sullydesk-data.js"
       ],

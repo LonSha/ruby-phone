@@ -47,6 +47,8 @@ export class PhoneStorage {
         // 匹配这些关键字的 key 会被存入 chatMetadata（聊天专属）
         this.CHAT_DATA_PATTERNS = [
             /^device_runtime_v1$/,
+            /* [R27-X7] 安全体检按天留点：安全状态本身随会话走，历史必须同域。 */
+            /^security_history_v1$/,
             /^device_holographic_events_v1$/,
             // [v4.85.0 · R10] 第十期拟真机制会话隔离数据
             /^audio_wiretap_/,

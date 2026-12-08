@@ -170,6 +170,154 @@ export function dispatchDeviceAction(storage, id, params = {}, win = null) {
         return { ok: true, revision: state.revision };
     } catch (e) { return { ok: false, error: String(e.message || e) }; }
 }
+/* ============================================================
+ * [R27-X7] 安全体检的「去修」写口
+ * ------------------------------------------------------------
+ * 为什么写在本文件：`device_runtime_v1` 的**唯一写方**就是这里（`read` / `save`
+ *   都是模块私有函数）。设置页若自己 `storage.set` 这个键，就多出第二个写方，
+ *   两份净化 / 修剪 / 读回确认的口径迟早漂 —— 本仓治过同族的「第二份口径」。
+ *
+ * 纪律（都是给「开关」与「不可逆状态位」划界）：
+ *   · 只有 `enable-runtime` 免「模拟已开启」前置；其余动作在模拟关闭时**如实拒绝**
+ *     （不偷偷替用户开启模拟）；
+ *   · 关掉锁屏 = 把 `normalPin` 置空（不是删模块 —— 删了会连胁迫码一起丢）；
+ *     开着 = 写入一个**校验过**的 4~8 位数字，且不得与胁迫暗码相同（相同即拒绝，不静默改）；
+ *   · 文件加密只翻 `isEncrypted` 位、不动访问记录；清理泄露指数只把 `leakIndex` 归零，
+ *     `accessLog` **原样保留**（「清理指数」不等于「抹掉被人动过的痕迹」）；
+ *   · 恐慌擦除**没有反向动作**：已擦除是终态，本表里刻意不提供任何「恢复」项。
+ * ============================================================ */
+const PIN_RE = /^[0-9]{4,8}$/;
+/* [R27-X7] 安全面读数出口：把 `duress` / `security` 两个模块的真状态**只读**交出去。
+ *   设置页此前读的是从未挂载过的 `window.VirtualPhone.security`，于是永远回落到内核默认值 ——
+ *   「页面上写着已设 4 位密码」其实谁都没写过这个键。本函数是该键唯一的读面，不复制净化口径。 */
+export function readSecurityStates(storage) {
+    try {
+        const s = read(storage);
+        const duress = plain(s.modules.duress) ? s.modules.duress : null;
+        const files = plain(s.modules.security) ? s.modules.security : null;
+        return {
+            ok: true,
+            enabled: s.enabled === true,
+            /* 模块没被激活过就是 null —— 不许拿 createInitial* 顶替（那会被读成「你自己关的」）。 */
+            duressState: duress ? clone(duress) : null,
+            fileState: files ? clone(files) : null
+        };
+    } catch (e) {
+        return { ok: false, error: String(e && e.message ? e.message : e), enabled: false, duressState: null, fileState: null };
+    }
+}
+/** 修复动作目录（UI 与判据共用同一张表：不另写一份）。 */
+export function securityFixCatalog() {
+    return [
+        { id: 'enable-runtime', key: null, label: '开启剧情设备模拟', highRisk: false },
+        { id: 'lockscreen-on', key: 'lockscreen', label: '设回锁屏密码', highRisk: false },
+        { id: 'lockscreen-off', key: 'lockscreen', label: '关掉锁屏密码', highRisk: true },
+        { id: 'duress-pin-on', key: 'duress_pin', label: '设回胁迫暗码', highRisk: false },
+        { id: 'duress-pin-off', key: 'duress_pin', label: '关掉胁迫暗码', highRisk: true },
+        { id: 'duress-fingerprint-on', key: 'duress_fingerprint', label: '设回胁迫指纹', highRisk: false },
+        { id: 'duress-fingerprint-off', key: 'duress_fingerprint', label: '关掉胁迫指纹', highRisk: true },
+        { id: 'vault-encrypt-all', key: 'file_vault', label: '把已登记文件全部标为加密', highRisk: false },
+        { id: 'leak-reset', key: 'leak_trace', label: '清理泄露指数（保留访问记录）', highRisk: false }
+    ];
+}
+/**
+ * 为「读得到的一条安全项」选一个修动作；没有可执行的修法就返回 null。
+ *   · `file_vault` 只有 partial（有文件但没全加密）可修；empty 无文件可加密，不提供按钮；
+ *   · `leak_trace` 只有 leaking 可清；`panic_wipe` 擦除后无反向动作；`prompt_inject` 是派生项。
+ */
+export function securityFixFor(item) {
+    if (!plain(item) || typeof item.key !== 'string') return null;
+    /* 读不到的项不给「修」：不知道现在是开是关，就无法决定该开还是该关。
+     *   给一个按钮只会让用户点下去把「读不到」变成「关着」（本仓治过的三态塌两态）。 */
+    if (item.on !== true && item.on !== false) return null;
+    const on = item.on === true;
+    const map = {
+        lockscreen: on ? 'lockscreen-off' : 'lockscreen-on',
+        duress_pin: on ? 'duress-pin-off' : 'duress-pin-on',
+        duress_fingerprint: on ? 'duress-fingerprint-off' : 'duress-fingerprint-on',
+        file_vault: item.state === 'partial' ? 'vault-encrypt-all' : null,
+        leak_trace: item.state === 'leaking' ? 'leak-reset' : null
+    };
+    if (!Object.hasOwn(map, item.key)) return null;
+    return map[item.key];
+}
+/**
+ * 执行一条修复。返回 `{ok:true, changed}` 或 `{ok:false, error}`（绝不抛）。
+ * @param {object} storage PhoneStorage（会话存储）
+ * @param {string} fixId securityFixCatalog() 里的 id
+ * @param {object} params {normalPin?, duressPin?}
+ */
+export function applySecurityFix(storage, fixId, params = {}) {
+    const entry = securityFixCatalog().find((c) => c.id === fixId) || null;
+    if (!entry) return { ok: false, error: '未知修复动作' };
+    const p = plain(params) ? params : {};
+    try {
+        const state = read(storage);
+        if (fixId === 'enable-runtime') {
+            state.enabled = true;
+            /* 开启即落盘一份真实初始状态：否则页面上「已开启」却整页读不到，
+             *   用户会把「没初始化」误读成「我自己关光了」。 */
+            moduleOf(state, 'duress');
+            moduleOf(state, 'security');
+            state.injectToPrompt = state.injectToPrompt === true;
+            state.lastTickAt = Date.now();
+            save(storage, state);
+            return { ok: true, changed: 'enabled' };
+        }
+        if (state.enabled !== true) return { ok: false, error: '剧情设备模拟未开启：安全状态没落盘，改不动。请先开启模拟。' };
+        const duress = moduleOf(state, 'duress');
+        const pinOf = (given, dflt) => {
+            const raw = typeof given === 'string' ? given.trim() : dflt;
+            if (!PIN_RE.test(raw)) throw new Error('密码须为 4~8 位数字');
+            return raw;
+        };
+        if (fixId === 'lockscreen-on') {
+            const pin = pinOf(p.normalPin, '1234');
+            if (typeof duress.duressPin === 'string' && duress.duressPin && duress.duressPin === pin) throw new Error('锁屏密码不能与胁迫暗码相同');
+            duress.normalPin = pin;
+        } else if (fixId === 'lockscreen-off') {
+            duress.normalPin = '';
+        } else if (fixId === 'duress-pin-on') {
+            const pin = pinOf(p.duressPin, '9999');
+            if (typeof duress.normalPin === 'string' && duress.normalPin && duress.normalPin === pin) throw new Error('胁迫暗码不能与锁屏密码相同');
+            duress.duressPin = pin;
+        } else if (fixId === 'duress-pin-off') {
+            duress.duressPin = '';
+        } else if (fixId === 'duress-fingerprint-on') {
+            duress.duressFingerprintIndex = 4;
+        } else if (fixId === 'duress-fingerprint-off') {
+            duress.duressFingerprintIndex = null;
+        } else if (fixId === 'vault-encrypt-all') {
+            const files = moduleOf(state, 'security');
+            const list = Object.values(files.vaultFiles || {}).filter(plain);
+            if (list.length === 0) throw new Error('还没有登记的绝密文件（无文件 ≠ 已加密），没有可加密的对象');
+            let changed = 0;
+            for (const f of list) if (f.isEncrypted !== true) { f.isEncrypted = true; changed += 1; }
+            if (changed === 0) throw new Error('已登记的文件本来就全加密了');
+            save(storage, state);
+            return { ok: true, changed: String(changed) };
+        } else if (fixId === 'leak-reset') {
+            const files = moduleOf(state, 'security');
+            const list = Object.values(files.vaultFiles || {}).filter(plain);
+            let changed = 0;
+            for (const f of list) {
+                const idx = Number(f.leakIndex);
+                if (Number.isFinite(idx) && idx > 0) {
+                    f.leakIndex = 0;
+                    if (Array.isArray(f.accessLog)) f.accessLog.push('[' + new Date().toISOString() + '] 安全体检：泄露指数清理为 0（访问记录保留）');
+                    changed += 1;
+                }
+            }
+            if (changed === 0) throw new Error('当前没有需要清理的泄露指数');
+            save(storage, state);
+            return { ok: true, changed: String(changed) };
+        }
+        save(storage, state);
+        return { ok: true, changed: fixId };
+    } catch (e) {
+        return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+}
 export function deviceRuntimeSummary(storage) {
     try { const s = read(storage); return { ok: true, enabled: s.enabled === true, injectToPrompt: s.injectToPrompt === true, revision: s.revision, active: s.active.filter(k => Object.hasOwn(factories,k)), pendingPushes: s.modules.push?.pendingNotifications?.length || 0 }; }
     catch (e) { return { ok: false, error: String(e.message || e), enabled: false, active: [] }; }

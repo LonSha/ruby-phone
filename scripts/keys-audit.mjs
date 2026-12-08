@@ -210,6 +210,7 @@ const KEY_REGISTRY = [
   /* [v4.155.0 · R21-X3] 静音叙事游标：上一次真给过候选理由的剧情毫秒（宿主记账，桥零写）。 */
   { key: 'silence_told_cursor', scope: 'chat', note: '静音叙事已解释游标（上一次给候选的剧情毫秒）' },
   { key: 'device_runtime_v1', scope: 'chat', note: '剧情设备模拟状态及显式开关' },
+  { key: 'security_history_v1', scope: 'chat', note: '安全体检按天留点（随会话隔离，不补造空白日）' },
   { key: 'device_holographic_events_v1', scope: 'chat', note: '全息事件队列，会话隔离而非全局桥配置' },
   // ══ 会话隔离（chatMetadata）══
   // ══ [v4.85.0 · R10] 第十期拟真机制会话隔离数据 ══

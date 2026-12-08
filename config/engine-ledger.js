@@ -251,8 +251,8 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 419,
-      "exports": 12
+      "lines": 428,
+      "exports": 13
     },
     "kernel": {
       "files": 1,
@@ -689,7 +689,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 448,
+      "lines": 450,
       "exports": 12
     },
     "kernel": {
@@ -1241,19 +1241,20 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 11,
       "viewFiles": 10,
-      "lines": 13485,
+      "lines": 13433,
       "exports": 31
     },
     "kernel": {
-      "files": 9,
-      "lines": 2549,
-      "exports": 15,
+      "files": 11,
+      "lines": 2837,
+      "exports": 25,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
+        "security-history.js",
         "session-isolation-full-phone-mirror.js",
         "virtual-device-contextual-orchestrator.js"
       ],
-      "unconsumedTotal": 3
+      "unconsumedTotal": 4
     }
   },
   "share": {
@@ -1372,13 +1373,13 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 345,
+      "lines": 348,
       "exports": 11
     },
     "kernel": {
       "files": 1,
-      "lines": 209,
-      "exports": 18,
+      "lines": 220,
+      "exports": 19,
       "unconsumed": [],
       "unconsumedTotal": 0
     }

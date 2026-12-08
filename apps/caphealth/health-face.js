@@ -131,25 +131,34 @@ export function problemsOf(selfCheck, limit) {
     };
 }
 
-/* 页级面态：四档，且「读数没到」不许说成「全坏」。 */
+/* 页级面态：四档，且「读数没到」不许说成「全坏」。
+ * 键先立成常量：FACE_STATE_TEXT 的键必须取这里的值 —— J7 门禁钉的就是
+ * 「表键手写标识符形 ⇒ 与状态值不同形 ⇒ 查不到、静默走兜底」这一族缺陷。 */
+export const CAP_FACE_STATES = Object.freeze({
+    FACE_MISSING: 'face_missing',
+    NO_READINGS: 'no_readings',
+    DEGRADED: 'degraded',
+    PARTIAL: 'partial',
+    UNTESTED_ONLY: 'untested_only',
+    OK: 'ok'
+});
 export function faceStateOf(rows, readable) {
     const list = Array.isArray(rows) ? rows : [];
-    if (readable === false) return 'face_missing';
-    if (!list.length) return 'no_readings';
+    if (readable === false) return CAP_FACE_STATES.FACE_MISSING;
+    if (!list.length) return CAP_FACE_STATES.NO_READINGS;
     const c = countsOf(list);
-    if (c.unavailable > 0) return 'degraded';
-    if (c.partial > 0) return 'partial';
-    if (c.unverified === list.length) return 'untested_only';
-    return 'ok';
+    if (c.unavailable > 0) return CAP_FACE_STATES.DEGRADED;
+    if (c.partial > 0) return CAP_FACE_STATES.PARTIAL;
+    if (c.unverified === list.length) return CAP_FACE_STATES.UNTESTED_ONLY;
+    return CAP_FACE_STATES.OK;
 }
-
 export const FACE_STATE_TEXT = Object.freeze({
-    face_missing: '取数口不在位（咽喉未就绪）—— 这不是「全部不可用」',
-    no_readings: '读数还没取到 —— 这不是「全部不可用」',
-    degraded: '有不可用的项：先看要动手那一列',
-    partial: '有部分可用的项：能用一半，另一半看替代操作',
-    untested_only: '六项全是没测过：跑一次才知道（没测过不等于坏）',
-    ok: '六项都能直接用'
+    [CAP_FACE_STATES.FACE_MISSING]: '取数口不在位（咽喉未就绪）—— 这不是「全部不可用」',
+    [CAP_FACE_STATES.NO_READINGS]: '读数还没取到 —— 这不是「全部不可用」',
+    [CAP_FACE_STATES.DEGRADED]: '有不可用的项：先看要动手那一列',
+    [CAP_FACE_STATES.PARTIAL]: '有部分可用的项：能用一半，另一半看替代操作',
+    [CAP_FACE_STATES.UNTESTED_ONLY]: '六项全是没测过：跑一次才知道（没测过不等于坏）',
+    [CAP_FACE_STATES.OK]: '六项都能直接用'
 });
 
 export function faceOf(rows, readable) {

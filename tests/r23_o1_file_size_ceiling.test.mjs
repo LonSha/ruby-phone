@@ -142,7 +142,10 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
   /* [R27-X7] 11334 → 11343：安全页顶部加「整体评分环」——只付 1 行 import + 1 行 score 折参 +
    *   1 行 ring 输出 + 自检守卫（净 +9 行）；判定/文案全在新文件 security-score-face.js。棘轮方向不变。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11343);
+  /* [R27-X7 后续] 11343 → 11291：安全面从主文件整体搬到 `apps/settings/security-panel.js`
+   *   （真读数 + 逐项去修 + 按天历史），主文件只留一行委派；搬出去的是整段 HTML 拼装与
+   *   事件绑定，回来的是 1 行 import + 1 行 bind。**净减**，棘轮方向不变（只降不涨）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11291);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 

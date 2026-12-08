@@ -36,21 +36,23 @@ export const PREDICT_STATE = Object.freeze({
     CANDIDATES: 'candidates'
 });
 
+/* 键必须取常量值：手写标识符形（storage_bad）与状态值虽同形，但一旦真源改形
+ * 就会静默查不到、走兜底 —— bridge-contract J7 钉的就是这一族。 */
 const STATE_META = Object.freeze({
-    storage_bad: { label: '存储读不出', tone: 'err', note: '口癖表和草稿没读出来 —— 这不是「还没联想」，是底座没给你数据' },
-    empty: { label: '空档（还没联想）', tone: 'idle', note: '还没试过前缀；点「试联想」才会算' },
-    candidates: { label: '有候选', tone: 'ok', note: '' }
+    [PREDICT_STATE.STORAGE_BAD]: { label: '存储读不出', tone: 'err', note: '口癖表和草稿没读出来 —— 这不是「还没联想」，是底座没给你数据' },
+    [PREDICT_STATE.EMPTY]: { label: '空档（还没联想）', tone: 'idle', note: '还没试过前缀；点「试联想」才会算' },
+    [PREDICT_STATE.CANDIDATES]: { label: '有候选', tone: 'ok', note: '' }
 });
-
 /* 机器码 → 人话。`empty_query` 这个名字与它实际含义不符（它表示「一条都不以这个前缀开头」），
- * 所以译文必须写它真正在做的事，而不是照着码名翻译。认不出的码如实说认不出。 */
+ * 所以译文必须写它真正在做的事，而不是照着码名翻译。认不出的码如实说认不出。
+ * 键同样取 KB_REJECT 的值（J7）。 */
 const REJECT_TEXT = Object.freeze({
-    not_array: '口癖表不是数组、或者是空的（内核不拿默认三连兜底）',
-    not_string: '给的不是一条文字',
-    empty_query: '没有一条口癖以这个前缀开头',
-    too_long: '太长了（草稿上限 ' + KB_LIMITS.maxDraftLen + ' 字）',
-    duplicate: '这条已经在词表里了',
-    table_full: '词表满了（上限 ' + KB_LIMITS.maxProfile + ' 条）'
+    [KB_REJECT.notArray]: '口癖表不是数组、或者是空的（内核不拿默认三连兜底）',
+    [KB_REJECT.notString]: '给的不是一条文字',
+    [KB_REJECT.emptyQuery]: '没有一条口癖以这个前缀开头',
+    [KB_REJECT.tooLong]: '太长了（草稿上限 ' + KB_LIMITS.maxDraftLen + ' 字）',
+    [KB_REJECT.duplicate]: '这条已经在词表里了',
+    [KB_REJECT.tableFull]: '词表满了（上限 ' + KB_LIMITS.maxProfile + ' 条）'
 });
 
 export function rejectText(code) {

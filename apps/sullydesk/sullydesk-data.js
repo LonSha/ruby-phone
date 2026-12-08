@@ -28,6 +28,17 @@ export { toStr };
 /* ---------- 真源常量 ---------- */
 export const EG_CRED_NAME_WORDS = Object.freeze(['api_key', 'apikey', 'secret', 'token', 'authorization', 'auth', 'bearer', 'password', 'passwd', 'pwd', 'access_key', 'private_key', 'anon_key', 'credential']);
 export const EG_SAFE_FIELDS = Object.freeze(['id', 'voiceId', 'fishReferenceId', 'systemPrompt', 'description', 'worldview', 'content', 'summary', 'memoryText', 'impression', 'avatar', 'src', 'prompt', 'notes', 'bio', 'title', 'label', 'text', 'lyrics']);
+/* [R27-X7 顺带] 命中原因的机器码立成常量：verdict-face 的 WHY_TEXT 必须用它做键。
+ *   原先那张表手写 cred_name / sk_prefix 等下划线形键，而本件返回值同形——
+ *   一旦这里改形（例如改成连字符），页面就会静默查不到、五种命中原因一律走兜底。
+ *   bridge-contract J7 钉的正是这一族。 */
+export const EG_SECRET_WHY = Object.freeze({
+    credName: 'cred_name',
+    skPrefix: 'sk_prefix',
+    bearer: 'bearer',
+    jwt: 'jwt',
+    longOpaque: 'long_opaque'
+});
 export const CG_FILTER_ALL = 'all';
 export const CG_FILTER_UNGROUPED = '__ungrouped__';
 export const SD2_LEDGER_MAX = 120;
@@ -81,12 +92,12 @@ export function valueSecretSign(value, opts) {
     const hasKeyParam = (lower.indexOf('?key=') >= 0 || lower.indexOf('&key=') >= 0 || lower.indexOf('?token=') >= 0 || lower.indexOf('&token=') >= 0 || lower.indexOf('?secret=') >= 0 || lower.indexOf('&secret=') >= 0);
     const isUrl = lower.indexOf('http://') === 0 || lower.indexOf('https://') === 0;
     if (isUrl && !hasKeyParam) return '';
-    if (lower.indexOf('sk-') === 0 && hasRun(s.slice(3), 12)) return 'sk_prefix';
-    if (lower.indexOf('bearer ') === 0 && hasRun(s.slice(7), 12)) return 'bearer';
+    if (lower.indexOf('sk-') === 0 && hasRun(s.slice(3), 12)) return EG_SECRET_WHY.skPrefix;
+    if (lower.indexOf('bearer ') === 0 && hasRun(s.slice(7), 12)) return EG_SECRET_WHY.bearer;
     /* JWT：三段 base64url */
     const parts = s.split('.');
-    if (parts.length === 3 && hasRun(parts[0], 10) && hasRun(parts[1], 10) && hasRun(parts[2], 6) && parts[0].indexOf('eyJ') === 0) return 'jwt';
-    if (o.allowOpaque !== false && hasRun(s, 32)) return 'long_opaque';
+    if (parts.length === 3 && hasRun(parts[0], 10) && hasRun(parts[1], 10) && hasRun(parts[2], 6) && parts[0].indexOf('eyJ') === 0) return EG_SECRET_WHY.jwt;
+    if (o.allowOpaque !== false && hasRun(s, 32)) return EG_SECRET_WHY.longOpaque;
     return '';
 }
 
@@ -109,7 +120,7 @@ export function scanSecrets(obj, opts) {
             const p = path ? path + '.' + key : key;
             const v = node[key];
             if (v !== null && v !== undefined && typeof v !== 'object' && fieldNameLooksCredential(key)) {
-                hits.push({ path: p, masked: maskValue(String(v)), why: 'cred_name' });
+                hits.push({ path: p, masked: maskValue(String(v)), why: EG_SECRET_WHY.credName });
             } else if (typeof v === 'string' && !isSafeField(key)) {
                 const sign = valueSecretSign(v, { allowOpaque: o.allowOpaque !== false });
                 if (sign) hits.push({ path: p, masked: maskValue(v), why: sign });

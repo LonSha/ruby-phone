@@ -15,11 +15,7 @@ import { filterSettings as _r22FilterSettings, settingsFilterNote } from '../../
 import { a11yAudit as _r22A11yAudit, a11yNote } from '../../config/a11y-audit.js?v=4.157.0&r=20261116-r22';
 import { mountSettingsDirectory } from './settings-directory.js';
 /* [R27-O6] 安全面：`apps/security/` 12 件引擎接进设置页（用户口径「并进去」，不新开 App）。 */
-import { securityFace, confirmTextOf, panicWipePreview } from './security-face.js';
 /* [R27-X7] 安全整体评分（0~100 + 三档 + 扣分项）：纯面，本页只把评分环转义输出。 */
-import { securityScoreFace, securityScoreSelfCheck } from './security-score-face.js';
-import { createInitialDuressVaultState } from '../security/biometrics-duress-panic-wipe-vault.js';
-import { createInitialFileSecurityState } from '../security/sandbox-file-encryption-leak-tracer.js';
 import { mountIaPanel } from './settings-ia-panel.js?v=4.157.0&r=20261119-r25o5';
 /* [v4.199.0 · R27-U1] 手机取色纯函数族：字符串 -> 颜色与 rgb <-> hsv 的唯一真源。
  *   本节只消费，不再本地实现：此前 7 个函数 + 1 个常量写在本文件里（149~231 行），
@@ -100,6 +96,8 @@ import * as recycleBin from '../../config/recycle-bin.js';
 import { getAwayMode } from '../../config/away-mode.js';
 import { mountUsagePattern } from './usage-pattern-section.js';
 import { mountDeviceRuntimeSection } from './device-runtime-section.js';
+/* [R27-X7] 安全体检面（读数 / 去修 / 按天历史）：整块 HTML 与事件都在该模块内。 */
+import { securityPanelHtml, bindSecurityPanelEvents } from './security-panel.js';
 // [v2.19.0] 显示缩放双源统一：设置页与控制中心共享 sys_shell_scale 新键
 /* [R25-X6] SYS_KEYS / writeFlag / isDndOn 已在文件头部统一引入（避免同类重复声明）。 */
 import { effectLine, effectAtOf, effectWhyOf, applyChange, PendingEffects } from '../../config/setting-effect.js';
@@ -1199,64 +1197,12 @@ export class SettingsApp {
             : '设备读数：三域都没读到（不是「一切正常」）';
         return { rows, summary };
     }
-    /* [R27-O6] 安全面快照（`apps/security/` 引擎第一次有面）。
-     *   状态来源两级，**页上写明是哪一级**：
-     *     ① 宿主挂了 `VirtualPhone.security.{duressState,fileState}` → 用宿主的真状态；
-     *     ② 没挂 → 用内核自己的 `createInitial*`（那是「刚开机」的默认配置，不是本页编的读数）。
-     *   为什么不在这里判三态：三态判定与文案是 `security-face.js` 的单一实现，
-     *   本页只负责转义输出；若在这里再判一次，就会出现第二份口径（本仓治过同族）。
-     */
+    /* [R27-X7] 面板已搬出主文件（`security-panel.js`）：本方法只留一行委派，签名与返回串不变。
+     *   理由与 R27-O17 十二个分区同一条：主文件有逐文件行数天花板（只降不涨），
+     *   而这一版要加「真实读数 + 去修按钮 + 按天历史」三样，全塞进来就得抬棘轮。
+     *   三态、评分、确认文案仍全在各自纯面模块里，本处不复制任何判定。 */
     _securityFaceHtml() {
-        let duressState = null;
-        let fileState = null;
-        let source = '内核默认（宿主没挂安全状态）';
-        try {
-            const vp = window.VirtualPhone;
-            const sec = (vp && vp.security) ? vp.security : null;
-            if (sec && sec.duressState && typeof sec.duressState === 'object') {
-                duressState = sec.duressState;
-                source = '宿主 VirtualPhone.security';
-            }
-            if (sec && sec.fileState && typeof sec.fileState === 'object') {
-                fileState = sec.fileState;
-                source = '宿主 VirtualPhone.security';
-            }
-        } catch (_e) {
-            duressState = null;
-            fileState = null;
-            source = '读取抛错（不是「什么都没开」）';
-        }
-        if (!duressState) duressState = createInitialDuressVaultState();
-        if (!fileState) fileState = createInitialFileSecurityState();
-        const face = securityFace({ duressState, fileState });
-        /* [R27-X7] 整体评分环：由 face.items 折出 0~100 + 三档；读不到不给 0 分。 */
-        if (!this._x7SelfChecked) {
-            this._x7SelfChecked = true;
-            try { const wc = securityScoreSelfCheck(); if (wc && wc.problems && wc.problems.length) console.warn('[RubyPhone] R27-X7 安全评分自检未过：', wc.problems); } catch (_e) { /* 自检失败不阻断 */ }
-        }
-        const score = securityScoreFace(face.items);
-        const preview = panicWipePreview(duressState);
-        const esc = (v) => String(v === null || v === undefined ? '' : v)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '"');
-        const rows = face.items.map((it) => {
-            const tone = it.on === null ? 'unknown' : (it.on ? 'on' : 'off');
-            const confirm = confirmTextOf(it);
-            return '<div class="setting-item yzp-security-row" data-security-key="' + esc(it.key)
-                + '" data-security-state="' + esc(tone) + '">'
-                + '<div class="setting-label">' + esc(it.label) + '<span class="yzp-security-risk">' + esc(it.risk) + '风险</span></div>'
-                + '<div class="setting-value"><span class="yzp-security-line">' + esc(it.stateText) + '</span></div>'
-                + '<div class="setting-desc yzp-security-why">' + esc(it.why || ('关掉会发生什么：' + it.consequence)) + '</div>'
-                + (confirm ? '<div class="setting-desc yzp-security-confirm">' + esc(confirm) + '</div>' : '')
-                + '</div>';
-        }).join('');
-        return '<div class="setting-section yzp-settings-security-face" data-security-source="' + esc(source) + '">'
-            + '<div class="setting-section-title">\u{1f512} 安全与隐私</div>'
-            + '<div class="setting-desc yzp-security-score" data-security-score="' + esc(score.state) + '">' + esc(score.line) + '</div>'
-            + rows
-            + '<div class="setting-desc yzp-security-panic">' + esc(preview.text) + '</div>'
-            + '<div class="setting-desc yzp-security-sum">' + esc(face.line)
-            + (face.summary ? (' · ' + esc(face.summary)) : '') + ' · 状态来源：' + esc(source) + '</div>'
-            + '</div>';
+        return securityPanelHtml(this.storage);
     }
     render() {
         const context = this.storage.getContext();
@@ -3585,6 +3531,8 @@ export class SettingsApp {
         mountSettingsDirectory(this._getActiveSettingsRoot(), this);
         mountUsagePattern(this._getActiveSettingsRoot(), this.storage);
         mountDeviceRuntimeSection(this._getActiveSettingsRoot(), this.storage);
+        /* [R27-X7] 「去修」只重画这张卡并回读真实状态；幂等靠 dataset 标志。 */
+        bindSecurityPanelEvents(this._getActiveSettingsRoot(), this);
         /* R25-O5：组目录 / 跨 tab 搜索可见 / 统一恢复默认。判据在 config/settings-ia.js、DOM 在 settings-ia-panel.js，
          * 本文件只留这一行接线 —— O5 自带「新增行数有上限」，逻辑不搬进这一万二千行。 */
         this._r25IaMount = mountIaPanel(this._getActiveSettingsRoot(), { storage: this.storage, jumpSlot: (this._r25IaJump = this._r25IaJump || { key: null }), lastReceipt: () => this._r25IaLastReceipt, onAfterReset: (r) => { this._r25IaLastReceipt = r; this.phoneShell?.showNotification?.('设置', r.note, r.face === 'applied' ? '✅' : '⚠️'); this.render(); } });
