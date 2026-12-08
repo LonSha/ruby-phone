@@ -42,6 +42,19 @@ const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dir, '..');
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
+/* [O16 拆分跟随] 微信聊天页的「面」= chat-view.js + 两个内核：自定义表情空态在
+ *   chat-render-core.js、共享媒体 none 在 chat-panel-core.js。空态 HTML 随方法搬进内核
+ *   —— 读取面跟着搬（同 r22_o3 a11y 的「聊天页整体」口径），否则判据对着只剩拆壳的
+ *   chat-view.js 断言会恒红/更糟（等空态被删了仍因别处残留而恒绿）。其余条目仍是单文件。 */
+const PAGE_UNION = {
+  'apps/wechat/chat-view.js': [
+    'apps/wechat/chat-view.js',
+    'apps/wechat/chat-render-core.js',
+    'apps/wechat/chat-panel-core.js',
+  ],
+};
+const viewSource = (f) => (PAGE_UNION[f] || [f]).map(rd).join('\n');
+
 /* ------------------------------------------------------------
  * A 组：闭集与词表
  * ------------------------------------------------------------ */
@@ -174,7 +187,7 @@ test('D1: 已分形清单逐条真带 data-face-why（谎报一条即红）', ()
   for (const f of SHAPED) {
     const p = path.join(ROOT, f);
     assert.ok(fs.existsSync(p), f + ' 必须存在');
-    const src = fs.readFileSync(p, 'utf8');
+    const src = viewSource(f);
     assert.ok(src.includes('FACE_ATTR'), f + ' 必须用统一属性常量（不许硬写字符串）');
     assert.ok(src.includes('data-face='), f + ' 必须带上 face 标记（只挂 why 不够）');
   }
@@ -183,7 +196,7 @@ test('D1: 已分形清单逐条真带 data-face-why（谎报一条即红）', ()
 test('D2: 已分形清单里至少 4 个同时区分「空」与「读不到」', () => {
   /* 反向探针：只改了文案、没真的分形的 app 在这里过不去。 */
   const both = SHAPED.filter((f) => {
-    const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const s = viewSource(f);
     return /absent|read-failed|读不到/.test(s) && /empty|no-data|还没有/.test(s);
   });
   assert.ok(both.length >= 4, '至少 4 个已分形 app 同时区分「空」与「读不到」，实测 ' + both.length);
