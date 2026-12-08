@@ -130,6 +130,13 @@
 **做什么**：1. 内核：为每类手机事实标可见级别（角色可见 / 仅玩家可见），并作为注入过滤的真源；2. 面：一页「角色能看到什么」逐类列出并给开关，关掉后列上写「已对角色隐藏」；3. 持久化：开关随存档走，导出时随之带出。
 **验收口径**：关掉某类后角色侧注入不再含该类事实，且页面上该类显示「已对角色隐藏」；重开后设置仍在。
 
+### X14 交付（2026-12-08，可复核 · 只读汇总版）
+- **面**：`apps/settings/fact-visibility-face.js`（纯函数只读）——`MEMORY_FACT_APPS`（6 类手机内容闭集：微信聊天/微博动态/日记/万象任务/蜜语直播/通话）、`MEMORY_CHANNELS`（总结/表格/向量）、`resolveFactPerms`（默认值打底、存档覆盖、缺键回落）、`factVisibilityFace(allPerms, defaultsFn)`（把记忆权限折成「逐类可见/已对角色隐藏」+ 一句汇总，某类任一机制开即可见并列出机制）、`factVisibilitySelfCheck`。
+- **接线（一个事实一个主人，不另设第二套开关）**：真源是本仓**已有**的 `phone_memory_permissions`（每 App × {总结/表格/向量}，`_getMemoryPermissionMap`/`_getMemoryPermissionDefaults`/`phone-memory-perm` 开关）。`settings-views/privacy.js` 的 `renderMemoryPermissionSection` 在记忆权限折叠区之后追加「👁 角色能看到什么（汇总）」只读卡（`data-fact-visibility` / `data-fact-visible`），消费 `factVisibilityFace(allPerms, (id)=>__app._getMemoryPermissionDefaults(id))`；关掉某 App 的三机制后该类即显示「已对角色隐藏」（记忆权限 map 同时就是记忆插件读取的过滤真源）。
+- **判据**：`tests/apps-settings-fact-visibility-face.test.mjs` 9 条（自检绿 · 闭集 · 默认态 · 全关覆盖默认=隐藏负控制 · 开一机制=可见只列该机制 · 畸形入参不臆断 · resolvePerms 回落 · 汇总口径+三态不同形 · 视图真接线且无第二套存储键）。
+- **台账**：`file_size_ceiling.json`（全仓 425,033 / 50 大文件）、`engine-ledger.js`、`app-refactor-ledger.json`（settings 目录 +1 文件）均 `--write` 签字；`settings_sections_baseline.json` 由 `node tools/capture-settings-sections.mjs --write` 重签（privacy.memoryPermission 18,455 字符）；无新存储键（复用 `phone_memory_permissions`，keys 门 0 新增）。
+- **诚实边界**：① 本片是**对既有记忆权限真源的只读汇总**，不新增「每类手机事实」的独立开关（那会与 per-App×机制的既有开关形成两个主人）；粒度仍是每 App × 三机制。② 「导出时随之带出」未做——记忆权限随存档走（`phone_memory_permissions` 已在存档里），但独立的「可见性导出包」未接（属 X18 备份/导入链路）。③ 汇总卡在三机制勾选后需**重开设置页/重画**才刷新（勾选处理只落 storage，不强制整页重绘）。
+
 ## X15 · 桌面小组件
 **缺什么**：桌面只有图标，一眼看不到任何状态。
 **做什么**：1. 内核：小组件按类型取数（时钟 / 电量 / 未读 / 健康 / 账本），取不到时显示「读不到」而不是 0；2. 面：长按桌面加小组件，可选类型与尺寸，可拖拽排序；3. 持久化：组件布局与选中类型落存档。

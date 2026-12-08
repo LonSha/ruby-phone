@@ -1232,8 +1232,8 @@
     },
     {
       "dir": "settings",
-      "js_files": 19,
-      "js_lines": 15900,
+      "js_files": 20,
+      "js_lines": 16025,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
