@@ -425,10 +425,10 @@ export const ENGINE_LEDGER = {
   },
   "diagnose": {
     "face": {
-      "files": 4,
-      "viewFiles": 3,
-      "lines": 2678,
-      "exports": 14
+      "files": 5,
+      "viewFiles": 4,
+      "lines": 2785,
+      "exports": 18
     },
     "kernel": {
       "files": 4,

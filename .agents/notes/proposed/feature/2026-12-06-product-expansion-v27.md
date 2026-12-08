@@ -71,6 +71,13 @@
 **做什么**：1. 内核：为每项记时序，超阈值标黄并给成因（高温 / 低电量 / 存储吃紧）；2. 面：仪表盘给八条迷你曲线与告警区，点告警跳到对应卡；3. 持久化：时序按分钟留点，告警确认状态落存档。
 **验收口径**：温度越线后告警区出现一条且点开落在温度卡；确认告警后重启不再重复出现。
 
+### X8 交付（2026-12-08，可复核 · 越线告警版）
+- **面**：`apps/diagnose/hardware-trend-face.js`（纯函数只读）——`hardwareTrendFace(rows)` 由 hardwareFace 的读数行按阈值判**低电量 / 高温**越线并给成因，`HARDWARE_THRESHOLDS`，`hardwareTrendSelfCheck`。纪律：**读不到 ≠ 无告警**（电量/温度 ok=false 或解析不出 ⇒ state=unknown，不渲染「0 条」）。
+- **接线**：`diagnose-view.js` 的 `_hardwareFaceHtml` 在硬件卡末尾追加「硬件告警」行（`data-hw-trend`），消费 `hardwareTrendFace(rows)`；装配点跑一次 `hardwareTrendSelfCheck`。
+- **判据**：`tests/apps-diagnose-hardware-trend-face.test.mjs` 6 条（低电量/高温越线 + 读不到≠无告警负控制 + 阈值方向 + 非量化项忽略 + 视图真接线）。
+- **台账**：`file_size_ceiling.json`（全仓 424,741）/ `engine-ledger.js` / `app-refactor-ledger.json` 均 `--write` 签字；无新存储键。
+- **诚实边界（重要）**：诊断中心只读快照（`collectDeviceFaces` 只吐 line+rows，无时间序列、无 storage），一次 render 只有一个当前点 ⇒ 只交付与单点快照相称的「阈值 + 成因 + 告警」，**「八条迷你曲线 + 时序按分钟留点 + 告警确认落盘」未做**（无历史/无写口，属另一层架构）。存储吃紧项在硬件面本就无量，未编。
+
 ## X9 · 健康周报
 **缺什么**：健康只有今日值，没有「这一周怎么样」。
 **做什么**：1. 内核：按周聚合三项，给周均值、最好的一天、最差的一天与一句结论；2. 面：一页周报卡，可翻上一周；3. 持久化：周报生成后固定，不随后续补录改动（补录单列预告）。

@@ -37,6 +37,8 @@ import { projectionFreshnessText } from '../../config/world-bridge.js';
 import { noteSilenceCycle, silenceAlerts, silenceLedgerFace, resetSilenceLedger } from '../../config/silence-guard.js';
 /* [R27-X6] 网络排查向导纯面（只读）：推荐现象 + 分步排查清单；本视图只转义排版。 */
 import { phenomena, wizardFor, recommendPhenomenon, recommendSelfCheck } from './network-wizard-face.js';
+/* [R27-X8] 硬件越线告警纯面（只读）：电量/温度阈值 + 成因；本视图只转义输出。 */
+import { hardwareTrendFace, hardwareTrendSelfCheck } from './hardware-trend-face.js';
 
 const Q = String.fromCharCode(34);
 
@@ -62,6 +64,13 @@ export class DiagnoseView {
             const wc = recommendSelfCheck();
             if (wc && Array.isArray(wc.problems) && wc.problems.length) {
                 console.warn('[RubyPhone] R27-X6 网络排查向导自检未过：', wc.problems);
+            }
+        } catch (_e) { /* 自检失败不阻断渲染 */ }
+        /* [R27-X8] 装配点自检：越线判档 / 读不到≠无告警。 */
+        try {
+            const hc = hardwareTrendSelfCheck();
+            if (hc && Array.isArray(hc.problems) && hc.problems.length) {
+                console.warn('[RubyPhone] R27-X8 硬件告警自检未过：', hc.problems);
             }
         } catch (_e) { /* 自检失败不阻断渲染 */ }
     }
@@ -1229,6 +1238,8 @@ export class DiagnoseView {
             });
             html += '</ul>';
         }
+        const trend = hardwareTrendFace(rows);
+        html += '<div class=' + Q + 'dg-sub' + Q + ' data-hw-trend="' + escapeHtml(trend.state) + '">' + escapeHtml(trend.line) + '</div>';
         return html;
     }
     /** [P3-18] 外壳验收表卡：八张脸一行一条「达标 / 读数」，读数就是现算出来的那个。
