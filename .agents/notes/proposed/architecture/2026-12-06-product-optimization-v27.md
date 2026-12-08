@@ -158,6 +158,40 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 **做什么**：1. 一页「键盘」给键位预览与主题选择；2. 可改键位顺序并即时预览；3. 恢复默认要确认，恢复后预览回到出厂布局。
 **验收口径**：改键位后预览序列与改动逐项一致；恢复默认后序列等于出厂序列。
 
+### O8~O15 交付（2026-12-07）—— 八项同构接线切片逐项落地（2026-12-08 复核全绿）
+
+> 八项均按「从 `*View` 挑最薄路由 → 接真数据 + 空态 + 错误态 + 一个操作」落地，各有 face 纯函数
+> （只折参 / 换算，只读）+ 判据 + 真 Chromium 探针。**不是装页面** —— 每个 App 本就有 `*View`，
+> 补的是「有数没给人看」的接线与三态。八支判据合计 **92 条全绿**、八支探针合计 **106 条读数全绿**（下表逐项）。
+
+| 项 | App | 交付物（face，纯函数只读） | 判据 | 真机读数 | 提交 |
+|---|---|---|---|---|---|
+| O8 健康 | `caphealth` | `health-face.js`：countsOf / indicatorsOf / problemsOf / stateTextOf（六档面态） | `tests/apps-caphealth-health-face.test.mjs`（11） | `_probe-caphealth` 10/10 | `b5746ae` |
+| O9 操作台 | `accessdesk` | `audit-face.js`：countsOut 三态 / focusRingOut / journal 留痕 | `tests/apps-accessdesk-audit-face.test.mjs`（16） | `_probe-accessdesk` 15/15 | `587ccb1` |
+| O10 审计 | `sullydesk` | `verdict-face.js`：三档中文名/色调/怎么办 · 命中五码人话 · 上一审计四处境 | `tests/apps-sullydesk-verdict-face.test.mjs`（13） | `_probe-sullydesk` 13/13 | `9104547` |
+| O11 记账 | `accounting` | `reconcile-face.js`：按日分组 · 明细累加对顶部三数 · 分类筛选（收支同名不混） | `tests/apps-accounting-reconcile-face.test.mjs`（10） | `_probe-reconcile` 11/11 | `3f454af` |
+| O12 塔罗 | `tarot` | `spread-face.js`：placePositions 坐标摆位/叠放 · historyReviewOf 三态回看 | `tests/apps-tarot-spread-face.test.mjs`（7） | `_probe-tarot` 12/12 | `86a52d5` |
+| O13 词法分 | `lexiscore` | `score-face.js`：分数展示换算 · 置顶优先标注 · zeroToken 单字查不了档 | `tests/apps-lexiscore-score-face.test.mjs`（9） | `_probe-score` 14/14 | `92a2afe` |
+| O14 自由桌面 | `freehome` | `grid-face.js`：4×4 占格 · out_of_grid/occupied/no_room 三因 · 机器码翻人话 | `tests/apps-freehome-grid-face.test.mjs`（13） | `_probe-freehome` 17/17 | `87479c3` |
+| O15 键盘联想 | `keyboard` | `predict-face.js`：rejectText/addRejectText · faceOf 三态 · shadowOf 逐条对照 | `tests/apps-keyboard-predict-face.test.mjs`（13） | `_probe-keyboard` 14/14 | `971dbcd` |
+
+**前提改判（如实记，免得下一轮当缺口重提 / 也免得把旧文案当真）**：
+- **O8**：计划「三指标」真身是内核 `capHealthSummary.counts` 早算好的 ok/partial/unavailable/unverified
+  （能用 / 要动手 / 没测过），页面只印了一行 —— 属「有数没给人看」；另治自检只印 3 条不说「另有 N 项」。
+- **O9**：计划写「门禁 / 通行留痕」，实测 `accessdesk` 是**只读的无障碍操作台**（档位/主题/紧凑/放大 guard），
+  无门禁、无通行记录。留痕改落这 App 真有的四条缝（counts 三态不写零 / focusRing unknown 自曝 / 自检另有 N 项 / 保存动作 journal）。
+- **O10**：计划写「sullydesk 工单三态」，实测是 SullyOS 治理案头（导出凭据审计），无工单。
+  三态落在 `auditExport` 的 level 三档（后两档含密钥处置相反，分开说）。
+- **O11**：计划写「`ledger` 365 行」，实测 `ledger` = **世界账本**（`projectLedger` 产物，无金额字段，`LedgerView` 七态齐全，无对象）；
+  **真收支账本在 `apps/accounting/`**。真缝只剩「明细按日分组 + 明细累加 = 顶部三数」。
+- **O12**：`TarotView` 早有翻牌与历史；真缝是牌阵 x/y 坐标被 `repeat(3,1fr)` 摊平（凯尔特十字「现状/阻碍」同位叠放语义丢失）
+  + 历史回看不回显当时牌面与正逆位。
+- **O13**：计划当「游戏化词汇等级」，实测是**词法检索兜底**（tokenize→lexicalScore→selectEntries），真缝是 `query()` 把带分数的 rows 直接丢了；
+  另抓到 `LS_TOKEN_MIN` 把单字切成 0 词 → 显示「没有这条」而真相是「查不了」。
+- **O14**：内核有完整占位模型（sizeOf/areaFree/canFit…）但格子从没被画过，机器码 `no_room_page_1` 直接上屏。
+- **O15**：计划写「键位预览」，实测这 App 无任何键位数据（全篇口癖联想 predictCandidates/checkDraft/kbPromptBlock）；
+  硬编假键盘才是骗人，改做三条真缝（`empty_query` 码名错义 / 存储读不出冒充「空档没试」/ 只出一条看不到为何不中）。
+
 ## O16 · 微信拆页
 **缺什么**：`wechat` 42581 行、396 处交互挤在一处，任何改动都可能碰坏别处。
 **做什么**：1. 按玩家旅程拆成会话 / 联系人 / 朋友圈 / 设置四页，各自独立文件；2. 共享一套会话与消息数据口，不各读一份；3. 拆分前后逐页对拍：同样的操作序列产生同样的存档字节。
@@ -317,7 +351,7 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 口径先说清：**O 系列只有 18 项**（O1~O18），58 项不存在；用户印象中的「72 项」应是把 O 系列 + X 系列 + lonsha L27 三张表加在一起。
 本表只盘 O 系列，X 与 L27 的单子在本仓 `.agents/notes/` 与 lonsha 仓，另行盘点。
 
-### 一、已交付（6 项，逐项有判据 + 真 Chromium 读数 + 提交）
+### 一、已交付（O2~O7 共 6 项，逐项有判据 + 真 Chromium 读数 + 提交；O8~O15 见下「O8~O15 交付」、O16~O18 见各自交付段）
 
 | 项 | 交付物 | 判据 | 真机读数 | 提交 |
 |---|---|---|---|---|
@@ -339,12 +373,14 @@ O1（`album`）与 O8~O15 的靶点都在注册表里，前提不变。
 | O17 设置 | 「15356 行 332 处交互」 | **属实且更差**：`apps/settings/` 14 文件 **15584 行 / 329 处交互 / 0 个 View 类** —— 全仓唯一「万行且无 View」的真案例 | 真拆：先立 View 边界，再谈五页 |
 | O18 两件 | 「万行无面」 | 半错：`asset` 有 `AssetView`（9402 行 / 7 交互）、`memory` 有 `MemoryView` + `GraphView`（9966 行 / 30 交互）。**面在，但 7 处交互撑不起 9402 行** | 改判为「面薄 + 内核占比高」：要的是**如实说明哪部分是判定内核**，并各给一个真操作 |
 
-### 三、待做（O8~O18 共 11 项，按可验证性排序）
+### 三、收口状态（原「待做」，2026-12-08 复核：O8~O18 已全部交付）
+
+> 本节原为 2026-12-07 执行前的「待做」快照。截至 2026-12-08，**O8~O18 全部交付并推送，无剩余待做**。
 
 1. ~~**O18**（最省）~~ → **已交付**（见上「O18 交付」）：引擎账目页把「面 vs 内核」行数算成活账并点名未接面上的内核模块；`memory` 删一条做成真入口（`deleteEntry` 连池副本一起摘）；`asset`「释放」改判不成立。判据 `r27_o18_memory_delete` 31 条 + `config-engine-ledger` 9 条全绿。
-2. **O8~O15**（八项同构）—— 每项一个「接线切片」：从该 App 的 `*View` 里挑一条最薄的路由，接真数据 + 空态 + 错误态 + 一个操作。可复用本轮的 face 模块模式。
+2. ~~**O8~O15**（八项同构）~~ → **已交付**（见上「O8~O15 交付」）：八项接线切片逐项落地，判据合计 **92 条** + 八支真 Chromium 探针 **106 条读数**全绿。
 3. ~~**O17**（最重）~~ → **已交付**（见上「O17 交付」）：12 段 render*Section 出门，主文件 12,863 → 11,334 行，12 分区逐字节相同。
-4. **O16**（次重）—— `wechat` 四页已有三个 View：补第四页 + 统一数据口 + 拆分前后存档字节对拍。
+4. ~~**O16**（次重）~~ → **已交付**（见上「O16 交付」三批）：四页立齐 + 统一数据口 + 真机交互回归 13/13。
 
 ### 四、本轮的纪律沉淀（下一轮直接照用）
 
