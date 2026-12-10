@@ -19,3 +19,12 @@
 .kb-none { font-size:12px; opacity:.55; }
 .kb-foot { margin-top:auto; padding-top:8px; }
 .kb-reset { border:1px solid rgba(255,255,255,.16); background:transparent; color:inherit; font:inherit; font-size:12px; padding:6px 12px; border-radius:8px; cursor:pointer; }
+/* [R28-BO15] 设置与读数卡 */
+.kb-in { flex:1; min-width:120px; font:inherit; font-size:12px; padding:6px 10px; border-radius:8px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.05); color:inherit; }
+.kb-setup-line { font-size:12px; opacity:.75; padding:2px 0 4px; }
+.kb-setup { display:flex; flex-direction:column; gap:6px; }
+.kb-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.kb-k { font-size:12px; opacity:.65; min-width:72px; }
+.kb-in-num { width:64px; }
+.kb-sum { font-size:12px; opacity:.7; }
+.kb-export { font-size:11px; line-height:1.45; white-space:pre-wrap; word-break:break-all; opacity:.8; margin:0; padding:8px; border-radius:8px; background:rgba(255,255,255,.04); }

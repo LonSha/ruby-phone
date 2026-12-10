@@ -481,6 +481,8 @@ const KEY_REGISTRY = [
   { key: 'daily_fabric_v1', scope: 'chat', note: '[v4.188.0] 生活织机：跨 App 事件流水（随会话隔离）' },
   { key: 'ime_profile_v1', scope: 'chat', note: '[v4.188.0] 输入法口癖表（角色专属，随会话隔离）' },
   { key: 'ime_draft_v1', scope: 'chat', note: '[v4.188.0] 输入法草稿（单键，不散拼 ime_draft_*）' },
+  { key: 'ime_setup_v1', scope: 'chat', note: '[R28-BO15] 输入法设置（候选条数 / 排序口径 / 对照表开关）' },
+  { key: 'ime_usage_v1', scope: 'chat', note: '[R28-BO15] 输入法命中统计（每条口癖被联想出来的次数）' },
   { key: 'games_poker_eval_v1', scope: 'chat', note: '[v4.189.0] 牌型评估：最近一次试算的选牌快照（随会话隔离）' },
     { key: 'games_ww_rules_v1', scope: 'chat', note: '[v4.189.0] 狼人杀规则：试算桌的身份/死活快照（随会话隔离）' },
     { key: 'games_uc_rules_v1', scope: 'chat', note: '[v4.190.0] 谁是卧底规则：试算桌的身份/词对/发言快照（随会话隔离）' },

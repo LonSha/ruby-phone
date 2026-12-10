@@ -46,17 +46,24 @@ export function readKbFace(candidates) {
     return (Array.isArray(candidates) && candidates.length) ? KB_FACE.CANDIDATES : KB_FACE.EMPTY;
 }
 
-/** 联想：前缀为空 -> 给表里前几条；有前缀 -> 只给真以它开头的；一个都不中就如实空。 */
-export function predictCandidates(prefix, profile) {
+/**
+ * 联想：前缀为空 -> 给表里前几条；有前缀 -> 只给真以它开头的；一个都不中就如实空。
+ * [R28-BO15] 第三个参数 `limit` 让 App 按用户设置收窄候选条数（上界仍是
+ *   `KB_LIMITS.maxCandidates`）—— 设置要真的被消费，不能只记下来好看。
+ */
+export function predictCandidates(prefix, profile, limit) {
     const p = typeof prefix === 'string' ? prefix.trim() : '';
     if (p.length > KB_LIMITS.maxDraftLen) return { ok: false, reason: KB_REJECT.tooLong, candidates: [] };
     const pr = normalizeProfile(profile);
     if (!pr.ok) return { ok: false, reason: pr.reason, candidates: [] };
     if (!pr.slangs.length) return { ok: false, reason: KB_REJECT.notArray, candidates: [] };
+    const cap = (typeof limit === 'number' && limit >= 1)
+        ? Math.min(KB_LIMITS.maxCandidates, Math.floor(limit))
+        : KB_LIMITS.maxCandidates;
     const q = norm(p);
     let out;
-    if (!q) out = pr.slangs.slice(0, KB_LIMITS.maxCandidates);
-    else out = pr.slangs.filter((s) => norm(s).startsWith(q)).slice(0, KB_LIMITS.maxCandidates);
+    if (!q) out = pr.slangs.slice(0, cap);
+    else out = pr.slangs.filter((s) => norm(s).startsWith(q)).slice(0, cap);
     if (!out.length) return { ok: false, reason: KB_REJECT.emptyQuery, candidates: [] };
     return { ok: true, reason: null, candidates: out };
 }

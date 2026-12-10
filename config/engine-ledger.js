@@ -687,14 +687,14 @@ export const ENGINE_LEDGER = {
   },
   "keyboard": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 450,
-      "exports": 12
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 946,
+      "exports": 24
     },
     "kernel": {
       "files": 2,
-      "lines": 112,
+      "lines": 119,
       "exports": 12,
       "unconsumed": [
         "pixel-ime-character-slang-predictor.js"
