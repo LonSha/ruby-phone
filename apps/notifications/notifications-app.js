@@ -31,6 +31,13 @@ import { splitNoticesByParadigm } from '../../config/notice-paradigm-bridge.js';
  *  三处字面量由 tests/system-v4997.test.mjs 的「键唯一」判据钉住）。 */
 export const NOTICE_PARADIGM_KEY = 'usage_paradigm_v1';
 import { NotificationCenterView } from './notification-center-view.js';
+/* [R28-EO5] 通知中心的六个操作口径（面：同目录 center-ops-face.js）。
+ *   判定全在面里，本件只取数、传递、落写；免打扰配置走 notify-tiers 的唯一读口，
+ *   静音规则过 notice-digest 的 normalizeMuteRule，不写第二套。 */
+import { groupsOf, clearOf, jumpOf, quietOf, historyOf, badgesOf } from './center-ops-face.js';
+import { readDndSchedule } from '../../config/notify-tiers.js';
+import { normalizeMuteRule } from '../../config/notice-digest.js';
+import { numOrNull } from '../../config/num-gate.js';
 /**
  * [v4.99.0 · R11-X6] 三类读数必须**不同形**（本仓既有纪律，这里最容易破）：
  *   · 读到了、有 N 条        → 正常画列表；
@@ -291,6 +298,14 @@ export class NotificationCenterApp {
         .nc-hid-toggle { margin-left:auto; }
         .nc-hid-body { margin-top:8px; padding-top:6px; border-top:1px solid rgba(255,255,255,.08); opacity:.82; }
         .nc-hid-body .nc-item { background:rgba(255,255,255,.03); }
+        /* [R28-EO5] 操作口径那一段：与既有卡片同款底色，避免「一块裸文字」 */
+        .nc-ops { margin:8px 0 10px; padding:9px 11px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
+        .nc-ops-head { font-size:11.5px; color:#c9ccd1; font-weight:600; margin-bottom:5px; }
+        .nc-ops-line { font-size:11px; color:#9aa0a6; line-height:1.55; }
+        .nc-ops-line b { color:#e8eaed; font-weight:600; margin-left:6px; }
+        .nc-ops-days { display:flex; gap:6px; flex-wrap:wrap; margin:5px 0 3px; }
+        .nc-ops-day { font-size:10.5px; color:#8b8f96; padding:1px 7px; border-radius:9px; background:rgba(255,255,255,.06); }
+        .nc-ops-acts { display:flex; gap:7px; flex-wrap:wrap; margin-top:7px; }
         </style>`;
     }
 
@@ -309,6 +324,84 @@ export class NotificationCenterApp {
         return reminderBoardOf(adv, led, opts);
     }
 
+    /* ---------- [R28-EO5] 通知中心六个操作口径（面：center-ops-face.js） ----------
+     * 分工写死：分组 / 清空 / 直达 / 免打扰 / 历史 / 角标的**判定**全在面里，
+     * 本件只做三件事 —— 取数（读不到传 null）、把判定交给面、把「真的动手」落到既有写口。
+     * 注意：清空只清落账层（sys_notifs）；中枢那张表按既有纪律本 App 只读，不代它删。
+     */
+    /** 合并后的通知行；**读不到给 null**（不是空数组 —— 那会把「坏了」说成「没有」）。 */
+    _opsRows() {
+        try {
+            const f = this.feed();
+            return (f && Array.isArray(f.rows)) ? f.rows : null;
+        } catch (_e) { return null; }
+    }
+    /** 免打扰配置的唯一读口（notify-tiers 的 readDndSchedule；四态 stored/absent/invalid/unreadable）。 */
+    _opsSchedule() {
+        try { return readDndSchedule(this.storage); } catch (_e) { return null; }
+    }
+    /** ① 分组：口径在 notice-digest（sender / event / solo 三种身份），本面无第二套。 */
+    opsGroups() {
+        return groupsOf({ rows: this._opsRows() });
+    }
+    /**
+     * ② 清空：先让面判该清哪一批，判成 cleared 才动手；
+     *    `scope` = `{kind, key}`（kind 属于 group / app / all），group 还要 `groupIds`。
+     */
+    opsClear(scope, groupIds) {
+        const plan = clearOf({ rows: this._opsRows(), scope: scope, groupIds: groupIds });
+        if (!plan.ok || plan.state !== 'cleared') return plan;
+        let applied = 0;
+        try {
+            if (plan.scope === 'all') applied = this.log.clear('').removed;
+            else if (plan.scope === 'app') applied = this.log.clear(plan.key).removed;
+            else {
+                const ids = Array.isArray(groupIds) ? groupIds : [];
+                for (const id of ids) {
+                    if (this.log.remove(id).removed) applied += 1;
+                }
+            }
+        } catch (_e) { applied = 0; }
+        return Object.assign({}, plan, { applied: applied });
+    }
+    /** ③ 直达：行先按 id 找回（找不到如实 missing，不补空壳），落点判定在 lock-screen。 */
+    opsJump(id) {
+        const row = this.rowById(id);
+        if (!row) {
+            return {
+                ok: false, state: 'missing', appId: '', conversationId: null, entryId: null,
+                line: '这一条已经不在列表里了（可能刚被清掉）'
+            };
+        }
+        return jumpOf(row);
+    }
+    /** ④ 免打扰：`hour` 由调用方给（本件不取墙钟）；配置读不到时不冒充「没开」。 */
+    opsQuiet(hour) {
+        const hourN = numOrNull(hour);
+        const sched = this._opsSchedule();
+        if (!sched || sched.state === 'unreadable') {
+            return {
+                ok: false, state: 'unreadable', quiet: false, hour: hourN, schedState: 'unreadable',
+                line: '免打扰配置读不到（不等于「没开」）'
+            };
+        }
+        const q = quietOf({ enabled: sched.enabled === true, hour: hourN, window: sched.window });
+        return Object.assign({}, q, { schedState: sched.state });
+    }
+    /** ⑤ 历史：按距今天数分三段；`nowMs` 由调用方给，缺了就是 bad-clock。 */
+    opsHistory(nowMs) {
+        return historyOf({ rows: this._opsRows(), nowMs: nowMs });
+    }
+    /** ⑥ 角标：静音规则先过 notice-digest 的 normalizeMuteRule（坏规则跳过），再交给面计。 */
+    opsBadges(rules) {
+        const list = Array.isArray(rules) ? rules : [];
+        const mutedApps = [];
+        for (const raw of list) {
+            const n = normalizeMuteRule(raw);
+            if (n.ok && n.dim === 'appId' && mutedApps.indexOf(n.value) < 0) mutedApps.push(n.value);
+        }
+        return badgesOf({ rows: this._opsRows(), mutedApps: mutedApps });
+    }
     render() {
         this.view.render();
     }

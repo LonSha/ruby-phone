@@ -143,6 +143,7 @@ export class NotificationCenterView {
             ${this._reminderSection()}
             ${this._awaySection()}<div data-away-review></div>
             ${this._actionSection()}
+            ${this._opsSection(all)}
             ${this._hiddenSection(split)}
             <div class="nc-list">${this._listHtml(rows)}</div>
         </div>`;
@@ -277,6 +278,41 @@ export class NotificationCenterView {
      *   在咽喉处算好后挂上）：本视图不重算、不过滤、不判断哪条属哪列 ——
      *   分列在真源层就做完了，视图再分一遍就是第二份实现（本仓治过多次的那种漂移）。
      *   跳不过去的条目**照样显示**，并把理由写在按钮上（点了没反应才是真坑）。 */
+    /* ---------------- [R28-EO5] 六个操作口径的一屏读数 ----------------
+     * 判定全走 App 出口（opsGroups / opsBadges / opsQuiet / opsHistory）：
+     *   这里**不重算**「哪组能点」「几点了算不算免打扰」「角标封不封顶」——
+     *   重算一遍就是第二份判据，改口径时两边必然走岔。
+     * 取不到的整段不出现，不留空壳。
+     */
+    _opsSection(all) {
+        const app = this.app;
+        if (!app || typeof app.opsGroups !== 'function') return '';
+        const g = app.opsGroups();
+        const b = (typeof app.opsBadges === 'function') ? app.opsBadges(this._mutes) : null;
+        const now = new Date();
+        const q = (typeof app.opsQuiet === 'function') ? app.opsQuiet(now.getHours()) : null;
+        const h = (typeof app.opsHistory === 'function') ? app.opsHistory(now.getTime()) : null;
+        const groups = Array.isArray(g.groups) ? g.groups : [];
+        const jumpable = groups.filter((x) => x && x.jumpable === true).length;
+        const days = (h && Array.isArray(h.days)) ? h.days : [];
+        const daysHtml = days.map((d) => `<span class="nc-ops-day" data-day="${esc(String(d.id))}">${esc(String(d.label))} ${String(d.count)}</span>`).join('');
+        const lead = (Array.isArray(all) ? all : []).find((r) => r && r.id) || null;
+        const leadId = lead ? String(lead.id) : '';
+        const leadApp = lead ? String(lead.appId || lead.from || '') : '';
+        return `<div class="nc-ops" data-ops="1">
+            <div class="nc-ops-head">操作口径（可按这里的话核对上面的列表）</div>
+            <div class="nc-ops-line" data-ops-groups="${String(groups.length)}">分组：${esc(String(g.line || ''))}</div>
+            <div class="nc-ops-line">其中可点到那一句的：${String(jumpable)} 组（其余只到 App）</div>
+            <div class="nc-ops-line" data-ops-quiet="${esc(String((q && q.state) || ''))}">免打扰：${esc(String((q && q.line) || '未接'))}</div>
+            <div class="nc-ops-line" data-ops-history="${esc(String((h && h.state) || ''))}">历史：${esc(String((h && h.line) || '未接'))}</div>
+            <div class="nc-ops-days">${daysHtml}</div>
+            <div class="nc-ops-line" data-ops-badge="${esc(String((b && b.label) || ''))}">角标：${esc(String((b && b.line) || '未接'))}</div>
+            <div class="nc-ops-acts">
+                <button class="nc-ac-btn nc-ops-clear" data-ops-clear="app" data-ops-key="${esc(leadApp)}"${leadApp ? '' : ' disabled'}>清空这个 App 的通知</button>
+                <button class="nc-ac-btn nc-ops-jump" data-ops-jump="${esc(leadId)}"${leadId ? '' : ' disabled'}>点开最新一条</button>
+            </div>
+        </div>`;
+    }
     _actionSection() {
         let center = null;
         try { center = window.VirtualPhone?._actionCenterCache || null; } catch (_e) { center = null; }
@@ -701,6 +737,35 @@ export class NotificationCenterView {
             }
             if (chipsEl) chipsEl.innerHTML = this._filterChips(split.rows);
             this._bindItems();
+        });
+        /* [R28-EO5] 操作口径那一段的两个按钮：判定交给 App，视图只转达它的话。 */
+        root.querySelectorAll('[data-ops-clear]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const kind = String(btn.getAttribute('data-ops-clear') || '');
+                const key = String(btn.getAttribute('data-ops-key') || '');
+                let line = '';
+                try {
+                    const plan = this.app.opsClear({ kind: kind, key: key });
+                    line = String((plan && plan.line) || '');
+                    if (plan && plan.applied > 0) this._syncBadge();
+                } catch (_e) { line = '清空没走通（按未清显示）'; }
+                this._flash = line;
+                this.render();
+            });
+        });
+        root.querySelectorAll('[data-ops-jump]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = String(btn.getAttribute('data-ops-jump') || '');
+                let line = '';
+                try {
+                    const t = this.app.opsJump(id);
+                    line = String((t && t.line) || '');
+                } catch (_e) { line = '直达没走通'; }
+                this._flash = line;
+                this.render();
+            });
         });
         root.querySelectorAll('.nc-chip').forEach(btn => {
             btn.addEventListener('click', () => {

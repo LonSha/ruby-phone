@@ -960,10 +960,10 @@ export const ENGINE_LEDGER = {
   },
   "notifications": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 1128,
-      "exports": 7
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 1601,
+      "exports": 19
     },
     "kernel": {
       "files": 3,
