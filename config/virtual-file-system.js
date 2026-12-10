@@ -21,11 +21,34 @@ export const VFS_DIRECTORIES = Object.freeze({
 });
 /** [v4.88.0] 写目标守卫（第七批缝入）。import 放在顶部之外会成环，故就近取用。 */
 import { checkWriteTarget, sameVirtualPath, utf8Bytes, writeRejectLine } from './write-guard.js';
+/* [R28-EO9] 文件管理器的六个判据面（沙盒 / 配额 / 投递 / 搜索 / 预览 / 回收站）。
+ *   判据全在那一个文件里（纯函数，不碰 storage 也不读时钟）；本类只做它做不到的两格：
+ *   **读账**（files / trash / receipts）与**写账**（三个 storage 键）。
+ *   于是「同一件事有两个判法」这种漂移在本类里不可能发生 —— 想改判据只能改那一个文件。 */
+import {
+    FM_LIMITS,
+    sandboxOf,
+    quotaOf,
+    sharePlanOf,
+    shareReceiptOf,
+    searchOf,
+    previewOf,
+    trashOf,
+    restoreOf,
+    purgeOf,
+    trashViewOf,
+} from './file-manager-face.js';
 
 export class VirtualFileSystem {
     constructor(opts = {}) {
         this.storage = opts.storage || null;
         this.files = new Map(); // path -> fileNode
+        /* [R28-EO9] 三本新账：回收站、投递回执、配额上限。
+         *   回收站与回执都要落盘（否则「删了还能恢复」只在这一次会话里成立）。 */
+        this.trash = [];
+        this.shareReceipts = [];
+        this._loadFaults = [];
+        this.quotaMaxBytes = Number(opts.quotaMaxBytes) > 0 ? Number(opts.quotaMaxBytes) : FM_LIMITS.defaultMaxBytes;
         this._initRootDirectories();
         this._load();
     }
@@ -80,14 +103,27 @@ export class VirtualFileSystem {
                 raw.forEach(f => this.files.set(f.path, f));
             }
         } catch (_e) {}
+        /* [R28-EO9] 回收站与投递回执也要读回来：读不出就保持空数组（**不编数**），
+         *   并把「读不出」记在 `_loadFaults` 里 —— 界面据此说「回收站读不到」而不是「回收站是空的」。 */
+        try {
+            const tr = this.storage.get('vfs_trash_registry', []);
+            if (Array.isArray(tr)) this.trash = tr.filter(function (e) { return e && typeof e === 'object'; });
+            else this._loadFaults.push('trash');
+        } catch (_e) { this._loadFaults.push('trash'); }
+        try {
+            const rc = this.storage.get('vfs_share_receipts', []);
+            if (Array.isArray(rc)) this.shareReceipts = rc.filter(function (e) { return e && typeof e === 'object'; });
+            else this._loadFaults.push('receipts');
+        } catch (_e) { this._loadFaults.push('receipts'); }
     }
-
     _save() {
         if (!this.storage?.set) return;
         try {
             const arr = Array.from(this.files.values()).filter(f => !f.isDirectory);
             this.storage.set('vfs_files_registry', arr);
         } catch (_e) {}
+        try { this.storage.set('vfs_trash_registry', this.trash); } catch (_e) {}
+        try { this.storage.set('vfs_share_receipts', this.shareReceipts); } catch (_e) {}
     }
 
     /**
@@ -185,36 +221,149 @@ export class VirtualFileSystem {
     }
 
     /**
-     * 删除文件
-     * @param {string} fullPath 
-     * @returns {boolean}
+     * 删除文件。
+     * 【R28-EO9 改语义】**默认进回收站**（能恢复），要真删必须显式 `{ purge: true }`。
+     *   改前是硬删：删完就没了、也没有恢复入口 —— 那不是「文件管理器」，那是「没有回收站」。
+     *   全仓零调用方（`grep deleteFile` 只有本文件），故这条改动不会打断任何既有行为。
+     * @param {string} fullPath
+     * @param {{purge?: boolean, appId?: string}} [opts]
+     * @returns {boolean} 是否真的从盘上消失（进回收站也算「消失」，但 `trashed` 里记着去向）
      */
-    deleteFile(fullPath) {
+    deleteFile(fullPath, opts = {}) {
         const key = this._resolveKey(fullPath);
         const node = this.files.get(key);
         if (!node || node.isDirectory || node.isLocked) return false;
+        /* 沙盒：不是属主就不许删（共享区能读、能放新的，但不能删别人的）。 */
+        const gate = sandboxOf(node, (opts && opts.appId) || 'system', 'delete');
+        if (gate.ok !== true) return false;
+        if (opts && opts.purge === true) {
+            this.files.delete(key);
+            this._save();
+            return true;
+        }
+        const tr = trashOf(node, Date.now());
+        if (tr.ok !== true) return false;
         this.files.delete(key);
+        this.trash.push(tr.entry);
         this._save();
+        this._lastDelete = { path: key, trashId: tr.entry.id, line: tr.line };
         return true;
     }
-
+    /** [R28-EO9] 沙盒读数：某个 App 能不能对这个路径做这个动作（判据在 face 里，这里只取节点）。 */
+    sandboxCheck(appId, fullPath, op) {
+        const key = this._resolveKey(fullPath);
+        const node = key ? this.files.get(key) : null;
+        return sandboxOf(node, appId, op);
+    }
+    /** [R28-EO9] 配额读数（`maxBytes` 不给就用构造时那一档）。 */
+    quotaReport(opts = {}) {
+        const nodes = Array.from(this.files.values());
+        const maxBytes = Number(opts && opts.maxBytes) > 0 ? Number(opts.maxBytes) : this.quotaMaxBytes;
+        return quotaOf(nodes, { maxBytes: maxBytes });
+    }
+    /** [R28-EO9] 搜索入口（按名字 / 路径 / 类型；**不搜正文**，这是面里的诚实边界）。 */
+    searchFiles(query, opts = {}) {
+        return searchOf(Array.from(this.files.values()), query, opts);
+    }
+    /** [R28-EO9] 预览一份（文本给头一段、二进制只报类型、太大不读）。 */
+    previewFile(fullPath) {
+        const key = this._resolveKey(fullPath);
+        return previewOf(key ? this.files.get(key) : null);
+    }
+    /** [R28-EO9] 回收站读数（几件 / 共多大 / 最老多久；读不出账如实说读不出）。 */
+    trashReport(nowMs) {
+        const view = trashViewOf(this.trash, nowMs === undefined ? Date.now() : nowMs);
+        const faulted = this._loadFaults.indexOf('trash') >= 0;
+        return Object.assign({}, view, {
+            state: faulted ? 'unreadable' : (this.trash.length ? 'ok' : 'empty'),
+            items: this.trash.map(function (e) {
+                return { id: String(e.id), path: String(e.path), name: String(e.name), sizeBytes: Number(e.sizeBytes) || 0, deletedAt: Number(e.deletedAt) || 0 };
+            }),
+            line: faulted ? '回收站这本账读不出来（不是「空的」）' : view.line,
+        });
+    }
+    /** [R28-EO9] 从回收站恢复。原位置被占就不覆盖，如实报冲突。 */
+    restoreFromTrash(id, appId) {
+        const occupied = Array.from(this.files.keys()).filter((k) => {
+            const n = this.files.get(k);
+            return n && n.isDirectory !== true;
+        });
+        const plan = restoreOf(this.trash, id, occupied);
+        if (plan.ok !== true) return plan;
+        const entry = plan.entry;
+        const gate = sandboxOf({ path: entry.path, appOwner: entry.appOwner, isDirectory: false }, appId || 'system', 'write');
+        if (gate.ok !== true) return { ok: false, face: 'denied', entry: entry, line: '恢复会被沙盒挡下：' + gate.line };
+        const dir = entry.path.substring(0, entry.path.lastIndexOf('/')) || '/Documents';
+        if (!this.files.has(dir)) return { ok: false, face: 'no-dir', entry: entry, line: '原目录不存在了：' + dir };
+        this.files.set(entry.path, {
+            path: entry.path,
+            name: entry.name,
+            isDirectory: false,
+            mimeType: entry.mimeType,
+            sizeBytes: Number(entry.sizeBytes) || 0,
+            content: String(entry.content == null ? '' : entry.content),
+            appOwner: entry.appOwner || 'system',
+            createdAt: Date.now(),
+            modifiedAt: Date.now(),
+            isLocked: false,
+        });
+        this.trash = this.trash.filter(function (e) { return String(e.id) !== String(entry.id); });
+        this._save();
+        return { ok: true, face: 'restored', entry: entry, path: entry.path, line: plan.line };
+    }
+    /** [R28-EO9] 清回收站（`{days}` 按天数 / `{all:true}` 全清），两本账都交出去。 */
+    purgeTrash(opts = {}) {
+        const res = purgeOf(this.trash, {
+            now: opts && opts.now ? opts.now : Date.now(),
+            days: opts && opts.days,
+            all: opts && opts.all === true,
+        });
+        this.trash = res.kept;
+        this._save();
+        return res;
+    }
+    /** [R28-EO9] 投递回执读数（重复投不新增，已经在账上的说出来）。 */
+    shareReceiptList() {
+        return {
+            total: this.shareReceipts.length,
+            rows: this.shareReceipts.map(function (r) {
+                return { id: String(r.id), path: String(r.path), targetApp: String(r.targetApp), fileName: String(r.fileName), at: Number(r.at) || 0 };
+            }),
+            state: this._loadFaults.indexOf('receipts') >= 0 ? 'unreadable' : (this.shareReceipts.length ? 'ok' : 'empty'),
+        };
+    }
     /**
      * 跨 App 转发与投递文件
-     * @param {string} sourcePath 
+     * 【R28-EO9】改前只造一个 `share_<时刻>` 就返回：不判权限、不留回执、重复投也照发。
+     *   现在：先过沙盒（谁能读这一份），再看投没投过，只有真投出去才落一条回执。
+     *   返回对象保留了旧字段（shareId / sourcePath / targetApp / fileName / mimeType / sharedAt），
+     *   另加 `ok / face / line / receipt` —— 旧调用点即使存在也读得到它读的那几个键。
+     * @param {string} sourcePath
      * @param {string} targetApp 'wechat' | 'diary'
+     * @param {{fromApp?: string}} [opts]
      * @returns {Object} 投递事件结果
      */
-    shareToApp(sourcePath, targetApp) {
+    shareToApp(sourcePath, targetApp, opts = {}) {
         const file = this.readFile(sourcePath);
         if (!file) throw new Error('File not found');
-
+        const fromApp = (opts && opts.fromApp) || 'system';
+        const plan = sharePlanOf(file, fromApp, targetApp, this.shareReceipts);
+        const receipt = shareReceiptOf(plan, file, Date.now());
+        if (receipt) {
+            this.shareReceipts.push(receipt);
+            this._save();
+        }
         return {
-            shareId: 'share_' + Date.now(),
-            sourcePath,
-            targetApp,
+            ok: plan.ok === true,
+            face: plan.face,
+            line: plan.line,
+            receipt: receipt,
+            shareId: (receipt ? receipt.id : ('share_' + String(Date.now()))),
+            sourcePath: sourcePath,
+            targetApp: targetApp,
             fileName: file.name,
             mimeType: file.mimeType,
-            sharedAt: Date.now()
+            sharedAt: receipt ? receipt.at : Date.now(),
         };
     }
 }

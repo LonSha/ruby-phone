@@ -725,7 +725,7 @@ export class ArchiveApp {
     }
     setTab(t) {
         const k = toStr(t);
-        const ok = ['pack', 'face', 'reset', 'ledger', 'canon', 'case'];
+        const ok = ['pack', 'face', 'reset', 'ledger', 'canon', 'case', 'files'];
         this._tab = ok.indexOf(k) >= 0 ? k : 'pack';
         return this._tab;
     }
@@ -751,5 +751,151 @@ export class ArchiveApp {
         this.probe();
         if (!this._view) this._view = new ArchiveView(this, this.shell, this.storage);
         this._view.render();
+    }
+    /* ==================================================================
+     * [R28-EO9] 文件管理器：沙盒 / 配额 / 投递 / 搜索 / 预览 / 回收站
+     * ------------------------------------------------------------------
+     * 【真源在哪】盘与三本账都在 `config/virtual-file-system.js` 的那一个实例上
+     *   （咽喉 `window.VirtualPhone.subsystems.vfs`）。本层**不另建第二个 VFS** ——
+     *   建第二个就等于有两份盘，删一份另一份还在，那是本仓最贵的形态。
+     * 【判据在哪】六件的判据全在 `config/file-manager-face.js`（纯函数）。
+     *   本层只做两件判据做不到的事：**把读数取出来**（vm）与**把用户的动作用 VFS 落下去**。
+     * 【本项目在这里的位置】存档台管的是「这段关系的存档」；文件这一页管的是「这台机器的盘」。
+     *   两者只共用一个壳，不共用账 —— 故这一页**不写** archive_* 四条键里的任何一条。
+     * ================================================================== */
+    /** 取盘（拿不到就是 null：界面要能说「文件系统没挂上」，而不是画成空盘）。 */
+    _vfs() {
+        try {
+            const w = this._win();
+            const vp = w && w.VirtualPhone ? w.VirtualPhone : null;
+            const sub = vp && vp.subsystems ? vp.subsystems : null;
+            const vfs = sub && sub.vfs ? sub.vfs : null;
+            return (vfs && typeof vfs.quotaReport === 'function') ? vfs : null;
+        } catch (_e) {
+            return null;
+        }
+    }
+    /** 这一页的视图状态（**不是投影**）：搜什么、正预览哪一份、探哪个 App 的沙盒。 */
+    _fmState() {
+        if (!this._fm || typeof this._fm !== 'object') {
+            this._fm = { query: '', previewPath: '', probeApp: '', probePath: '', probeOp: 'read' };
+        }
+        return this._fm;
+    }
+    setFmQuery(q) { this._fmState().query = String(q == null ? '' : q); }
+    /** 现算读数（**每次现取**，绝不缓存配额与回收站：那是最容易变成「界面比盘新」的两格）。 */
+    fileManagerVm() {
+        const vfs = this._vfs();
+        const st = this._fmState();
+        if (!vfs) {
+            return {
+                attached: false,
+                line: '文件系统没挂上（不是「盘是空的」）',
+                quota: null, trash: null, receipts: null, list: [], search: null, preview: null, sandbox: null,
+                query: st.query,
+            };
+        }
+        let list = [];
+        try {
+            /* 四个根目录逐个列 —— 不用 searchFiles（那要一个查询词，空查询会被如实拒掉）。 */
+            for (const dir of ['/Documents', '/Downloads', '/Pictures', '/Audio']) {
+                const rows = vfs.listFiles(dir) || [];
+                for (const r of rows) if (r && r.isDirectory !== true) list.push(r);
+            }
+        } catch (_e) { list = []; }
+        list.sort(function (a, b) { return String(a.path) < String(b.path) ? -1 : (String(a.path) > String(b.path) ? 1 : 0); });
+        let search = null;
+        if (st.query.trim()) {
+            try { search = vfs.searchFiles(st.query, {}); } catch (_e) { search = { ok: false, hits: [], total: 0, line: '搜索抛错（不是「没有这一份」）' }; }
+        }
+        let preview = null;
+        if (st.previewPath) {
+            try { preview = vfs.previewFile(st.previewPath); } catch (_e) { preview = { ok: false, kind: '', head: '', line: '预览抛错' }; }
+            if (preview) preview.path = st.previewPath;
+        }
+        let sandbox = null;
+        if (st.probePath) {
+            try { sandbox = vfs.sandboxCheck(st.probeApp || 'system', st.probePath, st.probeOp || 'read'); } catch (_e) { sandbox = null; }
+            if (sandbox) sandbox.probePath = st.probePath;
+        }
+        return {
+            attached: true,
+            line: '盘上 ' + String(list.length) + ' 份（四个根目录）',
+            quota: vfs.quotaReport({}),
+            trash: vfs.trashReport(),
+            receipts: vfs.shareReceiptList(),
+            list: list.map(function (n) {
+                return {
+                    path: String(n.path), name: String(n.name), dir: String(n.path).replace(/\/[^/]*$/, ''),
+                    mimeType: String(n.mimeType || ''), sizeBytes: Number(n.sizeBytes) || 0,
+                    appOwner: String(n.appOwner || 'system'), isLocked: n.isLocked === true,
+                };
+            }),
+            search, preview, sandbox, query: st.query,
+        };
+    }
+    /** 搜（判据在面里；这里只把查询词记下再刷一次）。 */
+    fmSearch(q) {
+        this.setFmQuery(q);
+        const vm = this.fileManagerVm();
+        if (this._view) this._view.refresh();
+        return { ok: !!(vm.search && vm.search.ok), line: vm.search ? vm.search.line : '还没输入要搜什么', total: vm.search ? vm.search.total : 0 };
+    }
+    /** 预览一份（点第二下就收起）。 */
+    fmPreview(path) {
+        const p = String(path || '');
+        const st = this._fmState();
+        st.previewPath = (st.previewPath === p) ? '' : p;
+        const vm = this.fileManagerVm();
+        if (this._view) this._view.refresh();
+        return { ok: !!vm.preview, line: vm.preview ? vm.preview.line : '已收起预览' };
+    }
+    /** 沙盒探针：问「这个 App 能不能对这个路径做这个动作」。 */
+    fmProbe(appId, path, op) {
+        const st = this._fmState();
+        st.probeApp = String(appId || '');
+        st.probePath = String(path || '');
+        st.probeOp = String(op || 'read');
+        const vm = this.fileManagerVm();
+        if (this._view) this._view.refresh();
+        return { ok: !!(vm.sandbox && vm.sandbox.ok), line: vm.sandbox ? vm.sandbox.line : '没有可探的路径' };
+    }
+    /** 删进回收站（**永不硬删**：这一页不提供硬删，硬删只在 VFS 的 `{purge:true}` 上）。 */
+    fmTrash(path, appId) {
+        const vfs = this._vfs();
+        if (!vfs) return { ok: false, line: '文件系统没挂上，删不了' };
+        const gate = vfs.sandboxCheck(appId || 'system', path, 'delete');
+        if (gate.ok !== true) return { ok: false, line: gate.line };
+        const done = vfs.deleteFile(path, { appId: appId || 'system' });
+        if (this._view) this._view.refresh();
+        return done
+            ? { ok: true, line: '已放进回收站：' + String(path) }
+            : { ok: false, line: '没删成（这一份可能不存在，或者被锁着）' };
+    }
+    /** 从回收站恢复。 */
+    fmRestore(id, appId) {
+        const vfs = this._vfs();
+        if (!vfs) return { ok: false, line: '文件系统没挂上，恢复不了' };
+        const res = vfs.restoreFromTrash(String(id || ''), appId || 'system');
+        if (this._view) this._view.refresh();
+        return res;
+    }
+    /** 清回收站（按天数 / 全清）。 */
+    fmPurge(all) {
+        const vfs = this._vfs();
+        if (!vfs) return { ok: false, line: '文件系统没挂上' };
+        const res = vfs.purgeTrash(all === true ? { all: true } : {});
+        if (this._view) this._view.refresh();
+        return res;
+    }
+    /** 投给另一个 App（回执落 VFS 那一本账；重复投不新增）。 */
+    fmShare(path, targetApp, fromApp) {
+        const vfs = this._vfs();
+        if (!vfs) return { ok: false, line: '文件系统没挂上' };
+        let res = null;
+        try { res = vfs.shareToApp(String(path || ''), String(targetApp || ''), { fromApp: fromApp || 'system' }); }
+        catch (e) { return { ok: false, line: '投不出去：' + (e && e.message ? e.message : '文件不存在') }; }
+        if (this._view) this._view.refresh();
+        return res;
     }
 }

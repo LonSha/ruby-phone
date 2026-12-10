@@ -28,7 +28,7 @@ import { AR_TEXT_MAX, AR_LOG_MAX, AR_TABLE_MAX, AR_BUNDLE_MAX, AR_TABLE_SHAPES }
 import { writeLanded } from '../../config/write-receipt.js';
 /* [v4.109.0 · R13-O6] 空态四态（统一属性常量）。本件三处空态里第一处已是「读不到 ≠ 没有」，只缺机器可读属性。 */
 import { FACE_ATTR } from '../../config/empty-face.js';
-/* [R27-O2] 案卷面：`apps/investigation/` 引擎接进档案（用户口径「并进去」，不新开 App）。 */
+/* [R27-O2] 案卷面："apps/investigation/" 引擎接进档案（用户口径「并进去」，不新开 App）。 */
 import { caseFace } from './case-face.js';
 import { createInitialEvidenceMatrixState } from '../investigation/cross-app-evidence-chain-matrix.js';
 import { createInitialForensicState } from '../investigation/cross-device-forensic-timeline-reconstructor.js';
@@ -49,7 +49,9 @@ const TABS = [
      *   落卷与撤回归上游 owner）。 */
     { key: 'canon', label: '支线结局' },
     /* [R27-O2] 案卷：物证链 / 矛盾裁决 / 跨设备取证（只读；登记归剧情侧）。 */
-    { key: 'case', label: '案卷' }
+    { key: 'case', label: '案卷' },
+    /* [R28-EO9] 文件：沙盒 / 配额 / 投递 / 搜索 / 预览 / 回收站（管的是这台机器的盘，不是这段关系的账）。 */
+    { key: 'files', label: '文件' }
 ];
 /** 四态色调（**键面取真源**，不写标识符形 —— 本仓 J7 形态）。 */
 const FACE_TONE = Object.freeze({
@@ -153,6 +155,7 @@ export class ArchiveView {
         else if (tab === 'reset') parts.push(this._resetPanel());
         else if (tab === 'canon') parts.push(this._canonPanel());
         else if (tab === 'case') parts.push(this._casePanel());
+        else if (tab === 'files') parts.push(this._filesPanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="arc-flash">' + this._esc(this._flash) + '</div>');
         return parts.join('');
@@ -170,7 +173,7 @@ export class ArchiveView {
     }
     /* ---------- [R27-O2] 案卷面板 ----------
      *  三态必须不同形：读不到（宿主一份状态都没给）/ 空案卷（给了但一条都没有）/ 有内容。
-     *  状态来源两级并**写在页上**：宿主 `VirtualPhone.investigation` → 否则内核 `createInitial*`。
+     *  状态来源两级并**写在页上**：宿主 "VirtualPhone.investigation" → 否则内核 "createInitial*"。
      *  为什么不去反查中枢实例：那会让档案成为第二个真源（本仓治过同族）。
      */
     _caseFaceSnapshot() {
@@ -236,7 +239,7 @@ export class ArchiveView {
             }
         }
         parts.push('<div class="arc-sec-note">状态来源：' + this._esc(snap.source)
-            + '。本页只读：物证与取证事件的登记归剧情侧（`apps/investigation/` 内核），档案不替你造证据。</div>');
+            + '。本页只读：物证与取证事件的登记归剧情侧（"apps/investigation/" 内核），档案不替你造证据。</div>');
         parts.push('</div>');
         return parts.join('');
     }
@@ -253,7 +256,7 @@ export class ArchiveView {
         const rows = app.projectRows();
         const sel = app.selected();
         parts.push(this._sec('这个段落的项目',
-            '选中项由**本件**记在自己那一格里 —— 咽喉按它决定要不要产出项目读数'));
+            '选中项由本件记在自己那一格里 —— 咽喉按它决定要不要产出项目读数'));
         /* ★ 「读不到」排在「还没收过包」**之前**：读这一格抛了异常时，连「有没有包」
          *   都不可知 —— 先报取数失败，不许拿「还没收过包」把异常盖掉。 */
         if (!readable) {
@@ -261,19 +264,19 @@ export class ArchiveView {
             const tail = (why === 'read_threw')
                 ? '读这一格时抛了异常 —— 与「还没收过包」不同形'
                 : '收下的原文读不懂，项目身份无从取出';
-            parts.push('<div class="arc-note arc-note-err">项目清单**读不到** —— 不是「没有项目」，是取数失败（'
+            parts.push('<div class="arc-note arc-note-err">项目清单读不到 —— 不是「没有项目」，是取数失败（'
                 + this._esc(tail) + '）</div>');
             parts.push('</div>');
             return parts.join('');
         }
         if (face !== 'ok') {
             parts.push('<div class="arc-note" ' + FACE_ATTR + '="read-failed" data-face="absent">还没有可以认的包：' + this._esc(app.faceText())
-                + '（**不是**「这份包没有项目」）</div>');
+                + '（不是「这份包没有项目」）</div>');
             parts.push('</div>');
             return parts.join('');
         }
         if (!rows.length) {
-            parts.push('<div class="arc-note">这份包认得出，但**不带项目身份**（没有项目标识）—— 选不了，也不会硬塞一行</div>');
+            parts.push('<div class="arc-note">这份包认得出，但不带项目身份（没有项目标识）—— 选不了，也不会硬塞一行</div>');
             parts.push('</div>');
             return parts.join('');
         }
@@ -297,7 +300,7 @@ export class ArchiveView {
                 + ' —— 咽喉下一轮取数就会产出这个项目的续玩读数。</div>');
             parts.push('<div class="arc-btns"><button class="arc-btn arc-btn-quiet" data-act="clear_project">取消选择</button></div>');
         } else {
-            parts.push('<div class="arc-note">**尚未选择项目**：咽喉维持会话隔离（不产出任何项目读数、不给恢复）</div>');
+            parts.push('<div class="arc-note">尚未选择项目：咽喉维持会话隔离（不产出任何项目读数、不给恢复）</div>');
         }
         parts.push('</div>');
         return parts.join('');
@@ -307,7 +310,7 @@ export class ArchiveView {
         const app = this.app;
         const parts = [];
         parts.push(this._sec('贴回一份存档包',
-            '只认包型 / 版本 / 覆盖面与每张表的条数 —— **不导入、不写入、不下载**'));
+            '只认包型 / 版本 / 覆盖面与每张表的条数 —— 不导入、不写入、不下载'));
         parts.push(this._fieldInput('pack', '包原文（贴回 JSON）', this._packInput,
             '例：{ "version": 3, "type": "EPhoneChunkedBackup", "contains": ["chats"], "data": { … } }'));
         parts.push('<div class="arc-btns">');
@@ -378,7 +381,7 @@ export class ArchiveView {
         const s = app.sizeRow();
         const im = app.imageRow();
         const parts = [];
-        parts.push(this._sec('体积估重', '读不出来给横线 —— **不画 0 字节**'));
+        parts.push(this._sec('体积估重', '读不出来给横线 —— 不画 0 字节'));
         parts.push(this._metricBlock([
             { k: '字符数', v: s ? this._meter(s.chars) : DASH },
             { k: 'UTF-8 估重', v: s ? s.bytesText : DASH },
@@ -438,7 +441,7 @@ export class ArchiveView {
             return parts.join('');
         }
         parts.push(this._sec('逐表读数',
-            '取不出来的条数画横线 —— **不画 0 条**'));
+            '取不出来的条数画横线 —— 不画 0 条'));
         parts.push(this._metricBlock([
             { k: '涉及表', v: String(sum.tables) },
             { k: '包里带了', v: String(sum.present) },
@@ -716,7 +719,7 @@ export class ArchiveView {
             parts.push('</div>');
         }
         if (bare.length) {
-            parts.push('<div class="arc-sec-note">选中结局里没带条文的 ' + String(bare.length) + ' 条（**不是**「还没选完」）</div>');
+            parts.push('<div class="arc-sec-note">选中结局里没带条文的 ' + String(bare.length) + ' 条（不是「还没选完」）</div>');
             parts.push('<div class="arc-list">');
             for (let i = 0; i < bare.length; i++) {
                 const b = bare[i];
@@ -792,6 +795,102 @@ export class ArchiveView {
         return parts.join('');
     }
     /* ---------- 事件 ---------- */
+    /* ---------- [R28-EO9] 文件面板：沙盒 / 配额 / 投递 / 搜索 / 预览 / 回收站 ----------
+     *  六件事**逐块分开画**，因为它们的「没有」各不相同：
+     *    文件系统没挂上（attached:false）不是「盘是空的」；配额读不到不是「用了 0」；
+     *    回收站读不出不是「回收站是空的」；搜索没命中也与「还没搜」不同形。
+     *  读数一律取自 `app.fileManagerVm()`（现算，不缓存）；本层只拼串与绑事件。
+     */
+    _filesPanel() {
+        const vm = this.app.fileManagerVm();
+        const parts = ['<div class="arc-panel">'];
+        parts.push('<div class="arc-sub">' + this._esc(vm.line) + '</div>');
+        if (!vm.attached) {
+            parts.push('<div class="arc-empty">文件系统没挂上 —— 这一页读不到盘，不是「盘里没有东西」。</div>');
+            parts.push('</div>');
+            return parts.join('');
+        }
+        /* 配额 */
+        const q = vm.quota || {};
+        parts.push('<div class="arc-block">');
+        parts.push('<div class="arc-row"><span>配额</span><span>' + this._esc(q.line || '读不到用量') + '</span></div>');
+        if (Array.isArray(q.byDir) && q.byDir.length) {
+            for (let i = 0; i < q.byDir.length; i++) {
+                const d = q.byDir[i];
+                parts.push('<div class="arc-row"><span>' + this._esc(d.dir) + '</span><span>' + this._esc(d.text) + '</span></div>');
+            }
+        }
+        parts.push('</div>');
+        /* 搜索 */
+        parts.push('<div class="arc-block">');
+        parts.push('<div class="arc-row"><span>搜索（按名字 / 路径 / 类型，不含正文）</span></div>');
+        parts.push('<div class="arc-row"><input data-in="fmq" value="' + this._esc(vm.query || '')
+            + '" placeholder="文件名 / 目录 / 类型" style="flex:1;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;">'
+            + '<button class="arc-btn" data-act="fm_search">搜</button></div>');
+        if (vm.search) {
+            parts.push('<div class="arc-row"><span>' + this._esc(vm.search.line) + '</span></div>');
+            const hits = Array.isArray(vm.search.hits) ? vm.search.hits : [];
+            for (let i = 0; i < hits.length; i++) {
+                const h = hits[i];
+                parts.push('<div class="arc-row"><span>' + this._esc(h.path) + ' · ' + this._esc(h.sizeText) + ' · 命中 ' + this._esc(h.why) + '</span>'
+                    + '<button class="arc-btn" data-act="fm_preview" data-key="' + this._esc(h.path) + '">预览</button></div>');
+            }
+        }
+        parts.push('</div>');
+        /* 预览 */
+        if (vm.preview) {
+            parts.push('<div class="arc-block">');
+            parts.push('<div class="arc-row"><span>预览 · ' + this._esc(vm.preview.path || '') + '</span><span>' + this._esc(vm.preview.kind || '') + '</span></div>');
+            parts.push('<div class="arc-row"><span>' + this._esc(vm.preview.line || '') + '</span></div>');
+            if (vm.preview.head) parts.push('<pre class="arc-pre">' + this._esc(vm.preview.head) + '</pre>');
+            parts.push('</div>');
+        }
+        /* 沙盒探针 */
+        if (vm.sandbox) {
+            parts.push('<div class="arc-block">');
+            parts.push('<div class="arc-row"><span>沙盒探针 · ' + this._esc(vm.sandbox.probePath || '') + '</span><span>' + this._esc(vm.sandbox.face || '') + '</span></div>');
+            parts.push('<div class="arc-row"><span>' + this._esc(vm.sandbox.line || '') + '</span></div>');
+            parts.push('</div>');
+        }
+        /* 盘上的文件：每行三个动作（预览 / 探一下 / 删进回收站） */
+        parts.push('<div class="arc-block">');
+        parts.push('<div class="arc-row"><span>盘上 ' + String(vm.list.length) + ' 份</span></div>');
+        if (!vm.list.length) parts.push('<div class="arc-empty">四个根目录都是空的（这是「真的没有」，不是「读不到」）。</div>');
+        for (let i = 0; i < vm.list.length; i++) {
+            const f = vm.list[i];
+            parts.push('<div class="arc-row"><span>' + this._esc(f.path) + ' · ' + this._esc(f.appOwner) + (f.isLocked ? ' · 锁着' : '') + '</span>'
+                + '<button class="arc-btn" data-act="fm_preview" data-key="' + this._esc(f.path) + '">预览</button>'
+                + '<button class="arc-btn" data-act="fm_probe" data-key="' + this._esc(f.appOwner) + '" data-key2="' + this._esc(f.path) + '" data-mode="delete">能删吗</button>'
+                + '<button class="arc-btn" data-act="fm_share" data-key="' + this._esc(f.path) + '" data-key2="diary" data-key3="' + this._esc(f.appOwner) + '">投给日记</button>'
+                + '<button class="arc-btn" data-act="fm_trash" data-key="' + this._esc(f.path) + '" data-key2="' + this._esc(f.appOwner) + '">删</button></div>');
+        }
+        parts.push('</div>');
+        /* 回收站 */
+        const tr = vm.trash || {};
+        parts.push('<div class="arc-block">');
+        parts.push('<div class="arc-row"><span>回收站</span><span>' + this._esc(tr.line || '读不到回收站') + '</span></div>');
+        const items = Array.isArray(tr.items) ? tr.items : [];
+        for (let i = 0; i < items.length; i++) {
+            const t = items[i];
+            parts.push('<div class="arc-row"><span>' + this._esc(t.path) + '</span>'
+                + '<button class="arc-btn" data-act="fm_restore" data-key="' + this._esc(t.id) + '" data-key2="' + this._esc(t.path.split('/')[1] || 'system') + '">恢复</button></div>');
+        }
+        parts.push('<div class="arc-row">'
+            + '<button class="arc-btn" data-act="fm_purge" data-mode="age">清 7 天前的</button>'
+            + '<button class="arc-btn" data-act="fm_purge" data-mode="all">全清</button></div>');
+        parts.push('</div>');
+        /* 投递回执 */
+        const rc = vm.receipts || {};
+        parts.push('<div class="arc-block">');
+        parts.push('<div class="arc-row"><span>投递回执</span><span>' + String(rc.total || 0) + ' 条 · ' + this._esc(rc.state || '') + '</span></div>');
+        const rows = Array.isArray(rc.rows) ? rc.rows : [];
+        for (let i = 0; i < rows.length; i++) {
+            parts.push('<div class="arc-row"><span>' + this._esc(rows[i].fileName) + ' 投给 ' + this._esc(rows[i].targetApp) + '</span></div>');
+        }
+        parts.push('</div>');
+        parts.push('</div>');
+        return parts.join('');
+    }
     _bindEvents() {
         const root = this._root;
         if (!root) return;
@@ -815,6 +914,8 @@ export class ArchiveView {
     }
     _onInput(kind, value) {
         const v = (typeof value === 'string') ? value : '';
+        /* [R28-EO9] 文件页的搜索框：只记词、**不自动搜**（空查询会被内核如实拒掉，那反而像故障）。 */
+        if (kind === 'fmq') { this._fmQuery = v; this.app.setFmQuery(v); return; }
         if (kind === 'pack') this._packInput = v;
         else if (kind === 'target') this._targetInput = v;
         else if (kind === 'mode') this._modeInput = v;
@@ -830,7 +931,38 @@ export class ArchiveView {
         if (ev && ev.preventDefault) ev.preventDefault();
         const app = this.app;
         const a = (typeof act === 'string') ? act : '';
-        if (a === 'ingest') {
+        /* ---------- [R28-EO9] 文件页的七个动作：每个都**先落账再播报** ----------
+         *  顺序纪律：app 的动作口内部已经 refresh 过一次（画的是落账之后的样子），
+         *  这里再把内核那句原话写进 `_flash` 并整页重画一次 —— 于是「说了什么」与「盘上什么样」同一帧。 */
+        if (a === 'fm_search') {
+            const r = app.fmSearch(this._fmQuery || '');
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'fm_preview') {
+            const r = app.fmPreview(el.getAttribute('data-key'));
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'fm_probe') {
+            const r = app.fmProbe(el.getAttribute('data-key'), el.getAttribute('data-key2'), el.getAttribute('data-mode'));
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'fm_share') {
+            const r = app.fmShare(el.getAttribute('data-key'), el.getAttribute('data-key2'), el.getAttribute('data-key3'));
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'fm_trash') {
+            const r = app.fmTrash(el.getAttribute('data-key'), el.getAttribute('data-key2'));
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'fm_restore') {
+            const r = app.fmRestore(el.getAttribute('data-key'), el.getAttribute('data-key2'));
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'fm_purge') {
+            const r = app.fmPurge(el.getAttribute('data-mode') === 'all');
+            this._flash = r.line || '';
+            app.render();
+        } else if (a === 'ingest') {
             const r = app.ingestPack(this._packInput);
             this._flash = writeLanded(r) ? '' : ('没收下（' + (r.why ? r.why : '没落下去') + '）');
             if (r.ok) { app.setTab('face'); this._packInput = ''; }
