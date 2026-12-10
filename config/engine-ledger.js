@@ -1193,10 +1193,10 @@ export const ENGINE_LEDGER = {
   },
   "search": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 1413,
-      "exports": 5
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 1839,
+      "exports": 17
     },
     "kernel": {
       "files": 2,

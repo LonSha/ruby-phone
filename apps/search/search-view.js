@@ -46,6 +46,8 @@ export class SearchView {
         this._vagueOpen = false;
         this._vague = null;
         this._vagueKw = '';
+        /* [R28-EO6] 清历史之类的一句话回执，只在下一帧显示一次。 */
+        this._bdMsg = '';
     }
 
     render() {
@@ -86,6 +88,7 @@ export class SearchView {
             </div>
             <div class="gs-scopes" id="gs-scopes">${this._scopeChips()}</div>
             ${this._spotlightHtml()}
+            ${this._scopeBoard()}
             <div class="gs-results" id="gs-results">${this._resultsHtml()}</div>
         </div>`;
         shell.setContent(this.app.css() + html, 'search-main');
@@ -116,6 +119,39 @@ export class SearchView {
      *   · 某域取到但空 → 该域单列「暂无数据」。
      * 视图**只排版**：读数是 `app.spotlightFace(kw)` 算的（唯一入口），本件不自己数一遍。
      */
+    /* ---------------- [R28-EO6] 六档命中范围 + 搜索历史 ----------------
+     * 六档的**判定**全在 App 出口（scopeApps / scopeContacts / scopeMessages /
+     *   scopeFiles / scopeHistory / scopeJump），视图只排版 —— 不在这里重数一遍命中。
+     * 历史点一下 = 把那个词填回搜索框并重跑（不是只改显示）。
+     */
+    _scopeBoard() {
+        const app = this.app;
+        if (!app || typeof app.scopeApps !== 'function') return '';
+        const kw = this._keyword || '';
+        const a = app.scopeApps(kw);
+        const c = app.scopeContacts(kw);
+        const m = app.scopeMessages(kw);
+        const f = (typeof app.scopeFiles === 'function') ? app.scopeFiles(kw) : null;
+        const h = (typeof app.scopeHistory === 'function') ? app.scopeHistory() : null;
+        const j = (typeof app.scopeJump === 'function') ? app.scopeJump(kw) : null;
+        const line = (tag, label, x, extra) => `<div class="gs-bd-line" data-bd="${esc(tag)}">${esc(label)}：${esc(String((x && x.line) || '未接'))}${extra ? `<span class="gs-bd-sub">${esc(String(extra))}</span>` : ''}</div>`;
+        const items = (h && Array.isArray(h.items)) ? h.items : [];
+        const histHtml = items.length
+            ? `<div class="gs-bd-hist">${items.map((q) => `<button class="gs-bd-hitem" data-hist="${esc(String(q))}">${esc(String(q))}</button>`).join('')}<button class="gs-bd-hclear" data-hist-clear="1">清空记录</button></div>`
+            : '';
+        const msg = this._bdMsg ? `<div class="gs-bd-msg">${esc(this._bdMsg)}</div>` : '';
+        return `<div class="gs-board" data-board="1">
+            <div class="gs-bd-head">命中范围（这轮结果分到哪几档）</div>
+            ${line('apps', '应用', a)}
+            ${line('contacts', '联系人', c)}
+            ${line('messages', '消息', m, m && m.limitNote)}
+            ${line('files', '文件', f)}
+            ${line('history', '历史', h)}
+            ${histHtml}
+            ${line('jump', '跳转', j)}
+            ${msg}
+        </div>`;
+    }
     _spotlightHtml() {
         let face = null;
         try { face = this.app.spotlightFace?.(this._keyword) || null; } catch (_e) { face = null; }
@@ -590,6 +626,30 @@ export class SearchView {
             this._keyword = '';
             this._result = null;
             this.render();
+        });
+        /* [R28-EO6] 历史 chips 点一下 = 填回搜索框并重跑；清空走 App 出口。 */
+        root.querySelectorAll('[data-hist]').forEach((b) => {
+            b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const q = String(b.getAttribute('data-hist') || '');
+                if (!q) return;
+                this._keyword = q;
+                this._bdMsg = '';
+                this.render();
+                try { this._paint(); } catch (_err) { this._paintError(_err); }
+            });
+        });
+        root.querySelectorAll('[data-hist-clear]').forEach((b) => {
+            b.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let line = '';
+                try {
+                    const r = this.app.clearScopeHistory();
+                    line = String((r && r.line) || '');
+                } catch (_err) { line = '清历史没走通（按未清显示）'; }
+                this._bdMsg = line;
+                this.render();
+            });
         });
         root.querySelectorAll('.gs-chip').forEach(btn => {
             btn.addEventListener('click', () => {

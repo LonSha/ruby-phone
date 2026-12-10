@@ -23,6 +23,10 @@ import {
 import { buildOpenDetail } from '../../config/app-open-detail.js';
 import { APPS } from '../../config/apps.js';
 import { SpotlightUniversalSearch, SEARCH_DOMAINS } from '../../config/spotlight-universal-search.js';
+/* [R28-EO6] 六档命中范围的口径全在同目录 search-scope-face.js；本件只取数与落写。
+ *   文件档读宿主沙盒（subsystems.vfs）、历史档读宿主内核那份 searchHistory，不另建副本。 */
+import { appsOf, contactsOf, messagesOf, filesOf, historyOf, jumpOf, HISTORY_CAP } from './search-scope-face.js';
+import { numOrNull } from '../../config/num-gate.js';
 /* [v3.97.0 · R3-O4] 问句 → 受控条件（人名 / 时间 / 类型 + 词序容错）的唯一实现。
  *   本 App 只做两件事：把问句交它抽条件（`facetsOf`），再拿条件**过滤**既有命中
  *   （`applyFacets`）——**不重排相关性**（排序仍归引擎的 `scoreHit`），
@@ -163,6 +167,18 @@ export class SearchApp {
     /** 惰性单例：内核不带 storage 也能跑（它的倒排索引全在内存里）。 */
     _spotlight() {
         if (this._spotlightEngine) return this._spotlightEngine;
+        /* [R28-EO6] 优先复用宿主那份内核（`subsystems.spotlight`）：
+         *   搜索历史 `searchHistory` 记在**实例上**，自建一份的话每次重开 App 都是空历史，
+         *   等于「历史只活到下一次重建」。宿主没装配时才落回自建（单独打开也能用）。 */
+        try {
+            const shared = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.subsystems && window.VirtualPhone.subsystems.spotlight)
+                : null;
+            if (shared && typeof shared.indexEntities === 'function' && typeof shared.search === 'function') {
+                this._spotlightEngine = shared;
+                return this._spotlightEngine;
+            }
+        } catch (_e) { /* 落回自建 */ }
         try { this._spotlightEngine = new SpotlightUniversalSearch({ maxHistory: 20 }); } catch (_e) { this._spotlightEngine = null; }
         return this._spotlightEngine;
     }
@@ -564,6 +580,73 @@ export class SearchApp {
         const self = this;
         return function () { return self._scanGen !== gen; };
     }
+    /* ---------- [R28-EO6] 全局搜索的六档命中范围（面：search-scope-face.js） ----------
+     * 分工写死：应用 / 联系人 / 消息 / 文件 / 历史 / 跳转六档的**判定**全在面里，
+     * 本件只做三件事 —— 取数（读不到传 null）、交给面、把「清历史」落到宿主内核。
+     * 注：文件档读的是宿主那份沙盒（subsystems.vfs），不另建一套文件表。 */
+    /** 这一轮命中的行；读不到给 null（不是空数组）。 */
+    _scopeRows(kw) {
+        try {
+            const face = this.spotlightFace(kw);
+            return (face && Array.isArray(face.rows)) ? face.rows : null;
+        } catch (_e) { return null; }
+    }
+    /** 沙盒文件平面清单；宿主没装配 vfs 时给 null。 */
+    _vfsFiles() {
+        try {
+            const vfs = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.subsystems && window.VirtualPhone.subsystems.vfs)
+                : null;
+            if (!vfs || typeof vfs.listFiles !== 'function') return null;
+            const out = [];
+            for (const d of ['/Documents', '/Downloads', '/Pictures', '/Audio']) {
+                let rows = null;
+                try { rows = vfs.listFiles(d); } catch (_e) { rows = null; }
+                if (!Array.isArray(rows)) return null;
+                for (const n of rows) {
+                    if (!n || n.isDirectory === true) continue;
+                    out.push({
+                        name: String(n.name || ''), path: String(n.path || ''), dir: d,
+                        bytes: numOrNull(n.sizeBytes)
+                    });
+                }
+            }
+            return out;
+        } catch (_e) { return null; }
+    }
+    /** ① 应用档 */
+    scopeApps(kw) { return appsOf({ rows: this._scopeRows(kw) }); }
+    /** ② 联系人档 */
+    scopeContacts(kw) { return contactsOf({ rows: this._scopeRows(kw) }); }
+    /** ③ 消息档（会话级，面里会带上「更早的正文搜不到」的说明） */
+    scopeMessages(kw) { return messagesOf({ rows: this._scopeRows(kw) }); }
+    /** ④ 文件档：读宿主沙盒的平面清单，按名字 / 路径比（不读正文） */
+    scopeFiles(query) { return filesOf({ files: this._vfsFiles(), query: query }); }
+    /** ⑤ 历史档：读宿主内核里那份 searchHistory（不是本 App 的重建副本） */
+    scopeHistory() {
+        try {
+            const eng = this._spotlight();
+            const list = (eng && Array.isArray(eng.searchHistory)) ? eng.searchHistory : null;
+            return historyOf({ list: list, cap: HISTORY_CAP });
+        } catch (_e) { return historyOf({ list: null }); }
+    }
+    /** ⑤b 清历史：真清宿主内核那一份，清完报清掉几条 */
+    clearScopeHistory() {
+        try {
+            const eng = this._spotlight();
+            if (!eng || !Array.isArray(eng.searchHistory)) {
+                return { ok: false, removed: 0, line: '搜索历史读不到（不等于「没搜过」）' };
+            }
+            const before = eng.searchHistory.length;
+            eng.searchHistory.length = 0;
+            return {
+                ok: true, removed: before,
+                line: before ? ('已清掉 ' + before + ' 条搜索记录') : '本来就没有搜索记录'
+            };
+        } catch (_e) { return { ok: false, removed: 0, line: '清历史没走通（按未清显示）' }; }
+    }
+    /** ⑥ 跳转档 */
+    scopeJump(kw) { return jumpOf({ rows: this._scopeRows(kw) }); }
     render() {
         // 每次打开都重扫（数据可能刚变化）；检索本身仍在内存索引上完成
         this.invalidateAll();
@@ -693,6 +776,15 @@ export class SearchApp {
         .gs-intent:hover { background:rgba(76,139,245,.24); }
         .gs-intent-k { font-size:13px; padding:1px 7px; border-radius:999px; background:rgba(255,255,255,.12); color:#b6bac0; }
         .gs-intent-v { flex:1; min-width:0; font-size:13px; color:#dfe1e5; }
+        /* [R28-EO6] 六档命中范围 + 历史 chips：与既有卡片同款底色，不新开一层视觉语言 */
+        .gs-board { margin:6px 14px 8px; padding:9px 11px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
+        .gs-bd-head { font-size:11.5px; color:#c9ccd1; font-weight:600; margin-bottom:5px; }
+        .gs-bd-line { font-size:11px; color:#9aa0a6; line-height:1.55; }
+        .gs-bd-sub { color:#7c828a; margin-left:6px; }
+        .gs-bd-hist { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 4px; }
+        .gs-bd-hitem { font-size:10.5px; color:#cfd3d8; padding:2px 9px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); }
+        .gs-bd-hclear { font-size:10.5px; color:#e08b8b; padding:2px 9px; border-radius:10px; border:1px solid rgba(224,139,139,.35); background:transparent; }
+        .gs-bd-msg { font-size:10.5px; color:#8fb3e0; margin-top:5px; }
         </style>`;
     }
 }
