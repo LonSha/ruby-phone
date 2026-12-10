@@ -496,6 +496,21 @@ export function bindDomainEngines(handle, host = {}) {
             return r || null;
         } catch (e) { fail('darknet.report', e); return null; }
     };
+    /* ── ⑪b 网络连接账（R28-BO5）：信号读数在弱信号仿真器，连接/降级/诊断走 connectivity-face ── */
+    handle.onNetworkReport = () => {
+        try {
+            const sim = engine.weakSignal;
+            const r = (sim && typeof sim.connectivityReading === 'function') ? sim.connectivityReading() : null;
+            return r || null;
+        } catch (e) { fail('network.report', e); return null; }
+    };
+    handle.onNetworkAttach = (netState) => {
+        try {
+            const sim = engine.weakSignal;
+            const r = (sim && typeof sim.attachNetState === 'function') ? sim.attachNetState(netState) : null;
+            return r || null;
+        } catch (e) { fail('network.attach', e); return null; }
+    };
     markHosted('forensic'); markHosted('darknet');
 
     /* ── ⑫ 记忆唤醒：睡前跑 sleep，醒来跑 awake（真实时机 = 宿主跨天）── */

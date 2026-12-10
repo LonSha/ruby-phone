@@ -937,14 +937,14 @@ export const ENGINE_LEDGER = {
   },
   "network": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 441,
+      "exports": 20
     },
     "kernel": {
       "files": 8,
-      "lines": 590,
+      "lines": 630,
       "exports": 23,
       "unconsumed": [
         "cellular-radio-weak-signal-simulation.js",

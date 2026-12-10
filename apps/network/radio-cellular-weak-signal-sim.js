@@ -1,7 +1,19 @@
 /* ============================================================
  * radio-cellular-weak-signal-sim.js — 拟真硬件底层环境与无线网络信号仿真器
  * [v4.140.0 · 蜂窝射频衰减、多场景弱网与发信重试链路]
+ *
+ * [R28-BO5] 连接账接进来：本件只出「信号读数」，存过哪些网 / 连没连上 / 测没测速 /
+ *   断网时哪些功能还能用，全部由 `apps/network/connectivity-face.js` 算。
+ *   构造期跑一次面自检，`connectivityReading()` 是宿主（domain-engines-mount）唯一入口。
  * ============================================================ */
+import {
+    createNetState,
+    listConnections,
+    degradationOf,
+    diagnose,
+    netLine,
+    connectivitySelfCheck
+} from './connectivity-face.js';
 
 export class RadioCellularWeakSignalSim {
     constructor(options = {}) {
@@ -15,6 +27,34 @@ export class RadioCellularWeakSignalSim {
         this.currentScene = "outdoor_open";
         this.networkType = "5G"; // 5G | 4G | 2G | NoService
         this.packetLog = [];
+        /* [R28-BO5] 连接账：本件只负责信号，连接/降级/诊断全部走 connectivity-face。 */
+        this.connectivityCheck = connectivitySelfCheck();
+        this.netState = createNetState({ wifiEnabled: true, known: [] });
+    }
+
+    /**
+     * [R28-BO5] 宿主读网络状态的**唯一**入口：一行读数 + 连接清单 + 降级 + 诊断。
+     *   不抛（读坏了不能把状态栏带挂）；signal 仍由本件自己给。
+     */
+    connectivityReading() {
+        const cellular = {
+            bars: this.signalStrengthBars,
+            networkType: this.networkType,
+            isOnline: this.signalStrengthBars > 0
+        };
+        return {
+            line: netLine(this.netState, cellular),
+            connections: listConnections(this.netState, cellular),
+            degradation: degradationOf(this.netState, cellular),
+            diagnose: diagnose(this.netState, cellular),
+            surfaceOk: this.connectivityCheck.ok
+        };
+    }
+
+    /** 连接账外显：宿主只读，写操作归 face（本件不持有 Wi-Fi 开关的实现）。 */
+    attachNetState(netState) {
+        this.netState = createNetState(netState || {});
+        return this.connectivityReading();
     }
 
     setRadioEnvironment(sceneType = "elevator") {
