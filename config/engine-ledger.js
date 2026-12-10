@@ -560,14 +560,14 @@ export const ENGINE_LEDGER = {
   },
   "hardware": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 482,
+      "exports": 25
     },
     "kernel": {
       "files": 9,
-      "lines": 1216,
+      "lines": 1301,
       "exports": 80,
       "unconsumed": [
         "bluetooth-iot-peripheral-matrix.js",

@@ -14,7 +14,12 @@
  *   ③ 注释写「< -5℃ 内阻剧增」，代码用的是 `<= -10`，注释与代码两套口径。
  * ============================================================ */
 import { THERMO_DEFAULTS, thermoStep, thermoPromptOf } from './hardware-core.js';
-
+/* [R28-BO7] 硬件监控面：热力学引擎手里有温度与电量两份真读数，监控账吃它、读数回挂在这里。 */
+import {
+    createMonitorState, normalizeMonitorState, readingsOf, thresholdsOf, setThreshold,
+    crossingsOf, recordReadings, historyOf, calibrate, resetCalibration,
+    markBaseline, degradationOf, alertOf, monitorLine, monitorSelfCheck
+} from './hardware-monitor-face.js';
 export class ThermodynamicsBatteryPhysicsSim {
     constructor(options = {}) {
         this.options = Object.assign({}, THERMO_DEFAULTS, options);
@@ -22,6 +27,9 @@ export class ThermodynamicsBatteryPhysicsSim {
         this.batteryLevel = Number(this.options.initialLevel);
         this.isThrottling = false;
         this.isPowerCutOff = false;
+        /* [R28-BO7] 构造期先过自检；监控账另存，采样一笔增一笔。 */
+        this.monitorSurface = monitorSelfCheck();
+        this.monitorState = createMonitorState();
     }
 
     /**
@@ -44,6 +52,83 @@ export class ThermodynamicsBatteryPhysicsSim {
         this.isThrottling = r.isThrottling;
         this.isPowerCutOff = r.isPowerCutOff;
         return r;
+    }
+
+    /* ── [R28-BO7] 监控面出口：本引擎的真读数（温度 / 电量）灌进监控账 ── */
+
+    /** 当前两路真读数（信号与存储不归热力学引擎管，故不给，保持 unknown）。 */
+    monitorReadingsNow(at = null) {
+        return [
+            { kind: 'battery', value: this.batteryLevel, at },
+            { kind: 'temperature', value: this.currentTempC, at }
+        ];
+    }
+
+    /** 只把本引擎管的两路覆写进账，别的传感器（外部 attach 进来的）原样留着。 */
+    monitorSeededState(at = null) {
+        const seeded = normalizeMonitorState(this.monitorState);
+        for (const r of this.monitorReadingsNow(at)) seeded.readings[r.kind] = r;
+        return seeded;
+    }
+
+    /** 扫一次读数：把当前真读数灌进账，四路各一行（没素材的两路照旧 unknown）。 */
+    monitorReport(at = null) {
+        const seeded = this.monitorSeededState(at);
+        return {
+            ok: true,
+            line: monitorLine(seeded),
+            readings: readingsOf(seeded),
+            thresholds: thresholdsOf(seeded),
+            crossings: crossingsOf(seeded),
+            history: historyOf(seeded),
+            degradation: degradationOf(seeded),
+            alert: alertOf(seeded),
+            surfaceOk: !!(this.monitorSurface && this.monitorSurface.ok)
+        };
+    }
+
+    /** 采一笔样本：读数与历史同一份真相（采样即当前读数）。 */
+    monitorSample(at = null) {
+        const res = recordReadings(this.monitorState, {
+            at,
+            values: { battery: this.batteryLevel, temperature: this.currentTempC }
+        });
+        if (res.ok) this.monitorState = res.state;
+        return res;
+    }
+
+    /** 接一份外部监控账（宿主 / 页面给的历史与阈值）。 */
+    attachMonitorState(state) {
+        this.monitorState = normalizeMonitorState(state);
+        return { ok: true, readings: readingsOf(this.monitorState).line };
+    }
+
+    /** 校准一路传感器（有界偏移，改读数不改原始采样）。 */
+    calibrateSensor(kind, offset) {
+        const res = calibrate(this.monitorSeededState(null), kind, offset);
+        if (res.ok) this.monitorState = res.state;
+        return res;
+    }
+
+    /** 复位一路校准。 */
+    resetSensorCalibration(kind) {
+        const res = resetCalibration(this.monitorState, kind);
+        if (res.ok) this.monitorState = res.state;
+        return res;
+    }
+
+    /** 记一次基线（退化判定只对基线算）。 */
+    baselineMonitor(at = null) {
+        const res = markBaseline(this.monitorSeededState(at), at);
+        if (res.ok) this.monitorState = res.state;
+        return res;
+    }
+
+    /** 改一路阈值（方向定死，顺序不合理整条拒收）。 */
+    setSensorThreshold(kind, spec) {
+        const res = setThreshold(this.monitorState, kind, spec);
+        if (res.ok) this.monitorState = res.state;
+        return res;
     }
 
     formatHardwarePrompt() {

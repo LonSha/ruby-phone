@@ -211,9 +211,9 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
     route_view_note: '408756 → 408858：16 个控制器接回现有视图各 +5，16 个视图各导入文本转义 +1，共用编码器 +6。原有大文件上限未因此增长。',
     /* [R28] 72 包超更里的 ruby-phone 侧：每包一个纯面 + 一个测试。测试是 .mjs（不进本扫描面），
      *   进账的只有面本身。这里逐笔记清，别让「+N 行」变成没人认领的数字。 */
-    r28_face_note: 'R28 边界类 B01~B06 新增六个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418）：'
-        + '六件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount），没有新开 App、没有新增 1200 行以上的大文件。'
-        + '总量因此从 425695 涨到 428128：本轮六面 2147 行与四处接线（B06 另加 apps/security/app-sandbox-permission-matrix.js 与 phone/domain-engines-mount.js 的出口），其余是同源漂移（工作区既有的他人未提交改动）—— 后者不是本轮产生，但在 HEAD 上就已超过旧天花板，不签字这道门从此只输出噪音。'
+    r28_face_note: 'R28 边界类 B01~B07 新增七个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481）：'
+        + '七件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount），没有新开 App、没有新增 1200 行以上的大文件。'
+        + '总量因此从 425695 涨到 428746：本轮七面 2628 行与五处接线（B06 另加 apps/security/app-sandbox-permission-matrix.js、B07 另加 apps/hardware/thermodynamics-battery-physics-sim.js 与 phone/domain-engines-mount.js 的出口），其余是同源漂移（工作区既有的他人未提交改动）—— 后者不是本轮产生，但在 HEAD 上就已超过旧天花板，不签字这道门从此只输出噪音。'
         + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),

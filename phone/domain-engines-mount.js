@@ -47,6 +47,7 @@ import { SystemFullSnapshotBackupEngine } from '../apps/security/system-full-sna
 import { VirtualShellGeekSandboxTerminal } from '../apps/security/virtual-shell-geek-sandbox-terminal.js';
 import { AtomicFilesystemSnapshotVault } from '../apps/archive/atomic-filesystem-snapshot-vault.js';
 import { OfflineAirdropDigitalLegacy } from '../apps/archive/offline-airdrop-digital-legacy.js';
+import { ThermodynamicsBatteryPhysicsSim } from '../apps/hardware/thermodynamics-battery-physics-sim.js';
 /* [绑定级消费] 这两个模块对外只暴露「类 + 工厂 + default 三件套」，而工厂
  *   存在的意义本就是让调用方不必自己 new。装配层原先只 import 类，
  *   于是 createMomentsLivingEcosystem / createForensicClueMatrix 在整个生产侧
@@ -145,6 +146,7 @@ export function mountDomainEngines(deps = {}) {
         iot: () => new SmartHomeAmbientIOTHub(),
         battery: () => new DynamicPowerBatteryPhysics(),
         weakSignal: () => new RadioCellularWeakSignalSim(),
+        thermo: () => new ThermodynamicsBatteryPhysicsSim(),
         radar: () => new CellularRFProximityRadar(),
         nfc: () => new NFCAirdropProximityExchange(),
         permInterceptor: () => new AppSandboxPermissionInterceptor(),
@@ -533,7 +535,57 @@ export function bindDomainEngines(handle, host = {}) {
             return r || null;
         } catch (e) { fail('security.fix', e); return null; }
     };
-    markHosted('forensic'); markHosted('darknet'); markHosted('permMatrix');
+    /* ── ⑪d 硬件监控账（R28-BO7）：温度与电量在热力学引擎，读数/采样/校准/基线/退化走 hardware-monitor-face ── */
+    handle.onHardwareReport = (at) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.monitorReport === 'function') ? sim.monitorReport(at == null ? null : at) : null;
+            return r || null;
+        } catch (e) { fail('hardware.report', e); return null; }
+    };
+    handle.onHardwareSample = (at) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.monitorSample === 'function') ? sim.monitorSample(at == null ? null : at) : null;
+            return r || null;
+        } catch (e) { fail('hardware.sample', e); return null; }
+    };
+    handle.onHardwareAttach = (state) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.attachMonitorState === 'function') ? sim.attachMonitorState(state) : null;
+            return r || null;
+        } catch (e) { fail('hardware.attach', e); return null; }
+    };
+    handle.onHardwareCalibrate = (kind, offset) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.calibrateSensor === 'function') ? sim.calibrateSensor(kind, offset) : null;
+            return r || null;
+        } catch (e) { fail('hardware.calibrate', e); return null; }
+    };
+    handle.onHardwareCalibrationReset = (kind) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.resetSensorCalibration === 'function') ? sim.resetSensorCalibration(kind) : null;
+            return r || null;
+        } catch (e) { fail('hardware.calibration-reset', e); return null; }
+    };
+    handle.onHardwareBaseline = (at) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.baselineMonitor === 'function') ? sim.baselineMonitor(at == null ? null : at) : null;
+            return r || null;
+        } catch (e) { fail('hardware.baseline', e); return null; }
+    };
+    handle.onHardwareThreshold = (kind, spec) => {
+        try {
+            const sim = engine.thermo;
+            const r = (sim && typeof sim.setSensorThreshold === 'function') ? sim.setSensorThreshold(kind, spec) : null;
+            return r || null;
+        } catch (e) { fail('hardware.threshold', e); return null; }
+    };
+    markHosted('forensic'); markHosted('darknet'); markHosted('permMatrix'); markHosted('thermo');
 
     /* ── ⑫ 记忆唤醒：睡前跑 sleep，醒来跑 awake（真实时机 = 宿主跨天）── */
     handle.onDaySleep = () => {
