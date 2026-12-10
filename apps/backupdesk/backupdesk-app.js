@@ -26,6 +26,10 @@ import {
     RH_MAX_SNAPSHOTS, normalizeRecoveryState, createSnapshot, computeSnapshotDiff, restoreSnapshot,
 } from '../../config/recovery-hub.js';
 import { inspectBackupPayload } from '../../config/portable-recovery-hub.js';
+/* [R28-EO1] 整机备份面：清单 / 导出 / 导入判定 / 增量 / 回滚。判据全在面里（纯函数，
+ *   不读盘、不取钟）；本件只做「读当前键面、交给面、落文本或转交既有写回口」。
+ *   为什么不把校验和写在引脚：旧引擎的 checksum 是随机串，仓里已经有一份假的了。 */
+import { manifestOf, exportOf, importOf, incrementalOf, rollbackOf, checksumOf, fullBackupSelfCheck } from './full-backup-face.js';
 /* [v4.99.8 · R11-X4] 分享与迁移面：三件内核（sharing-boundary / portable-recovery-hub /
  *   offline-creator-bundle-pipeline）此前产品端零消费，本版把它们的**形状翻译**收进这一层。
  *   ★ 分工写死：内核判（谁能看 / 包认不认 / 包能不能装），桥只翻形状，本件只读盘与渲染。
@@ -569,6 +573,8 @@ export class BackupdeskApp {
             handoff: this._handoffVm(),
             /* [v4.99.8 · R11-X4] 分享与迁移审阅面（起草 / 收件人视角预览 / 撤回留痕）。 */
             share: this._shareVm(),
+            /* [R28-EO1] 整机备份面（清单 / 导出 / 导入判定 / 增量 / 回滚）。 */
+            full: this._fullVm(),
         };
     }
     /* ============ [R25-X2] 时光机：回到某时刻的手机（只读） ============
@@ -754,6 +760,129 @@ export class BackupdeskApp {
             flash: this._snapFlash, flashBad: this._snapFlashBad,
         };
     }
+    /* ============ [R28-EO1] 整机备份：清单 / 导出 / 导入判定 / 增量 / 回滚 ============
+     * 判据全在 apps/backupdesk/full-backup-face.js（纯函数，不读盘、不取钟、不碰 DOM）。
+     * 本件只做三件事：读当前键面、把读数交给面、落文本或**转交既有写回口**。
+     * 【为什么不在这里再写一份校验和】旧引擎那个 checksum 是随机串，仓里已经有一份假的了。
+     */
+    /** 当前键面的 [{key,value}]：取数与 captureSnapshot **同一份口径**（不另造一份）。 */
+    fullBackupEntries() {
+        const host = this.host();
+        if (!host || !host.keys || !host.keys.readable) return null;
+        const out = [];
+        for (const k of (host.keys.chat || [])) {
+            try { out.push({ key: 'chat::' + String(k), value: this._decode(this.storage.get(k)) }); } catch (_e) { /* 单键读失败不冒充成「没这个键」 */ }
+        }
+        for (const k of (host.keys.global || [])) {
+            try { out.push({ key: 'global::' + String(k), value: this._decode(this.storage.get(k)) }); } catch (_e) { /* 同上 */ }
+        }
+        return out;
+    }
+    /** 读数：当前清单 + 清单摘要。键面读不到就说读不到，不说「没有数据」。 */
+    fullBackupReadings() {
+        const entries = this.fullBackupEntries();
+        if (!entries) {
+            return { ok: false, state: 'unreadable', manifest: manifestOf([]), checksum: '', line: '键面读不到：这不是「没有数据」，是取数没成' };
+        }
+        const man = manifestOf(entries);
+        const sum = checksumOf(man.rows.map((r) => r.hash).join('\n'));
+        return {
+            ok: man.ok,
+            state: man.ok ? 'ok' : 'empty-manifest',
+            manifest: man,
+            checksum: sum.hash,
+            line: man.line + '；清单摘要 ' + sum.hash,
+        };
+    }
+    /** 导出：确定性包体（同一份数据导出两次逐字节相同）。只落内存，交给用户复制。 */
+    exportFullBackup() {
+        const entries = this.fullBackupEntries();
+        if (!entries) {
+            this._fullFlash = '键面读不到：不生成一个「看起来成功」的空包';
+            this._fullFlashBad = true;
+            this.render();
+            return { ok: false, state: 'unreadable', line: this._fullFlash };
+        }
+        const pack = exportOf({ entries: entries, label: '整机备份', now: Date.now() });
+        this._fullExport = pack.ok ? pack : null;
+        this._fullFlash = pack.line;
+        this._fullFlashBad = !pack.ok;
+        this.render();
+        return pack;
+    }
+    /** 导入判定：只判不写（本包**不提供**「一键覆盖」—— 写不写是下一步的事）。 */
+    importFullBackup(text) {
+        const judge = importOf(typeof text === 'string' ? text : '');
+        this._fullImport = judge;
+        this._fullFlash = judge.line;
+        this._fullFlashBad = !judge.ok;
+        this.render();
+        return judge;
+    }
+    /** 增量：某个恢复点的清单与当前键面比（只认 hash，不看时间也不看键序）。 */
+    incrementalFullBackup(snapshotId) {
+        const read = this._readSnapState();
+        if (!read.readable) return { ok: false, state: 'unreadable', line: '快照台账读不到（' + String(read.why) + '），比不了增量' };
+        const snap = read.state.snapshots[String(snapshotId)];
+        if (!snap) return { ok: false, state: 'missing', line: '没有这个恢复点：' + String(snapshotId) };
+        const entries = this.fullBackupEntries();
+        if (!entries) return { ok: false, state: 'unreadable', line: '键面读不到，比不了增量' };
+        const prevRows = [];
+        for (const k of Object.keys(snap.dataPayload || {}).sort()) {
+            const row = manifestOf([{ key: k, value: snap.dataPayload[k] }]).rows[0];
+            if (row) prevRows.push(row);
+        }
+        const nowRows = manifestOf(entries).rows;
+        const inc = incrementalOf(prevRows, nowRows);
+        this._fullInc = { id: snap.id, label: snap.label, inc: inc };
+        this._fullFlash = inc.line;
+        this._fullFlashBad = !inc.ok;
+        this.render();
+        return inc;
+    }
+    /** 回滚：点名一个恢复点，判定之后走**既有的选择性还原**（那条路写后回读）。 */
+    rollbackFullBackup(snapshotId) {
+        const read = this._readSnapState();
+        if (!read.readable) return { ok: false, state: 'unreadable', line: '快照台账读不到（' + String(read.why) + '），不回滚' };
+        const entries = this.fullBackupEntries() || [];
+        const plan = rollbackOf(read.state.snapshots, snapshotId, entries);
+        if (!plan.ok) {
+            this._fullFlash = plan.line;
+            this._fullFlashBad = true;
+            this.render();
+            return plan;
+        }
+        const wrote = this.restoreSnapshotKeys(snapshotId, plan.writeKeys);
+        this._fullFlash = plan.line + '；' + String((wrote && wrote.note) ? wrote.note : '');
+        this._fullFlashBad = !(wrote && wrote.ok);
+        this.render();
+        return { ok: !!(wrote && wrote.ok), state: plan.state, plan: plan, wrote: wrote };
+    }
+    /** 整机备份面的视图模型（视图只渲染，判定在面里）。 */
+    _fullVm() {
+        const now = this.fullBackupReadings();
+        const ex = this._fullExport;
+        const im = this._fullImport;
+        const inc = this._fullInc;
+        const rows = (now.manifest && Array.isArray(now.manifest.rows)) ? now.manifest.rows : [];
+        return {
+            ok: now.ok,
+            state: now.state,
+            line: now.line,
+            checksum: now.checksum,
+            keys: rows.length,
+            bytes: now.manifest ? now.manifest.bytes : 0,
+            rows: rows.slice(0, 8),
+            exportReady: !!(ex && ex.ok),
+            exportChars: (ex && ex.text) ? ex.text.length : 0,
+            exportHash: (ex && ex.bundleHash) ? ex.bundleHash : '',
+            exportHead: (ex && ex.text) ? ex.text.slice(0, 240) : '',
+            importInfo: im ? { ok: !!im.ok, state: String(im.state), line: im.line, wouldWrite: im.wouldWrite } : null,
+            inc: inc ? { id: inc.id, label: inc.label, line: inc.inc.line, moved: inc.inc.moved } : null,
+            flash: this._fullFlash,
+            flashBad: this._fullFlashBad,
+        };
+    }
     selfCheck() { return backupSelfCheck(); }
     onChatChanged() {
         /* 换会话必须丢**实例态**：选中的范围与提示行（上一个会话的选择不能留着）。 */
@@ -782,6 +911,12 @@ export class BackupdeskApp {
         this._handoff = null;
         this._paste = null;
         this._pasteRaw = '';
+        /* [R28-EO1] 整机备份面的实例态一并丢：导出文本 / 导入判定 / 增量读数都属于上一个会话。 */
+        this._fullExport = null;
+        this._fullImport = null;
+        this._fullInc = null;
+        this._fullFlash = '';
+        this._fullFlashBad = false;
         this.render();
     }
     destroy() { this._view = null; }

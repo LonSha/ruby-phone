@@ -165,6 +165,7 @@ export class BackupdeskView {
         h += this._plan(vm);
         h += this._handoff(vm);
         h += this._snap(vm);
+        h += this._full(vm);
         h += this._machine(vm);
         h += this._growth(vm);
         h += this._share(vm);
@@ -236,6 +237,52 @@ export class BackupdeskView {
         h += '<button class="bk-btn bk-btn-go" data-bk-snapact="capture">拍一个恢复点</button>';
         h += '<button class="bk-btn" data-bk-snapact="inspect">体检最近一个包</button>';
         h += '</div></div>';
+        return h;
+    }
+    /**
+     * [R28-EO1] 整机备份面：清单 / 导出 / 判贴回来的包 / 比增量 / 点名回滚。
+     * 【分工写死】判定全在 apps/backupdesk/full-backup-face.js，本卡只渲染读数与转发四个动作。
+     * 【导出文本只显示开头一段】一份整机备份可能有几十万字，整份塞进 DOM 会把界面拖死；
+     *   完整那份在 App 里（`_fullExport`），校验和与字符数是它的真实读数。
+     */
+    _full(vm) {
+        const f = vm.full || {};
+        let h = '<div class="bk-box bk-full"><h3>整机备份（清单 / 导出 / 验 / 增量 / 回滚）</h3>';
+        h += '<div class="bk-note">' + esc(f.line || '') + '</div>';
+        if (f.keys) {
+            h += '<div class="bk-note">这份清单里 ' + String(f.keys) + ' 键 / ' + String(f.bytes) + ' 字节；同一份数据导出两次逐字节相同（hash 只认内容，不认时间）</div>';
+        } else {
+            h += '<div class="bk-note bk-note-bad">清单是空的：一个键都没取到（这不等于「备份没问题」）</div>';
+        }
+        for (const r of (f.rows || [])) {
+            h += '<div class="bk-row"><span class="bk-row-k">' + esc(r.key) + '</span>' +
+                '<span class="bk-row-v">' + String(r.bytes) + ' 字节 · ' + esc(r.hash) + '</span></div>';
+        }
+        if (f.exportReady) {
+            h += '<pre class="bk-handoff-text">' + esc(f.exportHead || '') + '</pre>';
+            h += '<div class="bk-note">完整包共 ' + String(f.exportChars) + ' 字符；信封摘要 ' + esc(f.exportHash) + '</div>';
+        }
+        if (f.importInfo) {
+            h += '<div class="bk-note' + (f.importInfo.ok ? '' : ' bk-note-bad') + '">贴回来的包：' + esc(f.importInfo.line) + '</div>';
+            if (f.importInfo.ok) h += '<div class="bk-note">验过了但没有写：本卡不提供「一键覆盖」（要写就回上面用恢复点还原）</div>';
+        }
+        if (f.inc) h += '<div class="bk-note">增量（对照 ' + esc(f.inc.label || '') + '）：' + esc(f.inc.line) + '</div>';
+        if (f.flash) h += '<div class="bk-flash' + (f.flashBad ? ' bk-flash-bad' : '') + '">' + esc(f.flash) + '</div>';
+        h += '<textarea class="bk-paste" data-bk-fullpaste rows="3" spellcheck="false">把一段整机备份贴回这里（会先验：版本 / 数据摘要 / 信封摘要 / 清单逐行）</textarea>';
+        h += '<div class="bk-acts">';
+        h += '<button class="bk-btn bk-btn-go" data-bk-fullact="export">导出整机备份</button>';
+        h += '<button class="bk-btn" data-bk-fullact="judge">判贴回来的包</button>';
+        h += '</div>';
+        h += '<div class="bk-acts">';
+        const snaps = (vm.snap && Array.isArray(vm.snap.rows)) ? vm.snap.rows.slice(0, 3) : [];
+        for (const r of snaps) {
+            h += '<button class="bk-chip" data-bk-fullact="inc" data-bk-fullsnap="' + esc(r.id) + '">比增量：' + esc(r.label) + '</button>';
+            h += '<button class="bk-chip" data-bk-fullact="rollback" data-bk-fullsnap="' + esc(r.id) + '">回滚到：' + esc(r.label) + '</button>';
+        }
+        if (!snaps.length) h += '<div class="bk-note">还没有恢复点可以比增量 / 回滚（先在上面拍一个）。</div>';
+        h += '</div>';
+        h += '<div class="bk-note">回滚必须点名一个恢复点（不会自动挑「最近那个」）；写盘走的是「还原变更键」同一条路，写后回读。</div>';
+        h += '</div>';
         return h;
     }
     /**
@@ -349,6 +396,19 @@ export class BackupdeskView {
                     const pack = host && host.pack ? host.pack : null;
                     self.app.inspectPayload(pack);
                 }
+            });
+        });
+        /* [R28-EO1] 整机备份面：四个动作一一对应 App 上的四个口，中间没有第二种转法。 */
+        el.querySelectorAll('[data-bk-fullact]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                const act = b.getAttribute('data-bk-fullact');
+                const id = b.getAttribute('data-bk-fullsnap') || '';
+                if (act === 'export') self.app.exportFullBackup();
+                else if (act === 'judge') {
+                    const box = el.querySelector('[data-bk-fullpaste]');
+                    self.app.importFullBackup(box ? box.value : '');
+                } else if (act === 'inc') self.app.incrementalFullBackup(id);
+                else if (act === 'rollback') self.app.rollbackFullBackup(id);
             });
         });
         /* [R25-X2] 时光机：点一个恢复点就让 App 回放一次（只读，不写键）。
