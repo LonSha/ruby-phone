@@ -129,7 +129,12 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
   /* [R28-BO18] 11192 → 11191：长列表稳定性把 DOM 取数与位置还原整族拆进
    *   apps/wechat/chat-longlist-anchor.js（净 -1 行），台账已 --write 重压到真读数。
    *   钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
-  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 11191);
+  /* [R28-EO8] 11191 → 11229：剪贴板这一包在 chat-view 里只加了两处 ——
+   *   ① 输入行多一个 `#clip-paste-btn` 按钮（8 行模板）；
+   *   ② 点它时问 `r22ClipPasteGate` 并按结论决定塞不塞字（30 行）。
+   *   判据与写入都不在这一层（在 config/cross-app-clipboard.js 与 wechat-app），故没拆第三个文件。
+   *   台账已 `--write` 重压到真读数；钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
+  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 11229);
   // [R25-O5] settings-app.js 12798 → 12802：只付 1 行 import + 1 行 mount + 2 行注释；逻辑全在新文件里。
   /* [v4.162.0] 12802 → 12809：本项快照之后的提交在 settings-app.js 里长了 7 行（存量，非本版引入；
    *   干净快照 `git archive HEAD` 上现读就是 12809）。判据钉的是「台账是快照」，故跟着真读数走。 */

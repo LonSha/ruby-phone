@@ -2942,6 +2942,14 @@ renderChatRoom(chat) {
                     <!-- 输入行 -->
                     <div class="chat-input-bar" style="display: flex; align-items: center; justify-content: space-between; ${inputBarStyle}">
                         <div style="display: flex; align-items: center; gap: 0px;">
+                            <!-- [R28-EO8] 真跨 App 粘贴：门控在 config/cross-app-clipboard.js，
+                                 这里只把「内核怎么说」翻译成「输入框里发生了什么」。 -->
+                            <button class="input-btn" id="clip-paste-btn" title="粘贴剪贴板最近一条">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="8" y="3" width="8" height="4" rx="1"/>
+                                    <path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+                                </svg>
+                            </button>
                             <button class="input-btn" id="quick-reply-btn" title="快捷回复">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="4" y="4" width="5.4" height="5.4" rx="1.15"/>
@@ -7592,6 +7600,36 @@ renderChatRoom(chat) {
             this.app.render();
         });
 
+        /* [R28-EO8] 真跨 App 粘贴：**判**在 config/cross-app-clipboard.js（真比「这条从哪个入口来」
+         *   与「要粘到哪个入口」，敏感内容默认不放行），**写**在 wechat-app（键只有一把）。
+         *   本层只做最后一格：门控说不行就一个字都不往输入框里塞，并把内核那句原话显示出来。 */
+        query('#clip-paste-btn')?.addEventListener('click', () => {
+            const app = this.app;
+            if (!app || typeof app.r22ClipPasteGate !== 'function') {
+                this.app?.phoneShell?.showNotification?.('不能粘贴', '剪贴板门控没接上（这一层不自己判）');
+                return;
+            }
+            const gate = app.r22ClipPasteGate('wechat-chat-input');
+            if (!gate || gate.ok !== true) {
+                this.app?.phoneShell?.showNotification?.('不能粘贴', (gate && (gate.line || gate.why)) || '剪贴板是空的');
+                return;
+            }
+            const text = String(gate.text == null ? '' : gate.text);
+            const input = document.getElementById('chat-input');
+            if (!text || !input) {
+                this.app?.phoneShell?.showNotification?.('不能粘贴', '这一条读出来是空的');
+                return;
+            }
+            const cur = String(input.value || '');
+            const at = (typeof input.selectionStart === 'number') ? input.selectionStart : cur.length;
+            const end = (typeof input.selectionEnd === 'number') ? input.selectionEnd : at;
+            input.value = cur.slice(0, at) + text + cur.slice(end);
+            const caret = at + text.length;
+            try { input.setSelectionRange(caret, caret); } catch (e) {}
+            try { input.focus(); } catch (e) {}
+            this.inputText = input.value;
+            this.app?.phoneShell?.showNotification?.('已粘贴', gate.line || '');
+        });
         // 快捷回复按钮
         query('#quick-reply-btn')?.addEventListener('click', () => {
             this.showQuickReplies = !this.showQuickReplies;

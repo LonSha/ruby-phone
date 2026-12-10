@@ -47,7 +47,18 @@ import { readFormatSettings as readTimeFormatSettings } from '../../config/time-
 /* [v4.157.0 · R22] 四座桥接入本 App（各自只判一格，写盘/取数归本层）：
  *   X1 置顶排序、O4 消息全文搜索、X7 气泡主题、X8 剧情内剪贴板、O9 未读角标单口径。 */
 import { searchMessages } from '../../config/msg-search.js?v=4.157.0&r=20261116-r22';
-import { clipboardState, clipboardNote } from '../../config/cross-app-clipboard.js?v=4.157.0&r=20261116-r22';
+/* [R28-EO8] 剪贴板内核六件事（历史 / 置顶 / 敏感 / 隐私 / 清空 / 真跨 App 门控）全在那一个文件里；
+ *   本层只负责「读旧账、写新账」。别名带 _r28Clip 前缀，免得和本文件既有的 `_r22*` 混成一锅。 */
+import {
+  clipboardState, clipboardNote,
+  pushEntryOf as _r28ClipPush,
+  historyOf as _r28ClipHistory,
+  pinOf as _r28ClipPin,
+  clearOf as _r28ClipClear,
+  clearOneOf as _r28ClipOne,
+  pasteGateOf as _r28ClipGate,
+  CLIPBOARD_LIMITS,
+} from '../../config/cross-app-clipboard.js?v=4.157.0&r=20261116-r22';
 import { bubbleTheme, bubbleThemeNote } from '../../config/chat-bubble-theme.js?v=4.157.0&r=20261116-r22';
 import { badgeOf } from '../../config/unread-badge.js?v=4.157.0&r=20261116-r22';
 import { orderChats as _r22OrderChatsX1 } from '../../config/pin-top.js?v=4.157.0&r=20261116-r22';
@@ -4762,6 +4773,7 @@ export class WechatApp {
                             cursor: pointer;
                         ">保存</button>
                     </div>
+                    <div id="r28clip-history">${this._r28ClipHistoryHtml()}</div>
                 </div>
             </div>
         </div>
@@ -4802,6 +4814,8 @@ export class WechatApp {
             document.getElementById('prompt-editor').value = defaultContent;
             this.phoneShell.showNotification('已恢复', '已恢复为默认提示词', '🔄');
         });
+        /* [R28-EO8] 历史薄面：进页就绑一次（这时候 setContent 已经把 DOM 换上去了）。 */
+        this._r28ClipBindHistory();
 
         // 复制按钮
         document.getElementById('copy-prompt')?.addEventListener('click', () => {
@@ -4813,13 +4827,74 @@ export class WechatApp {
              *   但**不再声称可以跨 App 粘** —— 失败态如实说出，不塌陷成一句话。 */
             const _r22State = this._r22StageClipboard(textarea.value, 'prompt-editor');
             const _r22Note = clipboardNote(_r22State);
-            this.phoneShell.showNotification('已复制', _r22Note || '提示词已复制到剪贴板', '📋');
+            /* [R28-EO8] 提示语取**内核给的那一句**（它会说出「已在历史里，提到了最前」「挤掉了 N 条」
+             *   这类真发生的事），拿不到才退回旧短句 —— 不在 App 层另编一套说法。 */
+            this.phoneShell.showNotification('已复制', (_r22State && _r22State.line) || _r22Note || '提示词已复制到剪贴板', '📋');
+            this._r28ClipRefreshHistory();
         });
     }
 
-    /** [v4.157.0 · R22-X8] 把一段文本登记为「可跨 App 粘贴」的暂存项。
-     *   暂存的写盘与生命期归宿主（这里），能不能粘由 `config/cross-app-clipboard.js` 判。
-     *   键固定为 `rp22_clipboard`，同时挂 `_r22Clipboard` 供诊断面/角色读取。 */
+    /* ---------- [R28-EO8] 剪贴板：历史 / 置顶 / 敏感 / 隐私 / 清空 / 跨 App ----------
+     * 【这六件事谁算】一律在 `config/cross-app-clipboard.js`（纯函数，不碰 storage）；
+     *   本 App 只做内核做不到的两件：**读旧账**、**把新账写回**（键仍是 `rp22_clipboard`）。
+     *   于是全仓写这把键的地方仍然只有这一处 —— 多一个写点就多一条能漂的分支。
+     * 【与旧形状的关系】旧实现是**单槽覆盖**（复制一段就把上一段踩掉）。现在改写历史数组，
+     *   旧单槽数据在**第一次读到**时被内核当场迁成一条 `migrated:true` 的历史，不丢。 */
+    /** 读旧账。读不出（抛错）与没用过（键不存在）**不同形**：前者给哨兵，后者给 null。 */
+    _r28ClipRaw() {
+        try {
+            const v = this.storage?.get?.('rp22_clipboard');
+            return (v === undefined) ? null : v;
+        } catch (e) {
+            return { __bad: true };
+        }
+    }
+    _r28ClipWrite(store) {
+        try { this.storage?.set?.('rp22_clipboard', store); return true; } catch (e) { return false; }
+    }
+    _r28Esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&#34;').replace(/'/g, '&#39;');
+    }
+    /** 历史读数。预览在这里就已经是**打码后**的样子：敏感原文不出内核以外的门。 */
+    r22ClipHistory(nowMs) {
+        return _r28ClipHistory(this._r28ClipRaw(), nowMs === undefined ? Date.now() : nowMs);
+    }
+    /** 置顶 / 取消置顶。置顶条目不随窗口过期，也不会被新条目挤出去。 */
+    r22ClipPin(id, on) {
+        const res = _r28ClipPin(this._r28ClipRaw(), id, on === true, Date.now());
+        if (res.ok) this._r28ClipWrite(res.store);
+        return res;
+    }
+    /** 清空三档里的 unpinned / all。`one` 这一档要有「删哪条」，走 r22ClipDelete。 */
+    r22ClipClear(mode) {
+        const m = String(mode || '');
+        if (m === 'one') return { ok: false, cleared: 0, kept: 0, line: '单条清空请用 r22ClipDelete（这一档得知道删哪一条）' };
+        const res = _r28ClipClear(this._r28ClipRaw(), m, Date.now());
+        if (res.ok) this._r28ClipWrite(res.store);
+        return res;
+    }
+    /** 单条删除（置顶的**也**能删：这是用户手指定的一条）。 */
+    r22ClipDelete(id) {
+        const res = _r28ClipOne(this._r28ClipRaw(), id);
+        if (res.ok) this._r28ClipWrite(res.store);
+        return res;
+    }
+    /** 真跨 App 门控：真的比「这条从哪个入口来」与「要粘到哪个入口」，六种结果互不同形。 */
+    r22ClipPasteGate(targetApp, nowMs) {
+        const gate = _r28ClipGate(this._r28ClipRaw(), targetApp, nowMs === undefined ? Date.now() : nowMs);
+        this._r22Clipboard = {
+            face: gate.face,
+            ok: gate.ok === true,
+            line: gate.line || gate.why || '',
+            masked: gate.masked || '',
+        };
+        try { window.VirtualPhone._r22Clipboard = this._r22Clipboard; } catch (e) {}
+        return gate;
+    }
+    /** [v4.157.0 · R22-X8 / R28-EO8] 登记一段文本（现在进历史，不再覆盖上一次）。
+     *   `face`/`text` 两个旧字段照旧给（诊断面在读），但 `text` 给的是**打码后**的样子。 */
     _r22StageClipboard(text, srcApp) {
         const body = String(text == null ? '' : text);
         if (!body.trim()) {
@@ -4827,21 +4902,101 @@ export class WechatApp {
             try { window.VirtualPhone._r22Clipboard = this._r22Clipboard; } catch (e) {}
             return this._r22Clipboard;
         }
-        const rec = { text: body, at: Date.now(), srcApp: String(srcApp || '') };
-        try { this.storage?.set?.('rp22_clipboard', rec); } catch (e) {}
-        const state = clipboardState(rec, Date.now());
-        this._r22Clipboard = state;
-        try { window.VirtualPhone._r22Clipboard = state; } catch (e) {}
-        return state;
+        const raw = this._r28ClipRaw();
+        const pushed = _r28ClipPush(raw, body, srcApp, Date.now());
+        if (pushed.ok) this._r28ClipWrite(pushed.store);
+        const hist = _r28ClipHistory(pushed.ok ? pushed.store : raw, Date.now());
+        const top = (hist.rows && hist.rows[0]) || null;
+        const legacy = clipboardState({ text: top ? top.text : body, at: top ? top.at : Date.now(), srcApp: String(srcApp || '') }, Date.now());
+        this._r22Clipboard = {
+            face: legacy.face,
+            text: top ? top.preview : String(body).slice(0, 40),
+            srcApp: top ? top.srcApp : String(srcApp || ''),
+            truncated: top ? top.truncated : (body.length > CLIPBOARD_LIMITS.maxChars),
+            sensitive: top ? top.sensitive : false,
+            count: hist.total,
+            line: pushed.line || '',
+        };
+        try { window.VirtualPhone._r22Clipboard = this._r22Clipboard; } catch (e) {}
+        return this._r22Clipboard;
     }
-    /** [R22-X8] 反向读口：某个 App 想粘贴时先问这一句（读不到 ≠ 能粘，读不到就是 empty）。 */
+    /** [R22-X8 / R28-EO8] 旧反向读口（签名不变）：转发到真门控，不再「有东西就放行」。 */
     _r22PasteGate(targetApp) {
-        let rec = null;
-        try { rec = this.storage?.get?.('rp22_clipboard') || null; } catch (e) { rec = null; }
-        const state = clipboardState(rec, Date.now());
-        this._r22Clipboard = state;
-        try { window.VirtualPhone._r22Clipboard = state; } catch (e) {}
-        return state;
+        return this.r22ClipPasteGate(targetApp);
+    }
+    /** [R28-EO8] 提示词编辑页里的「剪贴板历史」薄面：只画内核给的行，一个字都不重判。 */
+    _r28ClipHistoryHtml() {
+        const hist = this.r22ClipHistory();
+        const rows = hist.rows || [];
+        const head = '<div style="margin-top:18px;border-top:1px solid #e5e5e5;padding-top:12px;">'
+            + '<div style="display:flex;align-items:center;justify-content:space-between;">'
+            + '<div style="font-size:13px;color:#1f2933;">剪贴板历史</div>'
+            + '<div style="font-size:11px;color:#8a8f98;">' + String(hist.total) + ' / ' + String(hist.cap) + ' 条</div>'
+            + '</div>'
+            + '<div style="font-size:11px;color:#8a8f98;margin-top:4px;">' + this._r28Esc(hist.line) + '</div>';
+        const body = rows.map((r) => {
+            const pinLabel = r.pinned ? '取消置顶' : '置顶';
+            const sens = r.sensitive
+                ? ('<span style="color:#c0392b;">敏感 · ' + this._r28Esc(r.kind || '未分类') + '</span>')
+                : '<span>' + this._r28Esc(r.srcApp || '未知入口') + '</span>';
+            const btn = 'padding:4px 8px;background:#f0f0f0;color:#555;border:none;border-radius:6px;font-size:11px;cursor:pointer;';
+            return '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #ececec;">'
+                + '<div style="flex:1;min-width:0;">'
+                + '<div style="font-size:12px;color:#1f2933;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + this._r28Esc(r.preview) + '</div>'
+                + '<div style="font-size:10px;color:#8a8f98;">' + sens + ' · ' + this._r28Esc(r.ageText) + ' · ' + String(r.chars) + ' 字</div>'
+                + '</div>'
+                + '<button data-r28clip-pin="' + this._r28Esc(r.id) + '" data-r28clip-on="' + (r.pinned ? '0' : '1') + '" style="' + btn + '">' + pinLabel + '</button>'
+                + '<button data-r28clip-del="' + this._r28Esc(r.id) + '" style="' + btn + '">删</button>'
+                + '</div>';
+        }).join('');
+        const empty = rows.length ? '' : '<div style="font-size:11px;color:#8a8f98;padding:6px 0;">还没复制过东西。</div>';
+        const foot = rows.length
+            ? ('<div style="margin-top:8px;display:flex;gap:8px;">'
+                + '<button id="r28clip-clear-unpinned" style="flex:1;padding:8px;background:#f0f0f0;color:#666;border:none;border-radius:6px;font-size:12px;cursor:pointer;">清未置顶</button>'
+                + '<button id="r28clip-clear-all" style="flex:1;padding:8px;background:#f0f0f0;color:#c0392b;border:none;border-radius:6px;font-size:12px;cursor:pointer;">全清</button>'
+                + '</div>')
+            : '';
+        return head + empty + body + foot + '</div>';
+    }
+    /** [R28-EO8] 历史薄面的事件绑定（点一下就把结果说出来，不在按钮里静默改状态）。 */
+    _r28ClipBindHistory() {
+        const root = document.querySelector('.phone-view-current') || document;
+        root.querySelectorAll('[data-r28clip-pin]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-r28clip-pin') || '';
+                const on = btn.getAttribute('data-r28clip-on') === '1';
+                const res = this.r22ClipPin(id, on);
+                this.phoneShell.showNotification(on ? '已置顶' : '已取消置顶', res.line || '');
+                this._r28ClipRefreshHistory();
+            });
+        });
+        root.querySelectorAll('[data-r28clip-del]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-r28clip-del') || '';
+                const res = this.r22ClipDelete(id);
+                this.phoneShell.showNotification('已删除', res.line || '');
+                this._r28ClipRefreshHistory();
+            });
+        });
+        root.querySelector('#r28clip-clear-unpinned')?.addEventListener('click', () => {
+            const res = this.r22ClipClear('unpinned');
+            this.phoneShell.showNotification('已清未置顶', res.line || '');
+            this._r28ClipRefreshHistory();
+        });
+        root.querySelector('#r28clip-clear-all')?.addEventListener('click', () => {
+            const res = this.r22ClipClear('all');
+            this.phoneShell.showNotification('已全清', res.line || '');
+            this._r28ClipRefreshHistory();
+        });
+    }
+    /** 只重画历史那一段（不整页重渲染）：否则「复制前还没保存的编辑」会被一起刷掉。
+     *  重画之后**必须重新绑**（innerHTML 换掉的是整棵子树，老监听随旧节点一起没了）。 */
+    _r28ClipRefreshHistory() {
+        const box = document.getElementById('r28clip-history');
+        if (!box) return false;
+        box.innerHTML = this._r28ClipHistoryHtml();
+        this._r28ClipBindHistory();
+        return true;
     }
 
     // 🔥 新增：批量添加联系人（支持AI生成的联系人）

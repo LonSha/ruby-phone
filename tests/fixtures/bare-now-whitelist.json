@@ -205,7 +205,7 @@
     "apps/wechat/keystroke-biometrics-typing-hesitation.js": "引擎内部**流水与幂等键**（草稿 id 幂等后缀、犹豫 timestamp、撤回 id 与 recallTimestamp），属 wall 档：这些值参与去重、单调排序与新鲜度判定，若改走剧情钟，剧情回拨会让去重失效、审计流水倒序。本处不经 FIELD_CLOCKS 的 story 档渲染；**若将来把它接进用户可见文案，必须改走 storyNow**，否则「看起来没坏但显示不对」——文案里的时刻会与剧情时间对不上。",
     "apps/wechat/moments-view.js": "朋友圈渲染动画与滚动节流。",
     "apps/wechat/typing-hesitation-recall-anxiety.js": "引擎内部**流水与幂等键**（输入犹豫 id 幂等后缀、timestamp、撤回 id 与 recalledAt），属 wall 档：这些值参与去重、单调排序与新鲜度判定，若改走剧情钟，剧情回拨会让去重失效、审计流水倒序。本处不经 FIELD_CLOCKS 的 story 档渲染；**若将来把它接进用户可见文案，必须改走 storyNow**，否则「看起来没坏但显示不对」——文案里的时刻会与剧情时间对不上。",
-    "apps/wechat/wechat-app.js": "App 控制器的防抖与榜单刷新节流。",
+    "apps/wechat/wechat-app.js": "App 控制器的防抖与榜单刷新节流。【R28-EO8】剪贴板历史的 `at` 与 30 分钟过期窗口按**本机墙钟**算：用户此刻复制的东西是此刻的，不能拿剧情钟顶（否则剧情回拨会把刚复制的判成过期、剧情快进会提前过期）。",
     "apps/wechat/wechat-data.js": "剩余 25 处**全部**是 wall 档（v4.106.0 逐条核过）：运行时随机 id（`wechat_runtime_` / `wallet_tx_` / `msg_` / `contact_` / `group_` / `emoji_`）、`deletedAt`（回收站倒序必须单调）、缓存新鲜度 `ts`、轮询超时 `while (Date.now() - start < timeoutMs)`、`syncRevision` 版本号、`startedAt` / `musicListenEndedAt` / `pinnedAt` 与 `realTimestamp`。本文件的时刻字段（`chat.timestamp` ×8 / `message.timestamp` / `message.storyAt` / 钱包流水 `timestamp` / 朋友圈快照）已在 v4.106.0 全部收口到 config/time-source.js。",
     "apps/weibo/weibo-app.js": "微博 App 控制器的防抖。",
     "apps/weibo/weibo-data.js": "微博的抓取节流与刷新窗口（wall 档）。【R21-O2 已收口】`preservedAt`/`repushedAt`（驱动「X分钟前」相对时间的锚点与消耗点）属内容时间轴，已改走 `storyNowWallFallback`；`likedAt`/`generatedAt`/`post.id` 为幂等键且无渲染消费（wall 档）。",
