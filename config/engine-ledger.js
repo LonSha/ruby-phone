@@ -121,10 +121,10 @@ export const ENGINE_LEDGER = {
   },
   "asset": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 646,
-      "exports": 4
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 1097,
+      "exports": 16
     },
     "kernel": {
       "files": 14,
@@ -133,13 +133,12 @@ export const ENGINE_LEDGER = {
       "unconsumed": [
         "engine/asset-extract-spec.js",
         "engine/asset-holdings.js",
-        "engine/asset-ledger.js",
         "engine/asset-project.js",
         "engine/asset-terms.js",
         "engine/calendar-grid.js",
         "engine/extract-core.js"
       ],
-      "unconsumedTotal": 7
+      "unconsumedTotal": 6
     }
   },
   "audio": {

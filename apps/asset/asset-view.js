@@ -19,6 +19,8 @@ export class AssetView {
         this.app = app;
         this.container = null;
         this._pkg = null;
+        /* [R28-BO16] 导出文本只在点了导出之后才有：不许默认摆一份看着像最新的摘要。 */
+        this._pfExport = '';
     }
 
     render(container) {
@@ -56,6 +58,7 @@ export class AssetView {
             this._actorsCard(face, T, pkg),
             this._entryCard(face, T, cats, pkg),
             this._settleCard(face, T, pkg),
+            this._portfolioCard(face, T, pkg),
             this._settingsCard(T, pkg),
             this._engineCard(),
             '  </div>',
@@ -143,6 +146,57 @@ export class AssetView {
             '  <button class="as-btn" id="as-add">' + this._esc(tw(T, 'confirm')) + '</button>',
             '</div>'
         ].join('\n');
+    }
+
+    /* [R28-BO16] 组合卡（只读 + 导出）。
+     *   引擎早就算好「按类净值」与「未定价条数」，但面板只渲染散文；这一张把汇总摊开：
+     *   每类一行、占比一行、未定价**点名**、每角色流水一行。不自己求和，只读 App 的出口。 */
+    _portfolioCard(face, T, pkg) {
+        const ready = face.reason === ASSET_REASONS.ready || face.reason === ASSET_REASONS.empty;
+        if (!ready) return '';
+        let p = null;
+        try { p = this.app.portfolioReadings ? this.app.portfolioReadings() : null; } catch (_e) { p = null; }
+        if (!p) return '';
+        const total = (p.total && p.total.total) ? p.total.total : { assets: 0, liabilities: 0, net: 0, unpricedCount: 0 };
+        const rows = (p.total && Array.isArray(p.total.rows)) ? p.total.rows : [];
+        const body = rows.length
+            ? rows.map((r) => [
+                '    <div class="as-row as-pf-row" data-pf-cat="' + this._esc(r.cat) + '">',
+                '      <span class="as-k">' + this._esc(r.label) + '</span>',
+                '      <span class="as-v">' + this._esc(String(r.assets) + ' / ' + String(r.liabilities)
+                    + ' / ' + String(r.net)) + '</span>',
+                '      <span class="as-note">' + this._esc(String(r.count) + ' 条'
+                    + (r.unpricedCount ? (' · 未定价 ' + String(r.unpricedCount)) : '')) + '</span>',
+                '    </div>',
+            ].join('\n')).join('\n')
+            : '    <div class="as-empty">还没有条目：这一格空着不是「全都归零」。</div>';
+        const unpriced = (p.totalUnpriced && p.totalUnpriced.count)
+            ? '    <div class="as-note as-pf-unpriced" data-pf-unpriced="' + this._esc(String(p.totalUnpriced.count)) + '">'
+                + this._esc(p.totalUnpriced.line) + '</div>'
+            : '    <div class="as-note">每条都已计价：净值这一格是完整的。</div>';
+        const flowLines = (Array.isArray(p.actors) ? p.actors : [])
+            .filter((a) => a && a.flows && a.flows.count)
+            .map((a) => '    <div class="as-note as-pf-flow" data-pf-actor="' + this._esc(a.key) + '">'
+                + this._esc(String(a.name) + '：' + String(a.flows.line)) + '</div>')
+            .join('\n');
+       const surfaceBad = (p.surface && p.surface.ok === false)
+            ? '    <div class="as-note">组合面自检没过：' + this._esc(String((p.surface.problems || []).join(' / '))) + '</div>'
+            : '';
+        return [
+            '  <section class="as-card as-pf" data-pf-state="' + this._esc(p.state || 'empty') + '">',
+            '    <div class="as-card-title">资产组合<span class="as-count">' + String(p.entryCount || 0) + '</span></div>',
+            '    <div class="as-reason">资产 ' + this._esc(String(total.assets)) + ' · 负债 '
+                + this._esc(String(total.liabilities)) + ' · 净值 ' + this._esc(String(total.net))
+                + (total.unpricedCount ? ('（另有 ' + String(total.unpricedCount) + ' 条没算进去）') : '') + '</div>',
+            '    <div class="as-note">占比：' + this._esc(p.totalShare ? p.totalShare.line : '') + '</div>',
+            body,
+            unpriced,
+            flowLines,
+            surfaceBad,
+            '    <button class="as-btn" id="as-pf-export">导出组合</button>',
+            this._pfExport ? ('    <pre class="as-export" data-pf-export="1">' + this._esc(this._pfExport) + '</pre>') : '',
+            '  </section>',
+        ].filter(Boolean).join('\n');
     }
 
     _settleCard(face, T, pkg) {
@@ -237,6 +291,13 @@ export class AssetView {
         const settle = q('#as-settle');
         if (settle) settle.addEventListener('click', () => {
             try { this.app.settleNow(); } catch (_e) {}
+            this._draw();
+        });
+        const pfExport = q('#as-pf-export');
+        if (pfExport) pfExport.addEventListener('click', () => {
+            let r = null;
+            try { r = this.app.exportPortfolio ? this.app.exportPortfolio() : null; } catch (_e) { r = null; }
+            this._pfExport = (r && r.ok) ? (r.text + '\n\n' + r.json) : '';
             this._draw();
         });
         const inject = q('#as-inject');

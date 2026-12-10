@@ -211,13 +211,18 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
     route_view_note: '408756 → 408858：16 个控制器接回现有视图各 +5，16 个视图各导入文本转义 +1，共用编码器 +6。原有大文件上限未因此增长。',
     /* [R28] 72 包超更里的 ruby-phone 侧：每包一个纯面 + 一个测试。测试是 .mjs（不进本扫描面），
      *   进账的只有面本身。这里逐笔记清，别让「+N 行」变成没人认领的数字。 */
-    r28_face_note: 'R28 边界类 B01~B15 新增十五个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481 / apps/caphealth/caphealth-weekly-face.js 401 / apps/accessdesk/visitor-register-face.js 455 / apps/sullydesk/ticket-desk-face.js 400 / apps/accounting/budget-desk-face.js 419 / apps/tarot/tarot-log-face.js 440 / apps/lexiscore/progress-face.js 561 / apps/freehome/layout-edit-face.js 444 / apps/keyboard/setup-face.js 295）：'
-        + '十五件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount / 能力体检 App + 视图 / 无障碍操作台的通行那一半 / 治理案头的工单那一半 / 收支账的分类预算闭环 / 塔罗的占卜日志闭环），没有新开 App、没有新增 1200 行以上的大文件。'
+    r28_face_note: 'R28 边界类 B01~B16 新增十六个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481 / apps/caphealth/caphealth-weekly-face.js 401 / apps/accessdesk/visitor-register-face.js 455 / apps/sullydesk/ticket-desk-face.js 400 / apps/accounting/budget-desk-face.js 419 / apps/tarot/tarot-log-face.js 440 / apps/lexiscore/progress-face.js 561 / apps/freehome/layout-edit-face.js 444 / apps/keyboard/setup-face.js 295 / apps/asset/portfolio-face.js 356）：'
+        + '十六件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount / 能力体检 App + 视图 / 无障碍操作台的通行那一半 / 治理案头的工单那一半 / 收支账的分类预算闭环 / 塔罗的占卜日志闭环），没有新开 App、没有新增 1200 行以上的大文件。'
         + '总量因此从 430521 涨到 431667：B11 面 419 行 + B12 面 440 行进账，其余是这两包的接线（accounting 的搬运层与闭环卡、tarot 的读档落盘与回看分享）与同源漂移（工作区既有的他人未提交改动）—— 后者不是本轮产生，但在 HEAD 上就已超过旧天花板，不签字这道门从此只输出噪音。'
         + 'B15 另治一处真缺陷：首版还带一格 caseSensitive（区分大小写），但内核 norm() 恒定小写归一，'
         + '用户把它切成 true 毫无效果、界面却写着「区分大小写」—— 假设置已整格删掉，不是补一句说明；'
         + '同时 predictCandidates 增加可选 limit，让「候选条数」真被内核消费（不是算完再剪一刀）、'
         + '排序口径在筛出的候选里按命中次数重排、逐条对照表开关真能关掉那一块。'
+        + 'B16 是本组里唯一「引擎早算好、视图一处没用」的一包：sumNetWorth 的 unpricedCount 与 '
+        + 'sumFlows 的三档合计全仓零消费，于是面板报一个净值、用户以为它是完整的。组合面把条目'
+        + '**切片**再喂回同一个求和函数（不写第二套符号规则），摊开每类资产 / 负债 / 净值、'
+        + '毛额占比与集中度、撤回流水不进求和，并把未定价条目**点名**；首版多写的 flowsReadings '
+        + '被 method-audit 当场抓到零消费，按纪律删掉而不是留着。'
         + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),

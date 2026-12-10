@@ -9,6 +9,7 @@
 import {
     defaultAssetSettings,
     categoryIds,
+    categoryWordsOf,
     normalizeEraOf,
     storyTimeToIso,
     eraFromStoryTime,
@@ -17,6 +18,11 @@ import {
     assetPromptBlock,
     applyDueFlows
 } from './asset-data.js';
+/* [R28-BO16] 组合面：按分类汇总 / 占比 / 未定价点名 / 流水读数 / 导出。
+ *   引擎早就算好 sumNetWorth 的 unpricedCount 与 sumFlows 的三档合计，视图一处没用。 */
+import {
+    portfolioSelfCheck, portfolioOf, exportOf as portfolioExportOf
+} from './portfolio-face.js';
 import { AssetView } from './asset-view.js';
 import assetStoreApi from './engine/asset-store.js';
 import settlement from './engine/asset-settlement.js';
@@ -132,6 +138,8 @@ export class AssetApp {
         this.view = new AssetView(this);
         this._store = null;
         this._hooked = false;
+        /* [R28-BO16] 构造期就把组合面自检跑一遍：面坏了要当场知道，不是等用户点开才怪。 */
+        this._portfolioSurface = portfolioSelfCheck();
         this._initHook();
     }
 
@@ -224,6 +232,31 @@ export class AssetApp {
             actorKey: this._actorKey(),
             cats: this.categoryIds()
         };
+    }
+
+    /** [R28-BO16] 组合读数：全账按分类摊开，带占比、未定价点名、每角色流水。 */
+    portfolioReadings() {
+        const face = this.assetFace();
+        const era = this.era();
+        const cats = categoryWordsOf(era);
+        const actors = face.ledger && face.ledger.actors ? face.ledger.actors : {};
+        const names = {};
+        const ks = Object.keys(actors);
+        for (let i = 0; i < ks.length; i++) names[ks[i]] = ks[i];
+        const p = portfolioOf(face.ledger, { cats: cats, names: names });
+        return Object.assign({}, p, { face: face.reason, era: era, cats: cats, surface: this._portfolioSurface });
+    }
+    /** [R28-BO16] 导出组合：坏档如实回 ok:false，不拿空表冒充「你没有资产」。 */
+    exportPortfolio() {
+        const face = this.assetFace();
+        const era = this.era();
+        const cats = categoryWordsOf(era);
+        const actors = face.ledger && face.ledger.actors ? face.ledger.actors : {};
+        const names = {};
+        const ks = Object.keys(actors);
+        for (let i = 0; i < ks.length; i++) names[ks[i]] = ks[i];
+        const r = portfolioExportOf(face.ledger, { cats: cats, names: names });
+        return Object.assign({}, r, { face: face.reason });
     }
 
     summaryLine() {
