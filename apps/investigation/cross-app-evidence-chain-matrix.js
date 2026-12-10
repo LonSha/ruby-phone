@@ -12,6 +12,11 @@
  *      当证据链闭环率达到一定阈值时，自动向大模型注入揭露真相或对质审讯的高阶引导。
  * ============================================================ */
 
+/* [R28-BO2] 侦探案板可玩面：线索/布局/连线/结案/回执/归档六件事的纯面。
+ *   investigation 这一区没有注册 App、也没有视图，故面在这里被**取证内核**真消费一次：
+ *   案板面若自身不自洽，侦探引导必须先自报，而不是继续拿一份错的物证链去对质。 */
+import { investigationBoardSelfCheck } from './investigation-board-face.js';
+
 export const EVIDENCE_SOURCE = Object.freeze({
     WECHAT: 'wechat',
     ALBUM: 'album',
@@ -83,6 +88,14 @@ export function resolveInvestigationDirectives(state, suspectName = '') {
     if (!state) return [];
     const contra = detectEvidenceContradictions(state);
     const dirs = [];
+    /* [R28-BO2] 案板面自检只在第一次运行时跑一次（纯函数，代价可忽略）：
+     *   面坏掉时，引导里必须说出「案板自身不自洽」，不许静默继续。 */
+    if (!resolveInvestigationDirectives.boardCheck) {
+        resolveInvestigationDirectives.boardCheck = investigationBoardSelfCheck();
+    }
+    if (!resolveInvestigationDirectives.boardCheck.ok) {
+        dirs.push('【案板面】自身不自洽：' + resolveInvestigationDirectives.boardCheck.problems.join('、'));
+    }
 
     for (const c of contra) {
         if (!suspectName || c.actor.toLowerCase() === suspectName.toLowerCase()) {
