@@ -17,6 +17,13 @@ import { buildAccessdeskVm, normalizePreviewLevel, flashOfNoEntry, flashOfPrevie
 /* [R27-O9] 动作留痕：本会话内点过什么、成了没成。**纯内存**，不落盘、不进 storage ——
  *   「留痕」在这里是给用户看这一屏发生过什么，不是审计日志。 */
 import { journalAdd, journalEntryOf, JOURNAL_MAX } from './audit-face.js';
+/* [R28-BO9] 访客登记面：access 的另一半（通行）。六件事全在纯面里，
+ *   本件只持账并转手，不落存储（与无障碍那一半的「留痕不落盘」保持同一立场）。 */
+import {
+    createVisitorState, normalizeVisitorState, registerVisitor, decideVisitor,
+    historyOf, notificationsOf, blocklistOf, blockVisitor, unblockVisitor,
+    exportOf, visitorLine, visitorSelfCheck
+} from './visitor-register-face.js';
 import { AccessdeskView } from './accessdesk-view.js';
 
 export class AccessdeskApp {
@@ -30,6 +37,9 @@ export class AccessdeskApp {
         this._journal = [];         /* 本会话动作留痕（内存） */
         this._journalDropped = 0;
         this._journalSeq = 0;
+        /* [R28-BO9] 访客账：构造期先跑自检；账在实例内存里，宿主可用 visitorAttach 灌入。 */
+        this._visitorSurface = visitorSelfCheck();
+        this._visitors = createVisitorState();
     }
     /** 记一条痕（内存）。结果对象原样带上咽喉的话，不留自己编的评语。 */
     _record(action, value, result) {
@@ -109,6 +119,52 @@ export class AccessdeskApp {
         });
     }
     selfCheck() { return accessSelfCheck(); }
+    /* ---------- [R28-BO9] 访客登记：只转手，判定全在纯面 ---------- */
+    /** 访客总账（页面顶栏 / 宿主共用）。 */
+    visitorOverview() {
+        const state = normalizeVisitorState(this._visitors);
+        return {
+            ok: true,
+            line: visitorLine(state),
+            history: historyOf(state),
+            notify: notificationsOf(state),
+            blocklist: blocklistOf(state),
+            exportText: exportOf(state),
+            surfaceOk: !!(this._visitorSurface && this._visitorSurface.ok)
+        };
+    }
+    /** 登记一位访客。 */
+    registerVisitor(spec) {
+        const res = registerVisitor(this._visitors, spec);
+        if (res.ok) this._visitors = res.state;
+        return res;
+    }
+    /** 裁决（approve / deny）。 */
+    decideVisitor(id, decision, at) {
+        const res = decideVisitor(this._visitors, id, decision, at);
+        if (res.ok) this._visitors = res.state;
+        return res;
+    }
+    /** 拉黑（连同名待批一起作废）。 */
+    blockVisitor(spec) {
+        const res = blockVisitor(this._visitors, spec);
+        if (res.ok) this._visitors = res.state;
+        return res;
+    }
+    /** 移出名单。 */
+    unblockVisitor(name, at) {
+        const res = unblockVisitor(this._visitors, name, at);
+        if (res.ok) this._visitors = res.state;
+        return res;
+    }
+    /** 导出文本。 */
+    visitorExportText() { return exportOf(normalizeVisitorState(this._visitors)); }
+    /** 宿主灌回一份账（读档 / 换设备）。 */
+    visitorAttach(raw) {
+        const next = normalizeVisitorState(raw);
+        this._visitors = next;
+        return { ok: true, state: next, line: visitorLine(next) };
+    }
     onChatChanged() {
         /* 换会话必须丢实例态：提示行与预览档（上一个会话的预览不能留着）。 */
         this._flash = '';

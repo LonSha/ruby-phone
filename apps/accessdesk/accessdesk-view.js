@@ -12,12 +12,40 @@
 import { esc } from '../../config/esc-face.js';
 /* [R27-O9] 读数「有没有」与「是多少」分开；焦点环的机器码翻人话；留痕文本一律来自纯面。 */
 import { countsText, journalLineOf } from './audit-face.js';
+/* [R28-BO9] 墙钟只走唯一出口（E2 门禁：白名单外不许出现裸 Date.now()）。 */
+import { wallNow } from '../../config/time-source.js';
 const LEVEL_TEXT = { standard: '标准', enhanced: '增强', large: '大字号' };
 const THEME_TEXT = { auto: '跟随系统', light: '浅色', dark: '深色' };
 const SOURCE_TEXT = { user: '你自己选的', policy: '跟随系统设置', default: '默认值' };
+/* [R28-BO9] 访客返回包的机器码翻人话。认不出的码原样显示（不编一句好话遮住）。 */
+const VISITOR_REASON_TEXT = {
+    'name-required': '名字不能空（没有名字的访客不许登记）',
+    'at-required': '时间没取到（不补墙钟）',
+    'blocked': '这位在拉黑名单里，不予登记',
+    'duplicate-pending': '同名访客已经在等批了',
+    'bad-decision': '裁决只有放行 / 拒绝两种',
+    'not-found': '账里没有这一条',
+    'already-decided': '这条已经裁决过，不再改',
+    'blocked-visitor': '这位在拉黑名单里，不许放行',
+    'duplicate-block': '这个名字已经在名单里',
+    'blocklist-full': '名单满了（先移出几个）'
+};
+/** 访客动作的返回包翻一句话（ok 与失败分开说）。 */
+export function visitorResultText(act, r) {
+    if (r && r.ok === true) {
+        if (act === 'register') return '已登记 ' + String(r.id || '') + '（待批）';
+        if (act === 'approve') return '已放行';
+        if (act === 'deny') return '已拒绝';
+        if (act === 'block') return String(r.note || '已加入名单');
+        if (act === 'unblock') return '已移出名单';
+        return '访客账已更新';
+    }
+    const code = String((r && r.reason) || '');
+    return VISITOR_REASON_TEXT[code] || ('没成：' + (code || 'unknown'));
+}
 
 export class AccessdeskView {
-    constructor(app) { this.app = app; this.root = null; }
+    constructor(app) { this.app = app; this.root = null; this._exportText = ''; }
     _mount() {
         if (this.root && this.root.isConnected) return this.root;
         const shell = this.app && this.app.shell;
@@ -142,6 +170,58 @@ export class AccessdeskView {
                     : '自检还没跑过（不是「通过」）')) + '</div>';
         return h + '</div>';
     }
+    /* [R28-BO9] 访客登记（通行台）：access 的另一半。
+     *   与无障碍那一半并列摆，但账是独立的一本 —— 这一段的每一行都来自 app.visitorOverview()，
+     *   视图不自己判「谁该放行」、也不缓存读数。 */
+    _visitors(vm) {
+        const app = this.app;
+        const ov = (app && typeof app.visitorOverview === 'function') ? app.visitorOverview() : null;
+        let h = '<div class="axd-box"><h3>访客登记（通行台）</h3>';
+        if (!ov) {
+            /* 降级要说清「账不在位」，而不是让主人以为今天没人来。 */
+            h += '<div class="axd-note">访客账不在位（不是「今天没人来」）</div>';
+            return h + '</div>';
+        }
+        const hist = ov.history || { rows: [], total: 0, empty: true, dropped: 0, counts: { pending: 0, approved: 0, denied: 0 } };
+        h += '<div class="axd-row"><span class="axd-k">总账</span><span class="axd-v" data-axd-v-line="' + (hist.empty ? 'empty' : 'ok') + '">' + esc(ov.line) + '</span></div>';
+        const nf = ov.notify || { state: 'no-entry', pending: [], line: '' };
+        h += '<div class="axd-row"><span class="axd-k">通知</span><span class="axd-v" data-axd-v-notify="' + esc(nf.state) + '">' + esc(nf.line) + '</span></div>';
+        h += '<div class="axd-acts">' +
+            '<input class="axd-input" data-axd-v-name type="text" placeholder="访客名字" />' +
+            '<input class="axd-input" data-axd-v-purpose type="text" placeholder="来意（可空）" />' +
+            '<button class="axd-btn" data-axd-v="register">登记</button></div>';
+        if (nf.pending && nf.pending.length > 0) {
+            h += '<div class="axd-note">待批 ' + String(nf.pending.length) + ' 位</div>';
+            for (const v of nf.pending) {
+                h += '<div class="axd-row" data-axd-v-row="' + esc(v.id) + '">' +
+                    '<span class="axd-k">' + esc(v.id) + '</span>' +
+                    '<span class="axd-v">' + esc(v.name) + (v.purpose ? '（' + esc(v.purpose) + '）' : '') + '</span>' +
+                    '<button class="axd-btn" data-axd-v="approve" data-axd-v-id="' + esc(v.id) + '">放行</button>' +
+                    '<button class="axd-btn axd-btn-dim" data-axd-v="deny" data-axd-v-id="' + esc(v.id) + '">拒绝</button></div>';
+            }
+        }
+        if (!hist.empty) {
+            h += '<div class="axd-note">最近 ' + String(hist.shown) + ' 笔（共 ' + String(hist.total) + ' 笔' +
+                (hist.dropped > 0 ? '，更早有 ' + String(hist.dropped) + ' 笔没显示' : '') + '）</div>';
+            for (const v of hist.rows) {
+                h += '<div class="axd-row"><span class="axd-k">' + esc(v.id) + '</span><span class="axd-v">' +
+                    esc(v.name) + ' · ' + esc(v.status === 'approved' ? '已放行' : (v.status === 'denied' ? '已拒绝' : '待批')) +
+                    ' · ' + esc(String(v.at)) + (v.purpose ? ' · ' + esc(v.purpose) : '') + '</span></div>';
+            }
+        }
+        const bl = ov.blocklist || { rows: [], empty: true, line: '' };
+        h += '<div class="axd-row"><span class="axd-k">名单</span><span class="axd-v" data-axd-v-block="' + (bl.empty ? 'empty' : 'ok') + '">' + esc(bl.line) + '</span></div>';
+        h += '<div class="axd-acts">' +
+            '<input class="axd-input" data-axd-v-blockname type="text" placeholder="要拉黑的名字" />' +
+            '<button class="axd-btn" data-axd-v="block">加入名单</button>' +
+            '<button class="axd-btn" data-axd-v="unblock">移出名单</button>' +
+            '<button class="axd-btn axd-btn-dim" data-axd-v="export">导出</button></div>';
+        if (this._exportText) {
+            h += '<div class="axd-note">上次导出：</div><pre class="axd-pre" data-axd-v-export="1">' + esc(this._exportText) + '</pre>';
+        }
+        h += '<div class="axd-note">这一段是无障碍操作台目录里的「通行」那一半：账只在本次会话内存里，不写存储、换会话即清空。</div>';
+        return h + '</div>';
+    }
     /* 动作留痕：本会话点过什么、成了没成。空与「有记录」分开说。 */
     _journal(vm) {
         const j = vm.journal || { rows: [], text: '', empty: true, dropped: 0 };
@@ -165,6 +245,7 @@ export class AccessdeskView {
         h += this._prefs(vm);
         h += this._states(vm);
         h += this._audit(vm);
+        h += this._visitors(vm);
         h += this._journal(vm);
         if (vm.flash) h += '<div class="axd-flash' + (vm.flashBad ? ' axd-flash-bad' : '') + '" role="status">' + esc(vm.flash) + '</div>';
         return h + '</div>';
@@ -190,5 +271,46 @@ export class AccessdeskView {
                 return null;
             });
         });
+        /* [R28-BO9] 访客登记动作：register / approve / deny / block / unblock / export。
+         *   视图不判「该不该放行」—— 六个动作一律交给 App（判定全在纯面），
+         *   这里只负责把返回包翻成一句人话。 */
+        el.querySelectorAll('[data-axd-v]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                const act = String(b.getAttribute('data-axd-v') || '');
+                const nameEl = el.querySelector('[data-axd-v-name]');
+                const purposeEl = el.querySelector('[data-axd-v-purpose]');
+                const blockEl = el.querySelector('[data-axd-v-blockname]');
+                const name = nameEl ? String(nameEl.value || '') : '';
+                const purpose = purposeEl ? String(purposeEl.value || '') : '';
+                const blockedName = blockEl ? String(blockEl.value || '') : '';
+                const at = wallNow();
+                if (act === 'export') {
+                    const text = self.app.visitorExportText();
+                    self._exportText = text;
+                    const tail = String(text.split('\n').slice(-1)[0] || '');
+                    self._flashNote('访客账已导出：' + String(text.split('\n').length) + ' 行，校验 ' + tail, false);
+                    return;
+                }
+                let r = null;
+                if (act === 'register') r = self.app.registerVisitor({ name: name, purpose: purpose, at: at });
+                else if (act === 'approve' || act === 'deny') {
+                    r = self.app.decideVisitor(String(b.getAttribute('data-axd-v-id') || ''), act, at);
+                } else if (act === 'block') {
+                    r = self.app.blockVisitor({ name: blockedName, at: at, reason: '前台拉黑' });
+                } else if (act === 'unblock') {
+                    r = self.app.unblockVisitor(blockedName, at);
+                }
+                if (!r) return;
+                self._flashNote(visitorResultText(act, r), r.ok !== true);
+            });
+        });
+    }
+    /** 把一句结果摆到 App 的提示位（复用既有 flash，不另开一段界面态）。 */
+    _flashNote(text, bad) {
+        const app = this.app;
+        if (!app) return;
+        app._flash = String(text || '');
+        app._flashBad = !!bad;
+        if (typeof app.render === 'function') app.render();
     }
 }
