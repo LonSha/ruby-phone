@@ -10,6 +10,11 @@ import {
 } from './sullydesk-data.js';
 import { SullydeskView } from './sullydesk-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
+/* [R28-BO10] 治理工单面：发现之后怎么办。六件事全在纯面里，本件只持账并转手。 */
+import {
+    createTicketState, normalizeTicketState, openTicket, replyTicket, closeTicket,
+    setPriority, templatesOf, applyTemplate, statisticsOf, ticketLine, ticketSelfCheck
+} from './ticket-desk-face.js';
 
 export const SD2_AUDIT_KEY = 'sd2_audit';
 export const SD2_LEDGER_KEY = 'sd2_ledger';
@@ -34,6 +39,10 @@ export class SullydeskApp {
         /* 贴进来的原文：view 每次 render 都重写 innerHTML，不记原文的话
          *   「先审一次、再用『预期含密钥』重审」就要重新贴一遍（探针抓到的）。 */
         this._rawText = '';
+        /* [R28-BO10] 工单账：构造期先跑自检；账在实例内存里，宿主可用 ticketAttach 灌入。 */
+        this._ticketSurface = ticketSelfCheck();
+        this._tickets = createTicketState();
+        this._ticketSelected = '';
     }
     _readRaw(key) {
         if (!this.storage || typeof this.storage.get !== 'function') return { ok: false, why: 'no_api', value: undefined };
@@ -100,6 +109,67 @@ export class SullydeskApp {
     /* 指纹读数。 */
     fingerprint(text) { return fingerprintOf(text); }
     setTab(tab) { this._tab = toStr(tab) || 'guard'; this.render(); }
+    /* ---------- [R28-BO10] 治理工单：只转手，判定全在纯面 ---------- */
+    /** 工单总账（页面 / 宿主共用）。 */
+    ticketOverview() {
+        const state = normalizeTicketState(this._tickets);
+        return {
+            ok: true,
+            line: ticketLine(state),
+            stats: statisticsOf(state, this._ticketNow()),
+            templates: templatesOf(),
+            tickets: state.tickets.map(function (t) {
+                return {
+                    id: t.id, title: t.title, priority: t.priority, status: t.status,
+                    body: t.body, replies: t.replies.length, createdAt: t.createdAt
+                };
+            }),
+            selected: this._ticketSelected,
+            surfaceOk: !!(this._ticketSurface && this._ticketSurface.ok)
+        };
+    }
+    /** 当前时刻（工单统计要用；宿主可覆盖，纯面自己不取钟）。 */
+    _ticketNow() {
+        return (typeof this._clockNow === 'function') ? this._clockNow() : null;
+    }
+    /** 开单。 */
+    openTicket(spec) {
+        const res = openTicket(this._tickets, spec);
+        if (res.ok) { this._tickets = res.state; this._ticketSelected = res.id; }
+        return res;
+    }
+    /** 回复。 */
+    replyTicket(id, text, at, by) {
+        const res = replyTicket(this._tickets, id, text, at, by);
+        if (res.ok) this._tickets = res.state;
+        return res;
+    }
+    /** 关闭。 */
+    closeTicket(id, reason, at) {
+        const res = closeTicket(this._tickets, id, reason, at);
+        if (res.ok) this._tickets = res.state;
+        return res;
+    }
+    /** 改优先级。 */
+    setTicketPriority(id, priority, at) {
+        const res = setPriority(this._tickets, id, priority, at);
+        if (res.ok) this._tickets = res.state;
+        return res;
+    }
+    /** 套模板。 */
+    applyTicketTemplate(id, templateId, at) {
+        const res = applyTemplate(this._tickets, id, templateId, at);
+        if (res.ok) this._tickets = res.state;
+        return res;
+    }
+    /** 选中一张单（模板与回复的对象）。 */
+    selectTicket(id) { this._ticketSelected = toStr(id); return this._ticketSelected; }
+    /** 宿主灌回一份账（读档 / 换设备）。 */
+    ticketAttach(raw) {
+        const next = normalizeTicketState(raw);
+        this._tickets = next;
+        return { ok: true, state: next, line: ticketLine(next) };
+    }
     clearLedger() { this._ledger = []; this._writeRaw(SD2_LEDGER_KEY, []); this.render(); }
     onChatChanged() {
         this._badJson = false;
