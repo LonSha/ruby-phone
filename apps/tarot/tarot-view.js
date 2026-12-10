@@ -194,11 +194,15 @@ export class TarotView {
             </div>`).join('');
         const entry = (this.app.history || [])[i];
         const o = outcomeOf(entry);
+        /* [R28-BO13 收尾] 日志面自己那条回看读数（第 N 条 / 牌阵 / 张数 / 结果标签）：
+         *   与 spread-face 的摆位回看是两面，不是重复 —— 这一行只描述「这一条的日志身份」。 */
+        const lr = (typeof this.app.logReview === 'function') ? this.app.logReview(i) : null;
         box.innerHTML = `
           <button class="tarot-review-close" id="tarot-review-close">← 回到本次占卜</button>
           <div class="tarot-spread-title">回看 · ${esc(r.spread)}${r.question ? ' · ' + esc(r.question) : ''}</div>
           <div class="tarot-grid" data-review-state="${esc(r.state)}" data-review-line="${esc(r.line)}">${cards}</div>
           <div class="tarot-spread-note">${esc(r.summary)}</div>
+          <div class="tarot-spread-note" data-log-review="${lr && lr.ok ? esc(lr.state) : 'none'}">${esc((lr && lr.line) || '')}</div>
           <div class="tarot-outcome-line" data-review-outcome="${esc(o.state)}">${esc(outcomeLineOf(entry))}</div>
           ${outcomeButtonsHtml(i, o.state)}
           <div class="tarot-share"><button class="tarot-share-btn" id="tarot-share-btn" data-share-index="${i}">复制/查看分享文本</button></div>
@@ -236,6 +240,11 @@ export class TarotView {
             lineEl.textContent = broken
                 ? '存档读不出来（坏档 ≠ 没抽过 —— 这份搜集记录本次读不到）'
                 : ((typeof this.app.logLineText === 'function') ? this.app.logLineText() : '');
+            /* [R28-BO13 收尾] 日志面另有 count / pendingCount：列表只截 10 条，这件事要说出来。 */
+            if (!broken && (typeof this.app.logOverview === 'function')) {
+                const ov = this.app.logOverview();
+                if (ov && ov.count > 10) lineEl.textContent += ' · 下面只列最近 10 条';
+            }
         }
         const items = this.app.history || [];
         hist.innerHTML = items.length ? items.slice(0, 10).map((h, i) => {
@@ -247,7 +256,7 @@ export class TarotView {
             ${h.question ? `<div style="color:#94a3b8;margin-top:2px">问：${esc(h.question)}</div>` : ''}
             <div class="tarot-outcome-line" data-outcome-line="${esc(o.state)}">${esc(outcomeLineOf(h))}</div>
             ${outcomeButtonsHtml(i, o.state)}
-            <div class="tarot-hist-hint">点一下回看牌面</div>
+            <div class="tarot-hist-hint">${esc((typeof this.app.logSpreadNote === 'function' ? this.app.logSpreadNote(i) : '') || '点一下回看牌面')}</div>
           </div>`;
         }).join('') : '<div class="tarot-empty">还没有占卜记录。洗一局吧 ✨</div>';
         hist.querySelectorAll('[data-hist]').forEach((el) => {

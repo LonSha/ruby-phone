@@ -397,6 +397,7 @@ const KEY_REGISTRY = [
   { key: 'sd_ledger', scope: 'chat', note: '[v3.50.0] 表情包册案头动作台账' },
   { key: 'ls_entries', scope: 'chat', note: '[v3.50.0] 词法评分案头词条库（标题 / 正文 / 标签 / 置顶 / 权重）' },
   { key: 'ls_ledger', scope: 'chat', note: '[v3.50.0] 词法评分案头动作台账' },
+  { key: 'ls_progress', scope: 'chat', note: '[v4.xx · R28-BO13] 词法评分案头进度（命中痕迹 / 查询趋势 / 目标 / 裁掉计数）' },
   { key: 'pm_cycles', scope: 'chat', note: '[v3.51.0] 周期数学案头周期记录（start/end/症状）' },
   { key: 'pm_settings', scope: 'chat', note: '[v3.51.0] 周期数学案头设置（均值缓存 / 预警幂等键）' },
   { key: 'ad_items', scope: 'chat', note: '[v3.51.0] 纪念日数学案头条目册（date/提醒四开关/星标）' },

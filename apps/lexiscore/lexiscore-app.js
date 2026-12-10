@@ -1,6 +1,6 @@
 /* ========================================================
  * lexiscore-app.js — [v3.50.0] 词法评分案头 · 落盘与接线
- * 两条会话键走 ^ls_ 前缀随会话隔离：ls_entries 词条库 / ls_ledger 台账。
+ * 三条会话键走 ^ls_ 前缀随会话隔离：ls_entries 词条库 / ls_ledger 台账 / ls_progress 进度。
  * 源把词条挂 chat.vectorMemory（宿主聊天对象），换角色后旧词条原样留着。
  * 源的嵌入 API 与上下文注入不缝 —— 词条由用户贴回，查询文本本件手输。
  * ======================================================== */
@@ -11,9 +11,14 @@ import {
 } from './lexiscore-data.js';
 import { LexiscoreView } from './lexiscore-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
-
+/* [R28-BO13] 进度面（命中痕迹 / 体检 / 趋势 / 目标 / 回看 / 导出）：`progress-face.js`。 */
+import {
+    createProgressState, markHitOf, progressOf, trendOf, goalOf, setGoalOf,
+    reviewOf, exportTextOf, serializeProgress, parseProgress, progressSelfCheck,
+} from './progress-face.js';
 export const LS_ENTRIES_KEY = 'ls_entries';
 export const LS_LEDGER_KEY = 'ls_ledger';
+export const LS_PROGRESS_KEY = 'ls_progress';
 
 export class LexiscoreApp {
     constructor(shell, storage) {
@@ -25,6 +30,10 @@ export class LexiscoreApp {
         this._ledger = [];
         this._dropped = 0;
         this._lastQuery = null;
+        /* [R28-BO13] 进度：命中痕迹 + 趋势 + 目标。构造期真跑一次自检（自检挂了等于面没接上）。 */
+        this._progress = createProgressState();
+        this._progressBad = false;
+        this._progressSurface = progressSelfCheck();
     }
     _storageUsable() {
         if (!this.storage) return { ok: false, why: 'no_storage' };
@@ -69,6 +78,15 @@ export class LexiscoreApp {
         this._entries = (e.ok && e.why === 'present' && Array.isArray(e.value)) ? e.value : [];
         const g = this._readRaw(LS_LEDGER_KEY);
         this._ledger = (g.ok && g.why === 'present' && Array.isArray(g.value)) ? g.value : [];
+        /* [R28-BO13] 进度档：**坏档与空档分面** —— 读不成形时把 `_progressBad` 立起来，
+         *   视图要如实说「这份读不出来」，不许当成「你没查过」。读不到（无 storage）
+         *   时保留内存里那一份，不误判成坏档。 */
+        const p = this._readRaw(LS_PROGRESS_KEY);
+        if (p.ok && p.why === 'present') {
+            const parsed = parseProgress(p.value);
+            this._progress = parsed.state;
+            this._progressBad = parsed.bad === true;
+        }
     }
     intakeEntries(rawText) {
         let parsed = null;
@@ -97,9 +115,51 @@ export class LexiscoreApp {
             rows: rows.slice(0, 12),
         };
         this._log('query', 'tokens=' + String(this._lastQuery.tokens) + ' hits=' + String(rows.length));
+        /* [R28-BO13] 留一道进度痕迹：命中只记**过线**的行（置顶进榜不算命中）。 */
+        this._recordProgress(queryText, rows);
         return { ok: true, rows: rows };
     }
-    readings() { return { entries: this._entries.length, ledger: this._ledger.length, dropped: this._dropped }; }
+    /* 进度：把一次查询折成趋势里的一行 + 命中痕迹（空查询不记）。 */
+    _recordProgress(queryText, rows) {
+        const r = markHitOf(this._progress, {
+            text: toStr(queryText),
+            tokens: tokenize(queryText).length,
+            rows: rows,
+            at: this._nowMs(),
+        });
+        if (!r.recorded) return r;
+        this._progress = r.state;
+        this._writeProgress();
+        return r;
+    }
+    _writeProgress() {
+        return this._writeRaw(LS_PROGRESS_KEY, serializeProgress(this._progress));
+    }
+    readings() {
+        return {
+            entries: this._entries.length,
+            ledger: this._ledger.length,
+            dropped: this._dropped,
+            /* [R28-BO13] 进度读数（视图首行与体检卡都用这一份）。 */
+            hits: Object.keys(this._progress.hits).length,
+            trend: this._progress.trend.length,
+            progressDropped: this._progress.dropped,
+            surfaceOk: !!(this._progressSurface && this._progressSurface.ok),
+        };
+    }
+    /* ── [R28-BO13] 进度六出口：体检 / 趋势 / 目标 / 设目标 / 回看 / 导出 ── */
+    progressOverview() { return progressOf(this._progress, this._entries); }
+    progressTrend() { return trendOf(this._progress); }
+    progressGoal() { return goalOf(this._progress, this.progressOverview()); }
+    progressSetGoal(entries) {
+        const r = setGoalOf(this._progress, { entries: entries });
+        if (!r.ok) return r;
+        this._progress = r.state;
+        this._writeProgress();
+        return r;
+    }
+    progressReview(index) { return reviewOf(this._progress, index); }
+    progressExport() { return exportTextOf(this._progress, this._entries); }
     setTab(tab) { this._tab = toStr(tab) || 'board'; this.render(); }
     clearEntries() { this._entries = []; this._writeRaw(LS_ENTRIES_KEY, []); this._log('clear_entries', ''); this.render(); }
     clearLedger() { this._ledger = []; this._writeRaw(LS_LEDGER_KEY, []); this.render(); }
@@ -110,6 +170,6 @@ export class LexiscoreApp {
         this._view.render(this._vm());
     }
     _vm() {
-        return { tab: this._tab, entries: this._entries, lastQuery: this._lastQuery, readings: this.readings(), ledger: this._ledger, dropped: this._dropped };
+        return { tab: this._tab, entries: this._entries, lastQuery: this._lastQuery, readings: this.readings(), ledger: this._ledger, dropped: this._dropped, progressBad: this._progressBad };
     }
 }

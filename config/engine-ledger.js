@@ -719,10 +719,10 @@ export const ENGINE_LEDGER = {
   },
   "lexiscore": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 335,
-      "exports": 6
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 997,
+      "exports": 24
     },
     "kernel": {
       "files": 1,
@@ -1418,7 +1418,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 1078,
+      "lines": 1087,
       "exports": 26
     },
     "kernel": {
