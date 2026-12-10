@@ -25,14 +25,14 @@ export const ENGINE_LEDGER = {
   },
   "accounting": {
     "face": {
-      "files": 4,
-      "viewFiles": 3,
-      "lines": 1007,
-      "exports": 10
+      "files": 5,
+      "viewFiles": 4,
+      "lines": 1628,
+      "exports": 29
     },
     "kernel": {
       "files": 1,
-      "lines": 278,
+      "lines": 298,
       "exports": 17,
       "unconsumed": [],
       "unconsumedTotal": 0

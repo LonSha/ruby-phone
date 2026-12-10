@@ -15,6 +15,17 @@ const FACE_META = {
     [ACCOUNTING_REASONS.no_accounts]: { icon: '\u2615', label: '还没有账户（先建一个）', tone: 'warn' },
     [ACCOUNTING_REASONS.storage_absent]: { icon: '\u26a0\ufe0f', label: '存储不可用（读数拿不到）', tone: 'err' },
 };
+/* [R28-BO11] 预算面回执的 reason 翻人话：界面上不铺机器码。 */
+const BUDGET_REASON_TEXT = {
+    'name-required': '名字不能为空',
+    'builtin-exists': '这是内置分类，不用再加',
+    'duplicate-category': '这个分类已经有了',
+    'custom-full': '自定义分类到上限了（12 个）',
+    'builtin-protected': '内置分类不能删',
+    'not-found': '没有这个自定义分类',
+    'unknown-category': '没有这个分类，先加分类',
+    'budget-absent': '这类本来就没设预算',
+};
 export class AccountingView {
     constructor(app, shell, storage) {
         this.app = app;
@@ -24,6 +35,8 @@ export class AccountingView {
         this._kind = 'expense';
         /* [R27-O11] 对账卡的分类筛选；`all` = 不做筛选（只有这一档才对账）。 */
         this._acFilter = 'all';
+        /* [R28-BO11] 最近一次导出的文本（导出是确定性的，页面直接回显，不重算）。 */
+        this._exportText = '';
         /* [R27-X11] 分类预算纯面一次性自检（不通过只告警，不阻断渲染）。 */
         if (!AccountingView._x11Checked) {
             const p = categoryBudgetSelfCheck();
@@ -90,6 +103,8 @@ export class AccountingView {
         parts.push(this._reconcileHTML(stats));
         // [R27-X11] 分类预算卡：本月分类支出 vs 分类月预算（只读折算 + 超支标红）
         parts.push(this._categoryBudgetHTML(stats));
+        // [R28-BO11] 分类预算闭环卡：可操作的那一半（超支 / 明细 / 分类管理 / 导出 / 对账）
+        parts.push(this._budgetDeskHTML(stats));
 
         // 账户列表
         if (accounts.length > 0) {
@@ -187,6 +202,15 @@ export class AccountingView {
             parts.push('<label class="ac-field"><span>' + this._esc(c) + '</span>'
                 + '<input type="number" class="ac-catbudget" data-cat="' + this._esc(c) + '" min="0" step="1" value="' + v + '"></label>');
         }
+        /* [R28-BO11] 自定义分类也要能设预算（否则「加分类」加完无处填数）。 */
+        if (typeof app.budgetCategoryList === 'function') {
+            const custom = app.budgetCategoryList().rows.filter((r) => !r.builtin);
+            for (const row of custom) {
+                const v = Number(cbMap[row.name]) > 0 ? Math.round(Number(cbMap[row.name]) / 100) : 0;
+                parts.push('<label class="ac-field"><span>' + this._esc(row.name) + '</span>'
+                    + '<input type="number" class="ac-catbudget" data-cat="' + this._esc(row.name) + '" min="0" step="1" value="' + v + '"></label>');
+            }
+        }
         parts.push('</div>');
         parts.push('<div class="ac-hint">只注入月度事实（收入/支出/结余/最大支出项），逐笔流水不注入。</div>');
         parts.push('</div>');
@@ -245,7 +269,12 @@ export class AccountingView {
                 + ' · 支 ' + this._esc(formatMoney(f.diff.expense))
                 + ' · 结 ' + this._esc(formatMoney(f.diff.balance)) + '</div>');
         }
-        if (f.summary) parts.push('<div class="ac-recon-note">' + this._esc(f.summary) + '</div>');
+        /* [视觉验收 1209] 这里的 summary 是整句说明（约 30 字，例：「空 ≠ 账平：0 笔时
+         *   「收入 − 支出 = 0」是恒等式…」），不是流水的单行备注。原先复用 .ac-recon-note
+         *   拿到的是给对账行准备的 `white-space:nowrap + text-overflow:ellipsis`，
+         *   360 档实测被裁 109px（只看到「…是恒」，后面整段丢掉），也无 title 无从查看。
+         *   单独给 .ac-recon-summary 走多行折行，不改 .ac-recon-note 的流水语义。 */
+        if (f.summary) parts.push('<div class="ac-recon-summary">' + this._esc(f.summary) + '</div>');
         parts.push('</div>');
         return parts.join('\n');
     }
@@ -297,6 +326,60 @@ export class AccountingView {
         if (history.length) parts.push('<details><summary>往月预算结论</summary><ul>'
             + history.slice().reverse().map((m) => '<li>' + this._esc(m.month) + ' · 已设 ' + m.set
                 + ' 项 · 超支 ' + m.over + ' 项</li>').join('') + '</ul></details>');
+        parts.push('</div>');
+        return parts.join('\n');
+    }
+    _budgetDeskHTML(stats) {
+        const app = this.app;
+        if (typeof app.budgetOverview !== 'function') return '';
+        const over = app.budgetOverspend();
+        const det = app.budgetDetail();
+        const cats = app.budgetCategoryList();
+        const rec = app.budgetReconcile();
+        const parts = [];
+        parts.push('<div class="ac-card ac-bd" data-ac-bd-over="' + String(over.count) + '">');
+        parts.push('<div class="ac-card-title">分类预算闭环</div>');
+        /* 一行总读数：已设 / 超支 / 未设 三项（与下面的明细同源，不另算）。 */
+        if (typeof app.budgetSummary === 'function') {
+            parts.push('<div class="ac-bd-sum">' + this._esc(app.budgetSummary()) + '</div>');
+        }
+        /* 超支：只列真超的；一个预算都没设时要说清「谈不上超支」，不说「没有超支」。 */
+        parts.push('<div class="ac-bd-line' + (over.count > 0 ? ' is-over' : '') + '">' + this._esc(over.line) + '</div>');
+        for (const r of over.rows) {
+            parts.push('<div class="ac-bd-over">' + this._esc(r.category + ' 超 ' + r.overText
+                + (r.overPct === null ? '' : '（' + r.overPct + '%）')) + '</div>');
+        }
+        /* 明细：没写备注的笔显示「无备注」，不拿分类名冒充。 */
+        parts.push('<div class="ac-bd-line">' + this._esc(det.line) + '</div>');
+        if (det.rows.length) {
+            parts.push('<ul class="ac-bd-det">');
+            for (const row of det.rows.slice(0, 8)) {
+                parts.push('<li>' + this._esc(row.category + ' · ' + row.amountText + ' · ' + row.note
+                    + (row.budgeted ? '' : ' · 未设预算')) + '</li>');
+            }
+            parts.push('</ul>');
+            if (det.rows.length > 8) {
+                parts.push('<div class="ac-hint">只列前 8 笔，共 ' + det.count + ' 笔；完整清单走导出。</div>');
+            }
+        }
+        /* 对账：总额取不到就说取不到（不是「对上了」）。 */
+        parts.push('<div class="ac-bd-line' + (rec.balanced === false ? ' is-over' : '') + '">' + this._esc(rec.line) + '</div>');
+        /* 分类管理：内置的不许删，只给自定义分类出删除键。 */
+        parts.push('<div class="ac-bd-cats"><span class="ac-bd-cats-title">分类（' + cats.builtinCount
+            + ' 内置 / ' + cats.customCount + ' 自定义）</span>');
+        for (const row of cats.rows) {
+            parts.push('<span class="ac-bd-cat">' + this._esc(row.name)
+                + (row.builtin ? '' : ' <button class="ac-mini" data-ac-bd-del="' + this._esc(row.name) + '">\u2715</button>')
+                + '</span>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="ac-bd-add"><input type="text" id="ac-bd-catname" maxlength="12" placeholder="新分类名（12 字内）">'
+            + '<button class="ac-mini" id="ac-bd-catadd">加分类</button></div>');
+        /* 导出：确定性文本；同一份账两次导出逐字相同。 */
+        parts.push('<div class="ac-bd-export"><button class="ac-mini" id="ac-bd-export">导出本月预算账</button></div>');
+        parts.push('<pre class="ac-bd-export-out" id="ac-bd-export-out"></pre>');
+        parts.push('<div class="ac-hint">本页不写 storage、也不取墙钟：预算只存进设置里的分类预算表，'
+            + '清空某项 = 不设预算（不是 0 元限额）。</div>');
         parts.push('</div>');
         return parts.join('\n');
     }
@@ -400,13 +483,48 @@ export class AccountingView {
                 const cat = inp.dataset.cat;
                 if (!cat) return;
                 const yuan = parseInt(e.target.value, 10);
+                const cents = (Number.isFinite(yuan) && yuan > 0) ? yuan * 100 : 0;
+                /* [R28-BO11] 写路径统一走上面的 budgetSetCategory（唯一的写入口：
+                   它负责「0 = 清预算而不是 0 限额」这条纪律，并在写完后重画）。
+                   面没接上时才退回旧的就地写法。 */
+                if (typeof app.budgetSetCategory === 'function') { app.budgetSetCategory(cat, cents); return; }
                 const next = { ...(app.settings.categoryBudgets || {}) };
-                if (Number.isFinite(yuan) && yuan > 0) next[cat] = yuan * 100; else delete next[cat];
+                if (cents > 0) next[cat] = cents; else delete next[cat];
                 app.settings = { ...app.settings, categoryBudgets: next };
                 app.saveSettings();
                 app.refresh();
             });
         }
+        /* [R28-BO11] 分类预算闭环：加分类 / 删分类 / 导出。三个动作都交给 App 的搬运层，
+           视图只负责把回执翻成人话（reason 不直接铺在界面上）。 */
+        const catAdd = q('#ac-bd-catadd');
+        const catName = q('#ac-bd-catname');
+        if (catAdd && catName) {
+            catAdd.addEventListener('click', () => {
+                const r = app.budgetAddCategory(catName.value);
+                if (!r || !r.ok) {
+                    catName.classList.add('is-error');
+                    catName.placeholder = BUDGET_REASON_TEXT[r && r.reason] || '加不上（名字不合规）';
+                    catName.value = '';
+                    return;
+                }
+                catName.classList.remove('is-error');
+                catName.value = '';
+            });
+        }
+        for (const btn of this._root.querySelectorAll('[data-ac-bd-del]')) {
+            btn.addEventListener('click', () => {
+                const name = btn.dataset.acBdDel || btn.getAttribute('data-ac-bd-del');
+                if (name) app.budgetRemoveCategory(name);
+            });
+        }
+        const expBtn = q('#ac-bd-export');
+        if (expBtn) expBtn.addEventListener('click', () => {
+            const out = q('#ac-bd-export-out');
+            const text = app.budgetExportText();
+            this._exportText = text;
+            if (out) out.textContent = text;
+        });
     }
     _esc(s) {
         return String(s === null || s === undefined ? '' : s)

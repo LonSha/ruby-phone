@@ -23,6 +23,13 @@ import {
 import { linkEntity } from '../../config/entity-link.js';
 import { AccountingView } from './accounting-view.js';
 import { observeBudgetMonth } from './category-budget-face.js';
+/* [R28-BO11] 分类预算闭环面：预算 / 明细 / 超支 / 导出 / 分类管理 / 对账。
+   纯函数面，本 App 只做「取状态 → 交给面 → 存回 settings」的搬运，不另存一份预算。 */
+import {
+    budgetRowsOf, detailOf, overspendOf, exportOf,
+    addCategory, removeCategory, setCategoryBudget, categoriesOf,
+    reconcileOf, budgetLine, budgetSelfCheck,
+} from './budget-desk-face.js';
 
 const SETTINGS_KEY = 'accounting_settings';
 const ACCOUNTS_KEY = 'accounting_accounts';
@@ -42,6 +49,13 @@ export class AccountingApp {
         this._view = null;
         this._hookBound = false;
         this._loadSettings();
+        /* [R28-BO11] 预算面自检：构造期跑一遍，问题进 console 而不是静默放过。 */
+        try {
+            this._budgetSurface = budgetSelfCheck();
+            if (!this._budgetSurface || !this._budgetSurface.ok) {
+                console.warn('[R28-BO11] budget-desk face 自检不过：', this._budgetSurface && this._budgetSurface.problems);
+            }
+        } catch (_e) { this._budgetSurface = null; }
     }
 
     _win() {
@@ -224,6 +238,81 @@ export class AccountingApp {
         if (!this.stats || !this.stats.hasAccounts) return '还没有账户';
         return '本月结余 ' + formatMoney(this.stats.monthBalance) + ' · 资产 ' + formatMoney(this.stats.assets);
     }
+    /* ---------- [R28-BO11] 分类预算闭环（六件事的搬运层） ----------
+       预算仍只存在 settings.categoryBudgets 里：本段**不建第二份预算**，
+       面是纯函数（吃旧状态回新状态），写盘只发生在 _saveBudgetState 一处。 */
+    /** 现取预算状态。 */
+    _budgetState() {
+        const st = this.settings || {};
+        return {
+            version: 1,
+            budgets: Object.assign({}, st.categoryBudgets || {}),
+            custom: Array.isArray(st.budgetCategories) ? st.budgetCategories.slice() : [],
+        };
+    }
+    /** 把面的新状态存回 settings 并重画（唯一的写入口）。 */
+    _saveBudgetState(state) {
+        this.settings = Object.assign({}, this.settings, {
+            categoryBudgets: Object.assign({}, state.budgets || {}),
+            budgetCategories: Array.isArray(state.custom) ? state.custom.slice() : [],
+        });
+        this.saveSettings();
+        this.refresh();
+    }
+    /** 本月支出按分类（直接取投影，不重算第二遍）。 */
+    _expenseByCat() {
+        const st = this.stats;
+        return (st && Array.isArray(st.expenseByCat)) ? st.expenseByCat : [];
+    }
+    /** 本月月份键（投影给的，不取墙钟）。 */
+    monthKeyNow() { return (this.stats && this.stats.monthKey) ? this.stats.monthKey : ''; }
+    /** 分类预算读数：已设 / 超支 / 未设三档。 */
+    budgetOverview() { return budgetRowsOf(this._budgetState(), this._expenseByCat()); }
+    /** 本月明细（没写备注的笔写「无备注」）。 */
+    budgetDetail(monthKey) {
+        const m = (typeof monthKey === 'string' && monthKey) ? monthKey : this.monthKeyNow();
+        return detailOf(this._budgetState(), this.records, m);
+    }
+    /** 超支清单：只列真超的，给超支额与比例。 */
+    budgetOverspend() { return overspendOf(this._budgetState(), this._expenseByCat()); }
+    /** 导出文本（同一份账两次逐字相同）。 */
+    budgetExportText(monthKey) {
+        const m = (typeof monthKey === 'string' && monthKey) ? monthKey : this.monthKeyNow();
+        return exportOf(this._budgetState(), this._expenseByCat(), this.records, m);
+    }
+    /** 分类清单：内置 + 自定义，各自可不可删。 */
+    budgetCategoryList() { return categoriesOf(this._budgetState()); }
+    /** 设分类预算（分）。传 0 或负数 = **清掉**这类的预算，不是「0 元限额」。 */
+    budgetSetCategory(category, cents) {
+        const r = setCategoryBudget(this._budgetState(), category, cents);
+        if (r.ok) this._saveBudgetState(r.state);
+        return r;
+    }
+    /** 加一个自定义分类。 */
+    budgetAddCategory(name) {
+        const r = addCategory(this._budgetState(), name);
+        if (r.ok) this._saveBudgetState(r.state);
+        return r;
+    }
+    /** 删一个自定义分类（内置的不许删；删分类连带清掉它的预算）。 */
+    budgetRemoveCategory(name) {
+        const r = removeCategory(this._budgetState(), name);
+        if (r.ok) this._saveBudgetState(r.state);
+        return r;
+    }
+    /**
+     * 对账：本月支出总额 vs 本月明细累加。
+     * 总额没取到就回 balanced=null（不是「对上了」）；差额原样报，不四舍五入。
+     */
+    budgetReconcile(statsExpense) {
+        let total = statsExpense;
+        if (total === undefined || total === null) {
+            total = (this.stats && Number.isFinite(this.stats.monthExpense)) ? this.stats.monthExpense : undefined;
+        }
+        return reconcileOf(this._budgetState(), this._expenseByCat(), this.records, this.monthKeyNow(), total);
+    }
+    /** 一行读数（给页面标题用）。 */
+    budgetSummary() { return budgetLine(this._budgetState(), this._expenseByCat()); }
 
     _initHook() {
         if (this._hookBound) return;

@@ -45,6 +45,7 @@ import { normalizeCategoryBudgets, normalizeBudgetMonths } from './category-budg
 export const DEFAULT_ACCOUNTING_SETTINGS = Object.freeze({
     monthlyBudget: 0,        // 0 = 不设预算
     categoryBudgets: {},     // [R27-X11] 分类月预算（category -> 分；空 = 不设）
+    budgetCategories: [],    // [R28-BO11] 自定义分类名（预算表里能出现哪些非内置名）
     budgetMonths: [],
     injectToPrompt: true,    // 只注入月度事实
     keepRecords: 2000,       // 流水滚动上限（源不设限，本仓给个上限防存档膨胀）
@@ -83,12 +84,31 @@ export function formatMoney(cents) {
     return (neg ? '-' : '') + '\u00a5' + s;
 }
 
+/**
+ * 自定义预算分类名归一化（**私有**，不导出：同信息在 budget-desk-face 里已有可读 API）。
+ * 内置收支分类不许占自定义位（它们本来就一直在），名长与条数上限与 budget-desk-face 对齐。
+ */
+function normalizeBudgetCategories(raw) {
+    const out = [];
+    if (!Array.isArray(raw)) return out;
+    for (const item of raw) {
+        if (typeof item !== 'string') continue;
+        const name = item.trim().slice(0, 12);
+        if (!name || out.indexOf(name) >= 0) continue;
+        if (EXPENSE_CATEGORIES.indexOf(name) >= 0 || INCOME_CATEGORIES.indexOf(name) >= 0) continue;
+        out.push(name);
+        if (out.length >= 12) break;
+    }
+    return out;
+}
+
 export function normalizeAccountingSettings(raw) {
     const d = DEFAULT_ACCOUNTING_SETTINGS;
     const o = (raw && typeof raw === 'object') ? raw : {};
     return Object.freeze({
         monthlyBudget: boundedInt(o.monthlyBudget, d.monthlyBudget, 0, 100000000),
         categoryBudgets: normalizeCategoryBudgets(o.categoryBudgets),
+        budgetCategories: normalizeBudgetCategories(o.budgetCategories),
         budgetMonths: normalizeBudgetMonths(o.budgetMonths),
         injectToPrompt: o.injectToPrompt !== false,
         keepRecords: boundedInt(o.keepRecords, d.keepRecords, 50, 20000),
