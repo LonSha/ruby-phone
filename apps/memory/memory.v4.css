@@ -1077,3 +1077,70 @@
 .mem-root[data-rp-mem="4"] .mem-ledger[data-engine-state="unknown"] {
   opacity: 0.75;
 }
+
+/* ===== [R28-BO17] 浏览记忆卡：筛 / 排 / 翻页 ===== */
+/* 总数行与这一页的行分开：两个高度不同的行，避免「共 120 条」被当成「这页 120 条」。 */
+.mem-root[data-rp-mem="4"] .mem-browse-line {
+  margin: 2px 2px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--lt-text-1, #334155);
+}
+.mem-root[data-rp-mem="4"] .mem-browse-count {
+  margin: 0 2px 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--lt-text-2, #64748b);
+}
+.mem-root[data-rp-mem="4"] .mem-browse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.mem-root[data-rp-mem="4"] .mem-browse-bar select,
+.mem-root[data-rp-mem="4"] .mem-browse-bar input {
+  flex: 1 1 40%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d7daea;
+  border-radius: 9px;
+  background: #fff;
+  color: #4b4b63;
+  font-size: 12px;
+  line-height: 1;
+  outline: none;
+}
+.mem-root[data-rp-mem="4"] .mem-browse-bar input:focus { border-color: #6f7bb8; }
+.mem-root[data-rp-mem="4"] .mem-browse-bar button {
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #d7daea;
+  border-radius: 9px;
+  background: #f6f7fc;
+  color: #4b4b63;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mem-root[data-rp-mem="4"] .mem-browse-bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* 导出文本：等宽、可换行、限高，免得一屏被 JSON 撑爆。 */
+.mem-root[data-rp-mem="4"] .mem-browse-export {
+  max-height: 220px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border-radius: 10px;
+  background: #f6f7fc;
+  color: #3f3f57;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

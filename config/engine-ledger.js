@@ -793,10 +793,10 @@ export const ENGINE_LEDGER = {
   },
   "memory": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 3905,
-      "exports": 6
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 4493,
+      "exports": 12
     },
     "kernel": {
       "files": 13,

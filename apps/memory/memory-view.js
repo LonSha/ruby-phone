@@ -58,6 +58,12 @@ export class MemoryView {
      *   空白由 `app.replayViewerOptions()[0]` 归一（见 `_replayViewerHtml`），
      *   视图因此一个视角名都不写 —— 与 chars 侧「视图不 import 桥」同一条纪律。 */
     this._rpViewer = '';
+    /* [R28-BO17] 浏览现场态（**只活在这一屏**，不落盘、不缓存读数）。
+     *   读数是「现在盘上有什么」，现场只记「用户筛成什么样、翻到第几条」。
+     *   两者混在一起就会出现「盘上多了 5 条，页面还显示旧总数」的错数据。 */
+    this._browseRaw = {};
+    this._browseExport = '';
+    this._browseHost = null;
   }
 
   /** [R27-O18] 账目页：`config/engine-ledger.js` 的消费点（引擎账目，只读）。 */
@@ -201,15 +207,130 @@ export class MemoryView {
       '    <div class="mem-search-row"><input id="mem-q" placeholder="输入关键词, 如: 海边 / 面馆" /><button id="mem-search-btn">搜索</button></div>' +
       '    <div id="mem-results" class="mem-results"></div>' +
       '  </div>');
-    // 最近沉淀
-    const items = (core && typeof core.getTimeline === 'function') ? core.getTimeline(30) : [];
-    const listHtml = items.length ? items.map((m) => this._row(m)).join('')
-      : '<div class="mem-none">对话积累到一定量后，记忆会自动沉淀到这里</div>';
-    parts.push('  <div class="mem-section">' +
-      '    <div class="mem-section-title"><i class="fa-solid fa-clock-rotate-left"></i> 最近沉淀</div>' +
-      '    <div class="mem-list" id="mem-list">' + listHtml + '</div>' +
-      '  </div>');
+    /* [R28-BO17] 「最近沉淀」此前写死 `getTimeline(30)`：第 31 条以后在这个界面上
+     *   根本不存在，用户也看不到「一共有多少条」。本版换成可筛 / 可排 / 可翻页的浏览卡，
+     *   取数一律走 `app.browseReadings()`（唯一出口），本视图只排版。 */
+    parts.push(this._browseHtml());
     return parts.join('\n');
+  }
+  /* ================= [R28-BO17] 浏览记忆（筛 / 排 / 翻页） ================= */
+  /**
+   * 浏览卡。**总数行与这一页的行分开渲染**（面纪律 1 在界面上的落地）：
+   *   用户永远能同时看到「一共多少条」与「这一页第几到第几条」——
+   *   这两件事此前在屏幕上长得一样，是本包要消灭的那种谎。
+   */
+  /**
+   * 浏览卡上的五个动作。**只改现场条件，不碰盘上数据**（本卡没有写操作）：
+   *   筛 / 翻页都是「看哪一页」的事，清条件只丢现场，导出只取文本。
+   *   翻页用**当前读数里的 limit** 走，不另写一个页长 —— 两处页长必然分叉，
+   *   分叉的后果是「下一页」跳过一截或原地打转，用户以为记忆少了。
+   */
+  _browseAction(id) {
+    let page = null;
+    try { page = this.app.browseReadings(this._browseRaw || {}); } catch (_e) { page = null; }
+    const cur = Object.assign({}, this._browseRaw);
+    const limit = (page && page.limit) || 20;
+    if (id === 'mem-browse-clear') {
+      this._browseRaw = {};
+      this._browseExport = '';
+      this._draw();
+      return;
+    }
+    if (id === 'mem-browse-export') {
+      let ex = null;
+      try { ex = this.app.exportBrowse(this._browseRaw || {}); } catch (_e) { ex = null; }
+      this._browseExport = (ex && ex.ok)
+        ? ex.text
+        : '导出失败：这一屏还没有可导出的读数（不是「没有记忆」，是取数没成）。';
+      this._draw();
+      return;
+    }
+    if (id === 'mem-browse-find') {
+      const el = this.container.querySelector('#mem-browse-key');
+      cur.key = el ? String(el.value == null ? '' : el.value) : '';
+      cur.offset = 0;
+    } else if (id === 'mem-browse-prev') {
+      cur.offset = Math.max(0, ((page && page.offset) || 0) - limit);
+    } else if (id === 'mem-browse-next') {
+      if (!page || !page.hasMore) return;
+      cur.offset = ((page && page.offset) || 0) + limit;
+    } else {
+      return;
+    }
+    this._browseRaw = cur;
+    this._browseExport = '';
+    this._draw();
+  }
+  _browseHtml() {
+    let page = null;
+    try { page = this.app.browseReadings(this._browseRaw || {}); } catch (_e) { page = null; }
+    if (!page) {
+      return '  <div class="mem-section">' +
+        '    <div class="mem-section-title"><i class="fa-solid fa-clock-rotate-left"></i> 浏览记忆</div>' +
+        '    <div class="mem-none">浏览读数失败（已降级）：这一屏不代表记忆数量。</div>' +
+        '  </div>';
+    }
+    const f = page.facets || {};
+    const q = page.query || {};
+    const self = this;
+    const optList = function (keys, cur, wordOf) {
+      return (Array.isArray(keys) ? keys : []).map(function (k) {
+        return '<option value="' + self._esc(k) + '"' + (k === cur ? ' selected' : '') + '>' +
+          self._esc(wordOf(k)) + '</option>';
+      }).join('');
+    };
+    const roleWord = (k) => (k === 'user' ? '我' : (k === 'assistant' ? 'TA' : k));
+    const lcWord = (k) => (k === 'active' ? '正常' : (k === 'cooling' ? '降温'
+      : (k === 'frozen' ? '冻结' : (k === 'tombstone' ? '墓碑' : k))));
+    const sortWord = (k) => (k === 'newest' ? '最新在前' : (k === 'oldest' ? '最早在前'
+      : (k === 'pinned' ? '收藏优先' : (k === 'emotion' ? '按情绪' : k))));
+    const rowsHtml = page.rows.length
+      ? page.rows.map(function (m) { return self._row(m); }).join('')
+      : '<div class="mem-none">' + this._esc(page.line) + '</div>';
+    const rejHtml = (page.rejected && page.rejected.length)
+      ? '<div class="mem-hint">认不出的条件：' +
+        page.rejected.map(function (r) { return self._esc(r.field + '（' + r.why + '）'); }).join(' / ') +
+        '（已忽略，没有当成全选）</div>'
+      : '';
+    const exHtml = this._browseExport
+      ? '<pre class="mem-browse-export">' + this._esc(this._browseExport) + '</pre>' : '';
+    let standing = null;
+    try { standing = this.app.browseStanding(); } catch (_e) { standing = null; }
+    const standHtml = (standing && !standing.ok)
+      ? '<div class="mem-hint">浏览面自检未通过：' +
+        this._esc((standing.problems || []).join(' / ')) + '</div>' : '';
+    return '  <div class="mem-section">' +
+      '    <div class="mem-section-title"><i class="fa-solid fa-clock-rotate-left"></i> 浏览记忆</div>' +
+      '    <div class="mem-browse-line">' + this._esc(page.line) + '</div>' +
+      '    <div class="mem-browse-count">这一页 ' + String(page.rows.length) +
+      ' 条' + (page.hasMore ? '（后面还有）' : '（已是最后一页）') + '</div>' +
+      '    <div class="mem-browse-bar">' +
+      '      <select id="mem-browse-role"><option value="">角色：全部</option>' +
+      optList(f.roleKeys, q.role, roleWord) + '</select>' +
+      '      <select id="mem-browse-emotion"><option value="">情绪：全部</option>' +
+      optList(f.emotionKeys, q.emotion, (k) => k) + '</select>' +
+      '      <select id="mem-browse-life"><option value="">生命周期：全部</option>' +
+      optList(f.lifecycleKeys, q.lifecycle, lcWord) + '</select>' +
+      '      <select id="mem-browse-pin"><option value="">收藏：全部</option>' +
+      '<option value="true"' + (q.pinned === true ? ' selected' : '') + '>只看收藏</option></select>' +
+      '      <select id="mem-browse-sort">' + optList(page.sorts, q.sort, sortWord) + '</select>' +
+      '    </div>' +
+      '    <div class="mem-browse-bar">' +
+      '      <input id="mem-browse-key" placeholder="按内容筛，如: 海边" value="' +
+      this._esc(q.key || '') + '" />' +
+      '      <button id="mem-browse-find">筛</button>' +
+      '      <button id="mem-browse-prev"' + (page.offset > 0 ? '' : ' disabled') + '>上一页</button>' +
+      '      <button id="mem-browse-next"' + (page.hasMore ? '' : ' disabled') + '>下一页</button>' +
+      '      <button id="mem-browse-clear">清条件</button>' +
+      '      <button id="mem-browse-export">导出</button>' +
+      '    </div>' +
+      '    <div class="mem-hint">底料 ' + String(f.total || 0) + ' 条 · 角色 ' +
+      String((f.roleKeys || []).length) + ' 种 · 情绪 ' + String((f.emotionKeys || []).length) +
+      ' 种 · 收藏 ' + String(f.pinned || 0) + ' 条（这是可筛的全集，不是筛剩下的）</div>' +
+      rejHtml + standHtml +
+      '    <div class="mem-list" id="mem-list">' + rowsHtml + '</div>' +
+      exHtml +
+      '  </div>';
   }
 
   /* ================= 五感页 ================= */
@@ -1425,6 +1546,33 @@ export class MemoryView {
     });
     q('#mem-search-btn')?.addEventListener('click', () => this._doSearch());
     q('#mem-q')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') this._doSearch(); });
+    /* [R28-BO17] 浏览卡的四类筛选项走 **change 道**（它们是 `select` / `input`，
+     *   容器级 click 委托收不到「选项变了」这件事）。幂等标志同样记**节点身份**：
+     *   宿主换过容器后必须能重挂，否则筛选项会变成「点了没反应」的哑控件。
+     *   每次变更都**把 offset 归零** —— 换了条件还留在第 3 页，用户会看到空屏并
+     *   以为「筛得没有结果」，而实际是这一页在结果里不存在。 */
+    if (this._browseHost !== this.container) {
+      this._browseHost = this.container;
+      this.container.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!el || !el.id) return;
+        const map = {
+          'mem-browse-role': 'role',
+          'mem-browse-emotion': 'emotion',
+          'mem-browse-life': 'lifecycle',
+          'mem-browse-pin': 'pinned',
+          'mem-browse-sort': 'sort'
+        };
+        const field = map[el.id];
+        if (!field) return;
+        const next = Object.assign({}, this._browseRaw);
+        next[field] = String(el.value == null ? '' : el.value);
+        next.offset = 0;
+        this._browseRaw = next;
+        this._browseExport = '';
+        this._draw();
+      });
+    }
     /* [v3.97.0 · R3-X2] 问往事：取数走 `app.askPast()`（唯一出口），本视图只排版。 */
     /* [v4.14.0 · R4-O2] 问往事:取数走 `app.askPastAsync()`(唯一出口;旧插件自动回落同步),
      *   本视图只排版。取消按钮默认隐藏,只在问的期间出现(见 `_doAsk` 的 `setRun`)。 */
@@ -1476,6 +1624,12 @@ export class MemoryView {
             this._tab = id;
             this._draw();
           }
+          return;
+        }
+        /* [R28-BO17] 浏览卡按钮（容器级委托，幂等同上）：筛 / 上一页 / 下一页 / 清条件 / 导出。 */
+        const bBtn = e.target.closest('#mem-browse-find, #mem-browse-prev, #mem-browse-next, #mem-browse-clear, #mem-browse-export');
+        if (bBtn && this.container.contains(bBtn)) {
+          this._browseAction(bBtn.id);
           return;
         }
         // 收藏

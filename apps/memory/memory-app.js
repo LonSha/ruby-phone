@@ -108,6 +108,15 @@ import {
   REPLAY_LEDGER_KEY, REPLAY_VIEWERS, viewerKnown
 } from '../../config/replay-face-bridge.js';
 
+/* [R28-BO17] 记忆浏览面（筛 / 排 / 分页的**唯一实现**）。
+ *   本层只回答两件事：全集从哪来（`core.longTerm`）、当前条件归一后翻到哪一页；
+ *   判据全在 `browse-face.js`，视图只排版。`SORT_MODES` 也由本层转出去给页面控件，
+ *   免得视图自己再写一份排序词表（两份表迟早分叉，用户会看到「按情绪」翻出来的是时间序）。
+ *   诚实边界：本面只证明「一本能翻的书」，**不证明长列表在真机上不掉帧**
+ *   —— 那是 R28-BO18 long-list stability 的事。 */
+import {
+  SORT_MODES, BROWSE_DEFAULTS, facetOf, pageOf, exportOf, browseSelfCheck
+} from './browse-face.js';
 export class MemoryApp {
   constructor(phoneShell, storage) {
     this.phoneShell = phoneShell;
@@ -117,6 +126,10 @@ export class MemoryApp {
     this.view = new MemoryView(this);
     /** 最近一次取数是否走了降级路径（供诊断；不参与渲染数据） */
     this._lastInsightDegraded = false;
+    /* [R28-BO17] 浏览面自检：跑一次最小成对用例。**不合格也不拦渲染** ——
+     *   浏览是加法不是开关，自检红了只让页面脚注说实话，别把整屏记忆一起关掉。
+     *   本层不持任何浏览状态（条件在视图手里，本层按次取数），故只留这一件读数。 */
+    this._browseSurface = browseSelfCheck();
   }
 
   render() {
@@ -1873,6 +1886,60 @@ export class MemoryApp {
     }
   }
 
+  /* ========== R28-BO17 · 记忆浏览取数（筛 / 排 / 分页唯一出口） ========== */
+  /**
+   * 翻一页记忆。**总数与这一页分开报**（面纪律 1）：`total` 是命中全集，
+   *   `rows.length` 只是这一页 —— 拿「这一页 20 条」冒充「一共 20 条」是本面最想
+   *   消灭的那种谎，故两个数各走各的字段，视图不许用一个顶另一个。
+   *
+   * 【可核对的集合从哪来】`role / emotion / lifecycle` 的可选值一律取**数据本身**
+   *   （`facetOf` 的全集分面），不在本层写死词表 —— 写死的那一刻，用户新建一种情绪
+   *   标签就会「筛不到自己刚写的那条」。认不出的值仍逐字段点名（纪律 4），不悄悄当全选。
+   *
+   * @param {object} [raw] 浏览条件（role / emotion / lifecycle / pinned / key / sort / offset / limit）
+   * @returns 面 `pageOf` 的读数 + `sorts`（页面控件用的排序词表，唯一出处）
+   */
+  browseReadings(raw) {
+    const core = this.data;
+    const all = (core && Array.isArray(core.longTerm)) ? core.longTerm : [];
+    const merged = Object.assign({}, BROWSE_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+    let known = {};
+    try {
+      const f = facetOf(all);
+      known = { roles: f.roleKeys, emotions: f.emotionKeys, lifecycles: f.lifecycleKeys };
+    } catch (_e) { known = {}; }
+    try {
+      const page = pageOf(all, merged, known);
+      page.sorts = SORT_MODES.slice();
+      return page;
+    } catch (_e) {
+      /* 降级：**不冒充空表**。`state` 仍是 empty 是因为没有可显示的行，
+       *   但 `line` 说清是「读数失败」而不是「还没有沉淀」。 */
+      return {
+        version: 0,
+        rows: [], total: 0, offset: 0, limit: BROWSE_DEFAULTS.limit,
+        from: 0, to: 0, hasMore: false, state: 'empty',
+        line: '浏览读数失败（已降级）：这一屏不代表记忆数量。',
+        facets: {
+          total: 0, roles: {}, roleKeys: [], emotions: {}, emotionKeys: [],
+          lifecycles: {}, lifecycleKeys: [], pinned: 0, line: ''
+        },
+        query: Object.assign({}, BROWSE_DEFAULTS),
+        rejected: [],
+        sorts: SORT_MODES.slice(),
+      };
+    }
+  }
+  /** 导出当前浏览结果（人读清单 + 机读 JSON）。坏档由面如实报 `ok:false`。 */
+  exportBrowse(raw) {
+    try { return exportOf(this.browseReadings(raw)); }
+    catch (_e) { return { ok: false, reason: 'thrown', text: '', json: '' }; }
+  }
+  /** 浏览面自检读数（供页面脚注；不合格只说真话，不影响翻页） */
+  browseStanding() {
+    try { return this._browseSurface || browseSelfCheck(); }
+    catch (_e) { return { ok: false, problems: ['thrown'], line: '浏览面自检不可用' }; }
+  }
   _maybeShowOnboarding() {
     try {
       const KEY = 'memory_onboarded_v1';

@@ -211,8 +211,8 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
     route_view_note: '408756 → 408858：16 个控制器接回现有视图各 +5，16 个视图各导入文本转义 +1，共用编码器 +6。原有大文件上限未因此增长。',
     /* [R28] 72 包超更里的 ruby-phone 侧：每包一个纯面 + 一个测试。测试是 .mjs（不进本扫描面），
      *   进账的只有面本身。这里逐笔记清，别让「+N 行」变成没人认领的数字。 */
-    r28_face_note: 'R28 边界类 B01~B16 新增十六个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481 / apps/caphealth/caphealth-weekly-face.js 401 / apps/accessdesk/visitor-register-face.js 455 / apps/sullydesk/ticket-desk-face.js 400 / apps/accounting/budget-desk-face.js 419 / apps/tarot/tarot-log-face.js 440 / apps/lexiscore/progress-face.js 561 / apps/freehome/layout-edit-face.js 444 / apps/keyboard/setup-face.js 295 / apps/asset/portfolio-face.js 356）：'
-        + '十六件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount / 能力体检 App + 视图 / 无障碍操作台的通行那一半 / 治理案头的工单那一半 / 收支账的分类预算闭环 / 塔罗的占卜日志闭环），没有新开 App、没有新增 1200 行以上的大文件。'
+    r28_face_note: 'R28 边界类 B01~B17 新增十七个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481 / apps/caphealth/caphealth-weekly-face.js 401 / apps/accessdesk/visitor-register-face.js 455 / apps/sullydesk/ticket-desk-face.js 400 / apps/accounting/budget-desk-face.js 419 / apps/tarot/tarot-log-face.js 440 / apps/lexiscore/progress-face.js 561 / apps/freehome/layout-edit-face.js 444 / apps/keyboard/setup-face.js 295 / apps/asset/portfolio-face.js 356 / apps/memory/browse-face.js 360）：'
+        + '十七件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount / 能力体检 App + 视图 / 无障碍操作台的通行那一半 / 治理案头的工单那一半 / 收支账的分类预算闭环 / 塔罗的占卜日志闭环），没有新开 App、没有新增 1200 行以上的大文件。'
         + '总量因此从 430521 涨到 431667：B11 面 419 行 + B12 面 440 行进账，其余是这两包的接线（accounting 的搬运层与闭环卡、tarot 的读档落盘与回看分享）与同源漂移（工作区既有的他人未提交改动）—— 后者不是本轮产生，但在 HEAD 上就已超过旧天花板，不签字这道门从此只输出噪音。'
         + 'B15 另治一处真缺陷：首版还带一格 caseSensitive（区分大小写），但内核 norm() 恒定小写归一，'
         + '用户把它切成 true 毫无效果、界面却写着「区分大小写」—— 假设置已整格删掉，不是补一句说明；'
@@ -223,6 +223,16 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
         + '**切片**再喂回同一个求和函数（不写第二套符号规则），摊开每类资产 / 负债 / 净值、'
         + '毛额占比与集中度、撤回流水不进求和，并把未定价条目**点名**；首版多写的 flowsReadings '
         + '被 method-audit 当场抓到零消费，按纪律删掉而不是留着。'
+        + ('B17 是这一组里「功能不缺、缺的是一本书」的典型：记忆 App 有十个分页、一万行，'
+            + '概览页却把「最近沉淀」写死成 getTimeline(30) —— 第 31 条以后在这个界面上根本不存在，'
+            + '而 role / 情绪 / 生命周期 / 收藏 四个字段每条记忆都带着、_row 也都在渲染，却一处都筛不了；'
+            + '更糟的是界面从不报总数，于是「看到 30 条」与「只有 30 条」长得一模一样。'
+            + '浏览面把「筛 / 排 / 翻页」做成可核对的读数：总数与这一页**分开报**（total 与 rows.length 各走各的字段）、'
+            + '底料为空与「条件太窄」分成两态（后者必须说「不是记忆丢了」）、同键按 id 升序保证翻页不重不漏、'
+            + '认不出的筛选值逐字段点名且不悄悄当全选、分面计数一律取筛选前的全集、导出空结果也要说清是哪一种空。'
+            + '首版还带一处真缺陷：intOf 把「没给 limit」先写成空串再 Number 得 0，于是每一次默认翻页都凭空多一条'
+            + '「认不出的条件：limit（out-of-range）」—— 用户什么都没填却被指责填错，已改成「没给就回落默认」。'
+            + '诚实边界写在面头与页面文案里：它证明的是一本能翻的书，不证明长列表在真机上不掉帧（那是 B18 的事）。')
         + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),

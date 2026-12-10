@@ -2,7 +2,8 @@
  * R27-O18 判据：引擎账目（`config/engine-ledger.js` + `config/engine-ledger-face.js`）
  * ------------------------------------------------------------
  * O18 原文断言「asset / memory 万行无面」。实测拆成两句：
- *   ① **行数多是真**：asset 面 618 行 / 内核 8784 行；memory 面 3874 / 内核 6092。
+ *   ① **行数多是真**：asset 面 1097 行 / 内核 8784 行；memory 面 4493 / 内核 6136
+ *      （B16 给 asset、B17 给 memory 各加了一张纯面，面层因此都变厚了）。
  *   ② **「无面」是假**：两件都有 View，只是界面撑不起内核的量。
  * 所以本判据盯的不是「页面好不好看」，而是「账是不是**活的**」：
  *   账目一旦和磁盘漂移就必须红 —— 那才配叫「如实说明」。
@@ -72,14 +73,23 @@ test('engine-ledger: asset —— 内核确实是大头（O18 那半句真话）
   assert.ok(f.line.includes('面 ') && f.line.includes('内核 '));
 });
 
-test('engine-ledger: memory —— 面比内核还厚，所以结论必须换个说法', () => {
+test('engine-ledger: memory —— 结论句必须跟着实测占比走（不钉某一句字面量）', () => {
   const f = engineLedgerFace('memory');
   assert.equal(f.state, 'ok');
-  /* 实测更正：memory 也是内核占大头（61.1%），原以为「面比内核厚」是错的。
-   *   但它的**结论句必须与 asset 不同构**：memory 的面层 3874 行里有 1749 行的 memory-view，
-   *   界面是被一个大视图撑起来的，asset 则是面层只有 618 行。 */
+  /* 实测更正：memory 的内核占比是 57.7%（B17 加了一张 360 行的浏览面之后，
+   *   从 61.1% 落到这里）。账目层自己在 60% 处分界：60 以上说「大头在内核」，
+   *   以下说「主要在界面上」。**测试只钉「措辞跟着数字走」**，不钉某一句字面量 ——
+   *   钉字面量的话，每加厚一次面层就红一次，而红的原因与「账有没有如实说明」无关。 */
   assert.ok(f.ratio.kernelSharePct >= 55, '实际<' + JSON.stringify(f.ratio) + '>');
-  assert.ok(f.summary.includes('大头在内核'), '实际<' + f.summary.slice(0, 40) + '>');
+  assert.equal(
+    f.summary.includes('大头在内核'),
+    f.ratio.kernelSharePct >= 60,
+    '结论句与实测占比不符（' + String(f.ratio.kernelSharePct) + '%）<' + f.summary.slice(0, 40) + '>'
+  );
+  assert.ok(f.summary.includes(String(f.ratio.kernelSharePct)), '结论句必须报出实测占比<' + f.summary.slice(0, 40) + '>');
+  /* 它的**结论句仍必须与 asset 不同构**：memory 的面层 4493 行里有近两千行的 memory-view，
+   *   界面是被一个大视图撑起来的；asset 则是一千行出头、且以引擎侧分类规则为主。 */
+  assert.notEqual(f.summary, engineLedgerFace('asset').summary);
   assert.ok(f.ratio.faceLines !== engineLedgerFace('asset').ratio.faceLines);
 });
 
