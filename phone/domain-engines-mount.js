@@ -488,6 +488,14 @@ export function bindDomainEngines(handle, host = {}) {
             return r || null;
         } catch (e) { fail('darknet.verify', e); return null; }
     };
+    /* 暗市页眉读数：余额三笔 / 待提货单 / 信誉 / 风控，都由交易面算，宿主只取。 */
+    handle.onDarknetReport = () => {
+        try {
+            const r = engine.darknet?.tradeReport?.();
+            bump('darknet');
+            return r || null;
+        } catch (e) { fail('darknet.report', e); return null; }
+    };
     markHosted('forensic'); markHosted('darknet');
 
     /* ── ⑫ 记忆唤醒：睡前跑 sleep，醒来跑 awake（真实时机 = 宿主跨天）── */
