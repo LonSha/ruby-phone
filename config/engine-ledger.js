@@ -1211,14 +1211,14 @@ export const ENGINE_LEDGER = {
   },
   "security": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 419,
+      "exports": 18
     },
     "kernel": {
       "files": 12,
-      "lines": 804,
+      "lines": 885,
       "exports": 30,
       "unconsumed": [
         "app-sandbox-permission-interceptor.js",

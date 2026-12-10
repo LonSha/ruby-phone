@@ -511,7 +511,29 @@ export function bindDomainEngines(handle, host = {}) {
             return r || null;
         } catch (e) { fail('network.attach', e); return null; }
     };
-    markHosted('forensic'); markHosted('darknet');
+    /* ── ⑪c 安全扫描账（R28-BO6）：权限账本在沙盒矩阵，扫描/修复/告警走 security-scan-face ── */
+    handle.onSecurityReport = (opts) => {
+        try {
+            const m = engine.permMatrix;
+            const r = (m && typeof m.securityScanReport === 'function') ? m.securityScanReport(opts || {}) : null;
+            return r || null;
+        } catch (e) { fail('security.report', e); return null; }
+    };
+    handle.onSecurityReading = () => {
+        try {
+            const m = engine.permMatrix;
+            const r = (m && typeof m.securityReading === 'function') ? m.securityReading() : null;
+            return r || null;
+        } catch (e) { fail('security.reading', e); return null; }
+    };
+    handle.onSecurityFix = (findingId, at) => {
+        try {
+            const m = engine.permMatrix;
+            const r = (m && typeof m.fixFinding === 'function') ? m.fixFinding(findingId, at == null ? null : at) : null;
+            return r || null;
+        } catch (e) { fail('security.fix', e); return null; }
+    };
+    markHosted('forensic'); markHosted('darknet'); markHosted('permMatrix');
 
     /* ── ⑫ 记忆唤醒：睡前跑 sleep，醒来跑 awake（真实时机 = 宿主跨天）── */
     handle.onDaySleep = () => {
