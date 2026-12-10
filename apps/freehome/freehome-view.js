@@ -15,7 +15,7 @@ function levelText(level) {
 }
 
 export class FreehomeView {
-    constructor(app) { this.app = app; this.root = null; }
+    constructor(app) { this.app = app; this.root = null; this._exportText = ''; }
     _mount() {
         if (this.root) return this.root;
         const shell = this.app && this.app.shell;
@@ -85,6 +85,30 @@ export class FreehomeView {
             h += '</div>';
         }
         h += '</div>';
+        /* [R28-BO14] 单件编辑：加 / 挪 / 删 / 整理 / dock / 导出 / 撤销。
+         *   编辑读数与失败原因全部来自 `layout-edit-face.js`，本层只排版。 */
+        h += '<div class="fh-sec"><h3>编辑布局</h3>';
+        if (!vm.layout) h += '<div class="fh-empty">先收一份布局再改 —— 现在没有布局可编辑。</div>';
+        h += '<input class="fh-input" data-in="edit-id" placeholder="件 id（挪 / 删用）">';
+        h += '<input class="fh-input" data-in="edit-app" placeholder="新增件的 appId（加件用）">';
+        h += '<input class="fh-input" data-in="edit-page" placeholder="页 id（留空=第一页）">';
+        h += '<button class="fh-btn" data-act="add-item">加一件</button>';
+        h += '<button class="fh-btn" data-act="move-item">挪到该页空位</button>';
+        h += '<button class="fh-btn" data-act="remove-item">删这件</button>';
+        h += '<button class="fh-btn" data-act="compact-page">整理该页</button>';
+        h += '<input class="fh-input" data-in="dock" placeholder="dock 件 id（空格分隔，最多 4）">';
+        h += '<button class="fh-btn" data-act="set-dock">设 dock</button>';
+        h += '<button class="fh-btn" data-act="export-layout">导出布局</button>';
+        h += '<button class="fh-btn" data-act="undo-layout">撤销一步</button>';
+        if (vm.edit) {
+            h += '<div class="fh-row" data-edit="' + (vm.edit.ok ? (vm.edit.noop ? 'noop' : 'ok') : 'fail') + '">' +
+                '<span>' + esc(vm.edit.action) + '</span><span>' + esc(vm.edit.line || '') + '</span></div>';
+        }
+        for (const ln of String(this._exportText || '').split('\n')) {
+            if (ln) h += '<div class="fh-row"><span>' + esc(ln) + '</span></div>';
+        }
+        if (!vm.canUndo) h += '<div class="fh-note">撤销栈是空的：这个会话里还没有改过布局。</div>';
+        h += '</div>';
         h += '<div class="fh-sec"><h3>台账</h3>';
         if (!(vm.ledger || []).length) h += '<div class="fh-empty">台账还没有记录。</div>';
         for (const e of (vm.ledger || [])) h += '<div class="fh-row"><span>' + esc(e.action) + '</span><span>' + esc(e.detail || DASH) + '</span></div>';
@@ -94,6 +118,11 @@ export class FreehomeView {
     }
     _bind(el) {
         const self = this;
+        /* [R28-BO14] 编辑卡有多个输入框：收敛成一个取值口，避免每处重复 querySelector。 */
+        const val = (key) => {
+            const node = el.querySelector('[data-in="' + key + '"]');
+            return (node && typeof node.value === 'string') ? node.value.trim() : '';
+        };
         el.querySelectorAll('[data-act]').forEach(function (b) {
             b.addEventListener('click', function () {
                 const act = b.getAttribute('data-act');
@@ -116,6 +145,38 @@ export class FreehomeView {
                         what: '布局动作台账',
                     })) return;
                     self.app.clearLedger(); }
+                /* [R28-BO14] 七个编辑动作：全部走 App 出口，编辑读数由面给。 */
+                else if (act === 'add-item') {
+                    const appId = val('edit-app');
+                    const pageId = val('edit-page');
+                    self.app.addItem({ id: appId, type: 'app', appId: appId, pageId: pageId });
+                    self.app.render();
+                }
+                else if (act === 'move-item') {
+                    self.app.moveItem(val('edit-id'), { pageId: val('edit-page') });
+                    self.app.render();
+                }
+                else if (act === 'remove-item') {
+                    self.app.removeItem(val('edit-id'));
+                    self.app.render();
+                }
+                else if (act === 'compact-page') {
+                    self.app.compactPage(val('edit-page'));
+                    self.app.render();
+                }
+                else if (act === 'set-dock') {
+                    self.app.dockSet(val('dock').split(/\s+/));
+                    self.app.render();
+                }
+                else if (act === 'export-layout') {
+                    const ex = self.app.exportLayout();
+                    self._exportText = ex.ok ? [ex.text, ex.json].join('\n') : '';
+                    self.app.render();
+                }
+                else if (act === 'undo-layout') {
+                    self.app.undoLayout();
+                    self.app.render();
+                }
             });
         });
     }

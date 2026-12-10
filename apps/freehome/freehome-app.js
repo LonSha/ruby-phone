@@ -10,6 +10,11 @@ import {
 } from './freehome-data.js';
 import { FreehomeView } from './freehome-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
+/* [R28-BO14] 单件编辑面（加 / 挪 / 删 / 整理 / dock / 导出与撤销）：`layout-edit-face.js`。 */
+import {
+    addItemOf, moveItemOf, removeItemOf, compactPageOf, dockSetOf,
+    exportLayoutOf, pushSnapshotOf, restoreOf, editText, layoutEditSelfCheck,
+} from './layout-edit-face.js';
 
 export const FH_LAYOUT_KEY = 'fh_layout';
 export const FH_LEDGER_KEY = 'fh_ledger';
@@ -24,6 +29,10 @@ export class FreehomeApp {
         this._ledger = [];
         this._dropped = 0;
         this._lastProblems = [];
+        /* [R28-BO14] 撤销栈 + 最近一次编辑的回执；构造期真跑一次面自检。 */
+        this._snapshots = [];
+        this._lastEdit = null;
+        this._editSurface = layoutEditSelfCheck();
     }
     _storageUsable() {
         if (!this.storage) return { ok: false, why: 'no_storage' };
@@ -82,17 +91,69 @@ export class FreehomeApp {
         return { ok: true, saved: w.saved, problems: this._lastProblems, notes: norm.notes };
     }
     audit() { this._lastProblems = this._layout ? layoutProblems(this._layout, {}) : ['bad_shape']; return this._lastProblems; }
+    /* ── [R28-BO14] 编辑六出口：加 / 挪 / 删 / 整理 / dock / 导出，另加撤销一步 ── */
+    /* 先拍快照再改：快照存的是**改之前**的布局，撤销才有东西可回。 */
+    _snapshotBefore() {
+        if (!this._layout) return 0;
+        const pushed = pushSnapshotOf(this._snapshots, this._layout, this._nowMs());
+        this._snapshots = pushed.stack;
+        return pushed.dropped;
+    }
+    /* 统一收口：失败/没改动只记回执不落盘；成功才落盘并重跑校验。 */
+    _applyEdit(action, result) {
+        if (!result || !result.ok || result.noop) {
+            this._lastEdit = {
+                action: action, ok: !!(result && result.ok), noop: !!(result && result.noop),
+                reason: (result && result.reason) || '', line: (result && result.line) || editText(result && result.reason),
+            };
+            this._log(action, 'ok=' + String(this._lastEdit.ok) + ' why=' + (this._lastEdit.reason || 'noop'));
+            return result;
+        }
+        const snapDropped = this._snapshotBefore();
+        this._layout = result.layout;
+        this._lastProblems = layoutProblems(this._layout, {});
+        const w = this._writeRaw(FH_LAYOUT_KEY, this._layout);
+        this._lastEdit = { action: action, ok: true, noop: false, reason: '', line: result.line };
+        this._log(action, 'changes=+' + String(result.changes.added.length)
+            + ' ~' + String(result.changes.moved.length)
+            + ' -' + String(result.changes.removed.length)
+            + ' problems=' + String(this._lastProblems.length)
+            + ' saved=' + String(w.saved === true)
+            + (snapDropped ? (' snap_dropped=' + String(snapDropped)) : ''));
+        return result;
+    }
+    addItem(spec) { return this._applyEdit('add_item', addItemOf(this._layout, spec, {})); }
+    moveItem(id, target) { return this._applyEdit('move_item', moveItemOf(this._layout, id, target, {})); }
+    removeItem(id) { return this._applyEdit('remove_item', removeItemOf(this._layout, id)); }
+    compactPage(pageId) { return this._applyEdit('compact_page', compactPageOf(this._layout, pageId, {})); }
+    dockSet(ids) { return this._applyEdit('dock_set', dockSetOf(this._layout, ids)); }
+    exportLayout() { return exportLayoutOf(this._layout, {}); }
+    undoLayout() {
+        const r = restoreOf(this._snapshots);
+        if (!r.ok) {
+            this._lastEdit = { action: 'undo_layout', ok: false, noop: false, reason: r.reason, line: r.line };
+            this._log('undo_layout', 'why=' + r.reason);
+            return r;
+        }
+        this._snapshots = r.stack;
+        this._layout = r.layout;
+        this._lastProblems = this._layout ? layoutProblems(this._layout, {}) : ['bad_shape'];
+        const w = this._writeRaw(FH_LAYOUT_KEY, this._layout);
+        this._lastEdit = { action: 'undo_layout', ok: true, noop: false, reason: '', line: r.line };
+        this._log('undo_layout', 'stack=' + String(this._snapshots.length) + ' saved=' + String(w.saved === true));
+        return r;
+    }
     readings() { return readingsOf(this._layout, null); }
     setTab(tab) { this._tab = toStr(tab) || 'board'; this.render(); }
     clearLayout() { this._layout = null; this._writeRaw(FH_LAYOUT_KEY, null); this._log('clear_layout', ''); this.render(); }
     clearLedger() { this._ledger = []; this._writeRaw(FH_LEDGER_KEY, []); this.render(); }
-    onChatChanged() { this._probe(); this._dropped = 0; this.render(); }
+    onChatChanged() { this._probe(); this._dropped = 0; this._snapshots = []; this._lastEdit = null; this.render(); }
     render() {
         this._probe();
         if (!this._view) this._view = new FreehomeView(this);
         this._view.render(this._vm());
     }
     _vm() {
-        return { tab: this._tab, layout: this._layout, problems: this._lastProblems, readings: this.readings(), ledger: this._ledger, dropped: this._dropped };
+        return { tab: this._tab, layout: this._layout, problems: this._lastProblems, readings: this.readings(), ledger: this._ledger, dropped: this._dropped, edit: this._lastEdit, canUndo: this._snapshots.length > 0 };
     }
 }

@@ -504,10 +504,10 @@ export const ENGINE_LEDGER = {
   },
   "freehome": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 447,
-      "exports": 12
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 1014,
+      "exports": 25
     },
     "kernel": {
       "files": 1,
