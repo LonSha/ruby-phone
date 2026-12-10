@@ -392,6 +392,7 @@ const KEY_REGISTRY = [
   { key: 'sg_ledger', scope: 'chat', note: '[v3.50.0] 熟人可见性案头动作台账' },
   { key: 'fh_layout', scope: 'chat', note: '[v3.50.0] 自由桌面布局案头布局本体（页与条目与 dock）' },
   { key: 'fh_ledger', scope: 'chat', note: '[v3.50.0] 自由桌面布局案头动作台账' },
+  { key: 'fh_lock_privacy', scope: 'chat', note: '[R28-EO4] 锁屏隐私开关（hide / show；关时只报条数不登内容）' },
   { key: 'sd_stickers', scope: 'chat', note: '[v3.50.0] 表情包册案头册（名称与 URL 与分类）' },
   { key: 'sd_categories', scope: 'chat', note: '[v3.50.0] 表情包册案头分类册' },
   { key: 'sd_ledger', scope: 'chat', note: '[v3.50.0] 表情包册案头动作台账' },

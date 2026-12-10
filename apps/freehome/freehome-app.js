@@ -10,6 +10,13 @@ import {
 } from './freehome-data.js';
 import { FreehomeView } from './freehome-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
+/* [R28-EO4] 锁屏卡面：卡面 / 今日摘要 / 通知 / 隐私开关 / 解锁 / 降级。
+ *   本件此前只有「桌面布局案头」这一半：桌面上摆什么能管，锁着的时候看什么没人管 ——
+ *   `config/lock-screen.js` 早在盘上，全仓却只有上一包的桌面读数面消费它。
+ *   判据全在 lock-card-face.js（纯函数），这里只取数、记住隐私开关、把一次上滑转出去。 */
+import {
+    cardOf, summaryOf, maskOf, privacyOf, unlockOf, degradeOf
+} from './lock-card-face.js';
 /* [R28-BO14] 单件编辑面（加 / 挪 / 删 / 整理 / dock / 导出与撤销）：`layout-edit-face.js`。 */
 import {
     addItemOf, moveItemOf, removeItemOf, compactPageOf, dockSetOf,
@@ -18,6 +25,8 @@ import {
 
 export const FH_LAYOUT_KEY = 'fh_layout';
 export const FH_LEDGER_KEY = 'fh_ledger';
+/** [R28-EO4] 锁屏隐私开关：hide / show；与会话隔离（换角色不串味）。 */
+export const FH_PRIVACY_KEY = 'fh_lock_privacy';
 
 export class FreehomeApp {
     constructor(shell, storage) {
@@ -143,6 +152,52 @@ export class FreehomeApp {
         this._log('undo_layout', 'stack=' + String(this._snapshots.length) + ' saved=' + String(w.saved === true));
         return r;
     }
+    /* ══════════ [R28-EO4] 锁屏卡：卡面 / 今日摘要 / 通知 / 隐私开关 / 解锁 / 降级 ══════════ */
+    /**
+     * 取数：能拿到什么就拿什么，拿不到就是 {} 或 null。
+     * 为什么不去猜 storage 键：猜错会把「读不到」印成「0 条未读」或「今天什么都没有」，
+     * 那是最坏的一种假卡 —— 面里对空的处置是「读不到」，不许编。
+     */
+    _lockInput() {
+        const vp = (typeof window !== 'undefined' && window.VirtualPhone) ? window.VirtualPhone : null;
+        const dev = (vp && vp.deviceState && typeof vp.deviceState === 'object') ? vp.deviceState : null;
+        const settings = (dev && typeof dev.lockScreen === 'boolean') ? { lockScreen: dev.lockScreen } : {};
+        return {
+            facts: (vp && vp.lockFacts && typeof vp.lockFacts === 'object') ? vp.lockFacts : {},
+            today: (vp && vp.todayFacts && typeof vp.todayFacts === 'object') ? vp.todayFacts : {},
+            settings: settings,
+            notifications: (vp && Array.isArray(vp.notifications)) ? vp.notifications : null
+        };
+    }
+    /** 隐私开关：盘上没设过就按 hide（宁可少显示，不能把不该露的露出去）。 */
+    lockPrivacy() {
+        const r = this._readRaw(FH_PRIVACY_KEY);
+        if (!(r.ok && r.why === 'present')) return privacyOf('hide');
+        return privacyOf(r.value);
+    }
+    /** 改隐私开关：认不出的值回落到 hide，并把「没认出来」如实回报。 */
+    setLockPrivacy(mode) {
+        const p = privacyOf(mode);
+        const w = this._writeRaw(FH_PRIVACY_KEY, p.mode);
+        this._log('lock_privacy', p.mode + ' saved=' + String(w.saved === true));
+        this.render();
+        return { ok: p.ok, mode: p.mode, saved: w.saved === true, bad: p.bad, line: p.line };
+    }
+    /** 卡面：五块读数来自 lock 面（唯真源）。 */
+    lockCard() { return cardOf(this._lockInput()); }
+    /** 今日摘要：全 0 / 只到一部分 / 全未知 三种形状不同形。 */
+    lockSummary() { return summaryOf(this._lockInput()); }
+    /** 通知（已过隐私开关）：条数照旧报，内容按开关遮或不遮。 */
+    lockNotifs() { return maskOf(this._lockInput(), this.lockPrivacy().mode); }
+    /** 解锁：只有明确上滑算解锁；隐私开关不拦解锁（拦的是内容显示）。 */
+    lockUnlock(gesture) {
+        return unlockOf(Object.assign({}, this._lockInput(), {
+            gesture: typeof gesture === 'string' ? gesture : '',
+            privacy: this.lockPrivacy().mode
+        }));
+    }
+    /** 降级：锁屏关掉 / 入参非法 / 一条事实都读不到 三条路都退到桌面，每条都带原因。 */
+    lockDegrade() { return degradeOf(this._lockInput()); }
     readings() { return readingsOf(this._layout, null); }
     setTab(tab) { this._tab = toStr(tab) || 'board'; this.render(); }
     clearLayout() { this._layout = null; this._writeRaw(FH_LAYOUT_KEY, null); this._log('clear_layout', ''); this.render(); }
@@ -154,6 +209,15 @@ export class FreehomeApp {
         this._view.render(this._vm());
     }
     _vm() {
-        return { tab: this._tab, layout: this._layout, problems: this._lastProblems, readings: this.readings(), ledger: this._ledger, dropped: this._dropped, edit: this._lastEdit, canUndo: this._snapshots.length > 0 };
+        /* [R28-EO4] 锁屏卡的五件读数：一次取数、五处分发，视图不自己判。
+         *   一律走公开出口（不在 _vm 里直接拉面函数）：否则那几个出口就成了只有定义、没有人调的死方法。 */
+        const lock = {
+            card: this.lockCard(),
+            summary: this.lockSummary(),
+            notifs: this.lockNotifs(),
+            privacy: this.lockPrivacy(),
+            degrade: this.lockDegrade()
+        };
+        return { tab: this._tab, layout: this._layout, problems: this._lastProblems, readings: this.readings(), ledger: this._ledger, dropped: this._dropped, edit: this._lastEdit, canUndo: this._snapshots.length > 0, lock: lock };
     }
 }

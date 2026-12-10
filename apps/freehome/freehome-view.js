@@ -15,7 +15,7 @@ function levelText(level) {
 }
 
 export class FreehomeView {
-    constructor(app) { this.app = app; this.root = null; this._exportText = ''; }
+    constructor(app) { this.app = app; this.root = null; this._exportText = ''; this._lockMsg = ''; }
     _mount() {
         if (this.root) return this.root;
         const shell = this.app && this.app.shell;
@@ -34,6 +34,44 @@ export class FreehomeView {
         el.innerHTML = this._html(vm);
         this._bind(el);
     }
+    /* ---------- [R28-EO4] 锁屏卡：卡面 / 摘要 / 通知 / 隐私开关 / 解锁 / 降级 ---------- */
+    /* 读数全部由 App 侧经面算好，本函数只排布与上色；没有一个数在这里算。 */
+    _htmlLock(lock) {
+        const L = lock || {};
+        const card = L.card || { rows: [], missing: [], state: 'bad-input', line: '锁屏读不到' };
+        const sum = L.summary || { state: 'absent', line: '' };
+        const notifs = L.notifs || { rows: [], total: 0, mode: 'hide', state: 'unreadable', line: '通知读不到' };
+        const priv = L.privacy || { mode: 'hide', ok: false, line: '' };
+        const deg = L.degrade || { state: 'none', line: '' };
+        let h = '<div class="fh-sec fh-lock" data-lock="1">';
+        h += '<div class="fh-head"><span class="fh-face">锁屏卡</span>' +
+            '<span class="sg-kv">' + esc(deg.state === 'none' ? '可用' : deg.state) + '</span></div>';
+        h += '<div class="fh-lock-rows">';
+        for (const r of card.rows) {
+            const tone = r.state === 'ok' ? 'fh-lk-ok' : (r.state === 'stale' ? 'fh-lk-stale' : 'fh-lk-miss');
+            h += '<div class="fh-lock-row ' + tone + '" data-row="' + esc(r.id) + '">' + esc(r.text || ('（' + r.id + ' 缺）')) + '</div>';
+        }
+        if (!card.rows.length) h += '<div class="fh-empty">' + esc(card.line || '锁屏读不到') + '</div>';
+        h += '</div>';
+        h += '<div class="fh-note">' + esc(sum.line || '') + '</div>';
+        h += '<div class="fh-lock-sec"><h4>通知</h4><div class="fh-note">' + esc(notifs.line || '') + '</div>';
+        for (const n of notifs.rows.slice(0, 6)) {
+            h += '<div class="fh-lock-notif' + (n.hidden ? ' fh-lk-hidden' : '') + '">' + esc(n.title) + '：' + esc(n.text) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="fh-lock-sec"><h4>隐私</h4><div class="fh-row">' +
+            '<button class="fh-btn" data-act="lk-priv" data-key="hide">隐藏内容' + (priv.mode === 'hide' ? '（当前）' : '') + '</button>' +
+            '<button class="fh-btn" data-act="lk-priv" data-key="show">显示内容' + (priv.mode === 'show' ? '（当前）' : '') + '</button></div>' +
+            '<div class="fh-note">' + esc(priv.line) + '</div></div>';
+        h += '<div class="fh-lock-sec"><h4>解锁</h4>' +
+            '<button class="fh-btn" data-act="lk-unlock" data-key="swipe-up">上滑解锁</button>' +
+            '<button class="fh-btn" data-act="lk-unlock" data-key="tap">点一下（不该解锁）</button>' +
+            '<div class="fh-note">只有明确的上滑算解锁；隐私开关拦的是内容显示，不拦解锁。</div></div>';
+        h += '<div class="fh-note">' + esc(deg.line) + '</div>';
+        if (this._lockMsg) h += '<div class="fh-note fh-flash">' + esc(this._lockMsg) + '</div>';
+        h += '</div>';
+        return h;
+    }
     _html(vm) {
         const r = vm.readings || {};
         let h = '<div class="fh-wrap">';
@@ -41,6 +79,7 @@ export class FreehomeView {
         h += '<div class="fh-head"><span class="fh-face">' + esc(vm.layout ? '已收布局' : '还没收过布局') + '</span>' +
             '<span class="sg-kv">页 ' + numeralText(r.pages) + ' / 余 ' + numeralText(r.pagesLeft) + ' · app ' + numeralText(r.apps) + ' · 夹 ' + numeralText(r.folders) + ' · 组件 ' + numeralText(r.widgets) + '</span></div>';
         h += '<div class="fh-gridsum">' + esc(gridSummaryOf(gf)) + '</div>';
+        h += this._htmlLock(vm.lock);
         h += '<div class="fh-sec"><h3>收布局（JSON）</h3>' +
             '<textarea class="fh-input" data-in="layout"></textarea>' +
             '<button class="fh-btn" data-act="intake">收下布局</button>' +
@@ -129,6 +168,16 @@ export class FreehomeView {
                 if (act === 'intake') {
                     const ta = el.querySelector('[data-in="layout"]');
                     self.app.intakeLayout(ta ? ta.value : '');
+                    self.app.render();
+                } else if (act === 'lk-priv') {
+                    /* [R28-EO4] 隐私开关：动作先经面归一，认不出的值回落到 hide 并如实回报。 */
+                    const r = self.app.setLockPrivacy(b.getAttribute('data-key'));
+                    self._lockMsg = r.line;
+                    self.app.render();
+                } else if (act === 'lk-unlock') {
+                    /* [R28-EO4] 解锁：只有上滑算解锁；本视图不自己判「算不算」。 */
+                    const u = self.app.lockUnlock(b.getAttribute('data-key'));
+                    self._lockMsg = u.line;
                     self.app.render();
                 } else if (act === 'audit') { self.app.audit(); self.app.render(); }
                 else if (act === 'clear') {
