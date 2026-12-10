@@ -129,6 +129,28 @@ import { renderMemoryPermissionSection, renderTagFilterSection, renderFactVisibi
 import { renderRecycleBinSection } from './settings-views/storage.js';
 import { renderLobbyLinkSection } from './settings-views/about.js';
 import { renderImageGenerationSection } from './settings-views/image-generation.js';
+/* [R28-EO2] 多语言运行时：切 / 回退 / 缺键 / 覆盖 / 持久化 / 导出。
+ *   内核早在 config/i18n.js（三态语言、缺键标记、双向键差）与 config/i18n-coverage.js（按 App 精确到键），
+ *   但全仓没有一处调用它 —— 于是「支持中英双语」在运行时是空的：用户看不到语言这一项、改不了、
+ *   也没法给某一句文案改口。本节把内核接进设置页，并把「选过哪门语言、改过哪几句」真正存下来。
+ *   判据全在 apps/settings/multilingual-face.js（纯函数），本节只做取数、落盘、重绘。 */
+import { LANGUAGES as I18N_LANGUAGES } from '../../config/i18n.js';
+import {
+    I18N_STATE_SCHEMA,
+    LANG_IDS,
+    normalizeState,
+    switchOf,
+    resolveOf,
+    runtimeOf,
+    overrideRowsOf,
+    overrideOf,
+    dropOf,
+    missingOf,
+    exportOf,
+    importOf,
+    stateLineOf
+} from './multilingual-face.js';
+import { renderLanguageSection, renderLanguageBody } from './settings-views/language.js';
 /* 共享小件只此一份：原先在本文件定义，现在搬到视图层，本文件改为 import（名字与值逐字不变）。 */
 import {
     SETTINGS_FOLD_ARROW_HTML,
@@ -148,6 +170,9 @@ const PHONE_FONT_SCALE_DEFAULT = 100;
 const PHONE_GLOBAL_TEXT_COLOR_DEFAULT = '#000000';
 const CARD_LAYOUT_CUSTOM_CSS_KEY = 'phone-card-layout-custom-css';
 const SETTINGS_IMAGE_MAX_FILE_SIZE = 20 * 1024 * 1024;
+/* [R28-EO2] 语言设置的存档键：与设置页其它项同名同源（控件 id 就是 storage 键的既有口径）。
+ *   存的是一份带版本标记的文档（phone-i18n@1），读回来能被归一，而不是被猜。 */
+const ML_STATE_KEY = 'phone-multilingual-state';
 
 const savePhoneTagFilterConfig = typeof PhoneTagFilter.savePhoneTagFilterConfig === 'function'
     ? PhoneTagFilter.savePhoneTagFilterConfig
@@ -2319,6 +2344,7 @@ export class SettingsApp {
                         })()}
 
                         ${this._securityFaceHtml()}
+                        ${this.renderLanguageSection()}
                         <div class="setting-section" style="padding: 10px 12px;">
                             <button id="setting-reset-all-prompts" class="setting-btn" style="width: 100%; padding: 9px 12px; font-size: 12px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-success, #047857); border-radius: 10px; font-weight: 700;">
                                 <i class="fa-solid fa-rotate"></i> 一键更新所有提示词（恢复默认）
@@ -4236,6 +4262,307 @@ export class SettingsApp {
         }
     }
 
+    /* ══════════ [R28-EO2] 多语言运行时：设置页「语言」一节 ══════════
+     * 这一节存在的理由：`config/i18n.js` 写好了切 / 回退 / 缺键标记，`config/i18n-coverage.js`
+     * 写好了按 App 精确到键的缺口审计，但**全仓没有一处调用**。能力写在盘上而用户摸不到，
+     * 与没有这张能力在体验上是同一件事。本节只做三件事：取数、落盘、重绘；判定全在面里。
+     */
+
+    /** 视图委派（函数体在 settings-views/language.js，主文件只留一行，签名不变）。 */
+    renderLanguageSection() {
+        return renderLanguageSection(this);
+    }
+
+    /**
+     * 绑定「语言」卡：一个卡片级委托监听（`data-ml-bound` 防止重复挂）。
+     * 四次绑定会越挂越多（bindEvents 会被多次调用），所以先看锚点标记再挂。
+     */
+    bindLanguageEvents(settingsRoot = this._getActiveSettingsRoot()) {
+        try {
+            const doc = this._createSettingsScopedDocument(settingsRoot);
+            const root = settingsRoot || doc;
+            if (!root || typeof root.querySelector !== 'function') return;
+            const card = root.querySelector('[data-ml-card]');
+            if (!card || typeof card.addEventListener !== 'function') return;
+            if (card.getAttribute('data-ml-bound') === '1') {
+                void this.mlRefresh();
+                return;
+            }
+            card.setAttribute('data-ml-bound', '1');
+            card.addEventListener('click', (ev) => {
+                const target = ev && ev.target;
+                const btn = target && typeof target.closest === 'function' ? target.closest('[data-ml-act]') : null;
+                if (!btn) return;
+                const act = btn.getAttribute('data-ml-act');
+                if (act === 'switch') { void this.mlSwitchLanguage(btn.getAttribute('data-ml-lang')); return; }
+                if (act === 'drop') { void this.mlDropOverride(btn.getAttribute('data-ml-key')); return; }
+                if (act === 'save') { void this.mlSaveOverride(); return; }
+                if (act === 'export') { void this.mlExportState(); return; }
+                if (act === 'judge') { void this.mlJudgeImport(); return; }
+            });
+            void this.mlRefresh();
+        } catch (e) {
+            console.warn('[多语言] 绑定失败:', e);
+        }
+    }
+
+    /** 宿主语言：只读 navigator.language；读不到就按 zh-CN（面里会把「缺省」说清楚，不冒充成用户选过）。 */
+    _mlHostLocale() {
+        try {
+            const nav = globalThis.navigator;
+            const raw = nav && typeof nav.language === 'string' ? nav.language : '';
+            return raw || 'zh-CN';
+        } catch (e) {
+            return 'zh-CN';
+        }
+    }
+
+    /**
+     * 从盘上读回状态。三种情形分开说，不许塌成一种：
+     *   没存过（盘上还没有）/ 存了但不是 JSON（坏档，原值不删）/ 存了且可用（归一后如实报）。
+     */
+    _mlReadState() {
+        const host = this._mlHostLocale();
+        const dflt = normalizeState({ lang: 'auto', host, overrides: {} });
+        let raw = null;
+        try {
+            raw = this.storage.get(ML_STATE_KEY);
+        } catch (e) {
+            this._mlNote = '盘上的语言设置读不出来：按默认起（这不是「没设置过」，是取数没成）';
+            return dflt.state;
+        }
+        if (!raw) {
+            this._mlNote = '盘上还没有语言设置：按默认（auto、无覆盖）起';
+            return dflt.state;
+        }
+        let parsed = null;
+        try {
+            parsed = JSON.parse(raw);
+        } catch (e) {
+            this._mlNote = '盘上那份语言设置不是合法 JSON：按默认起，原值没有删';
+            return dflt.state;
+        }
+        const norm = normalizeState(parsed);
+        this._mlNote = norm.line;
+        return norm.state;
+    }
+
+    /** 写回：写入的永远是带版本标记的文档（读回来能被归一，而不是被猜）。 */
+    async _mlWriteState(state) {
+        const doc = {
+            schema: I18N_STATE_SCHEMA,
+            lang: state.lang,
+            host: state.host,
+            overrides: state.overrides
+        };
+        try {
+            await this.storage.set(ML_STATE_KEY, JSON.stringify(doc));
+            return { ok: true };
+        } catch (e) {
+            return { ok: false, why: String(e && e.message ? e.message : e) };
+        }
+    }
+
+    /**
+     * 语言包：`i18n/zh-CN.json` 与 `i18n/en-US.json` 是唯一真源（不在代码里抄第二份）。
+     * 这里用 fetch 静态资源（与 `apps/achievement/achievement-data.js` 同一种装载口径）。
+     * 装载失败不编造空包：`_mlPackBad` 记下是哪门包、为什么失败，卡片上直说。
+     */
+    async _mlEnsurePacks() {
+        if (this._mlPacks) return this._mlPacks;
+        if (this._mlPacksPromise) return this._mlPacksPromise;
+        const load = async (locale) => {
+            const res = await fetch(new URL('../../i18n/' + locale + '.json', import.meta.url));
+            if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'no-response'));
+            return await res.json();
+        };
+        this._mlPacksPromise = (async () => {
+            const packs = {};
+            const bad = [];
+            for (const locale of ['zh-CN', 'en-US']) {
+                try {
+                    const data = await load(locale);
+                    if (data && typeof data === 'object' && !Array.isArray(data)) packs[locale] = data;
+                    else bad.push(locale + '（不是对象）');
+                } catch (e) {
+                    bad.push(locale + '（' + String(e && e.message ? e.message : e) + '）');
+                }
+            }
+            this._mlPackBad = bad;
+            this._mlPacks = Object.keys(packs).length ? packs : null;
+            this._mlPacksPromise = null;
+            return this._mlPacks;
+        })();
+        return this._mlPacksPromise;
+    }
+
+    /** 卡片读数：每次现算（不缓存半截状态）；缺包与有包必须不同形。 */
+    _mlSnapshot() {
+        const state = this._mlState || (this._mlState = this._mlReadState());
+        const packs = this._mlPacks || null;
+        const resolve = resolveOf(state, packs || {});
+        const rt = runtimeOf(state, packs || {});
+        const rows = packs
+            ? overrideRowsOf(state, packs)
+            : Object.keys(state.overrides).sort().map((key) => ({
+                key,
+                value: state.overrides[key],
+                packValue: null,
+                redundant: false,
+                replacesMissing: false
+            }));
+        const miss = missingOf(state, packs || {});
+        const exp = exportOf(state);
+        const draft = this._mlDraft || (this._mlDraft = { key: '', text: '', importText: '' });
+        const langs = LANG_IDS.slice();
+        const langLabels = {};
+        for (const lang of langs) langLabels[lang] = I18N_LANGUAGES[lang] || lang;
+        const packNote = this._mlPackBad && this._mlPackBad.length
+            ? '语言包装载失败：' + this._mlPackBad.join('、')
+            : (packs ? '语言包已装载：' + Object.keys(packs).join(' / ') : '语言包还没装载');
+        const body = this._mlExportText || exp.text;
+        return {
+            state,
+            langs,
+            langLabels,
+            stateLine: stateLineOf(state) + '；' + (this._mlNote || ''),
+            modeLine: resolve.ok
+                ? ('解析 ' + resolve.locale + '（' + resolve.mode + '）'
+                    + (resolve.fallbackFrom ? '，从 ' + resolve.fallbackFrom + ' 回退' : ''))
+                : resolve.line,
+            sampleLine: rt.ok
+                ? (rt.t('app.wechat.name') + ' / ' + rt.t('app.wechat.empty') + ' / ' + rt.t('common.ok'))
+                : '取词不可用（没有语言包）',
+            missingLine: miss.line + (packNote ? '；' + packNote : ''),
+            rows,
+            exportText: body,
+            exportBytes: body.length,
+            importLine: this._mlImportLine || '还没有判定过',
+            flash: this._mlFlash || '',
+            flashBad: this._mlFlashBad || '',
+            draft
+        };
+    }
+
+    /** 只重绘卡内主体：整页 render 代价太大，而这一节是自成一体的。 */
+    _mlRepaint() {
+        try {
+            const root = this._getActiveSettingsRoot();
+            if (!root || typeof root.querySelector !== 'function') return;
+            const body = root.querySelector('[data-ml-body]');
+            if (!body) return;
+            body.innerHTML = renderLanguageBody(this);
+        } catch (e) {
+            console.warn('[多语言] 重绘失败:', e);
+        }
+    }
+
+    /** 取数：先把语言包装上，再把当前状态解析成运行时（`t` 与 `sourceOf` 都来自面）。 */
+    async mlRefresh() {
+        const packs = await this._mlEnsurePacks();
+        this._mlState = this._mlState || this._mlReadState();
+        this._mlRuntime = runtimeOf(this._mlState, packs || {});
+        this._mlRepaint();
+        return { packs: packs ? Object.keys(packs) : [], state: this._mlState };
+    }
+
+    /** 切语言：判定走面；成功了才落盘；落盘失败要如实说「重启后会回退」。 */
+    async mlSwitchLanguage(lang) {
+        const state = this._mlState || (this._mlState = this._mlReadState());
+        const r = switchOf(state, lang);
+        if (!r.ok) {
+            this._mlFlash = '';
+            this._mlFlashBad = r.line;
+            this._mlRepaint();
+            return r;
+        }
+        this._mlState = r.state;
+        this._mlRuntime = runtimeOf(r.state, this._mlPacks || {});
+        const w = await this._mlWriteState(r.state);
+        if (w.ok) {
+            this._mlFlash = r.line;
+            this._mlFlashBad = '';
+        } else {
+            this._mlFlash = '';
+            this._mlFlashBad = '已经切到 ' + r.state.lang + '，但落盘失败（重启后会回退）：' + w.why;
+        }
+        this._mlRepaint();
+        return r;
+    }
+
+    /** 存一条覆盖：键与文案从控件里现读（重绘前先记进草稿，重绘后还能看见刚填的）。 */
+    async mlSaveOverride() {
+        const root = this._getActiveSettingsRoot();
+        const pick = (sel) => {
+            const el = root && typeof root.querySelector === 'function' ? root.querySelector(sel) : null;
+            return el && typeof el.value === 'string' ? el.value : '';
+        };
+        const key = pick('#ml-override-key');
+        const text = pick('#ml-override-text');
+        const draft = this._mlDraft || (this._mlDraft = { key: '', text: '', importText: '' });
+        this._mlDraft = { key, text, importText: draft.importText || '' };
+        const state = this._mlState || (this._mlState = this._mlReadState());
+        const r = overrideOf(state, key, text);
+        if (!r.ok) {
+            this._mlFlash = '';
+            this._mlFlashBad = r.line;
+            this._mlRepaint();
+            return r;
+        }
+        this._mlState = r.state;
+        this._mlRuntime = runtimeOf(r.state, this._mlPacks || {});
+        const w = await this._mlWriteState(r.state);
+        this._mlFlash = w.ok ? r.line : '';
+        this._mlFlashBad = w.ok ? '' : '覆盖已生效，但落盘失败（重启后会回退）：' + w.why;
+        this._mlRepaint();
+        return r;
+    }
+
+    /** 撤掉一条覆盖：撤不掉要如实说（面里已经判过），不当成功。 */
+    async mlDropOverride(key) {
+        const state = this._mlState || (this._mlState = this._mlReadState());
+        const r = dropOf(state, key);
+        if (!r.ok) {
+            this._mlFlash = '';
+            this._mlFlashBad = r.line;
+            this._mlRepaint();
+            return r;
+        }
+        this._mlState = r.state;
+        this._mlRuntime = runtimeOf(r.state, this._mlPacks || {});
+        const w = await this._mlWriteState(r.state);
+        this._mlFlash = w.ok ? r.line : '';
+        this._mlFlashBad = w.ok ? '' : '覆盖已撤掉，但落盘失败（重启后会回来）：' + w.why;
+        this._mlRepaint();
+        return r;
+    }
+
+    /** 导出：重新生成一份确定性文本（同一状态两次导出逐字节相同）。 */
+    mlExportState() {
+        const state = this._mlState || (this._mlState = this._mlReadState());
+        const exp = exportOf(state);
+        this._mlExportText = exp.text;
+        this._mlFlash = exp.line;
+        this._mlFlashBad = '';
+        this._mlRepaint();
+        return exp;
+    }
+
+    /** 导入判定：只判不写。判完把裁定写进卡片，**不改当前设置**（应用是另一个动作，本包不做）。 */
+    mlJudgeImport() {
+        const root = this._getActiveSettingsRoot();
+        const el = root && typeof root.querySelector === 'function' ? root.querySelector('#ml-import-text') : null;
+        const text = el && typeof el.value === 'string' ? el.value : '';
+        const draft = this._mlDraft || (this._mlDraft = { key: '', text: '', importText: '' });
+        this._mlDraft = { key: draft.key || '', text: draft.text || '', importText: text };
+        const r = importOf(text);
+        this._mlImportLine = r.line;
+        this._mlFlash = r.ok ? '这份设置可用（只判定，没有写入）' : '';
+        this._mlFlashBad = r.ok ? '' : '这份设置不能用：' + r.line;
+        this._mlRepaint();
+        return r;
+    }
+
     /**
      * [R25-O7] 无障碍三档（字号 / 减弱动效 / 高对比）。
      *
@@ -5029,6 +5356,8 @@ export class SettingsApp {
         this._bindPhoneColorPickers(settingsRoot);
         /* [R25-O7] 无障碍三档控件：改动立刻写到 documentElement（并落盘真源）。 */
         this.bindA11yTriadEvents(settingsRoot);
+        /* [R28-EO2] 语言卡：同一个绑定时机（bindEvents 会被多次调用，卡内有 data-ml-bound 去重）。 */
+        this.bindLanguageEvents(settingsRoot);
         /* [R25-X6] 通知分级与免打扰时段。 */
         this.bindNotifyTierEvents(settingsRoot);
         /* [R25-X4] 时间格式三控件。 */

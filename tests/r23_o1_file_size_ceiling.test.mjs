@@ -151,7 +151,11 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
   /* [R28-BO18] 11291 → 11321：微信设置页加「长列表稳定性读数」卡（渲染那段 + 导出按钮的
    *   现取一次读数），净 +30 行；判定/文案全在 apps/wechat/longlist-face.js，这一侧只拼卡片与接一个 click。
    *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11321);
+  /* [R28-EO2] 11321 → 11650：设置页「语言（多语言运行时）」一节接进常规页 —— 这一侧付的是
+   *   取数 / 落盘 / 重绘（读盘三态、七条动作、卡片重绘），净 +329 行；判定与文案全在
+   *   apps/settings/multilingual-face.js，HTML 全在 apps/settings/settings-views/language.js。
+   *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11650);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 
