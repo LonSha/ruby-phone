@@ -1426,6 +1426,13 @@ export class SettingsApp {
          *   未知值一律回落全量，绝不猜用户想要什么。 */
         const messageStreamModeRaw = String(this.storage.get('wechat-message-render-mode') || '').trim();
         const messageStreamMode = messageStreamModeRaw === 'windowed' ? 'windowed' : 'full';
+        /* [R28-BO18] 长列表读数**现取**：它回答「这一屏现在是谁、边界在哪、规模多大」，
+         *   任何缓存都会在换会话/换窗之后变成陈旧数据（那时读数比没有更糟）。
+         *   取不到（没开会话 / 视图不在场）就如实说读不到，不补一句「一切正常」。 */
+        let longlist = null;
+        try { longlist = window.VirtualPhone?.wechatApp?.chatView?.longlistReadings?.() || null; } catch (_e) { longlist = null; }
+        const longlistLine = (longlist && longlist.line) ? longlist.line : '还没有可读的消息行（先打开一个会话再看）';
+        const longlistNeedsAttention = !!(longlist && ((longlist.standing && longlist.standing.ok === false) || longlist.ok === false));
         const cardLayoutCustomCss = String(this.storage.get(CARD_LAYOUT_CUSTOM_CSS_KEY) || '');
         // 加载壁纸和颜色设置
         const customWallpaper = this.imageManager.getWallpaper();
@@ -2687,6 +2694,17 @@ export class SettingsApp {
                                         <option value="windowed" ${messageStreamMode === 'windowed' ? 'selected' : ''}>窗口化</option>
                                     </select>
                                 </div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-toggle">
+                                    <div>
+                                        <div class="setting-label">长列表稳定性读数</div>
+                                        <div class="setting-desc" id="wechat-longlist-line">${this._escapeHtml(longlistLine)}</div>
+                                        <div class="setting-desc" style="color: var(--lt-text-3, #94a3b8);">${longlistNeedsAttention ? '这次读数里有「对不上」的地方（见导出原文），不是一切正常' : '读数只回答位置账，不回答帧率（帧率归浏览器层场景）'}</div>
+                                    </div>
+                                    <button type="button" id="wechat-longlist-export" style="padding: 6px 12px; min-height: 30px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); color: var(--lt-accent, #0369a1); border-radius: 9px; font-size: 12px;">导出读数</button>
+                                </div>
+                                <pre id="wechat-longlist-export-box" style="display: none; margin: 10px 0 0; padding: 9px 10px; max-height: 30vh; overflow: auto; border-radius: 9px; background: var(--lt-surface-2, #f8fafc); color: var(--lt-text-1, #0f172a); font-size: 11px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;"></pre>
                             </div>
                             <div class="setting-item">
                                 <div class="setting-label">小手机整体大小</div>
@@ -5351,6 +5369,18 @@ export class SettingsApp {
             try { await window.VirtualPhone?.wechatApp?.chatView?.setMessageStreamMode?.(value); } catch (_e) { /* 聊天视图不在场时下次打开生效 */ }
         });
 
+        /* [R28-BO18] 长列表读数导出：点了才现取一次（与渲染时那次不是同一时刻，故不缓存）。
+         *   取不到就明说「取数没成」—— 不许把空字符串当成「没有问题」。 */
+        document.getElementById('wechat-longlist-export')?.addEventListener('click', () => {
+            const box = document.getElementById('wechat-longlist-export-box');
+            if (!box) return;
+            let pack = null;
+            try { pack = window.VirtualPhone?.wechatApp?.chatView?.longlistReadings?.() || null; } catch (_e) { pack = null; }
+            box.style.display = 'block';
+            box.textContent = (pack && pack.text)
+                ? pack.text
+                : '导出失败：这一屏还没有可读的读数（不是「没有问题」，是取数没成）。';
+        });
         document.getElementById('save-card-layout-css')?.addEventListener('click', async () => {
             const textarea = document.getElementById('phone-card-layout-custom-css');
             const cssText = String(textarea?.value || '').trim();

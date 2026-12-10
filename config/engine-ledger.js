@@ -1240,7 +1240,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 11,
       "viewFiles": 10,
-      "lines": 13433,
+      "lines": 13463,
       "exports": 31
     },
     "kernel": {
@@ -1569,15 +1569,15 @@ export const ENGINE_LEDGER = {
   },
   "wechat": {
     "face": {
-      "files": 5,
-      "viewFiles": 4,
-      "lines": 25124,
-      "exports": 5
+      "files": 6,
+      "viewFiles": 5,
+      "lines": 25466,
+      "exports": 12
     },
     "kernel": {
-      "files": 23,
-      "lines": 17517,
-      "exports": 68,
+      "files": 24,
+      "lines": 17643,
+      "exports": 74,
       "unconsumed": [
         "chat-read-cursor.js",
         "group-scheduler.js",

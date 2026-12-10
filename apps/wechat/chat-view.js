@@ -24,6 +24,10 @@ import { tailWindowOf } from '../../config/list-window.js';
  *   `tailWindowOf` 管「取多少条数据交给渲染」，本模块管「物化多少条节点进 DOM」。
  *   两个上界各管一层，不合并成一个常量。 */
 import { computeWindowedRange, windowItems, normalizeStreamMode, WINDOWED_STREAM_KEY, WINDOWED_STREAM_MODE, WINDOWED_STREAM_LIMIT, WINDOWED_STREAM_ROW_HEIGHT } from './chat-view-windowed-stream.js';
+/* [R28-BO18] 长列表位置账：纯算在 longlist-face.js、DOM 取数在 chat-longlist-anchor.js，
+ *   本文件只留调用点（视图不重写判据，行数也不因此上涨：R27-O16 只降不涨）。 */
+import { longlistSelfCheck } from './longlist-face.js';
+import { captureAnchor, settleScroll, restoreWindowed, readingsOf } from './chat-longlist-anchor.js';
 /* [v4.157.0 · R22-O1/X7/X8/O5] 四座新桥（纯函数，各自唯一实现）：
  *   `virtualWindow`   —— 物化上界（R22-O1，与上面的 `computeWindowedRange` 同族，只管上界）
  *   `bubbleTheme`     —— 气泡主题投影（R22-X7）；**R22-O1 起由 ./chat-render-core.js 直接 import**，
@@ -2977,6 +2981,20 @@ renderChatRoom(chat) {
         `;
     }
 
+    /** [R28-BO18] 长列表读数（设置页读数卡与导出共用）：只回答位置账，不回答帧率。 */
+    longlistReadings() {
+        const chatId = String(this.app?.currentChat?.id || '').trim();
+        return readingsOf({
+            container: chatId ? this._getVisibleChatMessagesContainer(chatId) : null,
+            range: this._lastWindowedRange,
+            baseOffset: Number(this._lastWindowedBase?.baseOffset) || 0,
+            mode: normalizeStreamMode(this.app?.storage?.get?.(WINDOWED_STREAM_KEY)) === WINDOWED_STREAM_MODE.WINDOWED ? 'windowed' : 'full',
+            standing: this._longlistSurface || (this._longlistSurface = longlistSelfCheck()),
+            resolved: this._lastLonglistResolved || null,
+            by: this._lastLonglist?.by || '',
+            nodeBudget: WINDOWED_STREAM_LIMIT,
+        });
+    }
     _windowedStreamHeightOf(chatId) {
         const key = String(chatId || '').trim();
         if (!key) return { heights: [], avg: WINDOWED_STREAM_ROW_HEIGHT };
@@ -3060,9 +3078,11 @@ renderChatRoom(chat) {
                 this._lastWindowedRange = range;
                 this._lastWindowedBase = { chatId: cid, baseOffset };
                 this._windowedStreamCaptureHeights(target, cid);
-                const anchor = this._windowedStreamAnchorOf(list, range);
+                /* [R28-BO18] 修前记的是 `{index: range.startIndex, messageId}`：没行内偏移
+                 *   （最多跳一整行）、且取的是含 overscan 的 startIndex（恒偏一个缓冲）。 */
+                const anchor = captureAnchor(target);
                 target.innerHTML = this._windowedStreamHtml(list, this.app.wechatData.getUserInfo(), range, cid, baseOffset);
-                this._windowedStreamRestoreAnchor(target, list, range, anchor, baseOffset);
+                this._lastLonglistResolved = restoreWindowed(target, range, anchor);
                 this.bindMessageLongPressEvents();
                 this.bindManualTimeMarkerEvents();
                 this.bindSpecialMessageEvents();
@@ -3102,26 +3122,6 @@ renderChatRoom(chat) {
         });
         this._r22LastWindowBound = { face: _r22Ub == null ? 'fallback' : 'bounded', upperBound: _r22Ub, used: maxNodes };
         return range;
-    }
-    /** 取「重渲染前视口顶那条消息」作为锚点，换窗后按它的新位置还原滚动。 */
-    _windowedStreamAnchorOf(list, range) {
-        const total = list.length;
-        const anchorIndex = Math.max(0, Math.min(total - 1, Number(range?.startIndex) || 0));
-        return { index: anchorIndex, messageId: String(list?.[anchorIndex]?.id || '').trim() };
-    }
-    _windowedStreamRestoreAnchor(container, list, range, anchor, baseOffset = 0) {
-        if (!container || !anchor) return;
-        const entry = this._windowedStreamHeightOf(container.dataset.chatId);
-        if (anchor.index >= range.startIndex && anchor.index < range.endIndex) {
-            let offset = 0;
-            for (let i = range.startIndex; i < anchor.index; i++) {
-                offset += Number(entry.heights[Number(baseOffset) + i] || entry.avg) || 0;
-            }
-            const spacerTop = Number(range.topSpacer) || 0;
-            container.scrollTop = Math.max(0, spacerTop + offset);
-            return;
-        }
-        container.scrollTop = Math.max(0, Number(range.topSpacer) || 0);
     }
     renderWindowedMessageStream(messages, userInfo, container) {
         const list = Array.isArray(messages) ? messages : [];
@@ -3349,6 +3349,9 @@ renderChatRoom(chat) {
         const previousTop = messagesDiv.scrollTop;
         const previousHeight = messagesDiv.scrollHeight;
         const wasNearBottom = previousHeight - previousTop - messagesDiv.clientHeight < 100;
+        /* [R28-BO18] 重画前先抓「谁在视口顶、偏了多少像素」。
+         *   这一抓必须在 innerHTML 之前 —— 之后 DOM 已经是新的，锚就丢了。 */
+        const longlistAnchor = captureAnchor(messagesDiv);
 
         const messages = this.app.wechatData.getMessages(chatId);
         const userInfo = this.app.wechatData.getUserInfo();
@@ -3389,12 +3392,11 @@ renderChatRoom(chat) {
                 this._syncMessageSelectionBar();
 
                 if (!keepScroll) return true;
-                if (wasNearBottom) {
-                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
-                } else {
-                    const delta = messagesDiv.scrollHeight - previousHeight;
-                    messagesDiv.scrollTop = Math.max(0, previousTop + delta);
-                }
+                /* [R28-BO18] 修前是像素差启发式（上方高度一变人就被推走）；
+                 *   现在按「锚点 id + 行内偏移」落位，锚不可用才回退。 */
+                this._lastLonglist = settleScroll(messagesDiv, longlistAnchor, {
+                    wasNearBottom: wasNearBottom, previousTop: previousTop, previousHeight: previousHeight
+                });
                 return true;
             }
         }
@@ -3425,12 +3427,9 @@ renderChatRoom(chat) {
         this._syncMessageSelectionBar();
 
         if (!keepScroll) return true;
-        if (wasNearBottom) {
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-        } else {
-            const delta = messagesDiv.scrollHeight - previousHeight;
-            messagesDiv.scrollTop = Math.max(0, previousTop + delta);
-        }
+        this._lastLonglist = settleScroll(messagesDiv, longlistAnchor, {
+            wasNearBottom: wasNearBottom, previousTop: previousTop, previousHeight: previousHeight
+        });
         return true;
     }
 

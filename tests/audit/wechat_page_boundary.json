@@ -6,8 +6,8 @@
     "chats": {
       "file": "apps/wechat/chat-view.js",
       "export": "ChatView",
-      "line_count": 11192,
-      "note": "会话页（chat-view）。第二批拆骨后 11192 行（< 12000 达成，18,455→11,192）；行数是真读数，只降不涨，且须与 wechat_chat_split.json 的 view_lines_max 同源。"
+      "line_count": 11191,
+      "note": "会话页（chat-view）。第二批拆骨后 11192 行（< 12000 达成，18,455→11,192）；B18 长列表稳定性把位置账拆成 apps/wechat/chat-longlist-anchor.js 薄层后净 -1 行，真读数 11191。行数是真读数，只降不涨，且须与 wechat_chat_split.json 的 view_lines_max 同源。"
     },
     "contacts": {
       "file": "apps/wechat/contacts-view.js",
@@ -42,5 +42,5 @@
   },
   "wechat_app_lines_max": 8273,
   "remaining_work": {},
-  "resolved": "O16 收尾（2026-12-08）：chat-view 拆骨已达成 < 12000（18,455 → 11,192，见「O16 交付（第二批）」与 wechat_chat_split.json）；本字段原记的「chat_view_under_12000 未完成」已清空。真机交互回归由 tests/browser/scenarios/_probe-wechat-o16.scen.js 13/13 覆盖（四页 会话/通讯录/发现/我 + 设置页 settings-view + 朋友圈 moments-view + 两拆分内核在真 Chromium 加载执行、无未捕获错误）。"
+  "resolved": "O16 收尾（2026-12-08）：chat-view 拆骨已达成 < 12000（18,455 → 11,192，B18 拆薄层后 11,191，见「O16 交付（第二批）」与 wechat_chat_split.json）；本字段原记的「chat_view_under_12000 未完成」已清空。真机交互回归由 tests/browser/scenarios/_probe-wechat-o16.scen.js 13/13 覆盖（四页 会话/通讯录/发现/我 + 设置页 settings-view + 朋友圈 moments-view + 两拆分内核在真 Chromium 加载执行、无未捕获错误）。"
 }

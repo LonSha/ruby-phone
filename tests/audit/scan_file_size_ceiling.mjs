@@ -211,8 +211,8 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
     route_view_note: '408756 → 408858：16 个控制器接回现有视图各 +5，16 个视图各导入文本转义 +1，共用编码器 +6。原有大文件上限未因此增长。',
     /* [R28] 72 包超更里的 ruby-phone 侧：每包一个纯面 + 一个测试。测试是 .mjs（不进本扫描面），
      *   进账的只有面本身。这里逐笔记清，别让「+N 行」变成没人认领的数字。 */
-    r28_face_note: 'R28 边界类 B01~B17 新增十七个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481 / apps/caphealth/caphealth-weekly-face.js 401 / apps/accessdesk/visitor-register-face.js 455 / apps/sullydesk/ticket-desk-face.js 400 / apps/accounting/budget-desk-face.js 419 / apps/tarot/tarot-log-face.js 440 / apps/lexiscore/progress-face.js 561 / apps/freehome/layout-edit-face.js 444 / apps/keyboard/setup-face.js 295 / apps/asset/portfolio-face.js 356 / apps/memory/browse-face.js 360）：'
-        + '十七件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount / 能力体检 App + 视图 / 无障碍操作台的通行那一半 / 治理案头的工单那一半 / 收支账的分类预算闭环 / 塔罗的占卜日志闭环），没有新开 App、没有新增 1200 行以上的大文件。'
+    r28_face_note: 'R28 边界类 B01~B18 新增十八个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471 / apps/network/connectivity-face.js 441 / apps/security/security-scan-face.js 418 / apps/hardware/hardware-monitor-face.js 481 / apps/caphealth/caphealth-weekly-face.js 401 / apps/accessdesk/visitor-register-face.js 455 / apps/sullydesk/ticket-desk-face.js 400 / apps/accounting/budget-desk-face.js 419 / apps/tarot/tarot-log-face.js 440 / apps/lexiscore/progress-face.js 561 / apps/freehome/layout-edit-face.js 444 / apps/keyboard/setup-face.js 295 / apps/asset/portfolio-face.js 356 / apps/memory/browse-face.js 366 / apps/wechat/longlist-face.js 342）：'
+        + '十八件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页 / 弱信号仿真器 + 宿主 mount / 沙盒权限矩阵 + 宿主 mount / 热力学电池引擎 + 宿主 mount / 能力体检 App + 视图 / 无障碍操作台的通行那一半 / 治理案头的工单那一半 / 收支账的分类预算闭环 / 塔罗的占卜日志闭环），没有新开 App、没有新增 1200 行以上的大文件。'
         + '总量因此从 430521 涨到 431667：B11 面 419 行 + B12 面 440 行进账，其余是这两包的接线（accounting 的搬运层与闭环卡、tarot 的读档落盘与回看分享）与同源漂移（工作区既有的他人未提交改动）—— 后者不是本轮产生，但在 HEAD 上就已超过旧天花板，不签字这道门从此只输出噪音。'
         + 'B15 另治一处真缺陷：首版还带一格 caseSensitive（区分大小写），但内核 norm() 恒定小写归一，'
         + '用户把它切成 true 毫无效果、界面却写着「区分大小写」—— 假设置已整格删掉，不是补一句说明；'
@@ -233,6 +233,17 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
             + '首版还带一处真缺陷：intOf 把「没给 limit」先写成空串再 Number 得 0，于是每一次默认翻页都凭空多一条'
             + '「认不出的条件：limit（out-of-range）」—— 用户什么都没填却被指责填错，已改成「没给就回落默认」。'
             + '诚实边界写在面头与页面文案里：它证明的是一本能翻的书，不证明长列表在真机上不掉帧（那是 B18 的事）。')
+        + ('B18 是这一组里「功能不缺、缺的是位置」的典型：窗口化早就算好了该物化哪几个下标，'
+            + '但锚只记 {index, messageId}、不记行内偏移 —— 用户停在长消息第 300px 处，换窗后被对齐到行顶，最多跳一整行；'
+            + '而且锚取的是含上方 overscan 的 startIndex，恒偏一个缓冲。两条渲染回退路径更直接：拿 previousTop 加减高度差猜位置，与视线无关。'
+            + '长列表面把六件事做成可核对的读数：rowsOf 把高度账抬成带 measured 标记的行、anchorOf 二分找可见首行并给出 offsetInRow、'
+            + 'resolveOf 按 id 求回 top 并分 exact / row-changed / row-gone 三态（行没了就明说不敢假装位置没变）、'
+            + 'boundariesOf 报首末 id 与上下有没有料、scaleOf 报 offsets 条数与是否越过节点预算、exportOf 把读数喂成人读文本与 JSON。'
+            + '配套薄层 apps/wechat/chat-longlist-anchor.js 125（DOM 取数与落 scrollTop，六个出口），不进「面」的名单但进账；'
+            + '这一刀不是为了好看：chat-view.js 已 1.1 万行、台账判据是只降不涨，把位置账写进去会当场触发 A3/A3b 双红；'
+            + '拆完 11303 → 11191（净 -1），并顺手删掉视图里按台账行高自算 top 的那一份（同一个位置不许有两套算法）。'
+            + '自检与 27 项测试钉的是「算得对」，不是「跳得顺」：Node 里没有排版引擎，本面算不出帧率，'
+            + '真读数归浏览器层场景 tests/browser/scenarios/o2-longlist-10k.scen.js。')
         + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),

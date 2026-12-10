@@ -126,7 +126,10 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   台账已按 `--write` 重压到真读数 18455。钉死旧字面会让这条变成**恒红**，而恒红与恒绿同样是坏判据。 */
   /* [R27-O16] 18455 → 11192：微信拆页第二批把 chat-view.js 拆骨到 11,192 行，台账已 --write 重压。
    *   本行跟上真读数（旧字面 18455 会让这条恒红）。 */
-  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 11192);
+  /* [R28-BO18] 11192 → 11191：长列表稳定性把 DOM 取数与位置还原整族拆进
+   *   apps/wechat/chat-longlist-anchor.js（净 -1 行），台账已 --write 重压到真读数。
+   *   钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
+  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 11191);
   // [R25-O5] settings-app.js 12798 → 12802：只付 1 行 import + 1 行 mount + 2 行注释；逻辑全在新文件里。
   /* [v4.162.0] 12802 → 12809：本项快照之后的提交在 settings-app.js 里长了 7 行（存量，非本版引入；
    *   干净快照 `git archive HEAD` 上现读就是 12809）。判据钉的是「台账是快照」，故跟着真读数走。 */
@@ -145,7 +148,10 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
   /* [R27-X7 后续] 11343 → 11291：安全面从主文件整体搬到 `apps/settings/security-panel.js`
    *   （真读数 + 逐项去修 + 按天历史），主文件只留一行委派；搬出去的是整段 HTML 拼装与
    *   事件绑定，回来的是 1 行 import + 1 行 bind。**净减**，棘轮方向不变（只降不涨）。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11291);
+  /* [R28-BO18] 11291 → 11321：微信设置页加「长列表稳定性读数」卡（渲染那段 + 导出按钮的
+   *   现取一次读数），净 +30 行；判定/文案全在 apps/wechat/longlist-face.js，这一侧只拼卡片与接一个 click。
+   *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11321);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 
