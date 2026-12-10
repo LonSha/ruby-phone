@@ -35,6 +35,20 @@ import { voiceForensicsFace } from './voice-forensics-face.js';
 import { createInitialVoiceDetectorState } from '../audio/ai-voice-deepfake-tamper-detector.js';
 /* [R27-X4] 录音转写纯面：把 `apps/audio/` 的转写内核接进这一页（与 O3 取证段同款：只读摆内核读数）。 */
 import { transcriptFace, TRANSCRIPT_FAILURES } from '../audio/transcript-face.js';
+/* [R28-BO4] 音频播放纯面：把 audio 目录的播放账（列表/进度/后台/缓存/通知/续播）接进这一页。
+ *   与 O3 取证段 / X4 转写段同款：本页只摆读数 + 让既有的五个预演按钮走同一条状态机。 */
+import {
+  normalizePlayState,
+  applyTransport,
+  listRows,
+  progressOf,
+  trackOf,
+  transportOf,
+  cacheStats,
+  resumePointOf,
+  playbackLine,
+  playbackSelfCheck
+} from '../audio/playback-face.js';
 import { bindAlbumTranscripts } from './audio-file-transcript.js';
 
 function esc(s) {
@@ -64,6 +78,9 @@ export class AlbumVoiceView {
     this._notice = null;
     this._editing = ''; // 正在改词的 cueId
     this._playing = ''; // 预演指针（cueId）
+    /* [R28-BO4] 播放账：本页只有文字预演，但仍要有「停在哪、通知栏能按什么、缓存占多少」的账。 */
+    this._player = null;
+    this.playbackSurface = playbackSelfCheck();
   }
 
   _loadCSS() {
@@ -191,6 +208,7 @@ export class AlbumVoiceView {
 
           ${this._forensicsHtml()}
           ${this._transcriptHtml()}
+          ${this._playbackHtml(prev)}
           <section class="av-block" id="av-file-asr"><h3>音频文件转写</h3>
             <label>音频文件 <input type="file" accept="audio/*"></label>
             <button class="av-btn" type="button" disabled>发送并转写</button>
@@ -273,6 +291,46 @@ export class AlbumVoiceView {
           来源：${esc(source)}。</div>
       </section>`;
   }
+  /* [R28-BO4] 播放账：剧本里的每一段就是列表里的一首，时长取自需渲染时长读数；
+   *   时长读不到就留 null（播放面不许把它画成 0%）。指针跟着预演指针走。 */
+  _playerOf(prev) {
+    const tracks = prev.rows.map((r) => ({
+      id: r.cueId,
+      title: r.text || r.cueId,
+      duration: r.durationMs ? Math.round(r.durationMs) / 1000 : null,
+      bytes: null
+    }));
+    const prevState = this._player || {};
+    const idx = this._playing ? tracks.findIndex((t) => t.id === this._playing) : -1;
+    const patch = Object.assign({}, prevState, { tracks });
+    if (idx >= 0) patch.index = idx;
+    this._player = normalizePlayState(patch);
+    return this._player;
+  }
+  /** [R28-BO4] 播放段（`apps/audio/` 播放账的音频面出口，与 O3/X4 同款：只读摆账）。
+   *   六件事的判定归 playback-face，本页不重算；本页也不持有 audio 元素，不假装出声。 */
+  _playbackHtml(prev) {
+    const player = this._playerOf(prev);
+    const cur = trackOf(player);
+    const list = listRows(player);
+    const progress = progressOf(player);
+    const trans = transportOf(player);
+    const cache = cacheStats(player);
+    const resume = resumePointOf(player);
+    const on = trans.rows.filter((r) => r.enabled).map((r) => r.action).join(' / ') || '（无可下发的动作）';
+    return `
+      <section class="av-block" data-playback-status="${esc(player.status)}">
+        <div class="av-block-title">播放账 <span class="av-count">${esc(String(list.count))} 首</span></div>
+        <div class="av-note" id="av-play-line">${esc(playbackLine(player))}</div>
+        <div class="av-note">当前曲目：${esc(cur.ok ? cur.track.title : '（空队列）')}</div>
+        <div class="av-note">进度：${esc(progress.ok ? progress.label : '没有在播的曲目')}</div>
+        <div class="av-note">通知栏可下发：${esc(on)}</div>
+        <div class="av-note">${esc(cache.line)}</div>
+        <div class="av-note">${esc(list.line)}；${esc(resume.label)}</div>
+        <div class="av-note">本页不持有 audio 元素（与页头同一句实话：库里没有真音频），这一段只摆播放账：
+          列表 / 进度 / 后台 / 缓存 / 通知控制 / 断点续播六件事的判定都归 playback-face，本页不重算。</div>
+      </section>`;
+  }
   _bind() {
     this._stopFileAsr?.();
     const panel = document.getElementById('av-file-asr');
@@ -293,6 +351,14 @@ export class AlbumVoiceView {
         const res = stepAndRead(this._run, act);
         if (res.cueId) this._playing = res.cueId;
         if (act === 'play' || act === 'stop') this._playing = act === 'stop' ? '' : this._playing;
+        /* [R28-BO4] 同一个按钮也推播放账：桥只管剧本走到哪，播放账只管「停在哪、通知栏能按什么」。
+         *   状态机只有一份（playback-face），这里不重算可用性。 */
+        const tracks = (this._player && Array.isArray(this._player.tracks)) ? this._player.tracks : [];
+        const at = this._playing ? tracks.findIndex((t) => t.id === this._playing) : -1;
+        const patch = Object.assign({}, this._player);
+        if (at >= 0) patch.index = at;
+        const moved = applyTransport(normalizePlayState(patch), act);
+        if (moved && moved.ok) this._player = moved.state;
         this._notice = { kind: res.ok ? 'ok' : 'info', title: res.text, detail: '' };
         this.render();
       });

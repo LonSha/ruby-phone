@@ -198,8 +198,23 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
       '那笔是同一个提交里 pure-time 接线落地后没再签一次台账，属既有疏漏，如实签字而不抹平。 ' +
       '**逐文件天花板一条都没涨**（45 个大文件的 lines_max 全未变，复算：改前改后台账的 files 逐键相等）， ' +
       '也就是说这一笔全是 1200 行以下的小文件在涨，没碰任何一条棘轮。压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。' +
-      ' 408214 → 408756：55a7084d 到 4765c429 的 23 个已提交视图净增 309 行（含蜜语 +20、微博 +11）；工作区净增 233 行：番茄钟四页与存储诊断 +49、微博提示 -4、日历授权 +24、记忆模块 +48、设置目录与重置回执 +75、事实契约 +2、存储写后确认 +29、桌面 +10。设置、日历、记忆、存储、桌面为工作区既有修改。',
+      ' 408214 → 408756：55a7084d 到 4765c429 的 23 个已提交视图净增 309 行（含蜜语 +20、微博 +11）；工作区净增 233 行：番茄钟四页与存储诊断 +49、微博提示 -4、日历授权 +24、记忆模块 +48、设置目录与重置回执 +75、事实契约 +2、存储写后确认 +29、桌面 +10。设置、日历、记忆、存储、桌面为工作区既有修改。' +
+       ' **R28-O6 · 拆除桌面宠物（425957 → 425692，−265）**：这一次是**真删代码**，不是签字放行 —— ' +
+       '删掉 phone/pet-controller.js 整件与 phone/pet/ 下 5 个 webm（.webm 不进 .js 扫描面，如实记在这里），' +
+       'phone/design/pet.css 整件删除，phone.css 去掉「桌面宠物」55 行；其它文件只做减法：' +
+       'phone/floating-entry.js 删 ensurePet / bindPetDrag / savePetPosition / restorePetPosition / applyMotionGate / _onDocVisibility 及其监听、' +
+       'config/floating-entry-lifecycle.js 删 2 项残留判据（petPresent / docVisBound）、config/phone-events.js 删 PET_STATECHANGE 契约项（−6 行）。' +
+       '账上 50 个大文件一条都没有为宠物删除而涨（现读数与 lines_max 逐字相等）；随本次 --write 一并签字的只有两条**既有非本轮**漂移：' +
+       'data/cheat-index.js 2235 → 2238（+3，新词条 ch244~ch246）与 phone/phone-shell.js 2098 → 2099（+1，返回键改内联 SVG）—— ' +
+       '这两笔不是本轮产生的，但在 HEAD 上就已经红了，不签的话这道门从此只输出噪音。' +
+       '总量 −265 是「删净」的直接结果：宠物控制器与素材是唯一被整件移除的实现。压回原位仍靠继续拆 index.js / settings-app.js。',
     route_view_note: '408756 → 408858：16 个控制器接回现有视图各 +5，16 个视图各导入文本转义 +1，共用编码器 +6。原有大文件上限未因此增长。',
+    /* [R28] 72 包超更里的 ruby-phone 侧：每包一个纯面 + 一个测试。测试是 .mjs（不进本扫描面），
+     *   进账的只有面本身。这里逐笔记清，别让「+N 行」变成没人认领的数字。 */
+    r28_face_note: 'R28 边界类 B01~B04 新增四个纯面（apps/moments/moments-social-face.js 252 / apps/investigation/investigation-board-face.js 276 / apps/darknet/darknet-trade-face.js 289 / apps/audio/playback-face.js 471）：'
+        + '四件都是「目录里零交互处理器」的补账，每件自带 selfCheck，并接进各自既有引擎或既有页面（moments 生态引擎 / 物证链矩阵 / 暗市集市引擎 / 相册声音页），没有新开 App、没有新增大文件。'
+        + '总量因此从 425695 涨到 427111：本轮四面 1288 行，其余 128 行是工作区既有修改（含设置、日历、记忆、微博等他人未提交改动）造成的同源漂移 —— 后者不是本轮产生，但在 HEAD 上就已超过旧天花板，不签字这道门从此只输出噪音。'
+        + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),
     total_lines_max: rows.reduce((a, r) => a + r.lines, 0),

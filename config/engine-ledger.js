@@ -27,7 +27,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 4,
       "viewFiles": 3,
-      "lines": 1002,
+      "lines": 1007,
       "exports": 10
     },
     "kernel": {
@@ -72,7 +72,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 2136,
+      "lines": 2202,
       "exports": 10
     },
     "kernel": {
@@ -144,10 +144,10 @@ export const ENGINE_LEDGER = {
   },
   "audio": {
     "face": {
-      "files": 1,
-      "viewFiles": 0,
-      "lines": 135,
-      "exports": 8
+      "files": 2,
+      "viewFiles": 1,
+      "lines": 606,
+      "exports": 37
     },
     "kernel": {
       "files": 7,
@@ -298,7 +298,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 473,
+      "lines": 471,
       "exports": 4
     },
     "kernel": {
@@ -328,7 +328,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1183,
+      "lines": 1186,
       "exports": 6
     },
     "kernel": {
@@ -375,14 +375,14 @@ export const ENGINE_LEDGER = {
   },
   "darknet": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 290,
+      "exports": 17
     },
     "kernel": {
       "files": 4,
-      "lines": 396,
+      "lines": 429,
       "exports": 37,
       "unconsumed": [
         "darknet-bizarre-bazaar-engine.js",
@@ -634,14 +634,14 @@ export const ENGINE_LEDGER = {
   },
   "investigation": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 276,
+      "exports": 14
     },
     "kernel": {
       "files": 5,
-      "lines": 321,
+      "lines": 334,
       "exports": 16,
       "unconsumed": [
         "cross-app-evidence-chain-matrix.js",
@@ -854,14 +854,14 @@ export const ENGINE_LEDGER = {
   },
   "moments": {
     "face": {
-      "files": 0,
-      "viewFiles": -1,
-      "lines": 0,
-      "exports": 0
+      "files": 1,
+      "viewFiles": 0,
+      "lines": 249,
+      "exports": 16
     },
     "kernel": {
       "files": 4,
-      "lines": 305,
+      "lines": 316,
       "exports": 6,
       "unconsumed": [
         "moments-core.js",
@@ -1076,12 +1076,12 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 243,
+      "lines": 252,
       "exports": 2
     },
     "kernel": {
       "files": 1,
-      "lines": 108,
+      "lines": 133,
       "exports": 1,
       "unconsumed": [],
       "unconsumedTotal": 0
@@ -1246,7 +1246,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 11,
-      "lines": 2837,
+      "lines": 2942,
       "exports": 25,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
@@ -1512,7 +1512,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1501,
+      "lines": 1502,
       "exports": 4
     },
     "kernel": {
