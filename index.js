@@ -132,6 +132,9 @@ import { contactGroupSelfCheck } from './config/contact-group.js?v=4.157.0&r=202
 import { bubbleTheme as chatBubbleTheme } from './config/chat-bubble-theme.js?v=4.157.0&r=20261116-r22';
 import { bubbleThemeSelfCheck } from './config/chat-bubble-theme.js?v=4.157.0&r=20261116-r22';
 import { clipboardSelfCheck } from './config/cross-app-clipboard.js?v=4.157.0&r=20261116-r22';
+/* [R28-EO7] 跨 App 撤销：`config/action-stack.js` 的栈内核**第一次有写者与读者** ——本文件把每次成功导入记成一笔（带 had / previous），撤销/重做的判定全在 config/undo-ledger.js。自检登记在 _bridgeChecks（'/_r28EO7'/）。 */
+import { AS_STORAGE_KEY, ACTION_STATUS as AS_STATUS, normalizeActionStack as asNormalize, pushAction as asPush, undoAction as asUndo } from './config/action-stack.js';
+import { undoPlanOf as unPlanOf, redoPlanOf as unRedoPlanOf, receiptOf as unReceiptOf, undoLedgerSelfCheck } from './config/undo-ledger.js';
 import { readingProgressSelfCheck } from './config/reading-progress.js?v=4.157.0&r=20261116-r22';
 import { callSegSelfCheck } from './config/call-transcript-segments.js?v=4.157.0&r=20261116-r22';
 import { diarySearchSelfCheck } from './config/diary-search.js?v=4.157.0&r=20261116-r22';
@@ -2165,6 +2168,8 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
             const boot = async () => {
                 try {
                     const themeMod = await bootTiming.instrumentImport(import('./phone/theme-controller.js'), './phone/theme-controller.js');
+                    /* [R27-UI] v4 样式投递模块：与 theme 同批取，避免每开一个 App 再 await 一次。 */
+                    const v4Delivery = await bootTiming.instrumentImport(import('./config/style-v4-delivery.js'), './config/style-v4-delivery.js').catch(() => null);
                     const roots = () => ['phone-panel', 'phone-floating-entry-root', 'phone-sms-popup-root']
                         .map((id) => document.getElementById(id))
                         .filter(Boolean);
@@ -2180,6 +2185,15 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
                      * 而控制器那条链已经带 pendingSkins：运行时还没 attach 时先记账，attach 后补发，语义与自建加载器等价。 */
                     const ensureApp = (appId) => {
                         try { theme.ensureAppSkin(appId); } catch (_e) { /* 单 App 皮肤失败只缺皮 */ }
+                        /* [R27-UI] v4 样式**必须**经运行时 <link> 投递，不能只靠 rp-entry.css 的 @import。
+                         * 真宿主实测：rp-entry.css 里 89 条 @import、68 个 .v4.css 确实被下载（HTTP 200），
+                         * 但 document.styleSheets 里 **0 个** .v4.css 成为独立样式表；微信页里匹配
+                         * .wechat-app 的 11 条规则**全部来自 wechat.v3.css**，v4 一条都没参与层叠。
+                         * 后果：每一版 UI 改动看着都「没有变化」。
+                         * 手动插一条 link 则立刻见效（ruleCount=1）。故这里补一条真投递链。 */
+                        try {
+                            if (v4Delivery) v4Delivery.deliverV4(v4Delivery.v4PlanFor(appId));
+                        } catch (_e) { /* 单 App v4 投递失败只缺 v4 样式 */ }
                     };
                     window.addEventListener('phone:openApp', (ev) => {
                         const id = ev && ev.detail && (ev.detail.appId || ev.detail.id);
@@ -2787,6 +2801,7 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
                 ['_r26O2', dependencySlimmingSelfCheck],
                 ['_r26O8', themeHardcodeSelfCheck],
                 ['_r26X3', relationTimelineSelfCheck],
+                ['_r28EO7', undoLedgerSelfCheck],
                 ['_r26X6', healthBoardSelfCheck],
                 ['_r26X7', clipboardDndSelfCheck],
                 ['_r26X8', notificationDigestSelfCheck],
@@ -6220,7 +6235,9 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
     const BACKUP_LEDGER_MAX = 60;
     /* 动作白名单三个。声明在取数口之前 —— 取数口要在读数里带上它，
      *   而 const 有暂时性死区，先后必须对。 */
-    const BACKUP_ACTION_KEYS = ['export', 'preview', 'commit', 'undo'];
+    /* [R28-EO7] 两个新动作是撤/重做**栈里的某一笔**（旧 'undo' 只撤最后一笔且槽位用一次就置 null）。
+     *   为何仍走同一个咽喉：写入只允许在这里发生（tests/system-v3910.test.mjs 盯着 App 里不许出现 storage.set）。 */
+    const BACKUP_ACTION_KEYS = ['export', 'preview', 'commit', 'undo', 'undo-entry', 'redo-entry'];
 
     /** 读备份台账：读不出来返回 null（**不是空数组**）。 */
     function bkReadLedger() {
@@ -6570,6 +6587,51 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
      *   · 写后回读：读不回就当没写成功（不冒充）。
      * @returns {{ok:boolean, note:string, kind:string}}
      */
+    /* ===== [R28-EO7] 跨 App 撤销栈的两件：读栈 / 记一笔 ===== */
+    /** 读栈。**读不出与没记过不同形**：前者 ok:false，后者 raw:null。 */
+    function bkReadUndoStack() {
+        try {
+            const raw = storage.get(AS_STORAGE_KEY);
+            return { ok: true, raw: (raw === undefined) ? null : raw, why: '' };
+        } catch (e) {
+            return { ok: false, raw: null, why: String((e && e.message) || e) };
+        }
+    }
+    /**
+     * 把一次成功写入记成一笔可撤动作。
+     *   `preRows` **必须是写之前**的存量（调用点在 commit 分支里、写之前取的 preLocal）：
+     *   撤销要写回的就是那份旧值；写之后再来取，取到的是刚写进去的新值 —— 那份「旧值」
+     *   会让撤销变成「把导入值再写一遍」，看起来成功、实际什么都没撤。
+     */
+    function bkPushUndoEntry(written, preRows) {
+        try {
+            const rows = Array.isArray(written) ? written : [];
+            if (!rows.length) return null;
+            const pre = new Map();
+            for (const r of (Array.isArray(preRows) ? preRows : [])) {
+                if (!r || typeof r !== 'object') continue;
+                pre.set(String(r.scope) + '|' + String(r.key), r.value);
+            }
+            const writes = rows.map(function (w) {
+                const sig = String(w.scope) + '|' + String(w.key);
+                const had = pre.has(sig);
+                const row = { key: String(w.key), scope: String(w.scope), kind: String(w.kind || ''), value: w.value, had: had };
+                if (had) row.previous = pre.get(sig);
+                return row;
+            });
+            const st = bkReadUndoStack();
+            const state = asNormalize(st.ok ? st.raw : null);
+            const pushed = asPush(state, {
+                appId: 'backupdesk',
+                actionType: 'backup-commit',
+                description: '导入 ' + String(writes.length) + ' 个键',
+                rollbackData: { writes: writes },
+            });
+            if (!pushed || pushed.success !== true) return null;
+            storage.set(AS_STORAGE_KEY, pushed.state);
+            return pushed.action;
+        } catch (_e) { return null; }
+    }
     function applyBackupAction(payload) {
         const p = (payload && typeof payload === 'object') ? payload : {};
         try {
@@ -6623,7 +6685,10 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                 if (!pack) return { ok: false, note: '还没有导出任何包（先导一次）', kind: 'no-pack' };
                 const mig = migrateBackupPack(pack, BACKUP_SCHEMA_VERSION);
                 if (!mig.pack) return { ok: false, note: '包不可用：' + mig.why, kind: 'migrate-refused', migrate: mig };
-                const plan = planBackupImport(mig.pack, bkAllLocal(), {
+                /* [R28-EO7] 写入前的存量必须在**写之前**取：撤销要还原的就是这一份。
+                 *   取在同一个 tick、同一次读，不给中间写入留下插队的机会。 */
+                const preLocal = bkAllLocal();
+                const plan = planBackupImport(mig.pack, preLocal, {
                     selection: selection,
                     tombstones: Array.isArray(vp._backupTombstones) ? vp._backupTombstones : [],
                 });
@@ -6648,6 +6713,8 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                 face.plan = plan; face.commit = commit; face.migrate = mig;
                 const undo = undoBackupPlan({ writes: written });
                 face.undo = undo;
+                /* [R28-EO7] 记一笔到撤销栈：每个键带 had / previous，撤销才有可执行的内容。 */
+                bkPushUndoEntry(written, preLocal);
                 bkAppendLedger({ kind: 'commit', keys: written.length, writes: written.length, note: '导入写 ' + String(written.length) + ' 键' + (failed ? ('，' + String(failed) + ' 键回读不一致') : '') });
                 refreshBackup();
                 window.VirtualPhone._backup.plan = plan; window.VirtualPhone._backup.commit = commit; window.VirtualPhone._backup.undo = undo;
@@ -6655,6 +6722,65 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                 return { ok: true, note: '已写入 ' + String(written.length) + ' 键（回读一致）；可撤销', kind: 'committed', plan: plan, commit: commit, undo: undo };
             }
 
+            if (action === 'undo-entry' || action === 'redo-entry') {
+                /* 撤/重做**栈里的某一笔**。计划在这里重算一遍，不信 App 递上来的计划：
+                 *   App 那份是给用户看的报价，真正动盘前必须按当下的存量重判（中间可能被别人改过）。 */
+                const st = bkReadUndoStack();
+                if (!st.ok) return { ok: false, note: '撤销栈读不到：' + st.why, kind: 'stack-unreadable' };
+                const norm = asNormalize(st.raw);
+                const id = String(p.entryId || '');
+                const entry = norm.stack.filter(function (x) { return String(x.id) === id; })[0] || null;
+                if (!entry) return { ok: false, note: '栈里没有这一笔（' + (id || '没给 id') + '）', kind: 'entry-absent' };
+                const now = Date.now();
+                const localRows = bkAllLocal();
+                const plan = (action === 'undo-entry')
+                    ? unPlanOf(entry, localRows, now, String(p.level || 'all'), (p.pick && typeof p.pick === 'object') ? p.pick : {})
+                    : unRedoPlanOf(entry, localRows, now);
+                if (!plan.ok) {
+                    return { ok: false, note: plan.line, kind: (action === 'undo-entry' ? 'undo-' : 'redo-') + String(plan.state || ''), plan: plan };
+                }
+                const applied = [];
+                for (const a of plan.actions) {
+                    try {
+                        if (a.op === 'remove') {
+                            storage.remove(String(a.key));
+                            const left = storage.get(String(a.key));
+                            applied.push({ key: a.key, scope: a.scope, ok: (left === undefined || left === null), why: '删掉后回读还有值' });
+                        } else {
+                            storage.set(String(a.key), a.value);
+                            const back = storage.get(String(a.key));
+                            applied.push({ key: a.key, scope: a.scope, ok: JSON.stringify(back) === JSON.stringify(a.value), why: '写后回读不一致' });
+                        }
+                    } catch (_e) { applied.push({ key: a.key, scope: a.scope, ok: false, why: '写入抛异常' }); }
+                }
+                const receipt = unReceiptOf(plan, applied);
+                /* 状态只在**真全做成**时改：部分成功就保持原状态，让那笔仍然可撤/可重做，
+                 *   而回执照实说「只撤成一 n / m」—— 不许用一次半成功把整笔标成已撤。 */
+                if (receipt.ok) {
+                    if (action === 'undo-entry') {
+                        const undoRes = asUndo(asNormalize(st.raw), id);
+                        if (undoRes && undoRes.success === true) storage.set(AS_STORAGE_KEY, undoRes.state);
+                    } else {
+                        const rows2 = asNormalize(st.raw).stack.map(function (x) {
+                            if (String(x.id) !== id) return x;
+                            const copy = Object.assign({}, x);
+                            copy.status = AS_STATUS.DONE;
+                            delete copy.undoneAt;
+                            return copy;
+                        });
+                        storage.set(AS_STORAGE_KEY, { stack: rows2, updatedAt: Date.now() });
+                    }
+                }
+                bkAppendLedger({ kind: action, keys: receipt.applied, writes: receipt.applied, note: receipt.line });
+                refreshBackup();
+                return {
+                    ok: receipt.ok,
+                    note: receipt.line,
+                    kind: receipt.ok ? (action === 'undo-entry' ? 'undone-entry' : 'redone-entry') : 'partial',
+                    receipt: receipt,
+                    plan: plan,
+                };
+            }
             if (action === 'undo') {
                 const undo = face.undo;
                 if (!undo || !undo.count) return { ok: false, note: '本次没有可撤的写入', kind: 'nothing-to-undo' };

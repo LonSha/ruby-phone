@@ -163,6 +163,7 @@ export class BackupdeskView {
         h += this._head(vm);
         h += this._range(vm);
         h += this._plan(vm);
+        h += this._undo(vm);
         h += this._handoff(vm);
         h += this._snap(vm);
         h += this._full(vm);
@@ -366,6 +367,50 @@ export class BackupdeskView {
         if (v.verdict === 'mismatch') return '读回对拍：不一致 ' + String((v.diffs || []).length) + ' 处';
         return '读回对拍：判不出（' + String(((v.diffs || [])[0] || {}).why || '') + '）';
     }
+    /**
+     * [R28-EO7] 撤销栈面：六件都在屏上有一行。
+     *   屏上不给「部分撤销」按钮：一档到底（整笔 / 单面 / 单键）是会改变「这一笔还算不算一整笔」
+     *     的动作，它必须在回执里被说出来（undoApply 的返回值），而不是藏在一个小按钮背后。
+     *   不能撤的笔**也画出来**并写明为什么（过期 / 被改过 / 没记旧值）——
+     *     只画能撤的，用户会以为「那一笔根本没发生过」。
+     */
+    _undo(vm) {
+        const u = vm.undo || {};
+        let h = '<div class="bk-box" data-bk-undobox="1"><h3>撤销栈（跨 App · ' + esc(String(u.ttlMin || 30)) + ' 分钟窗）</h3>';
+        h += '<div class="bk-reads" data-bk-unline="1">' + esc(String(u.line || '撤销栈读数还没取到')) + '</div>';
+        if (u.flash) h += '<div class="bk-flash' + (u.flashBad ? ' bk-flash-bad' : '') + '" data-bk-unflash="1">' + esc(String(u.flash)) + '</div>';
+        h += '<div class="bk-note">这一面读的是真的栈：每次「真写过键」的导入记成一笔。' +
+            '能撤的先看窗口（' + esc(String(u.ttlMin || 30)) + ' 分钟），再看这一笔的键有没有被后来的人改过 —— 改过就不撤，撤了会吃掉别人的修改。</div>';
+        const rows = u.rows || [];
+        if (!rows.length) {
+            h += '<div class="bk-note" data-bk-unempty="1">现在没有一笔可撤的写入。（若这一行是「读不到」，那与「没撤过」不是同一件事 —— 上一行的口径以它为准。）</div>';
+            return h + '</div>';
+        }
+        for (const r of rows) {
+            h += '<div class="bk-row" data-bk-unrow="' + esc(r.id) + '">';
+            h += '<span class="bk-row-k">' + esc(r.label) + '</span>';
+            h += '<span class="bk-row-v">' + esc(String(r.keys) + ' 键 · 会话 ' + String(r.chat) + ' / 全局 ' + String(r.global) + ' · ' + r.ageText) + '</span>';
+            h += '<span class="bk-chip' + (r.canUndo ? '' : ' bk-chip-on') + '">' + esc(this._undoStateLabel(r.state)) + '</span>';
+            if (r.canUndo) h += '<button class="bk-chip" data-bk-unact="undo" data-bk-unid="' + esc(r.id) + '">撤这一笔</button>';
+            if (r.canRedo) h += '<button class="bk-chip" data-bk-unact="redo" data-bk-unid="' + esc(r.id) + '">重做</button>';
+            h += '</div>';
+            h += '<div class="bk-note">' + esc(r.expiryText)
+                + (r.state === 'blocked' ? (' · ' + esc(r.conflictText)) : '')
+                + (r.state === 'no-previous' ? ' · 这一笔里有覆盖写入却没记下旧值 —— 撤不回原样，不冒充能撤' : '')
+                + '</div>';
+        }
+        return h + '</div>';
+    }
+    /** 六态各自成句（不许塌成「不能撤」一句）。 */
+    _undoStateLabel(state) {
+        if (state === 'undoable') return '现在能撤';
+        if (state === 'undone') return '已撤（可重做）';
+        if (state === 'expired') return '过期了';
+        if (state === 'blocked') return '被改过 · 不给撤';
+        if (state === 'no-previous') return '没记旧值';
+        if (state === 'empty') return '这一笔没记写入';
+        return '状态不明（' + String(state || '') + '）';
+    }
     _bind(el) {
         const self = this;
         el.querySelectorAll('[data-bk-dim]').forEach(function (b) {
@@ -376,6 +421,16 @@ export class BackupdeskView {
         });
         el.querySelectorAll('[data-bk-act]').forEach(function (b) {
             b.addEventListener('click', function () { self.app.act(b.getAttribute('data-bk-act')); });
+        });
+        /* [R28-EO7] 撤销栈面：两个动作（撤这一笔 / 重做）。
+         *   两者都走 App 的报价 + 咽喉，视图不自己判、不自己写。 */
+        el.querySelectorAll('[data-bk-unact]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                const act = b.getAttribute('data-bk-unact');
+                const id = b.getAttribute('data-bk-unid');
+                if (act === 'undo') self.app.undoApply(id, 'all', {});
+                else if (act === 'redo') self.app.undoRedo(id);
+            });
         });
         /* 快照面：四个动作一一对应 App 上的四个口，中间没有第二种转法。 */
         el.querySelectorAll('[data-bk-snapact]').forEach(function (b) {

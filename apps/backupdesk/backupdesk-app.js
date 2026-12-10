@@ -12,6 +12,15 @@
  * ========================================================= */
 'use strict';
 import { BACKUP_DIM_KEYS, BACKUP_ENTRY_STATES, backupPackLine, backupPlanLine, backupSelfCheck } from '../../config/data-backup.js';
+/* [R28-EO7] 跨 App 撤销：栈的**真读真写**都在咽喉（index.js 的 applyBackupAction 新增
+ *   undo-entry / redo-entry 两个动作），本件只负责「读栈 / 报价 / 发意图 / 把回执说出来」。
+ *   本文件不写任何键（写入只在咽喉 —— tests/system-v3910.test.mjs C2 盯着这一条）；
+ *     于是「撤销真动了盘」与「屏上写撤了」永远只能是同一件事。 */
+import { AS_STORAGE_KEY, normalizeActionStack } from '../../config/action-stack.js';
+import {
+    UN_LEVELS, UN_TTL_MS, entryRows, scopeOf, conflictOf, expiryOf,
+    undoPlanOf, redoPlanOf, receiptOf,
+} from '../../config/undo-ledger.js';
 import { BackupdeskView } from './backupdesk-view.js';
 /* [P4-16] 包的交接：包对象 ↔ 可携带文本（纯判据在 config/backup-handoff.js）。
  *   为什么接在这里：本 App 已经是「导出 → 计划 → 提交 → 撤销」的受控面，而**包本身能不能
@@ -534,6 +543,129 @@ export class BackupdeskApp {
         this.render();
         return r;
     }
+    /* ============ [R28-EO7] 跨 App 撤销：六件 ============
+     * 读的是**真的栈**（as_ 前缀那把会话键），不是内存里的报价：
+     *   咽喉每成功导入一次就记一笔（每个键带 had / previous），撤销/重做的判定全在
+     *   config/undo-ledger.js，**落盘只在咽喉**（本文件不写任何键）。
+     * 六件对应计划书 EO7 的六个子能力：
+     *   undoRows   -> stack（逐笔：几键 / 几时 / 能不能撤 / 为什么不能）
+     *   undoScopes -> scope（单键 / 单面 / 整笔，三档各动几个键）
+     *   undoApply  -> receipt（真撤，并且只说真撤成的）
+     *   undoRedo   -> redo（撤错了能再放回去，同样要过冲突与过期）
+     *   undoExpiry -> expiry（半小时窗；没时刻的旧笔不猜）
+     *   undoConflicts  -> conflict（本笔之后被改过就不许静默撤）
+     */
+    _undoRaw() {
+        try {
+            const raw = this.storage.get(AS_STORAGE_KEY);
+            return (raw === undefined) ? null : raw;
+        } catch (_e) { return null; }
+    }
+    /** 栈里某一笔的全部写入键的**当下**值（冲突与重做都要看它）。 */
+    _undoLocalRowsOf(entry) {
+        const rb = (entry && typeof entry === 'object' && entry.rollbackData && Array.isArray(entry.rollbackData.writes))
+            ? entry.rollbackData.writes : [];
+        const rows = [];
+        for (const w of rb) {
+            if (!w || typeof w !== 'object' || w.key === undefined) continue;
+            let v;
+            try { v = this.storage.get(String(w.key)); } catch (_e) { continue; }
+            rows.push({ key: String(w.key), scope: String(w.scope || 'chat'), value: v });
+        }
+        return rows;
+    }
+    _undoEntryOf(id) {
+        const st = normalizeActionStack(this._undoRaw());
+        const want = String(id || '');
+        if (!want) return null;
+        for (const e of st.stack) if (String(e.id) === want) return e;
+        return null;
+    }
+    /** ① 栈：逐笔读数（读不出 ≠ 没撤过，两种单独成句）。 */
+    undoRows() {
+        const st = normalizeActionStack(this._undoRaw());
+        const local = [];
+        for (const e of st.stack) {
+            for (const r of this._undoLocalRowsOf(e)) local.push(r);
+        }
+        return entryRows(this._undoRaw(), Date.now(), local);
+    }
+    /** ② 作用域：三档各动几个键。 */
+    undoScopes(id, level, pick) {
+        const e = this._undoEntryOf(id);
+        if (!e) return { ok: false, state: 'absent', picked: [], line: '栈里没有这一笔（' + String(id || '') + '）' };
+        return scopeOf(e, (level === undefined || level === null) ? 'all' : level, (pick && typeof pick === 'object') ? pick : {});
+    }
+    /** ⑤ 过期：半小时窗。 */
+    undoExpiry(id) {
+        const e = this._undoEntryOf(id);
+        if (!e) return { expired: false, known: false, text: '栈里没有这一笔' };
+        return expiryOf(e, Date.now());
+    }
+    /** ⑥ 冲突：本笔之后被改过就不许静默撤。 */
+    undoConflicts(id) {
+        const e = this._undoEntryOf(id);
+        if (!e) return { blocked: false, rivals: [], line: '栈里没有这一笔' };
+        return conflictOf(e, this._undoLocalRowsOf(e));
+    }
+    /** 撤销报价（只算不写）：屏上先看到的就是它。 */
+    undoQuote(id, level, pick) {
+        const e = this._undoEntryOf(id);
+        if (!e) return { ok: false, state: 'absent', actions: [], line: '栈里没有这一笔（' + String(id || '') + '）' };
+        return undoPlanOf(e, this._undoLocalRowsOf(e), Date.now(), (level === undefined || level === null) ? 'all' : level, (pick && typeof pick === 'object') ? pick : {});
+    }
+    /** 重做报价（只算不写）。 */
+    undoRedoQuote(id) {
+        const e = this._undoEntryOf(id);
+        if (!e) return { ok: false, state: 'absent', actions: [], line: '栈里没有这一笔（' + String(id || '') + '）' };
+        return redoPlanOf(e, this._undoLocalRowsOf(e), Date.now());
+    }
+    /** ③ 回执：真撤。先报价，报价不过就不发意图（不让「试一下」变成一种动作）。 */
+    async undoApply(id, level, pick) {
+        const quote = this.undoQuote(id, level, pick);
+        if (!quote || quote.ok !== true) {
+            this._undoFlash = (quote && quote.line) ? quote.line : '这一笔现在不能撤';
+            this._undoFlashBad = true;
+            this.render();
+            return { ok: false, quote: quote, note: this._undoFlash };
+        }
+        const r = await this.act('undo-entry', { entryId: String(id || ''), level: String(level || 'all'), pick: (pick && typeof pick === 'object') ? pick : {} });
+        const receipt = (r && r.receipt) ? r.receipt : receiptOf(quote, []);
+        this._undoFlash = String((r && r.note) || receipt.line || '');
+        this._undoFlashBad = !(r && r.ok === true);
+        this.render();
+        return { ok: !!(r && r.ok === true), quote: quote, receipt: receipt, note: this._undoFlash };
+    }
+    /** ④ 重做：对已撤的那一笔。 */
+    async undoRedo(id) {
+        const quote = this.undoRedoQuote(id);
+        if (!quote || quote.ok !== true) {
+            this._undoFlash = (quote && quote.line) ? quote.line : '这一笔现在不能重做';
+            this._undoFlashBad = true;
+            this.render();
+            return { ok: false, quote: quote, note: this._undoFlash };
+        }
+        const r = await this.act('redo-entry', { entryId: String(id || '') });
+        const receipt = (r && r.receipt) ? r.receipt : receiptOf(quote, []);
+        this._undoFlash = String((r && r.note) || receipt.line || '');
+        this._undoFlashBad = !(r && r.ok === true);
+        this.render();
+        return { ok: !!(r && r.ok === true), quote: quote, receipt: receipt, note: this._undoFlash };
+    }
+    _undoVm() {
+        const rows = this.undoRows();
+        return {
+            state: rows.state,
+            line: rows.line,
+            total: rows.total,
+            undoable: rows.undoable,
+            ttlMin: Math.round(UN_TTL_MS / 60000),
+            levels: UN_LEVELS.slice(),
+            rows: rows.rows.slice(0, 8),
+            flash: this._undoFlash || '',
+            flashBad: this._undoFlashBad === true,
+        };
+    }
     render() {
         if (!this._view) this._view = new BackupdeskView(this);
         this._view.render(this._vm());
@@ -573,6 +705,8 @@ export class BackupdeskApp {
             handoff: this._handoffVm(),
             /* [v4.99.8 · R11-X4] 分享与迁移审阅面（起草 / 收件人视角预览 / 撤回留痕）。 */
             share: this._shareVm(),
+            /* [R28-EO7] 撤销栈面（栈 / 作用域 / 回执 / 重做 / 过期 / 冲突）。 */
+            undo: this._undoVm(),
             /* [R28-EO1] 整机备份面（清单 / 导出 / 导入判定 / 增量 / 回滚）。 */
             full: this._fullVm(),
         };

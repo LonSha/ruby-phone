@@ -30,7 +30,7 @@
     "apps/audio/haptic-spatial-audio-feedback-engine.js": "引擎内部**流水与幂等键**（空间音频反馈 id 与 timestamp），属 wall 档：这些值参与去重、单调排序与新鲜度判定，若改走剧情钟，剧情回拨会让去重失效、审计流水倒序。本处不经 FIELD_CLOCKS 的 story 档渲染；**若将来把它接进用户可见文案，必须改走 storyNow**，否则「看起来没坏但显示不对」——文案里的时刻会与剧情时间对不上。",
     "apps/audio/retro-haptic-acoustic-synthesizer.js": "引擎内部**流水与幂等键**（合成器播放节拍 playedAt），属 wall 档：这些值参与去重、单调排序与新鲜度判定，若改走剧情钟，剧情回拨会让去重失效、审计流水倒序。本处不经 FIELD_CLOCKS 的 story 档渲染；**若将来把它接进用户可见文案，必须改走 storyNow**，否则「看起来没坏但显示不对」——文案里的时刻会与剧情时间对不上。",
     "apps/avatarframe/avatarframe-app.js": "头像框商店的刷新节流。",
-    "apps/backupdesk/backupdesk-app.js": "备份台的耗时统计。",
+    "apps/backupdesk/backupdesk-app.js": "备份台的耗时统计；[R28-EO7] 撤销栈的「现在」是本机墙钟（过期窗口与冲突都按用户此刻的真实时间算，不能拿剧情钟顶）。",
     "apps/bilibili/bili-data.js": "B 站的抓取节流。【R21-O2 收口读数】`now` 只进 `id` 幂等键（`bili-<ts>-<i>`），`createdAt` 无任何消费点（bilibili 目录零引用），展示时间走 `relativeTime` 相对文案 ⇒ 本文件裸 `Date.now()` 全部归 wall 档合法，无内容时间轴欠债。",
     "apps/block/block-app.js": "积木 App 的动画帧与拖拽节流。",
     "apps/block/block-data.js": "积木关卡的自动保存节流。",
