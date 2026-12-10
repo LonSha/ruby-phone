@@ -65,6 +65,11 @@ import {
     PC_RESOURCES, summaryOf, adjustableOf, impactOf, effectOf, receiptOf, auditOf
 } from './permission-centre-face.js';
 import { toStr } from '../../config/text-face.js';
+/* [R28-EO11] 离线待发队列：面是纯函数（六件事 + 回执台账 + 自检），本件只做取数、落账与真补发。 */
+import {
+    OQ_STATES, OQ_LIMITS, stateOf, opKeyOf, enqueueOf, orderOf, dedupeOf,
+    conflictOf, retryGateOf, receiptOf as oqReceiptOf, receiptTallyOf, queueSummaryOf
+} from './offline-queue-face.js';
 export const DD_ARCHIVE_KEY = 'diagdesk_archive';
 export const DD_DRAFT_KEY = 'diagdesk_draft';
 export const DD_LEDGER_KEY = 'diagdesk_ledger';
@@ -74,6 +79,16 @@ export const DD_LEDGER_KEY = 'diagdesk_ledger';
 export const DD_PERM_KEY = 'diagdesk_permissions';
 export const DD_PERM_RECEIPTS_KEY = 'diagdesk_permission_receipts';
 export const DD_PERM_RECEIPTS_MAX = 200;
+/* [R28-EO11] 离线待发的两条键：待发表 / 补发回执。
+ *   为什么不塞进 diagdesk_ledger：动作台账记的是「收档出单」，
+ *   待发表记的是「还没送出去的操作」，两类生命周期不同，混一条键会互相挤掉。 */
+export const DD_Q_KEY = 'diagdesk_offline_queue';
+export const DD_Q_RECEIPTS_KEY = 'diagdesk_offline_receipts';
+export const DD_Q_RECEIPTS_MAX = 200;
+/* [R28-EO11] 可补发的目标键白名单：**只限本 App 自己的键**。
+ *   写别人的键要先有权限（EO10 那套判据表），本包不越权；
+ *   名单之外一律拒收，并且人读那行要说清为什么拒。 */
+export const DD_Q_TARGETS = Object.freeze(['diagdesk_draft']);
 /* [R28-EO10] 声明登记表：本仓按源码逐条核过的跨 App 读取点。
  *   这不是 App 自己声明的（全仓没有一个 App 声明过 permissions，config/apps.js 里
  *   102 个 App 的 permissions 字段出现 0 次），而是本包沿 storage 键的读点查出来的事实。
@@ -164,6 +179,19 @@ export class DiagdeskApp {
         this._permProbe = null;
         this._permDeclared = false;
         this._permLoaded = false;
+        /* [R28-EO11] 离线待发：待发表 / 回执 / 读不出来记在案 / 当前选中 / 当前那条试读。
+         *   _qOnline 默认 true：本机没有真的联网状态，这只是「演练开关」的初值。 */
+        this._qItems = [];
+        this._qReceipts = [];
+        this._qFaults = [];
+        this._qSelected = '';
+        this._qProbe = null;
+        this._qOnline = true;
+        this._qLoaded = false;
+        this._qQueueFace = 'absent';
+        this._qReceiptsFace = 'absent';
+        /* 草稿是不是真从盘上读过（见 _loadDraft）。 */
+        this._draftLoaded = false;
     }
     /* ---------- storage 三态（本仓纪律：抛异常不等于「没记过」） ---------- */
     _storageUsable() {
@@ -242,6 +270,9 @@ export class DiagdeskApp {
     _loadDraft() {
         this._target = '';
         this._extra = '';
+        /* [R28-EO11] 标记「草稿真从盘上读过一遍」：排待发时要拿屏幕上那份草稿，
+         *   没读过就直接读盘，不能拿两个空串当草稿排进去（补发会写空）。 */
+        this._draftLoaded = true;
         const st = this._parse(DD_DRAFT_KEY);
         if (st.face !== FACE_OK) return;
         this._target = cleanText(st.obj.target);
@@ -273,6 +304,8 @@ export class DiagdeskApp {
         this._loadLedger();
         /* [R28-EO10] 权限中心：两条键走同一条装载路径（首次渲染与换会话都走这里）。 */
         this.permLoad();
+        /* [R28-EO11] 离线待发：两条键同一条装载路径。 */
+        this.oqLoad();
         this._recompute();
         return { face: this._face, why: this._why };
     }
@@ -579,7 +612,8 @@ Object.assign(DiagdeskApp.prototype, {
     tab() { return this._tab; },
     setTab(k) {
         const s = toStr(k);
-        if (s === 'overview' || s === 'fields' || s === 'pipeline' || s === 'ledger' || s === 'perms') this._tab = s;
+        if (s === 'overview' || s === 'fields' || s === 'pipeline' || s === 'ledger' || s === 'perms'
+            || s === 'offline') this._tab = s;
         return this._tab;
     },
     setInput(v) { this._input = toStr(v); return this._input; },
@@ -885,4 +919,434 @@ Object.assign(DiagdeskApp.prototype, {
     permProbeOf() { return this._permProbe; },
     permConsumers() { return PC_CONSUMERS.slice(0); },
     permDeclarations() { return PC_DECLARATIONS.slice(0); }
+});
+/* ============================================================
+ * [R28-EO11] 离线待发队列：入队 / 重试 / 顺序 / 去重 / 冲突 / 回执
+ *
+ * 三件分开做的事（不许混）：
+ *   ① 判据 —— 六个判断全在 offline-queue-face.js（纯函数），本件不自己再造一套；
+ *   ② 落账 —— 待发表与回执各一条键，读不出来记在 _qFaults，而不是编一个空队列；
+ *   ③ 补发 —— 只有 oqFlush 这一个口会真的写 storage，写进去的就是 payload.value。
+ *
+ * 为什么**不复用** config/background-queue.js 的 createBoundedQueue：
+ *   那套是进程内的任务执行器（任务跑完即弃、失败靠闭包重试），它不落盘，
+ *   也不带「目标还认不认得出是当初那一版」的判断。离线待发要的恰好相反：
+ *   条目要跨重启留着、补发前要先比对目标。所以本包自建落盘的待发表；
+ *   只有退避口径跟它保持同一条（retryBaseMs × attempts），由面统一给。
+ *
+ * 三条写明的边界（不吹牛）：
+ *   · 本机是模拟手机，**没有真的 navigator.onLine**：联不联网是界面上的演练开关，
+ *     队列按你说的那个状态干活（说离线就叫停补发，一条都不发）；
+ *   · 补发目标只限本 App 自己的键（DD_Q_TARGETS），写别人的键要先有权限，本包不越权；
+ *   · 冲突只能说「目标跟入队时不是同一版了」，判不出是谁改的，也不覆盖。
+ * ============================================================ */
+Object.assign(DiagdeskApp.prototype, {
+    /* ---------- 两条键的装载：四态分开 ---------- */
+    oqReadKey(key) { return this.permReadKey(key); },
+    oqLoad() {
+        this._qFaults = [];
+        this._qItems = [];
+        this._qReceipts = [];
+        const sq = this.oqReadKey(DD_Q_KEY);
+        this._qQueueFace = sq.face;
+        if (sq.face === 'threw') {
+            this._qFaults.push(DD_Q_KEY + ':threw:' + sq.why);
+        } else if (sq.face === 'malformed') {
+            this._qFaults.push(DD_Q_KEY + ':' + sq.why);
+        } else if (sq.face === 'ok') {
+            const list = Array.isArray(sq.obj.items) ? sq.obj.items : null;
+            if (list === null) this._qFaults.push(DD_Q_KEY + ':no-items');
+            else {
+                for (let i = 0; i < list.length; i += 1) {
+                    if (isPlain(list[i])) this._qItems.push(list[i]);
+                    else this._qFaults.push(DD_Q_KEY + ':bad-item:' + String(i));
+                }
+            }
+        }
+        const sr = this.oqReadKey(DD_Q_RECEIPTS_KEY);
+        this._qReceiptsFace = sr.face;
+        if (sr.face === 'threw') {
+            this._qFaults.push(DD_Q_RECEIPTS_KEY + ':threw:' + sr.why);
+        } else if (sr.face === 'malformed') {
+            this._qFaults.push(DD_Q_RECEIPTS_KEY + ':' + sr.why);
+        } else if (sr.face === 'ok') {
+            const rows = Array.isArray(sr.obj.rows) ? sr.obj.rows : null;
+            if (rows === null) this._qFaults.push(DD_Q_RECEIPTS_KEY + ':no-rows');
+            else {
+                const kept = [];
+                for (let i = 0; i < rows.length; i += 1) {
+                    if (isPlain(rows[i])) kept.push(rows[i]);
+                    else this._qFaults.push(DD_Q_RECEIPTS_KEY + ':bad-row:' + String(i));
+                }
+                this._qReceipts = kept.slice(-DD_Q_RECEIPTS_MAX);
+            }
+        }
+        this._qLoaded = true;
+        return {
+            items: this._qItems.length,
+            receipts: this._qReceipts.length,
+            faults: this._qFaults.slice()
+        };
+    },
+    oqPersist() {
+        const a = this._writeJSON(DD_Q_KEY, { items: this._qItems });
+        const b = this._writeJSON(DD_Q_RECEIPTS_KEY, { rows: this._qReceipts });
+        return a === true && b === true;
+    },
+    /* ---------- 目标：白名单 + 三态读 ---------- */
+    oqTargetAllowed(target) {
+        return DD_Q_TARGETS.indexOf(toStr(target)) !== -1;
+    },
+    /** 读一眼补发目标。exists 三态：true / false / null（读不到 = 不知道）。 */
+    oqTargetRead(target) {
+        const t = toStr(target);
+        const r = this._readRaw(t);
+        if (!r.ok) return { exists: null, text: '', face: 'threw', why: r.why };
+        if (r.why === 'absent') return { exists: false, text: '', face: 'absent', why: '' };
+        const v = r.value;
+        const text = (typeof v === 'string') ? v : (isPlain(v) ? JSON.stringify(v) : String(v));
+        return { exists: true, text, face: 'ok', why: '' };
+    },
+    /* ---------- 入队：唯一入口 ---------- */
+    /**
+     * 把一条「写回本 App 自己的键」的操作排进待发。
+     * 三处拒收都要说清原因，不许静默丢：目标不在白名单 / 现在读不到目标（记不下种子）/ 缺标识。
+     */
+    oqEnqueue(target, value, now) {
+        const t = toStr(target);
+        if (!this.oqTargetAllowed(t)) {
+            return {
+                ok: false,
+                why: 'not-allowed',
+                line: '不收：补发目标只限本 App 自己的键（' + DD_Q_TARGETS.join('、') + '），写别人的键要先有权限'
+            };
+        }
+        const at = (typeof now === 'number' && isFinite(now)) ? now : this._now;
+        const cur = this.oqTargetRead(t);
+        if (cur.exists === null) {
+            return {
+                ok: false,
+                why: 'target-unreadable',
+                line: '不收：现在读不到 ' + t + ' —— 记不下种子，补发时就判不出目标变没变'
+            };
+        }
+        const res = enqueueOf(this._qItems, {
+            appId: 'diagdesk',
+            op: 'set',
+            target: t,
+            at,
+            payload: { seed: cur.text, exists: cur.exists, value: toStr(value) }
+        });
+        if (!res.ok) return { ok: false, why: res.reason, line: res.line };
+        this._qItems = res.items;
+        const saved = this.oqPersist();
+        return {
+            ok: true,
+            dropped: res.dropped.slice(0),
+            deduped: res.deduped,
+            saved,
+            line: res.line + (saved ? '' : '；但待发表没落盘（重开会看不到）')
+        };
+    },
+    /** 把当前草稿排进待发（界面上的按钮走这个口；不另造一条写路径）。 */
+    oqEnqueueDraft(now) {
+        if (!this._draftLoaded) this._loadDraft();
+        const d = this.draftOf();
+        const value = JSON.stringify({ target: d.target, extra: d.extra });
+        return this.oqEnqueue(DD_Q_TARGETS[0], value, now);
+    },
+    /* ---------- 读数（视图只读这些） ---------- */
+    oqItems() { return this._qItems.slice(0); },
+    /** 汇总。键读失败（threw / malformed）时给 null ——
+     *  不许因为手上那份是空数组就报「0 条待发」（那是替读失败签字）。 */
+    oqSummary() {
+        if (this._qQueueFace === 'threw' || this._qQueueFace === 'malformed') {
+            return queueSummaryOf(null, { maxItems: OQ_LIMITS.maxItems });
+        }
+        return queueSummaryOf(this._qItems, { maxItems: OQ_LIMITS.maxItems });
+    },
+    oqOrder() { return orderOf(this._qItems); },
+    oqDedupe() { return dedupeOf(this._qItems); },
+    oqReceiptTally() {
+        if (this._qReceiptsFace === 'threw' || this._qReceiptsFace === 'malformed') {
+            return receiptTallyOf(null, { cap: DD_Q_RECEIPTS_MAX });
+        }
+        return receiptTallyOf(this._qReceipts, { cap: DD_Q_RECEIPTS_MAX });
+    },
+    oqReceipts() { return this._qReceipts.slice(0); },
+    oqFaults() { return this._qFaults.slice(0); },
+    oqOnline() { return this._qOnline; },
+    oqSetOnline(v) { this._qOnline = (v === true); return this._qOnline; },
+    oqSelect(key) { this._qSelected = toStr(key); return this._qSelected; },
+    oqSelected() { return this._qSelected; },
+    oqProbeOf() { return this._qProbe; },
+    oqLimits() {
+        return {
+            maxItems: OQ_LIMITS.maxItems,
+            maxAttempts: OQ_LIMITS.maxAttempts,
+            retryBaseMs: OQ_LIMITS.retryBaseMs,
+            receiptCap: DD_Q_RECEIPTS_MAX,
+            targets: DD_Q_TARGETS.slice(0)
+        };
+    },
+    /** 按 key 找那一条（只在「还指望补发」的状态里找，已结束的不算）。 */
+    oqFind(key) {
+        const k = toStr(key);
+        for (let i = 0; i < this._qItems.length; i += 1) {
+            const it = this._qItems[i];
+            if (!isPlain(it)) continue;
+            if (opKeyOf(it) !== k) continue;
+            const st = stateOf(it);
+            if (st !== 'queued' && st !== 'failed') continue;
+            return it;
+        }
+        return null;
+    },
+    oqConflict(key) {
+        const it = this.oqFind(key);
+        if (!it) {
+            return { face: 'unknown', line: '队列里已经没有这一条（不拿「没有了」当「没变」）', target: '' };
+        }
+        const tr = this.oqTargetRead(it.target);
+        const c = conflictOf(it, tr.exists === null ? null : { exists: tr.exists, text: tr.text });
+        return { face: c.face, line: c.line, target: toStr(it.target) };
+    },
+    oqGate(key, now) {
+        const it = this.oqFind(key);
+        if (!it) return { ok: false, why: 'not-found', waitMs: 0, line: '队列里没有这一条' };
+        const at = (typeof now === 'number' && isFinite(now)) ? now : this._now;
+        const g = retryGateOf(it, at, { maxAttempts: OQ_LIMITS.maxAttempts, retryBaseMs: OQ_LIMITS.retryBaseMs });
+        return { ok: g.ok, why: g.why, waitMs: g.waitMs, dueAt: g.dueAt, line: g.line };
+    },
+    /* ---------- 内部：改状态 / 收回执（都不自行落盘） ---------- */
+    _qPatch(key, patch) {
+        const k = toStr(key);
+        for (let i = 0; i < this._qItems.length; i += 1) {
+            const it = this._qItems[i];
+            if (!isPlain(it)) continue;
+            if (opKeyOf(it) !== k) continue;
+            const st = stateOf(it);
+            if (st !== 'queued' && st !== 'failed') continue;
+            this._qItems[i] = Object.assign({}, it, patch);
+            return this._qItems[i];
+        }
+        return null;
+    },
+    _qPushReceipt(rc) {
+        if (!rc || rc.ok !== true || !isPlain(rc.row)) return false;
+        this._qReceipts.push(rc.row);
+        const t = trimRows(this._qReceipts, DD_Q_RECEIPTS_MAX);
+        this._qReceipts = t.rows;
+        return true;
+    },
+    /** 真写回目标键：只走白名单 + 唯一写入实现（writeReceipt，能报落没落）。 */
+    oqWriteTarget(target, text) {
+        const t = toStr(target);
+        if (!this.oqTargetAllowed(t)) return false;
+        if (!this._storageUsable().ok) return false;
+        try {
+            return writeReceipt(this.storage, t, toStr(text)).saved === true;
+        } catch (_e) {
+            return false;
+        }
+    },
+    /* ---------- 补发：唯一真写口 ---------- */
+    /**
+     * 按入队顺序（面给的 orderOf）逐条补发。
+     *
+     * 每一条依次过三道：
+     *   ① 失败过的先过退避门（没到点 / 到上限就跳过并留回执）；
+     *   ② 补发前读一眼目标：冲突或没了就标 conflict 并**不覆盖**；读不到就跳过不臆断；
+     *   ③ 真写：写成功记 done；写不进去记 failed 并算一次尝试。
+     *
+     * @param {number} now 注入的时刻（测试可穷举）
+     * @param {string} onlyKey 只补发这一条（界面的「重试这一条」走它）
+     */
+    oqFlush(now, onlyKey) {
+        const at = (typeof now === 'number' && isFinite(now)) ? now : this._now;
+        const only = toStr(onlyKey);
+        if (!this._qOnline) {
+            return {
+                ok: false,
+                why: 'offline',
+                sent: 0,
+                failed: 0,
+                skipped: 0,
+                conflict: 0,
+                lines: [],
+                line: '现在按演练开关算「离线」：一条都没补发（待发表原样留着）'
+            };
+        }
+        const sendable = this.oqOrder().sendable.slice(0);
+        let sent = 0;
+        let failed = 0;
+        let skipped = 0;
+        let conflict = 0;
+        const lines = [];
+        for (let i = 0; i < sendable.length; i += 1) {
+            const it = sendable[i];
+            const key = opKeyOf(it);
+            if (only.length && key !== only) continue;
+            const label = toStr(it.appId) + ' 的 ' + toStr(it.op) + ' 对 ' + toStr(it.target);
+            /* ① 退避门 */
+            if (stateOf(it) === 'failed') {
+                const g = retryGateOf(it, at, { maxAttempts: OQ_LIMITS.maxAttempts, retryBaseMs: OQ_LIMITS.retryBaseMs });
+                if (!g.ok) {
+                    skipped += 1;
+                    lines.push(label + '：' + g.line);
+                    continue;
+                }
+            }
+            /* ② 补发前比对目标 */
+            const tr = this.oqTargetRead(it.target);
+            const c = conflictOf(it, tr.exists === null ? null : { exists: tr.exists, text: tr.text });
+            if (c.face === 'conflict' || c.face === 'gone') {
+                this._qPatch(key, { state: 'conflict', conflictAt: at });
+                this._qPushReceipt(oqReceiptOf(it, 'skipped', {
+                    at,
+                    why: c.face === 'gone' ? 'target-gone' : 'target-changed'
+                }));
+                conflict += 1;
+                lines.push(label + '：' + c.line);
+                continue;
+            }
+            if (c.face === 'unknown') {
+                this._qPushReceipt(oqReceiptOf(it, 'skipped', { at, why: 'target-unknown' }));
+                skipped += 1;
+                lines.push(label + '：' + c.line);
+                continue;
+            }
+            /* ③ 真写 */
+            const payload = isPlain(it.payload) ? it.payload : {};
+            const wrote = this.oqWriteTarget(it.target, toStr(payload.value));
+            if (wrote) {
+                this._qPatch(key, { state: 'done', doneAt: at });
+                this._qPushReceipt(oqReceiptOf(it, 'done', { at }));
+                sent += 1;
+                lines.push(label + '：补发成功（' + toStr(it.target) + ' 已写回）');
+            } else {
+                const attempts = (typeof it.attempts === 'number' && isFinite(it.attempts)) ? Math.trunc(it.attempts) : 0;
+                this._qPatch(key, { state: 'failed', attempts: attempts + 1, lastTriedAt: at });
+                this._qPushReceipt(oqReceiptOf(Object.assign({}, it, { attempts: attempts + 1 }), 'failed', { at }));
+                failed += 1;
+                lines.push(label + '：补发失败（写不进去），已记一次尝试');
+            }
+        }
+        /* 补发成功的条目从待发表移出（回执留着）：待发表只放「还没送出去的」。
+         *   不这么做的话，一个每轮都成功的队列会无限变长 —— 而待发表的意义恰恰是短。 */
+        const kept = [];
+        for (let i = 0; i < this._qItems.length; i += 1) {
+            const it = this._qItems[i];
+            if (isPlain(it) && stateOf(it) === 'done') continue;
+            kept.push(it);
+        }
+        const moved = this._qItems.length - kept.length;
+        this._qItems = kept;
+        const saved = this.oqPersist();
+        const parts = [];
+        if (only.length && !sendable.filter(function (x) { return opKeyOf(x) === only; }).length) {
+            parts.push('待发里没有这一条（不拿「找不到」当「补发成功」）');
+        } else {
+            parts.push('补发一轮：成功 ' + String(sent) + ' 条 / 失败 ' + String(failed)
+                + ' 条 / 动了目标 ' + String(conflict) + ' 条 / 跳过 ' + String(skipped) + ' 条');
+        }
+        if (moved) parts.push('已补发的 ' + String(moved) + ' 条已从待发表移出（回执留着）');
+        if (!saved) parts.push('但待发表没落盘（重开会退回上一版）');
+        const out = {
+            ok: sent > 0 || (failed === 0 && conflict === 0 && skipped === 0),
+            sent,
+            failed,
+            skipped,
+            conflict,
+            saved,
+            lines: lines.slice(0),
+            line: parts.join('；')
+        };
+        this._qProbe = out;
+        return out;
+    },
+    /** 重试一条：先过门，门开就只补发这一条（不顺手把别的也发出去）。 */
+    oqRetry(key, now) {
+        const it = this.oqFind(key);
+        if (!it) return { ok: false, why: 'not-found', line: '队列里没有这一条（或它已经结束了）' };
+        const at = (typeof now === 'number' && isFinite(now)) ? now : this._now;
+        const g = retryGateOf(it, at, { maxAttempts: OQ_LIMITS.maxAttempts, retryBaseMs: OQ_LIMITS.retryBaseMs });
+        if (!g.ok && g.why !== 'not-failed') {
+            return { ok: false, why: g.why, waitMs: g.waitMs, line: g.line };
+        }
+        const r = this.oqFlush(at, toStr(key));
+        return {
+            ok: r.ok,
+            why: r.why || '',
+            sent: r.sent,
+            failed: r.failed,
+            skipped: r.skipped,
+            conflict: r.conflict,
+            line: r.line
+        };
+    },
+    /** 放弃一条：必填原因（不说原因等于没交代）。 */
+    oqAbandon(key, why) {
+        const w = toStr(why);
+        if (!w.length) return { ok: false, why: 'no-reason', line: '放弃一条必须说明原因（不说原因等于没交代）' };
+        const it = this.oqFind(key);
+        if (!it) return { ok: false, why: 'not-found', line: '队列里没有这一条（或它已经结束了）' };
+        const k = toStr(key);
+        this._qPatch(k, { state: 'aborted', abortedAt: this._now });
+        this._qPushReceipt(oqReceiptOf(it, 'aborted', { at: this._now, why: w }));
+        const saved = this.oqPersist();
+        return { ok: true, saved, line: '这条已被叫停：' + w + (saved ? '' : '；但待发表没落盘') };
+    },
+    /* ---------- 整页读数 ---------- */
+    offlineVm() {
+        if (!this._qLoaded) this.oqLoad();
+        const sum = this.oqSummary();
+        const ord = this.oqOrder();
+        const ded = this.oqDedupe();
+        const rows = [];
+        for (let i = 0; i < ord.rows.length; i += 1) {
+            const it = ord.rows[i];
+            if (!isPlain(it)) continue;
+            const key = opKeyOf(it);
+            const st = stateOf(it);
+            const live = (st === 'queued' || st === 'failed');
+            const payload = isPlain(it.payload) ? it.payload : {};
+            let conf = { face: 'idle', line: '已结束，不再比对目标' };
+            let gate = { ok: false, why: 'not-failed', waitMs: 0, line: '不用重试' };
+            if (live) {
+                const tr = this.oqTargetRead(it.target);
+                const c = conflictOf(it, tr.exists === null ? null : { exists: tr.exists, text: tr.text });
+                conf = { face: c.face, line: c.line };
+                const g = retryGateOf(it, this._now, { maxAttempts: OQ_LIMITS.maxAttempts, retryBaseMs: OQ_LIMITS.retryBaseMs });
+                gate = { ok: g.ok, why: g.why, waitMs: g.waitMs, line: g.line };
+            }
+            rows.push({
+                key,
+                appId: toStr(it.appId),
+                op: toStr(it.op),
+                target: toStr(it.target),
+                at: (typeof it.at === 'number' && isFinite(it.at)) ? Math.trunc(it.at) : 0,
+                state: st,
+                stateText: OQ_STATES[st] || '认不出的状态（不编名字）',
+                attempts: (typeof it.attempts === 'number' && isFinite(it.attempts)) ? Math.trunc(it.attempts) : 0,
+                live,
+                hasValue: toStr(payload.value).length > 0,
+                conflict: conf,
+                gate
+            });
+        }
+        return {
+            online: this._qOnline,
+            summary: sum,
+            order: ord,
+            dedupe: ded,
+            rows,
+            receipts: this.oqReceiptTally(),
+            faults: this._qFaults.slice(0),
+            selected: this._qSelected,
+            probe: this._qProbe,
+            limits: this.oqLimits(),
+            total: this._qItems.length
+        };
+    }
 });

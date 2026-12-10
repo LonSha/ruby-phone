@@ -38,7 +38,9 @@ const TABS = [
     { key: 'pipeline', label: '流水线' },
     { key: 'ledger', label: '台账' },
     /* [R28-EO10] 权限：谁能读什么（判据表是真的，界面只复述它的读数）。 */
-    { key: 'perms', label: '权限' }
+    { key: 'perms', label: '权限' },
+    /* [R28-EO11] 待发：离线攒下的操作与补发回执（队列是真的，补发也是真写）。 */
+    { key: 'offline', label: '待发' }
 ];
 const FACE_TONE = Object.freeze({
     ok: 'ok',
@@ -129,6 +131,7 @@ export class DiagdeskView {
         else if (tab === 'fields') parts.push(this._fieldsPanel());
         else if (tab === 'pipeline') parts.push(this._pipelinePanel());
         else if (tab === 'perms') parts.push(this._permsPanel());
+        else if (tab === 'offline') parts.push(this._offlinePanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="dd-flash">' + this._esc(this._flash) + '</div>');
         return parts.join('');
@@ -598,110 +601,112 @@ export class DiagdeskView {
         parts.push(this._box('改动审计', audit));
         return parts.join('');
     }
-    /* ---------- [R28-EO10] 权限页签 ----------
-     *  五块读数：判据表挂没挂上 / 声明登记表 / 每一格能不能点 / 试一下的结果 / 改动审计。
-     *  视图只读 app 的出口，不 import 判据面，也不自己算一遍（第二套判据是这一族的老病）。
-     *  每块都先说「读不到」和「一条都没有」的区别，再说话。
+    /* ---------- [R28-EO11] 待发页签 ----------
+     *  六块读数：演练开关与总量 / 待发逐条 / 顺序与去重 / 补发 / 回执台账 / 读不出来记在案。
+     *  视图只读 app 的出口（offlineVm），不 import 判据面，也不自己算一遍。
+     *  每块都先说「读不到」与「一条都没有」的区别，再说人话。
      */
-    _permsPanel() {
+    _offlinePanel() {
         const app = this.app;
-        const vm = app.permissionVm();
+        const vm = app.offlineVm();
         const parts = [];
-        /* 一、判据表 */
+        /* 一、演练开关与总量 */
         let head = '';
-        if (!vm.attached) {
-            head += this._empty(vm.line + '。判据没起来时，这一页只报这一句，不画一个空表冒充「没有权限」。', 'not-attached');
-        } else {
-            head += '<div class="dd-note">' + this._esc(vm.line) + '</div>';
-            head += this._metric([
-                { k: '登记声明', v: String(vm.summary.declaringCount === null ? DASH : vm.summary.declaringCount) + ' 个 App' },
-                { k: '生效格', v: String(vm.rows.filter(function (r) { return r.face === 'granted'; }).length) },
-                { k: '可撤/可恢复', v: String(vm.rows.filter(function (r) { return r.clickable; }).length) },
-                { k: '注册资源', v: String(vm.registryDefs) + ' 类' },
-                { k: '改动回执', v: String(vm.audit.total === null ? DASH : vm.audit.total) + ' 条' }
-            ]);
-            if (vm.faults.length) {
-                head += this._note('有 ' + String(vm.faults.length) + ' 条键读不出来（' + vm.faults.join('、')
-                    + '）—— 这不是「没改过」，是读失败。', 'err');
-            }
-        }
-        parts.push(this._box('判据表', head));
-
-        /* 二、声明登记表：本仓没有任何 App 声明过权限，这张表是按源码逐条核出来的 */
-        let decl = '';
-        const decls = app.permDeclarations();
-        decl += this._note('这张表是**按源码核过**的跨 App 读取点，不是 App 自己声明的：'
-            + '全仓没有一个 App 写过 permissions，所以这里登记的是「已经存在的读取」，不是替谁补声明。', 'warn');
-        for (let i = 0; i < decls.length; i++) {
-            const d = decls[i];
-            decl += '<div class="dd-row"><span>' + this._esc(d.name + '（' + d.appId + '）')
-                + '</span><span>' + this._esc(d.resources.join(' / ')) + '</span></div>';
-            decl += '<div class="dd-sub">' + this._esc(d.cause + '，' + d.at) + '</div>';
-        }
-        if (!decls.length) decl += this._empty('登记表是空的（不是读不到：本件没有一条核得出的读取点）');
-        parts.push(this._box('声明登记', decl));
-
-        /* 三、格子：每一格说清能不能点、点了会坏哪 */
+        head += this._note('本机是模拟手机，**没有真的联网状态**：下面这个开关就是「在线 / 离线」的演练档。'
+            + '说离线时一条都不补发，待发表原样留着 —— 这不是假装联网失败，是把选择权交给你。', 'warn');
+        head += '<div class="dd-note">' + this._esc(vm.summary.line) + '</div>';
+        head += this._metric([
+            { k: '演练档', v: vm.online ? '在线' : '离线' },
+            { k: '待发', v: String(vm.summary.state === 'unknown' ? DASH : vm.summary.counts.queued) },
+            { k: '失败待重试', v: String(vm.summary.state === 'unknown' ? DASH : vm.summary.counts.failed) },
+            { k: '满队被丢', v: String(vm.summary.state === 'unknown' ? DASH : vm.summary.counts.dropped) },
+            { k: '被同键取代', v: String(vm.summary.state === 'unknown' ? DASH : vm.summary.counts.superseded) },
+            { k: '队列上限', v: String(vm.limits.maxItems) + ' 条' }
+        ]);
+        head += '<button class="dd-btn dd-btn-quiet" data-act="oq_toggle">';
+        head += this._esc(vm.online ? '切成「离线」（停止补发）' : '切成「在线」（恢复补发）');
+        head += '</button> ';
+        head += '<button class="dd-btn dd-btn-quiet" data-act="oq_enqueue">把当前草稿排进待发</button> ';
+        head += '<button class="dd-btn dd-btn-main" data-act="oq_flush">补发一轮（' + String(vm.order.sendable.length) + ' 条）</button>';
+        parts.push(this._box('演练开关与总量', head));
+        /* 二、待发逐条 */
         let grid = '';
-        if (!vm.attached) {
-            grid += this._empty('判据表没挂上，没有格子可看。', 'not-attached');
-        } else if (!vm.rows.length) {
-            grid += this._empty('登记表里没有任何一格（不是读不到：登记表本身就是空的）');
+        if (!vm.rows.length) {
+            grid += this._empty('待发表是空的（不是读不到：这份读数就是 0 条）。', 'empty');
         } else {
-            for (let i = 0; i < vm.rows.length; i++) {
+            for (let i = 0; i < vm.rows.length; i += 1) {
                 const r = vm.rows[i];
                 const on = (vm.selected === r.key);
                 grid += '<div class="dd-row" style="align-items:flex-start;">';
-                grid += '<span>' + this._esc(r.appId + ' 读 ' + r.resourceText)
-                    + ' ' + this._tag(r.faceText, r.face === 'granted' ? 'ok' : (r.face === 'revoked' ? 'warn' : 'off')) + '</span>';
+                grid += '<span>' + this._esc(r.appId + ' 的 ' + r.op + ' 对 ' + r.target)
+                    + ' ' + this._tag(r.stateText, r.live ? (r.state === 'failed' ? 'err' : 'ok') : 'off') + '</span>';
                 grid += '<span>';
-                grid += '<button class="dd-btn dd-btn-quiet" data-act="perms_select" data-key="' + this._esc(r.key) + '">'
-                    + (on ? '收起' : '看影响') + '</button> ';
-                if (r.clickable) {
-                    grid += '<button class="dd-btn ' + (r.adjFace === 'revoke' ? 'dd-btn-main' : 'dd-btn-quiet')
-                        + '" data-act="perms_toggle" data-key="' + this._esc(r.key) + '">'
-                        + (r.adjFace === 'revoke' ? '撤销' : '恢复') + '</button> ';
+                grid += '<button class="dd-btn dd-btn-quiet" data-act="oq_select" data-key="' + this._esc(r.key) + '">'
+                    + (on ? '收起' : '看这一条') + '</button> ';
+                if (r.live) {
+                    grid += '<button class="dd-btn dd-btn-quiet" data-act="oq_retry" data-key="' + this._esc(r.key) + '">补发这一条</button> ';
+                    grid += '<button class="dd-btn dd-btn-quiet" data-act="oq_abandon" data-key="' + this._esc(r.key) + '">放弃</button>';
                 } else {
-                    grid += '<span class="dd-sub">' + this._esc(r.adjLine) + '</span> ';
+                    grid += '<span class="dd-sub">' + this._esc('已结束：' + r.stateText) + '</span>';
                 }
-                grid += '<button class="dd-btn dd-btn-quiet" data-act="perms_probe" data-key="' + this._esc(r.key) + '">试一下</button>';
                 grid += '</span></div>';
                 if (on) {
-                    grid += '<div class="dd-sub">' + this._esc(r.adjLine) + '</div>';
-                    grid += '<div class="dd-sub">' + this._esc(r.impactLine) + '</div>';
-                    if (r.drift) grid += this._note('这一格两张表对不上（装着也声明了，判据表侧却没有）—— 有人只更新了一边。', 'warn');
+                    grid += '<div class="dd-sub">' + this._esc('入队时刻 ' + String(r.at) + '，已试 ' + String(r.attempts) + ' 次；'
+                        + (r.hasValue ? '带着要写回的值' : '没带值（补发只会写空）')) + '</div>';
+                    if (r.live) {
+                        grid += '<div class="dd-sub">' + this._esc('目标：' + r.conflict.line) + '</div>';
+                        grid += '<div class="dd-sub">' + this._esc('重试门：' + r.gate.line) + '</div>';
+                        if (r.conflict.face === 'conflict' || r.conflict.face === 'gone') {
+                            grid += this._note('这一条补发会盖掉别人的新值（或目标已经没了），所以补发时会跳过它、留一条回执，不改目标。', 'err');
+                        }
+                    }
                 }
             }
         }
-        parts.push(this._box('每一格', grid));
-
-        /* 四、试一下：真的走一遍判据 */
-        let probe = '';
+        parts.push(this._box('待发逐条（上限 ' + String(vm.limits.maxItems) + ' 条，满了丢最旧的并点名）', grid));
+        /* 三、顺序与去重 */
+        let ord = '';
+        ord += '<div class="dd-note">' + this._esc(vm.order.line) + '</div>';
+        ord += '<div class="dd-sub">' + this._esc(vm.dedupe.line) + '</div>';
+        if (vm.order.inversions) {
+            ord += this._note('有 ' + String(vm.order.inversions) + ' 对入队时刻倒挂 —— 要么有人插队，要么时钟退了。补发仍按时刻升序走。', 'warn');
+        }
+        parts.push(this._box('顺序与去重', ord));
+        /* 四、补发 */
+        let flush = '';
         const pv = vm.probe;
         if (pv) {
-            probe += '<div class="dd-note">' + this._esc(pv.line) + '</div>';
-            probe += '<div class="dd-sub">' + this._esc('格：' + String(pv.appId || '') + ' 读 ' + String(pv.resource || '')
-                + '；判据给的是「' + String(pv.face || '') + '」，原因「' + String(pv.reason || '') + '」') + '</div>';
+            flush += '<div class="dd-note">' + this._esc(pv.line) + '</div>';
+            const lines = Array.isArray(pv.lines) ? pv.lines : [];
+            for (let i = 0; i < lines.length && i < 8; i += 1) {
+                flush += '<div class="dd-sub">' + this._esc(lines[i]) + '</div>';
+            }
         } else {
-            probe += this._empty('还没试过任何一格（不是读不到：本页还没点过「试一下」）');
+            flush += this._empty('还没补发过（不是读不到：本页还没点过「补发一轮」）');
         }
-        probe += this._note('「试一下」走的是判据表的真出口（read），不是界面自己算的；'
-            + '但它证明的是判据怎么判，不证明 search / memory 那些读点已经改口走判据 —— 它们还在直接读键。', 'warn');
-        parts.push(this._box('试一下', probe));
-
-        /* 五、审计 */
-        let audit = '';
-        audit += '<div class="dd-note">' + this._esc(vm.audit.line) + '</div>';
-        const cells = Array.isArray(vm.audit.byCell) ? vm.audit.byCell : [];
-        for (let i = 0; i < cells.length && i < 8; i++) {
-            const c = cells[i];
-            audit += '<div class="dd-row"><span>' + this._esc(c.appId + ' 读 ' + c.resource)
-                + '</span><span>' + this._esc('改了 ' + String(c.changes) + ' 次，最后一次是「' + String(c.lastFace) + '」') + '</span></div>';
+        flush += this._note('补发是真的写：每条依次过「退避门 -> 目标比对 -> 写回」，'
+            + '写的就是条目里带着的那个值；写成功才记 done，写不进去记一次尝试。', 'warn');
+        parts.push(this._box('补发', flush));
+        /* 五、回执台账 */
+        let rec = '';
+        rec += '<div class="dd-note">' + this._esc(vm.receipts.line) + '</div>';
+        const rows = app.oqReceipts();
+        for (let i = rows.length - 1; i >= 0 && i >= rows.length - 8; i -= 1) {
+            const r = rows[i];
+            rec += '<div class="dd-row"><span>' + this._esc(String(r.appId || '') + ' 的 ' + String(r.op || '') + ' 对 ' + String(r.target || ''))
+                + '</span><span>' + this._esc(String(r.outcome || '') + (r.why ? ('（' + r.why + '）') : '')) + '</span></div>';
         }
-        if (vm.audit.flapping && vm.audit.flapping.length) {
-            audit += this._note('有 ' + String(vm.audit.flapping.length) + ' 格被来回改（不是一次决定）。', 'warn');
+        if (!rows.length) rec += this._empty('还没有回执（不是读不到：补发过才会有）');
+        parts.push(this._box('回执台账', rec));
+        /* 六、读不出来记在案 */
+        let faults = '';
+        if (vm.faults.length) {
+            faults += this._note('有 ' + String(vm.faults.length) + ' 处读不出来（' + vm.faults.join('、')
+                + '）—— 这不是「没有待发」，是读失败，所以上面的计数不拿它当 0。', 'err');
+        } else {
+            faults += '<div class="dd-sub">' + this._esc('两条键都读通了（没有读失败记录）。') + '</div>';
         }
-        parts.push(this._box('改动审计', audit));
+        parts.push(this._box('读不出来记在案', faults));
         return parts.join('');
     }
     /* ---------- 事件 ---------- */
@@ -777,20 +782,28 @@ export class DiagdeskView {
             const cut = key.split('|');
             const r = app.permProbeNow(cut[0], cut[1]);
             this._flash = r.line;
-        } else if (a === 'perms_select') {
+        } else if (a === 'oq_toggle') {
+            const now = app.oqSetOnline(!app.oqOnline());
+            this._flash = now ? '切成「在线」：补发按钮现在真的会写。' : '切成「离线」：补发按钮只会说「一条都没补发」。';
+        } else if (a === 'oq_enqueue') {
+            const r = app.oqEnqueueDraft(app.now());
+            this._flash = r.ok ? r.line : ('没排进去（' + r.line + '）');
+        } else if (a === 'oq_select') {
             const key = el.getAttribute('data-key') || '';
-            const cur = app.permSelected();
-            app.permSelect(cur === key ? '' : key);
+            const cur = app.oqSelected();
+            app.oqSelect(cur === key ? '' : key);
             this._flash = '';
-        } else if (a === 'perms_toggle') {
+        } else if (a === 'oq_flush') {
+            const r = app.oqFlush(app.now());
+            const det = (r.lines && r.lines.length) ? (' -- ' + r.lines.join(' / ')) : '';
+            this._flash = r.line + det;
+        } else if (a === 'oq_retry') {
             const key = el.getAttribute('data-key') || '';
-            const cut = key.split('|');
-            const r = app.permToggle(cut[0], cut[1]);
-            this._flash = r.ok ? r.line : ('没改（' + r.line + '）');
-        } else if (a === 'perms_probe') {
+            const r = app.oqRetry(key, app.now());
+            this._flash = r.line;
+        } else if (a === 'oq_abandon') {
             const key = el.getAttribute('data-key') || '';
-            const cut = key.split('|');
-            const r = app.permProbeNow(cut[0], cut[1]);
+            const r = app.oqAbandon(key, '用户在待发页手动放弃');
             this._flash = r.line;
         }
         app.render();

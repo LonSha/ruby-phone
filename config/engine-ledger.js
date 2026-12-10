@@ -409,10 +409,10 @@ export const ENGINE_LEDGER = {
   },
   "diagdesk": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 2359,
-      "exports": 25
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 3409,
+      "exports": 44
     },
     "kernel": {
       "files": 1,
