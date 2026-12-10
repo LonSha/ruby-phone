@@ -26,6 +26,20 @@ import {
 } from './widget-data.js';
 import { WidgetView } from './widget-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
+import { numOrNull } from '../../config/num-gate.js';
+/* [R28-EO3] 桌面读数面：今日 / 未读（都来自 lock 面，唯真源）/ 电量 / 尺寸 / 刷新 / 点一下去哪。
+ *   本件此前只有「组件设计稿」这一半：模板、变量对账、导出、给 AI 的规格都在，但桌面上
+ *   一块真读数都没有 —— 尺寸四档也没跟内容多少绑定，更没有刷新节奇与点击直达。
+ *   判据全在 home-widget-face.js（纯函数），这里只做取数、记住上一次取到的一刻、把一次点击转出去。 */
+import {
+    REFRESH_INTERVALS,
+    readingsOf,
+    boardOf,
+    refreshOf,
+    afterRefresh,
+    tapOf
+} from './home-widget-face.js';
+import { APPS } from '../../config/apps.js';
 
 /* 会话键：必须匹配 config/storage.js 的 CHAT_DATA_PATTERNS 中 `/^widget_/`，否则跨会话串味 */
 const SETTINGS_KEY = 'widget_settings';
@@ -220,6 +234,53 @@ export class WidgetApp {
         if (p.orphanCount) bits.push(p.orphanCount + ' 个的原组件已被删');
         if (p.missingDefaultCount) bits.push(p.missingDefaultCount + ' 处变量没有默认值');
         return bits.join(' · ');
+    }
+
+    /* ══════════ [R28-EO3] 桌面读数：今日 / 未读 / 电量 / 尺寸 / 刷新 / 点一下去哪 ══════════ */
+    /**
+     * 取数：能拿到什么就拿什么，拿不到就是 null。
+     * 为什么不去猜 storage 键：猜错会把「没读到」印成「0 条未读」或「电量 0%」，
+     * 那是最坏的一种假读数 —— 面里对 null 的处置是「未接入读数」，不许编数。
+     */
+    _homeInput() {
+        const win = this._win();
+        const vp = win && win.VirtualPhone ? win.VirtualPhone : null;
+        const dev = vp && (vp.deviceState || vp.device) ? (vp.deviceState || vp.device) : null;
+        const facts = vp && vp.lockFacts && typeof vp.lockFacts === 'object' ? vp.lockFacts : null;
+        const today = vp && vp.todayFacts && typeof vp.todayFacts === 'object' ? vp.todayFacts : null;
+        return {
+            facts: facts || {},
+            today: today || {},
+            battery: dev && dev.batteryLevel !== undefined ? dev.batteryLevel : null,
+            charging: dev ? !!dev.charging : null
+        };
+    }
+
+    /** 三块读数（今日与未读由 lock 面给，电量由设备读数给）。 */
+    homeReadings() {
+        return readingsOf(this._homeInput());
+    }
+
+    /** 一块桌面板：尺寸决定摆几块、放不下的点名。 */
+    homeBoard(size) {
+        const sz = typeof size === 'string' && size !== '' ? size : '2x2';
+        return boardOf(this.homeReadings(), sz);
+    }
+
+    /** 刷新一次：成功记新的一刻；失败保留旧值并标 stale（判定全在面里）。 */
+    homeRefresh(size, nowMs) {
+        const given = numOrNull(nowMs);
+        const now = given === null ? Date.now() : given;
+        const plan = refreshOf(this._homeSnap, now, REFRESH_INTERVALS[0]);
+        const probe = this.homeReadings();
+        const result = { ok: probe.ok === true, why: probe.ok === true ? '' : 'no-readings', rows: probe.rows };
+        this._homeSnap = afterRefresh(this._homeSnap, result, now);
+        return { plan, snap: this._homeSnap, board: this.homeBoard(size) };
+    }
+
+    /** 点一块读数：先看有没有目标 App，再拿真名册验一遍（名册就是 config/apps.js 的 APPS）。 */
+    homeTap(id) {
+        return tapOf(id, APPS.map(function (a) { return a.id; }));
     }
 
     _initHook() {

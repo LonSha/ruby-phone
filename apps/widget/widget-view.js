@@ -44,6 +44,8 @@ export class WidgetView {
         this._pendingConfirm = '';
         this._flash = '';
         this._importText = '';
+        /** [R28-EO3] 桌面读数当前选的尺寸（纯视图态；默认跟源一样 2x2） */
+        this._hwSize = '2x2';
     }
 
     render() {
@@ -126,6 +128,7 @@ export class WidgetView {
         /* 一句说明：本件不执行代码 —— 这条必须一直可见，不能藏在详情里 */
         parts.push('<p class="wgt-note">这里**只保存与整理**组件代码，**不执行**它（运行请把代码贴到你自己的环境里）。图片与「我用它干过什么」不会随导出带走。</p>');
 
+        parts.push(this._htmlHome());
         parts.push(this._htmlEditor(limits));
         parts.push(this._htmlTemplates(proj, limits));
         parts.push(this._htmlInstances(proj));
@@ -298,6 +301,37 @@ export class WidgetView {
 
     /* ---------- 导入导出 ---------- */
 
+    /* ---------- [R28-EO3] 桌面读数（今日 / 未读 / 电量 / 尺寸 / 刷新 / 点一下去哪） ---------- */
+    _htmlHome() {
+        const size = this._hwSize || '2x2';
+        const b = this.app.homeBoard(size);
+        const chips = this.app.sizes().map((s) => {
+            const on = s === size;
+            return '<button class="wgt-btn-mini' + (on ? ' wgt-btn-primary' : '') + '" data-act="hw-size" data-key="' + this._esc(s) + '">' + this._esc(s) + '</button>';
+        }).join(' ');
+        const tileStyle = 'flex: 1 1 44%; min-width: 120px; padding: 8px 10px; border-radius: 10px; cursor: pointer; ';
+        const toneOf = (t) => {
+            if (t.state === 'ok') return 'background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(15,23,42,0.12));';
+            if (t.state === 'stale') return 'background: var(--lt-warn-soft, #fff7e6); border: 1px solid var(--lt-warn, #d97706);';
+            return 'background: var(--lt-surface-2, #f8fafc); border: 1px dashed var(--lt-line-strong, rgba(15,23,42,0.18));';
+        };
+        const tiles = b.tiles.map((t) => {
+            const note = t.state === 'stale' ? '不是刚取到的' : (t.state === 'missing' ? '数据缺失（' + (t.reason || 'unknown') + '）' : '点一下去看看');
+            return '<div class="wgt-hw-tile" data-act="hw-tap" data-key="' + this._esc(t.id) + '" style="' + tileStyle + toneOf(t) + '">'
+                + '<div class="wgt-lbl">' + this._esc(t.label) + '</div>'
+                + '<div style="font-size: 13px; color: var(--lt-text-1, #0f172a);">' + this._esc(t.text) + '</div>'
+                + '<div class="wgt-hint">' + this._esc(note) + '</div>'
+                + '</div>';
+        }).join('') || '<div class="wgt-note">这块尺寸一块也放不下</div>';
+        return '<div class="wgt-sec">'
+            + '<div class="wgt-lbl">桌面上有什么 <button class="wgt-btn-mini" data-act="hw-refresh">刷新</button></div>'
+            + '<div class="wgt-row" style="margin: 6px 0;">' + chips + '</div>'
+            + '<div class="wgt-row" style="display: flex; flex-wrap: wrap; gap: 8px;">' + tiles + '</div>'
+            + '<div class="wgt-note">' + this._esc(b.line) + '</div>'
+            + '<div class="wgt-hint">电量与未读读不到时写「未接入读数」，不会印成 0（0 与未知不是一回事）。刷新失败会保留上一次的读数并标「不是刚取到的」。</div>'
+            + '</div>';
+    }
+
     _htmlIO(limits) {
         const parts = [];
         parts.push('<section class="wgt-sec">');
@@ -373,6 +407,34 @@ export class WidgetView {
         const act = btn.getAttribute('data-act');
         const id = btn.getAttribute('data-id') || '';
         const key = btn.getAttribute('data-key') || '';
+        /* [R28-EO3] 桌面读数三动作：换尺寸 / 刷新 / 点一块去哪 */
+        if (act === 'hw-size') {
+            const sz = String(key || '');
+            if (this.app.sizes().indexOf(sz) >= 0) {
+                this._hwSize = sz;
+                this._flash = '桌面按 ' + sz + ' 摆';
+            } else {
+                this._flash = '没有这个尺寸：' + sz;
+            }
+            this.refresh();
+            return;
+        }
+        if (act === 'hw-refresh') {
+            const r = this.app.homeRefresh(this._hwSize);
+            const plan = r && r.plan ? r.plan : { line: '' };
+            const snap = r && r.snap ? r.snap : { stale: false, why: '' };
+            this._flash = snap.stale
+                ? '这次没取到（' + (snap.why || 'unknown') + '），保留上一次的读数'
+                : ('已刷新。' + (plan.line || ''));
+            this.refresh();
+            return;
+        }
+        if (act === 'hw-tap') {
+            const t = this.app.homeTap(key);
+            this._flash = t.line || ('点不开：' + String(key));
+            this.refresh();
+            return;
+        }
 
         if (act === 'new-blank') { this._edit = this._newDraft(null); this._pendingConfirm = ''; this.refresh(); return; }
         if (act === 'example') {

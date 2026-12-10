@@ -1610,10 +1610,10 @@ export const ENGINE_LEDGER = {
   },
   "widget": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 798,
-      "exports": 2
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 1307,
+      "exports": 17
     },
     "kernel": {
       "files": 1,
