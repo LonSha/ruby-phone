@@ -116,6 +116,10 @@ import { AmbientAudioWiretap } from './ambient-audio-wiretap.js';
 import { SmartBandBiometrics } from './smart-band-biometrics.js';
 import { ParallelPersonaSpaces } from './parallel-persona-spaces.js';
 import { CalendarAutonomousLifeEngine } from './calendar-autonomous-life.js';
+/* [R28-EO10] 权限中心：声明表与判据表从此有唯一实例。这两个引擎之前全仓零构造点，
+ *   难怪「App 不读别人的表」从来没有一个活着的判据。 */
+import { createPermissionRegistry } from './app-permissions.js';
+import { createAppRegistry } from './app-manifest.js';
 
 /**
  * [v4.89.0] 内核自检结果 → 失败列表的唯一口径。
@@ -153,6 +157,11 @@ export class SubsystemOrchestrator {
         this.battery = new BatteryThermodynamics({ storage });
         this.cellular = new CellularSignalSim({ storage });
         this.vfs = new VirtualFileSystem({ storage });
+        /* [R28-EO10] 权限中心：装载表与判据表两份，诊断面与权限中心都从这里取，
+         *   不允许第二个真源。builtins 传空：本仓内置清单在 config/apps.js，
+         *   不在这里抄一份（抄一份就是第二个真源）。 */
+        this.appRegistry = createAppRegistry({});
+        this.permissions = createPermissionRegistry({});
         this.ime = new HapticPredictiveIme();
         this.cloudDrive = new CloudDriveSync({ storage });
         this.shortVideo = new ShortVideoLiveHub({ storage });

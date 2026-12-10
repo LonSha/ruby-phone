@@ -60,10 +60,41 @@ import { storageCheckup } from '../../config/storage-checkup.js';
 import { offlineDemoReport, offlineDemoLine } from '../../config/offline-demo-report.js';
 import { parseBootFlags } from '../../config/host-adapter.js';
 import { writeReceipt, collectReceipt } from '../../config/write-receipt.js';
+/* [R28-EO10] 权限中心：面是纯函数（六出口 + 自检），本件只做取数、落账与播报。 */
+import {
+    PC_RESOURCES, summaryOf, adjustableOf, impactOf, effectOf, receiptOf, auditOf
+} from './permission-centre-face.js';
 import { toStr } from '../../config/text-face.js';
 export const DD_ARCHIVE_KEY = 'diagdesk_archive';
 export const DD_DRAFT_KEY = 'diagdesk_draft';
 export const DD_LEDGER_KEY = 'diagdesk_ledger';
+/* [R28-EO10] 权限中心的两条键：撤销集合 / 改动回执。
+ *   为什么另立两条而不是塞进 diagdesk_ledger：动作台账记的是「收档出单」，
+ *   权限改动记的是「谁能读什么」，两类混一条键会互相挤掉。 */
+export const DD_PERM_KEY = 'diagdesk_permissions';
+export const DD_PERM_RECEIPTS_KEY = 'diagdesk_permission_receipts';
+export const DD_PERM_RECEIPTS_MAX = 200;
+/* [R28-EO10] 声明登记表：本仓按源码逐条核过的跨 App 读取点。
+ *   这不是 App 自己声明的（全仓没有一个 App 声明过 permissions，config/apps.js 里
+ *   102 个 App 的 permissions 字段出现 0 次），而是本包沿 storage 键的读点查出来的事实。
+ *   所以它是「已有事实的登记」，不是替谁造声明 —— 表外的 App 一律按没声明办（fail-closed）。
+ *   每条都带源文件与行号，可复核；核不出来的不许写进来。 */
+export const PC_DECLARATIONS = Object.freeze([
+    { appId: 'search', name: '搜索', resources: ['contacts'],
+      cause: '全局搜索的通讯录档读 phone_call_contacts', at: 'apps/search/search-app.js:209' },
+    { appId: 'memory', name: '记忆', resources: ['messages', 'album'],
+      cause: '记忆的全局搜索读微信聊天与相册上传索引', at: 'apps/memory/global-search-engine.js:746' },
+    { appId: 'timeweaver', name: '时间织机', resources: ['calendar'],
+      cause: '时间织机收集日程承诺（calendar_commitments）', at: 'apps/timeweaver/timeweaver-collector.js:339' }
+]);
+/* [R28-EO10] 影响面登记表：谁在读哪一类资源。与上面同源核过；
+ *   表里没有的格，面会明说「本表没登记消费者，不等于没人读」。 */
+export const PC_CONSUMERS = Object.freeze([
+    { appId: 'search', resource: 'contacts', where: '全局搜索的通讯录档' },
+    { appId: 'memory', resource: 'messages', where: '记忆的全局搜索' },
+    { appId: 'memory', resource: 'album', where: '记忆的相册索引' },
+    { appId: 'timeweaver', resource: 'calendar', where: '时间织机的日程收集' }
+]);
 /* 四态（与数据层读数一一对应；**键面取真源**，不写标识符形）。 */
 const FACE_OK = 'ok';
 const FACE_EMPTY = 'empty';
@@ -124,6 +155,15 @@ export class DiagdeskApp {
         this._why = '';
         this._sum = null;
         this._verdict = 'cant';
+        /* [R28-EO10] 权限中心：撤销集合 / 改动回执 / 读不出来记在案 / 当前探的那一格。
+         *   读不出来不编数（_permFaults 逐条记键名），与「一条都没有」不同形。 */
+        this._permRevoked = [];
+        this._permReceipts = [];
+        this._permFaults = [];
+        this._permSelected = '';
+        this._permProbe = null;
+        this._permDeclared = false;
+        this._permLoaded = false;
     }
     /* ---------- storage 三态（本仓纪律：抛异常不等于「没记过」） ---------- */
     _storageUsable() {
@@ -231,6 +271,8 @@ export class DiagdeskApp {
         this._malformed = (ar.face === FACE_MALFORMED);
         this._loadDraft();
         this._loadLedger();
+        /* [R28-EO10] 权限中心：两条键走同一条装载路径（首次渲染与换会话都走这里）。 */
+        this.permLoad();
         this._recompute();
         return { face: this._face, why: this._why };
     }
@@ -537,7 +579,7 @@ Object.assign(DiagdeskApp.prototype, {
     tab() { return this._tab; },
     setTab(k) {
         const s = toStr(k);
-        if (s === 'overview' || s === 'fields' || s === 'pipeline' || s === 'ledger') this._tab = s;
+        if (s === 'overview' || s === 'fields' || s === 'pipeline' || s === 'ledger' || s === 'perms') this._tab = s;
         return this._tab;
     },
     setInput(v) { this._input = toStr(v); return this._input; },
@@ -558,4 +600,289 @@ Object.assign(DiagdeskApp.prototype, {
     fieldFaceOf() { return this._sum ? this._sum.fields : null; },
     planFaceOf() { return this._sum ? this._sum.plan : null; },
     problemsOf() { return this._sum ? this._sum.problems : []; }
+});
+
+/* ============================================================
+ * [R28-EO10] 权限中心：取数 / 落账 / 播报
+ *
+ * 三件分开做的事（不许混）：
+ *   ① 判据 —— 永远只问 config/app-permissions.js 的 registry（本件不自己再算一遍）；
+ *   ② 落账 —— 撤销集合与改动回执各一条键，读不出来记在 _permFaults 而不是编一个空；
+ *   ③ 播报 —— 每一句都来自面（permission-centre-face.js）的六出口，本件不造第二套说法。
+ *
+ * 两个必须写明的边界：
+ *   · 界面上的 App 清单是「有跨 App 读取被登记的那几个」（PC_DECLARATIONS），
+ *     不是这台机器上全部 102 个 App —— 没被登记的 App 一律按没声明办（fail-closed），
+ *     本件不替它们造声明，也不假装它们不存在。
+ *   · 撤销只让判据表说「被拒」；search / memory / timeweaver 那些读点还没走判据
+ *     （它们直接读 storage 键），所以「撤了之后它真的读不到」这件事要等这些读点改口。
+ *     界面用「试一下」当场走一遍判据给出证据，不拿这句话吹牛。
+ * ============================================================ */
+Object.assign(DiagdeskApp.prototype, {
+    /* ---------- 咽喉取数：唯一真源 ---------- */
+    permKernel() {
+        try {
+            const w = (typeof window !== 'undefined') ? window : globalThis;
+            const vp = w && w.VirtualPhone ? w.VirtualPhone : null;
+            const sub = vp && vp.subsystems ? vp.subsystems : null;
+            const perm = sub && sub.permissions ? sub.permissions : null;
+            const apps = sub && sub.appRegistry ? sub.appRegistry : null;
+            if (!perm || typeof perm.face !== 'function') return null;
+            return { permissions: perm, appRegistry: apps };
+        } catch (_e) {
+            return null;
+        }
+    },
+    /* ---------- 落账两条键 ---------- */
+    /* [R28-EO10] 权限两条键的装载读数：**四态分开**。
+     *   为什么不用既有的 _parse：那条路把「读失败」折成 absent（对存档面是对的，
+     *   因为那里 absent 只影响一句文案）；权限这里必须区分 —— 「从来没改过」（absent）
+     *   与「读不出来」（threw）在审计上是完全两句话，混了就等于替用户签字「没改过」。 */
+    permReadKey(key) {
+        const r = this._readRaw(key);
+        if (!r.ok) return { face: 'threw', why: r.why, obj: null };
+        if (r.why === 'absent') return { face: 'absent', why: '', obj: null };
+        let obj = null;
+        try {
+            obj = (typeof r.value === 'string') ? JSON.parse(r.value) : r.value;
+        } catch (_e) {
+            return { face: 'malformed', why: 'json', obj: null };
+        }
+        if (!obj || typeof obj !== 'object') return { face: 'malformed', why: 'shape', obj: null };
+        return { face: 'ok', why: '', obj };
+    },
+    permLoad() {
+        this._permFaults = [];
+        this._permRevoked = [];
+        this._permReceipts = [];
+        const st = this.permReadKey(DD_PERM_KEY);
+        if (st.face === 'threw') {
+            this._permFaults.push(DD_PERM_KEY + ':threw:' + st.why);
+        } else if (st.face === 'malformed') {
+            this._permFaults.push(DD_PERM_KEY + ':' + st.why);
+        } else if (st.face === 'ok') {
+            const list = Array.isArray(st.obj.revoked) ? st.obj.revoked : null;
+            if (list === null) this._permFaults.push(DD_PERM_KEY + ':no-revoked');
+            else {
+                for (let i = 0; i < list.length; i += 1) {
+                    const it = list[i];
+                    if (Array.isArray(it) && it.length >= 2) this._permRevoked.push([toStr(it[0]), toStr(it[1])]);
+                    else this._permFaults.push(DD_PERM_KEY + ':bad-entry:' + String(i));
+                }
+            }
+        }
+        const sr = this.permReadKey(DD_PERM_RECEIPTS_KEY);
+        if (sr.face === 'threw') {
+            this._permFaults.push(DD_PERM_RECEIPTS_KEY + ':threw:' + sr.why);
+        } else if (sr.face === 'malformed') {
+            this._permFaults.push(DD_PERM_RECEIPTS_KEY + ':' + sr.why);
+        } else if (sr.face === 'ok') {
+            const rows = Array.isArray(sr.obj.rows) ? sr.obj.rows : null;
+            if (rows === null) this._permFaults.push(DD_PERM_RECEIPTS_KEY + ':no-rows');
+            else {
+                const kept = [];
+                for (let i = 0; i < rows.length; i += 1) {
+                    if (isPlain(rows[i])) kept.push(rows[i]);
+                    else this._permFaults.push(DD_PERM_RECEIPTS_KEY + ':bad-row:' + String(i));
+                }
+                this._permReceipts = kept.slice(-DD_PERM_RECEIPTS_MAX);
+            }
+        }
+        this._permLoaded = true;
+        return { revoked: this._permRevoked.length, receipts: this._permReceipts.length, faults: this._permFaults.slice() };
+    },
+    permPersist() {
+        const a = this._writeJSON(DD_PERM_KEY, { revoked: this._permRevoked });
+        const b = this._writeJSON(DD_PERM_RECEIPTS_KEY, { rows: this._permReceipts });
+        return a === true && b === true;
+    },
+    /* ---------- 声明登记：把按源码核出的事实灌进判据表（幂等） ---------- */
+    permDeclare() {
+        const k = this.permKernel();
+        if (!k) return { ok: false, why: 'not-attached', declared: 0 };
+        let n = 0;
+        for (let i = 0; i < PC_DECLARATIONS.length; i += 1) {
+            const d = PC_DECLARATIONS[i];
+            const r = k.permissions.declare(d.appId, d.resources);
+            if (r && r.ok) n += 1;
+        }
+        this._permDeclared = true;
+        return { ok: true, declared: n };
+    },
+    /* 装载表（只含登记过的 App；**不是**全机 102 个 App 的清单）。 */
+    permInstalled() {
+        const seen = {};
+        const out = [];
+        for (let i = 0; i < PC_DECLARATIONS.length; i += 1) {
+            const d = PC_DECLARATIONS[i];
+            if (seen[d.appId]) continue;
+            seen[d.appId] = true;
+            out.push({ id: d.appId, name: d.name, permissions: d.resources.slice() });
+        }
+        return out;
+    },
+    /* ---------- 汇总读数：每次现算，不缓存 ---------- */
+    permSummary() {
+        const k = this.permKernel();
+        if (!k) {
+            return {
+                attached: false,
+                summary: summaryOf({}),
+                line: '权限表没挂上（不是「这台机器没权限」，是判据表还没建起来）'
+            };
+        }
+        /* 先把登记表灌进判据表，再读 describe：不然两张表必定对不上（假 drift）。 */
+        this.permDeclare();
+        const desc = (typeof k.permissions.describe === 'function') ? k.permissions.describe() : null;
+        const sum = summaryOf({
+            installed: this.permInstalled(),
+            describe: desc,
+            revoked: this._permRevoked
+        });
+        return { attached: true, summary: sum, line: sum.line };
+    },
+    /* ---------- 整页读数：格子 + 可调 + 影响 ---------- */
+    permissionVm() {
+        /* 首次读到就装一遍（两条键）：页面可能比 probe 先读到。 */
+        if (!this._permLoaded) this.permLoad();
+        const base = this.permSummary();
+        const out = {
+            attached: base.attached,
+            line: base.line,
+            summary: base.summary,
+            cells: [],
+            rows: [],
+            audit: auditOf(this._permReceipts),
+            faults: this._permFaults.slice(),
+            selected: this._permSelected,
+            probe: this._permProbe,
+            declared: this._permDeclared,
+            registryDefs: Object.keys(PC_RESOURCES).length,
+            consumers: PC_CONSUMERS.length
+        };
+        if (!base.attached) return out;
+        const sum = base.summary;
+        if (!Array.isArray(sum.cells)) return out;
+        const rows = [];
+        for (let i = 0; i < sum.cells.length; i += 1) {
+            const c = sum.cells[i];
+            if (!c.declared && c.face === 'denied') continue;
+            const adj = adjustableOf(c.appId, c.resource, { summary: sum });
+            const imp = impactOf(adj, PC_CONSUMERS);
+            const row = {
+                appId: c.appId,
+                resource: c.resource,
+                resourceText: PC_RESOURCES[c.resource] || c.resource,
+                face: c.face,
+                faceText: c.faceText,
+                declared: c.declared,
+                drift: c.drift,
+                clickable: adj.clickable,
+                adjFace: adj.face,
+                adjLine: adj.line,
+                impactKnown: imp.known,
+                impactLine: imp.line,
+                impactHit: imp.hit.length,
+                key: c.appId + '|' + c.resource
+            };
+            rows.push(row);
+        }
+        out.rows = rows;
+        out.cells = sum.cells;
+        return out;
+    },
+    /* ---------- 选中一格（只看不改） ---------- */
+    permSelect(key) {
+        this._permSelected = toStr(key);
+        return this._permSelected;
+    },
+    permSelected() { return this._permSelected; },
+    /* ---------- 试一下：真的走一遍判据，把结果打出来（不改状态） ---------- */
+    permProbeNow(appId, resource) {
+        const id = toStr(appId);
+        const r = toStr(resource);
+        const k = this.permKernel();
+        if (!k) {
+            return { ok: false, face: 'no-kernel', line: '判据表没挂上，试不了', data: false };
+        }
+        this.permDeclare();
+        let res = null;
+        try {
+            res = k.permissions.read(id, r, function () { return { via: 'permission-centre-probe' }; });
+        } catch (e) {
+            return { ok: false, face: 'threw', line: '判据表读的时候抛了：' + toStr((e && e.message) || e), data: false };
+        }
+        const face = toStr(res && res.face);
+        const gotData = !!(res && res.data !== null && res.data !== undefined);
+        let line = '';
+        if (face === 'granted' && gotData) line = '判据放行，拿到了读数（这一格现在是通的）';
+        else if (face === 'granted') line = '判据放行，但没数据（有权限不等于有内容）';
+        else if (face === 'revoked') line = '判据说「用户已撤销」，读被拦下（当场生效）';
+        else if (face === 'denied') line = '判据说「没声明」，读被拦下（fail-closed）';
+        else line = '判据给了「' + face + '」，读被拦下';
+        return { ok: true, face, reason: toStr(res && res.reason), data: gotData, appId: id, resource: r, line };
+    },
+    /* ---------- 撤 / 恢复：唯一改动口 ---------- */
+    permToggle(appId, resource) {
+        const id = toStr(appId);
+        const r = toStr(resource);
+        const k = this.permKernel();
+        if (!k) {
+            return { ok: false, why: 'not-attached', line: '权限表没挂上，改不了（不是「没有权限」）' };
+        }
+        this.permDeclare();
+        const base = this.permSummary();
+        const adj = adjustableOf(id, r, { summary: base.summary });
+        if (!adj.clickable) {
+            return { ok: false, why: adj.face, line: adj.line };
+        }
+        const beforeFace = toStr(k.permissions.face(id, r).face);
+        const res = (adj.face === 'revoke') ? k.permissions.revoke(id, r) : k.permissions.grant(id, r);
+        if (!res || res.ok !== true) {
+            return { ok: false, why: 'refused', line: '判据表拒绝了这次改动，状态没动' };
+        }
+        const afterFace = toStr(res.face);
+        /* 撤销集合镜像落盘（重开之后页面还能画出「谁被撤过」） */
+        const key = id + '|' + r;
+        const kept = [];
+        for (let i = 0; i < this._permRevoked.length; i += 1) {
+            const it = this._permRevoked[i];
+            if (toStr(it[0]) + '|' + toStr(it[1]) !== key) kept.push(it);
+        }
+        if (afterFace === 'revoked') kept.push([id, r]);
+        this._permRevoked = kept;
+        const saved = this.permPersist();
+        const rc = receiptOf(beforeFace, afterFace, { at: this._now, appId: id, resource: r, saved });
+        if (rc.ok) {
+            this._permReceipts.push(rc.row);
+            const t = trimRows(this._permReceipts, DD_PERM_RECEIPTS_MAX);
+            this._permReceipts = t.rows;
+            this.permPersist();
+        }
+        const eff = effectOf({ adj, saved }, this._now);
+        const probe = this.permProbeNow(id, r);
+        this._permProbe = probe;
+        return {
+            ok: true,
+            appId: id,
+            resource: r,
+            from: beforeFace,
+            to: afterFace,
+            saved,
+            adjFace: adj.face,
+            effect: eff,
+            receipt: rc.ok ? rc.row : null,
+            probe,
+            line: (rc.ok ? rc.line : adj.line) + '；' + eff.line + '；' + probe.line
+        };
+    },
+    /* ---------- 审计 ---------- */
+    permAudit() {
+        return auditOf(this._permReceipts);
+    },
+    permReceipts() { return this._permReceipts.slice(0); },
+    permFaults() { return this._permFaults.slice(0); },
+    permProbeOf() { return this._permProbe; },
+    permConsumers() { return PC_CONSUMERS.slice(0); },
+    permDeclarations() { return PC_DECLARATIONS.slice(0); }
 });

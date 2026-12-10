@@ -36,7 +36,9 @@ const TABS = [
     { key: 'overview', label: '总判定' },
     { key: 'fields', label: '栏位体检' },
     { key: 'pipeline', label: '流水线' },
-    { key: 'ledger', label: '台账' }
+    { key: 'ledger', label: '台账' },
+    /* [R28-EO10] 权限：谁能读什么（判据表是真的，界面只复述它的读数）。 */
+    { key: 'perms', label: '权限' }
 ];
 const FACE_TONE = Object.freeze({
     ok: 'ok',
@@ -126,6 +128,7 @@ export class DiagdeskView {
         if (tab === 'overview') parts.push(this._overviewPanel());
         else if (tab === 'fields') parts.push(this._fieldsPanel());
         else if (tab === 'pipeline') parts.push(this._pipelinePanel());
+        else if (tab === 'perms') parts.push(this._permsPanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="dd-flash">' + this._esc(this._flash) + '</div>');
         return parts.join('');
@@ -158,7 +161,7 @@ export class DiagdeskView {
         inner += '<button class="dd-btn dd-btn-quiet" data-act="clear_archive">放下一份存档</button>';
         inner += '</div>';
         parts.push(this._box('贴回一份存档',
-            '只读成一张体检单 —— **不挂错误对象、不改存档、不写宿主任何字段**（附随的钥名一律按原文报）', inner));
+            '只读成一张体检单 —— 不挂错误对象、不改存档、不写宿主任何字段（附随的钥名一律按原文报）', inner));
         const sum = app.summaryOf();
         parts.push(this._box('总体判定（取不出来画横线，不画 0）', '', this._metricBlock([
             { k: '判定', v: app.verdictText() },
@@ -212,7 +215,7 @@ export class DiagdeskView {
                 inner += '</div>';
             }
             inner += '</div>';
-            inner += this._note('认不出来的状态并入「说不清」，**不当还没发生**。', 'ok');
+            inner += this._note('认不出来的状态并入「说不清」，不当还没发生。', 'ok');
         }
         return this._box('状态六态逐格', '源把认不出的状态当还没发生落下去 —— 本件另立一格', inner);
     }
@@ -244,7 +247,7 @@ export class DiagdeskView {
         inner += '<button class="dd-btn dd-btn-main" data-act="make_text">出一份体检单文本</button>';
         inner += '<button class="dd-btn dd-btn-quiet" data-act="save_draft">存草稿</button>';
         inner += '</div>';
-        return this._box('摘要文本（本件唯一的产物）', '只产文本，**不动存档、不改宿主**', inner);
+        return this._box('摘要文本（本件唯一的产物）', '只产文本，不动存档、不改宿主', inner);
     }
     /**
      * [P4-15] 本机数据体检段：键清单 / 最大键排行 / 熔断违反。
@@ -422,7 +425,7 @@ export class DiagdeskView {
                 inner += '</div>';
             }
             inner += '</div>';
-            inner += this._note('十一步各列各的；认不出的步骤另立一格，**不硬塞进某一格**。', 'ok');
+            inner += this._note('十一步各列各的；认不出的步骤另立一格，不硬塞进某一格。', 'ok');
             inner += this._pipelineDetail(p);
         }
         parts.push(this._box('流水线逐格（十一步，一步不省）', '', inner));
@@ -489,6 +492,218 @@ export class DiagdeskView {
         ])));
         return parts.join('');
     }
+    /* ---------- [R28-EO10] 权限页签 ----------
+     *  五块读数：判据表挂没挂上 / 声明登记表 / 每一格能不能点 / 试一下的结果 / 改动审计。
+     *  视图只读 app 的出口，不 import 判据面，也不自己算一遍（第二套判据是这一族的老病）。
+     *  每块都先说「读不到」和「一条都没有」的区别，再说话。
+     */
+    _permsPanel() {
+        const app = this.app;
+        const vm = app.permissionVm();
+        const parts = [];
+        /* 一、判据表 */
+        let head = '';
+        if (!vm.attached) {
+            head += this._empty(vm.line + '。判据没起来时，这一页只报这一句，不画一个空表冒充「没有权限」。', 'not-attached');
+        } else {
+            head += '<div class="dd-note">' + this._esc(vm.line) + '</div>';
+            head += this._metric([
+                { k: '登记声明', v: String(vm.summary.declaringCount === null ? DASH : vm.summary.declaringCount) + ' 个 App' },
+                { k: '生效格', v: String(vm.rows.filter(function (r) { return r.face === 'granted'; }).length) },
+                { k: '可撤/可恢复', v: String(vm.rows.filter(function (r) { return r.clickable; }).length) },
+                { k: '注册资源', v: String(vm.registryDefs) + ' 类' },
+                { k: '改动回执', v: String(vm.audit.total === null ? DASH : vm.audit.total) + ' 条' }
+            ]);
+            if (vm.faults.length) {
+                head += this._note('有 ' + String(vm.faults.length) + ' 条键读不出来（' + vm.faults.join('、')
+                    + '）—— 这不是「没改过」，是读失败。', 'err');
+            }
+        }
+        parts.push(this._box('判据表', head));
+
+        /* 二、声明登记表：本仓没有任何 App 声明过权限，这张表是按源码逐条核出来的 */
+        let decl = '';
+        const decls = app.permDeclarations();
+        decl += this._note('这张表是**按源码核过**的跨 App 读取点，不是 App 自己声明的：'
+            + '全仓没有一个 App 写过 permissions，所以这里登记的是「已经存在的读取」，不是替谁补声明。', 'warn');
+        for (let i = 0; i < decls.length; i++) {
+            const d = decls[i];
+            decl += '<div class="dd-row"><span>' + this._esc(d.name + '（' + d.appId + '）')
+                + '</span><span>' + this._esc(d.resources.join(' / ')) + '</span></div>';
+            decl += '<div class="dd-sub">' + this._esc(d.cause + '，' + d.at) + '</div>';
+        }
+        if (!decls.length) decl += this._empty('登记表是空的（不是读不到：本件没有一条核得出的读取点）');
+        parts.push(this._box('声明登记', decl));
+
+        /* 三、格子：每一格说清能不能点、点了会坏哪 */
+        let grid = '';
+        if (!vm.attached) {
+            grid += this._empty('判据表没挂上，没有格子可看。', 'not-attached');
+        } else if (!vm.rows.length) {
+            grid += this._empty('登记表里没有任何一格（不是读不到：登记表本身就是空的）');
+        } else {
+            for (let i = 0; i < vm.rows.length; i++) {
+                const r = vm.rows[i];
+                const on = (vm.selected === r.key);
+                grid += '<div class="dd-row" style="align-items:flex-start;">';
+                grid += '<span>' + this._esc(r.appId + ' 读 ' + r.resourceText)
+                    + ' ' + this._tag(r.faceText, r.face === 'granted' ? 'ok' : (r.face === 'revoked' ? 'warn' : 'off')) + '</span>';
+                grid += '<span>';
+                grid += '<button class="dd-btn dd-btn-quiet" data-act="perms_select" data-key="' + this._esc(r.key) + '">'
+                    + (on ? '收起' : '看影响') + '</button> ';
+                if (r.clickable) {
+                    grid += '<button class="dd-btn ' + (r.adjFace === 'revoke' ? 'dd-btn-main' : 'dd-btn-quiet')
+                        + '" data-act="perms_toggle" data-key="' + this._esc(r.key) + '">'
+                        + (r.adjFace === 'revoke' ? '撤销' : '恢复') + '</button> ';
+                } else {
+                    grid += '<span class="dd-sub">' + this._esc(r.adjLine) + '</span> ';
+                }
+                grid += '<button class="dd-btn dd-btn-quiet" data-act="perms_probe" data-key="' + this._esc(r.key) + '">试一下</button>';
+                grid += '</span></div>';
+                if (on) {
+                    grid += '<div class="dd-sub">' + this._esc(r.adjLine) + '</div>';
+                    grid += '<div class="dd-sub">' + this._esc(r.impactLine) + '</div>';
+                    if (r.drift) grid += this._note('这一格两张表对不上（装着也声明了，判据表侧却没有）—— 有人只更新了一边。', 'warn');
+                }
+            }
+        }
+        parts.push(this._box('每一格', grid));
+
+        /* 四、试一下：真的走一遍判据 */
+        let probe = '';
+        const pv = vm.probe;
+        if (pv) {
+            probe += '<div class="dd-note">' + this._esc(pv.line) + '</div>';
+            probe += '<div class="dd-sub">' + this._esc('格：' + String(pv.appId || '') + ' 读 ' + String(pv.resource || '')
+                + '；判据给的是「' + String(pv.face || '') + '」，原因「' + String(pv.reason || '') + '」') + '</div>';
+        } else {
+            probe += this._empty('还没试过任何一格（不是读不到：本页还没点过「试一下」）');
+        }
+        probe += this._note('「试一下」走的是判据表的真出口（read），不是界面自己算的；'
+            + '但它证明的是判据怎么判，不证明 search / memory 那些读点已经改口走判据 —— 它们还在直接读键。', 'warn');
+        parts.push(this._box('试一下', probe));
+
+        /* 五、审计 */
+        let audit = '';
+        audit += '<div class="dd-note">' + this._esc(vm.audit.line) + '</div>';
+        const cells = Array.isArray(vm.audit.byCell) ? vm.audit.byCell : [];
+        for (let i = 0; i < cells.length && i < 8; i++) {
+            const c = cells[i];
+            audit += '<div class="dd-row"><span>' + this._esc(c.appId + ' 读 ' + c.resource)
+                + '</span><span>' + this._esc('改了 ' + String(c.changes) + ' 次，最后一次是「' + String(c.lastFace) + '」') + '</span></div>';
+        }
+        if (vm.audit.flapping && vm.audit.flapping.length) {
+            audit += this._note('有 ' + String(vm.audit.flapping.length) + ' 格被来回改（不是一次决定）。', 'warn');
+        }
+        parts.push(this._box('改动审计', audit));
+        return parts.join('');
+    }
+    /* ---------- [R28-EO10] 权限页签 ----------
+     *  五块读数：判据表挂没挂上 / 声明登记表 / 每一格能不能点 / 试一下的结果 / 改动审计。
+     *  视图只读 app 的出口，不 import 判据面，也不自己算一遍（第二套判据是这一族的老病）。
+     *  每块都先说「读不到」和「一条都没有」的区别，再说话。
+     */
+    _permsPanel() {
+        const app = this.app;
+        const vm = app.permissionVm();
+        const parts = [];
+        /* 一、判据表 */
+        let head = '';
+        if (!vm.attached) {
+            head += this._empty(vm.line + '。判据没起来时，这一页只报这一句，不画一个空表冒充「没有权限」。', 'not-attached');
+        } else {
+            head += '<div class="dd-note">' + this._esc(vm.line) + '</div>';
+            head += this._metric([
+                { k: '登记声明', v: String(vm.summary.declaringCount === null ? DASH : vm.summary.declaringCount) + ' 个 App' },
+                { k: '生效格', v: String(vm.rows.filter(function (r) { return r.face === 'granted'; }).length) },
+                { k: '可撤/可恢复', v: String(vm.rows.filter(function (r) { return r.clickable; }).length) },
+                { k: '注册资源', v: String(vm.registryDefs) + ' 类' },
+                { k: '改动回执', v: String(vm.audit.total === null ? DASH : vm.audit.total) + ' 条' }
+            ]);
+            if (vm.faults.length) {
+                head += this._note('有 ' + String(vm.faults.length) + ' 条键读不出来（' + vm.faults.join('、')
+                    + '）—— 这不是「没改过」，是读失败。', 'err');
+            }
+        }
+        parts.push(this._box('判据表', head));
+
+        /* 二、声明登记表：本仓没有任何 App 声明过权限，这张表是按源码逐条核出来的 */
+        let decl = '';
+        const decls = app.permDeclarations();
+        decl += this._note('这张表是**按源码核过**的跨 App 读取点，不是 App 自己声明的：'
+            + '全仓没有一个 App 写过 permissions，所以这里登记的是「已经存在的读取」，不是替谁补声明。', 'warn');
+        for (let i = 0; i < decls.length; i++) {
+            const d = decls[i];
+            decl += '<div class="dd-row"><span>' + this._esc(d.name + '（' + d.appId + '）')
+                + '</span><span>' + this._esc(d.resources.join(' / ')) + '</span></div>';
+            decl += '<div class="dd-sub">' + this._esc(d.cause + '，' + d.at) + '</div>';
+        }
+        if (!decls.length) decl += this._empty('登记表是空的（不是读不到：本件没有一条核得出的读取点）');
+        parts.push(this._box('声明登记', decl));
+
+        /* 三、格子：每一格说清能不能点、点了会坏哪 */
+        let grid = '';
+        if (!vm.attached) {
+            grid += this._empty('判据表没挂上，没有格子可看。', 'not-attached');
+        } else if (!vm.rows.length) {
+            grid += this._empty('登记表里没有任何一格（不是读不到：登记表本身就是空的）');
+        } else {
+            for (let i = 0; i < vm.rows.length; i++) {
+                const r = vm.rows[i];
+                const on = (vm.selected === r.key);
+                grid += '<div class="dd-row" style="align-items:flex-start;">';
+                grid += '<span>' + this._esc(r.appId + ' 读 ' + r.resourceText)
+                    + ' ' + this._tag(r.faceText, r.face === 'granted' ? 'ok' : (r.face === 'revoked' ? 'warn' : 'off')) + '</span>';
+                grid += '<span>';
+                grid += '<button class="dd-btn dd-btn-quiet" data-act="perms_select" data-key="' + this._esc(r.key) + '">'
+                    + (on ? '收起' : '看影响') + '</button> ';
+                if (r.clickable) {
+                    grid += '<button class="dd-btn ' + (r.adjFace === 'revoke' ? 'dd-btn-main' : 'dd-btn-quiet')
+                        + '" data-act="perms_toggle" data-key="' + this._esc(r.key) + '">'
+                        + (r.adjFace === 'revoke' ? '撤销' : '恢复') + '</button> ';
+                } else {
+                    grid += '<span class="dd-sub">' + this._esc(r.adjLine) + '</span> ';
+                }
+                grid += '<button class="dd-btn dd-btn-quiet" data-act="perms_probe" data-key="' + this._esc(r.key) + '">试一下</button>';
+                grid += '</span></div>';
+                if (on) {
+                    grid += '<div class="dd-sub">' + this._esc(r.adjLine) + '</div>';
+                    grid += '<div class="dd-sub">' + this._esc(r.impactLine) + '</div>';
+                    if (r.drift) grid += this._note('这一格两张表对不上（装着也声明了，判据表侧却没有）—— 有人只更新了一边。', 'warn');
+                }
+            }
+        }
+        parts.push(this._box('每一格', grid));
+
+        /* 四、试一下：真的走一遍判据 */
+        let probe = '';
+        const pv = vm.probe;
+        if (pv) {
+            probe += '<div class="dd-note">' + this._esc(pv.line) + '</div>';
+            probe += '<div class="dd-sub">' + this._esc('格：' + String(pv.appId || '') + ' 读 ' + String(pv.resource || '')
+                + '；判据给的是「' + String(pv.face || '') + '」，原因「' + String(pv.reason || '') + '」') + '</div>';
+        } else {
+            probe += this._empty('还没试过任何一格（不是读不到：本页还没点过「试一下」）');
+        }
+        probe += this._note('「试一下」走的是判据表的真出口（read），不是界面自己算的；'
+            + '但它证明的是判据怎么判，不证明 search / memory 那些读点已经改口走判据 —— 它们还在直接读键。', 'warn');
+        parts.push(this._box('试一下', probe));
+
+        /* 五、审计 */
+        let audit = '';
+        audit += '<div class="dd-note">' + this._esc(vm.audit.line) + '</div>';
+        const cells = Array.isArray(vm.audit.byCell) ? vm.audit.byCell : [];
+        for (let i = 0; i < cells.length && i < 8; i++) {
+            const c = cells[i];
+            audit += '<div class="dd-row"><span>' + this._esc(c.appId + ' 读 ' + c.resource)
+                + '</span><span>' + this._esc('改了 ' + String(c.changes) + ' 次，最后一次是「' + String(c.lastFace) + '」') + '</span></div>';
+        }
+        if (vm.audit.flapping && vm.audit.flapping.length) {
+            audit += this._note('有 ' + String(vm.audit.flapping.length) + ' 格被来回改（不是一次决定）。', 'warn');
+        }
+        parts.push(this._box('改动审计', audit));
+        return parts.join('');
+    }
     /* ---------- 事件 ---------- */
     _bindEvents() {
         const root = this._root;
@@ -547,6 +762,36 @@ export class DiagdeskView {
         } else if (a === 'clear_ledger') {
             const r = app.clearLedger();
             this._flash = '清掉 ' + String(r.cleared) + ' 条（本件自己的台账，存档没动）。';
+        } else if (a === 'perms_select') {
+            const key = el.getAttribute('data-key') || '';
+            const cur = app.permSelected();
+            app.permSelect(cur === key ? '' : key);
+            this._flash = '';
+        } else if (a === 'perms_toggle') {
+            const key = el.getAttribute('data-key') || '';
+            const cut = key.split('|');
+            const r = app.permToggle(cut[0], cut[1]);
+            this._flash = r.ok ? r.line : ('没改（' + r.line + '）');
+        } else if (a === 'perms_probe') {
+            const key = el.getAttribute('data-key') || '';
+            const cut = key.split('|');
+            const r = app.permProbeNow(cut[0], cut[1]);
+            this._flash = r.line;
+        } else if (a === 'perms_select') {
+            const key = el.getAttribute('data-key') || '';
+            const cur = app.permSelected();
+            app.permSelect(cur === key ? '' : key);
+            this._flash = '';
+        } else if (a === 'perms_toggle') {
+            const key = el.getAttribute('data-key') || '';
+            const cut = key.split('|');
+            const r = app.permToggle(cut[0], cut[1]);
+            this._flash = r.ok ? r.line : ('没改（' + r.line + '）');
+        } else if (a === 'perms_probe') {
+            const key = el.getAttribute('data-key') || '';
+            const cut = key.split('|');
+            const r = app.permProbeNow(cut[0], cut[1]);
+            this._flash = r.line;
         }
         app.render();
     }
