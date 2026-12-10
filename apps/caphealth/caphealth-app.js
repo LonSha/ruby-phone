@@ -17,6 +17,12 @@ import { capHealthSelfCheck } from '../../config/capability-health.js';
  * 于是 hostVersionText / hostVersionLine 的键名错位一直没被发现（界面永远显示「还没取到」，不报错）。 */
 import { buildCaphealthVm, flashOfNoEntry, flashOfFailure, flashOfCopied } from './caphealth-core.js';
 import { CaphealthView } from './caphealth-view.js';
+/* [R28-BO8] 周报面：六件事（周报/趋势/目标/手工补录/达成率/导出）全在纯面里，
+ *   本件只持账并转手 —— 不落存储（本 App 的既有契约是「只读体检、不写存储」）。 */
+import {
+    createWeeklyState, normalizeWeeklyState, reportOf, trendOf, goalsOf, setGoal,
+    addEntry, removeEntry, achievementOf, exportOf, weeklyLine, weeklySelfCheck
+} from './caphealth-weekly-face.js';
 
 export class CaphealthApp {
     constructor(shell, storage) {
@@ -26,6 +32,9 @@ export class CaphealthApp {
         this._flash = '';
         this._flashBad = false;
         this._report = '';
+        /* [R28-BO8] 周报账：构造期先跑自检；账在实例内存里，宿主可用 weeklyAttach 灌入。 */
+        this._weeklySurface = weeklySelfCheck();
+        this._weekly = createWeeklyState();
     }
     /* ---------- 读数：只取，不判 ---------- */
     host() {
@@ -91,6 +100,48 @@ export class CaphealthApp {
         });
     }
     selfCheck() { return capHealthSelfCheck(); }
+    /* ---------- [R28-BO8] 周报账：只转手，判定全在纯面 ---------- */
+    /** 一份完整周报读数（页面 / 导出共用）。 */
+    weeklyOverview() {
+        const state = normalizeWeeklyState(this._weekly);
+        return {
+            ok: true,
+            line: weeklyLine(state),
+            report: reportOf(state),
+            trend: trendOf(state),
+            goals: goalsOf(state),
+            achievement: achievementOf(state),
+            exportText: exportOf(state),
+            surfaceOk: !!(this._weeklySurface && this._weeklySurface.ok)
+        };
+    }
+    /** 手工补录一天（一天一笔，重复由面回 duplicate-day）。 */
+    addWeeklyEntry(spec) {
+        const res = addEntry(this._weekly, spec);
+        if (res.ok) this._weekly = res.state;
+        return res;
+    }
+    /** 撤掉一天的补录。 */
+    removeWeeklyEntry(day) {
+        const res = removeEntry(this._weekly, day);
+        if (res.ok) this._weekly = res.state;
+        return res;
+    }
+    /** 改一项能力的目标分。 */
+    setWeeklyGoal(kind, target) {
+        const res = setGoal(this._weekly, kind, target);
+        if (res.ok) this._weekly = res.state;
+        return res;
+    }
+    /** 导出文本（确定性 + 校验）。 */
+    weeklyExportText() {
+        return exportOf(this._weekly);
+    }
+    /** 接一份外部周报账（宿主 / 上次会话落盘的账）。 */
+    weeklyAttach(state) {
+        this._weekly = normalizeWeeklyState(state);
+        return { ok: true, line: weeklyLine(this._weekly) };
+    }
     onChatChanged() {
         /* 换会话必须丢**实例态**：提示行与已生成的报告（上一段会话的报告不能留着）。 */
         this._flash = '';

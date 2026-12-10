@@ -249,10 +249,10 @@ export const ENGINE_LEDGER = {
   },
   "caphealth": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 428,
-      "exports": 13
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 986,
+      "exports": 35
     },
     "kernel": {
       "files": 1,

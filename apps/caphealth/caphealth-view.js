@@ -41,6 +41,7 @@ export class CaphealthView {
     render(vm) {
         const el = this._mount();
         if (!el) return;
+        this._vmLast = vm;
         el.innerHTML = this._html(vm);
         this._bind(el);
     }
@@ -118,6 +119,43 @@ export class CaphealthView {
         }
         return h + '</div>';
     }
+    /* [R28-BO8] 周报段：七天补录 / 趋势 / 目标 / 达成率 / 导出。判定全在纯面，
+     *   本段只摆位置与按钮，不自己算一个数。 */
+    _weekly(vm) {
+        const app = this.app;
+        const wk = (app && typeof app.weeklyOverview === 'function') ? app.weeklyOverview() : null;
+        let h = '<div class="cph-box"><h3>能力周报（七天补录 · 趋势 · 目标 · 达成率 · 导出）</h3>';
+        if (!wk || !wk.ok) {
+            return h + '<div class="cph-note">周报账不在位（不是「这周都很好」）</div></div>';
+        }
+        h += '<div class="cph-reads" data-cph-weekly="line">' + esc(wk.line) + '</div>';
+        h += '<div class="cph-reads">' + esc(wk.report.line) + '</div>';
+        h += '<div class="cph-reads">' + esc(wk.trend.line) + '</div>';
+        h += '<div class="cph-reads">' + esc(wk.achievement.line) + '</div>';
+        h += '<div class="cph-why">' + esc(wk.goals.line) + '</div>';
+        /* 七天一行：记过的显示分数并给「撤销」，没记的给「补记」（用当前读数打分）。 */
+        h += '<div class="cph-weekly-days">';
+        for (const row of wk.report.rows) {
+            h += '<div class="cph-wday" data-cph-day="' + esc(row.day) + '" data-cph-recorded="' + (row.recorded ? 'true' : 'false') + '">'
+                + '<span class="cph-wday-l">' + esc(row.label) + '</span>'
+                + '<span class="cph-wday-s">' + esc(row.score == null ? '这天没记' : (String(row.score) + ' 分')) + '</span>'
+                + '<button class="cph-btn cph-btn-sm" type="button" data-cph-w="' + (row.recorded ? 'undo' : 'entry') + '" data-cph-day="' + esc(row.day) + '">'
+                + (row.recorded ? '撤销' : '补记') + '</button></div>';
+        }
+        h += '</div>';
+        /* 六项目标：点一下 +5（到 100 之后回到 0），当前值就写在按钮上。 */
+        h += '<div class="cph-goals">';
+        for (const g of wk.goals.rows) {
+            h += '<button class="cph-btn cph-btn-sm" type="button" data-cph-w="goal" data-cph-kind="' + esc(g.kind) + '">'
+                + esc(g.label) + ' 目标 ' + esc(g.target) + '</button>';
+        }
+        h += '</div>';
+        h += '<div class="cph-acts"><button class="cph-btn" type="button" data-cph-w="export">导出周报文本</button></div>';
+        h += '<div class="cph-note">补记用的是这一屏的能力读数（可用 100 / 部分 60 / 不可用 0，未验证不计），没有读数的那天补不了。'
+            + '账只在本实例内存里，换会话不丢、重开 App 要宿主用看板灌回。</div>';
+        if (wk.surfaceOk !== true) h += '<div class="cph-why">周报面自检没过（读数可以看，结论要打问号）</div>';
+        return h + '</div>';
+    }
     _rep(vm) {
         let h = '<div class="cph-box"><h3>诊断报告</h3>';
         h += '<div class="cph-acts"><button class="cph-btn" data-ch-act="report" type="button">复制诊断报告</button></div>';
@@ -130,15 +168,83 @@ export class CaphealthView {
         h += this._head(vm);
         h += this._rows(vm);
         h += this._cross(vm);
+        h += this._weekly(vm);
         h += this._rep(vm);
         h += '</div>';
         return h;
+    }
+    /** 这一屏的能力读数折成分数：可用 100 / 部分 60 / 不可用 0，未验证不计（没有读数就是没有）。 */
+    _scoresOf(vm) {
+        const MAP = { ok: 100, partial: 60, unavailable: 0 };
+        const out = {};
+        for (const r of ((vm && vm.rows) || [])) {
+            const id = String(r && r.id ? r.id : '');
+            if (!id || out[id] != null) continue;
+            const s = MAP[r.state];
+            if (s == null) continue;
+            out[id] = s;
+        }
+        return out;
     }
     _bind(el) {
         const self = this;
         el.querySelectorAll('[data-ch-act]').forEach(function (b) {
             b.addEventListener('click', function () { self.app.act(b.getAttribute('data-ch-act')); });
         });
+        /* [R28-BO8] 周报段的四个动作：补记 / 撤销 / 改目标 / 导出。全走 app，本层不判。 */
+        el.querySelectorAll('[data-cph-w]').forEach(function (b) {
+            b.addEventListener('click', function (e) {
+                e.preventDefault();
+                const what = String(b.getAttribute('data-cph-w') || '');
+                const app = self.app;
+                if (what === 'entry') {
+                    const scores = self._scoresOf(self._vmLast);
+                    if (!Object.keys(scores).length) {
+                        self._flashNote('这一天补不了：这一屏没有可用读数');
+                        return;
+                    }
+                    const r = app.addWeeklyEntry({ day: b.getAttribute('data-cph-day'), scores: scores });
+                    self._flashNote(r.ok ? '已补记' : ('补记未成：' + r.reason));
+                    return;
+                }
+                if (what === 'undo') {
+                    const r = app.removeWeeklyEntry(b.getAttribute('data-cph-day'));
+                    self._flashNote(r.ok ? '已撤销' : ('撤销未成：' + r.reason));
+                    return;
+                }
+                if (what === 'goal') {
+                    const wk = app.weeklyOverview();
+                    const kind = String(b.getAttribute('data-cph-kind') || '');
+                    const cur = (wk.goals.rows.find((g) => g.kind === kind) || {}).target;
+                    const next = (Number(cur) + 5) > 100 ? 0 : (Number(cur) + 5);
+                    const r = app.setWeeklyGoal(kind, next);
+                    self._flashNote(r.ok ? ('目标已改为 ' + String(next)) : ('改目标未成：' + r.reason));
+                    return;
+                }
+                if (what === 'export') {
+                    const txt = app.weeklyExportText();
+                    const done = function () { self._flashNote('周报已复制到剪贴板（校验 ' + txt.digest + '）'); };
+                    try {
+                        if (typeof navigator !== 'undefined' && navigator.clipboard
+                            && typeof navigator.clipboard.writeText === 'function') {
+                            navigator.clipboard.writeText(txt.text).then(done).catch(function () {
+                                self._flashNote('复制失败，校验 ' + txt.digest);
+                            });
+                            return;
+                        }
+                    } catch (_e) { /* 落回只报校验 */ }
+                    self._flashNote('当前环境没有剪贴板，校验 ' + txt.digest);
+                }
+            });
+        });
+    }
+    /** 一句提示：走 app 的既有提示位，不新开第二个提示源。 */
+    _flashNote(text) {
+        const app = this.app;
+        if (!app) return;
+        app._flash = String(text || '');
+        app._flashBad = false;
+        if (typeof app.render === 'function') app.render();
     }
 }
 /* 状态符号（「重要状态不只依赖颜色」的落点；这里是**辅助**，不是唯一信息源 ——
