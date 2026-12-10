@@ -9,6 +9,10 @@
  */
 
 import { storyNowWallFallback } from '../../config/time-source.js';
+/* [R28-BO1] 朋友圈可玩面：发布/删除/点赞/评论/可见度/持久化 六件事的纯面。
+ *   本引擎是产品侧唯一持有朋友圈账本的地方，故面必须在这里真接线：
+ *   发布时可见度走面归一（认不出的档位落私密，不悄悄公开），通电时跑一次面自检。 */
+import { publishSocial, emptySocialState, momentsSocialSelfCheck } from './moments-social-face.js';
 
 /* [v4.140.0 · 批次 3 收口] 本文件唯一的剧情钟取数口。
  *
@@ -35,6 +39,8 @@ export class MomentsLivingSocialEcosystem {
          *   存成实例字段而不是每个方法都传参：postMoment / addComment 都是
          *   高频写点，签名里多一个可选参会让调用方各写一份「拿不到 win 怎么办」。 */
         this.win = win;
+        /* [R28-BO1] 通电即自检：六件事的闭环在产品端真跑一次（不是只活在判据里）。 */
+        this.surfaceCheck = momentsSocialSelfCheck();
         this.moments = Array.isArray(state.moments) ? state.moments : [
             {
                 id: 'moment_1',
@@ -57,8 +63,11 @@ export class MomentsLivingSocialEcosystem {
     /**
      * NPC 自主发朋友圈
      */
-    postMoment({ author, content, images = [], avatar = 'default.png' }) {
+    postMoment({ author, content, images = [], avatar = 'default.png', visibility = 'private', friends = [] }) {
         if (!author || !content) return null;
+        /* 可见度由纯面归一：认不出的档位落私密（fail-closed），不悄悄公开。 */
+        const decided = publishSocial(emptySocialState(), { text: content, author, visibility, friends });
+        if (!decided.ok) return null;
         const newMoment = {
             /* `id` 保持墙钟：它是**幂等键**，用途是去重与排序稳定（wall 档，
              *   见 FIELD_CLOCK_WHY 的「随机 id」），不渲染给用户看。
@@ -69,6 +78,8 @@ export class MomentsLivingSocialEcosystem {
             timestamp: storyNowOrWall(this.win),
             content: String(content),
             images,
+            visibility: decided.post.visibility,
+            friends: decided.post.friends.slice(),
             likes: [],
             comments: []
         };
