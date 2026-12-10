@@ -1416,10 +1416,10 @@ export const ENGINE_LEDGER = {
   },
   "tarot": {
     "face": {
-      "files": 4,
-      "viewFiles": 3,
-      "lines": 572,
-      "exports": 12
+      "files": 5,
+      "viewFiles": 4,
+      "lines": 1078,
+      "exports": 26
     },
     "kernel": {
       "files": 1,

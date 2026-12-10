@@ -113,7 +113,15 @@ export function historyReviewOf(history, index) {
     const cards = raw.map((c, k) => {
         const o = (c && typeof c === 'object') ? c : {};
         const reversed = o.reversed === true;
-        const text = (typeof o.up === 'string' && o.up) ? o.up : '';
+        /* [R28-BO12] 牌义按正逆取：新存档两面都存（up/down），旧存档只存了「当时那一面」的
+           up 且没有 down —— 所以逆位时优先取 down，取不到再退回 up（旧档不许读成空）。 */
+        const upright = (typeof o.up === 'string' && o.up) ? o.up : '';
+        const downside = (typeof o.down === 'string' && o.down) ? o.down : '';
+        const text = reversed ? (downside || upright) : (upright || downside);
+        /* 坐标：新存档（R28-BO12 起）逐张存了 coord，旧存档没有。有就如实标，没有才说没有。 */
+        const cx = (o.coord && typeof o.coord === 'object') ? numOrNull(o.coord.x) : null;
+        const cy = (o.coord && typeof o.coord === 'object') ? numOrNull(o.coord.y) : null;
+        const hasCoord = cx !== null && cy !== null;
         return {
             index: k,
             name: (typeof o.name === 'string' && o.name) ? o.name : '未命名牌',
@@ -121,23 +129,25 @@ export function historyReviewOf(history, index) {
             reversedText: reversed ? '逆位' : '正位',
             position: (typeof o.position === 'string' && o.position) ? o.position : ('第 ' + String(k + 1) + ' 张'),
             text,
-            /* 历史里没有坐标（存档只存了 position 标签），所以这里明确 `hasCoord:false` —— 
-             * 回看走网格，不假装能复刻当时的空间摆位。 */
-            hasCoord: false,
+            coord: hasCoord ? { x: cx, y: cy } : null,
+            hasCoord,
         };
     });
     const at = numOrNull(h.at);
+    const anyCoord = cards.some((c) => c.hasCoord);
     return {
         state: 'ok',
         index: i,
         spread: (typeof h.spread === 'string' && h.spread) ? h.spread : '未记牌阵',
         question: (typeof h.question === 'string') ? h.question : '',
-        at,
+at,
         cards,
         line: String(cards.length) + ' 张 · ' + (typeof h.spread === 'string' ? h.spread : '未记牌阵'),
         summary: cards.length
             ? '回看的是**当时存档的那几张**（牌名 + 正逆位逐张来自存档），不是按现在的牌堆重抽一遍。'
-                + '存档没存坐标，所以这一档按标签顺序摆，不冒充原牌阵的空间关系。'
+                + (anyCoord
+                    ? '这份存档逐张存了坐标，所以能复刻当时的空间摆位。'
+                    : '存档没存坐标，所以这一档按标签顺序摆，不冒充原牌阵的空间关系。')
             : '这条记录里一张牌都没有 —— 存档本身是坏的，不是「抽了空牌阵」。',
     };
 }

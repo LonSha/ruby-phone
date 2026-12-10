@@ -99,6 +99,7 @@ export class TarotView {
           <div class="tarot-result" id="tarot-result"></div>
           <button class="tarot-ask" id="tarot-ask" style="display:none">💬 求 AI 解读</button>
           <div class="tarot-history-title">历史占卜</div>
+          <div class="tarot-log-line" id="tarot-log-line"></div>
           <div class="tarot-history" id="tarot-history"></div>
         </div>`;
         this.app.phoneShell.setContent(html, 'tarot-main');
@@ -199,7 +200,15 @@ export class TarotView {
           <div class="tarot-grid" data-review-state="${esc(r.state)}" data-review-line="${esc(r.line)}">${cards}</div>
           <div class="tarot-spread-note">${esc(r.summary)}</div>
           <div class="tarot-outcome-line" data-review-outcome="${esc(o.state)}">${esc(outcomeLineOf(entry))}</div>
-          ${outcomeButtonsHtml(i, o.state)}`;
+          ${outcomeButtonsHtml(i, o.state)}
+          <div class="tarot-share"><button class="tarot-share-btn" id="tarot-share-btn" data-share-index="${i}">复制/查看分享文本</button></div>
+          <pre class="tarot-share-out" id="tarot-share-out"></pre>`;
+        /* [R28-BO12] 分享文本来自日志面（确定性 + 校验位），视图不自己拼。 */
+        const shareBtn = box.querySelector('#tarot-share-btn');
+        if (shareBtn) shareBtn.addEventListener('click', () => {
+            const out = box.querySelector('#tarot-share-out');
+            if (out) out.textContent = this.app.logShare(Number(shareBtn.dataset.shareIndex));
+        });
         const close = box.querySelector('#tarot-review-close');
         if (close) close.addEventListener('click', () => {
             if (this.app.currentDraw) this._renderResult();
@@ -220,6 +229,14 @@ export class TarotView {
         const root = document;
         const hist = root.getElementById('tarot-history');
         if (!hist) return;
+        /* [R28-BO12] 日志读数一行：条数 / 待观察 / 裁掉几条；存档坏了要与「没抽过」分开说。 */
+        const lineEl = root.getElementById('tarot-log-line');
+        if (lineEl) {
+            const broken = (typeof this.app.logBroken === 'function') && this.app.logBroken();
+            lineEl.textContent = broken
+                ? '存档读不出来（坏档 ≠ 没抽过 —— 这份搜集记录本次读不到）'
+                : ((typeof this.app.logLineText === 'function') ? this.app.logLineText() : '');
+        }
         const items = this.app.history || [];
         hist.innerHTML = items.length ? items.slice(0, 10).map((h, i) => {
             const o = outcomeOf(h);
