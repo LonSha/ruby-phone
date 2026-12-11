@@ -1,0 +1,38 @@
+{
+  "beforeCount": 243,
+  "addedCount": 3,
+  "totalCount": 246,
+  "sourceSha256": "ead8b9865f602aaca1d367a20a57af2ac8ae960fbd4e62685138869569b89d72",
+  "packs": [
+    {
+      "id": "ch244",
+      "name": "最高待遇",
+      "quality": "稀有",
+      "chars": 3132,
+      "sub": 1,
+      "type": "个人型",
+      "desc": "「最高待遇」，是一道将{{user}}奉为诸天万界至高座上宾的因果礼遇权柄——“万事皆奉上宾礼，只享清福不担责”。",
+      "contentMd5": "860ad7a8a682132bb96a7247e8d36c60"
+    },
+    {
+      "id": "ch245",
+      "name": "诸天典狱长",
+      "quality": "稀有",
+      "chars": 3180,
+      "sub": 1,
+      "type": "复合型",
+      "desc": "「诸天典狱长」，是一道将{{user}}奉为万界至高裁决者的神狱权柄——“心之所向即天条，凡被判罪皆入牢”。",
+      "contentMd5": "84e3a0c1dc471321f60e6ea7fcee5c6c"
+    },
+    {
+      "id": "ch246",
+      "name": "词条拓印",
+      "quality": "稀有",
+      "chars": 3067,
+      "sub": 1,
+      "type": "个人型",
+      "desc": "「词条拓印」，是一面悬于{{user}}双眸深处、照尽诸天众生底细的因果明镜——“一眼观尽生平签，抬手拓来万家才”。",
+      "contentMd5": "c5ee343ffea8ee39a52a7e698a9974be"
+    }
+  ]
+}

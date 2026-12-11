@@ -42,8 +42,7 @@ const LEDGER_1120 = JSON.parse(read('tests/audit/cheat-packs-1120.json'));
  *   理由与 1120 那轮相同：把某一批的总数当指纹，等于宣布「以后任何批次都不许入库」。
  *   现在规模必须等于**最新台账**登记的总数，而最新台账自身又由它的批次判据
  *   （tests/cheat-1128.test.mjs）逐包 md5 锁住 ⇒ 仍比写死数字更强。 */
-const LEDGER_1128 = JSON.parse(read('tests/audit/cheat-packs-1128.json'));
-const LIB_SIZE = LEDGER_1128.totalCount;
+const LIB_SIZE = JSON.parse(read('tests/audit/cheat-packs-1205.json')).totalCount;
 const FROZEN = JSON.parse(read('tests/audit/cheat-packs-before-v3160.json'));
 const MERGE = read('scripts/merge-cheats-1108.mjs');
 

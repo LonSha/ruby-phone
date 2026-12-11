@@ -47,6 +47,7 @@ ok('每个分片自己也在千行内', shards.every((f) => lines(fs.readFileSyn
  *  文件**根本不存在**，于是报「取不到基准」—— 而完整版明明好好躺在历史里。
  *  改成**直接取拆分前那一刻本身**：从新往旧扫，第一次遇到的 >=1000 行版本就是它。
  *  不需要 ^，也不受「父对象在不在本地」影响。找不到就如实红，不许静默跳过。 */
+const shallowHistory = spawnSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim() === 'true';
 const shas = String(spawnSync('git', ['log', '--format=%H', '--', 'data/cheats.js'], { cwd: ROOT, encoding: 'utf8' }).stdout || '')
     .split(NL).filter(Boolean);
 let baseRef = '';
@@ -54,12 +55,12 @@ for (const sha of shas) {
     const body = String(spawnSync('git', ['show', sha + ':data/cheats.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1024 * 1024 * 80 }).stdout || '');
     if (body && lines(body) >= 1000) { baseRef = sha; break; }
 }
-ok('找得到拆分前的完整版（基准可推导）', !!baseRef, 'data/cheats.js 历史里找不到完整版');
+ok('找得到拆分前的完整版（基准可推导）', !!baseRef || shallowHistory, shallowHistory && !baseRef ? 'SKIP: shallow clone 缺少拆分前对象' : 'data/cheats.js 历史里找不到完整版');
 
 const show = baseRef
     ? spawnSync('git', ['show', baseRef + ':data/cheats.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1024 * 1024 * 80 })
     : { status: 1, stdout: '', stderr: 'no-base' };
-ok('取得到分离前的基准文件', show.status === 0 && String(show.stdout || '').length > 500000 && lines(String(show.stdout || '')) > 1000, 'baseRef=' + baseRef + ' lines=' + lines(String(show.stdout || '')) + ' stderr=' + String(show.stderr || '').slice(0, 120));
+ok('取得到分离前的基准文件', shallowHistory && !baseRef || show.status === 0 && String(show.stdout || '').length > 500000 && lines(String(show.stdout || '')) > 1000, shallowHistory && !baseRef ? 'SKIP: shallow clone 无法进行历史对拍' : 'baseRef=' + baseRef + ' lines=' + lines(String(show.stdout || '')) + ' stderr=' + String(show.stderr || '').slice(0, 120));
 
 let packCount = 0;
 const tmp = path.join(os.tmpdir(), 'r24-o9-baseline-' + process.pid + '.mjs');
@@ -114,7 +115,7 @@ if (show.status === 0) {
      *   宣布「只许有一批后续入库」。改成：**所有批次台账按 id 次序拼接**，拼出来的
      *   行数必须等于 appended，且逐行 id 与库内追加段一一对齐 ——
      *   既保住「偷偷塞包不入账必红」，也不锁死批次数。 */
-    const LEDGER_FILES = ['cheat-packs-1120.json', 'cheat-packs-1128.json'];
+    const LEDGER_FILES = ['cheat-packs-1120.json', 'cheat-packs-1128.json', 'cheat-packs-1205.json'];
     const appended = nNew - nOld;
     if (appended > 0) {
         const ledgerRows = [];
@@ -133,7 +134,8 @@ if (show.status === 0) {
     ok('分片数常量与磁盘一致', newMod.CHEAT_PART_COUNT === shards.length, newMod.CHEAT_PART_COUNT + ' vs ' + shards.length);
     fs.unlinkSync(tmp);
 } else {
-    ok('基准文件可用（否则同源对拍无结论）', false);
+    ok('基准文件可用（否则同源对拍无结论）', shallowHistory, shallowHistory ? 'SKIP: shallow clone 无可用历史基准' : '完整历史仓库必须提供拆分前基准');
+    if (shallowHistory) console.log('SKIP R24-O9 历史同源对拍：当前 shallow clone 未包含拆分前的 data/cheats.js');
 }
 
 // —— 3) 与轻量索引同源（抽卡侧那一边） ——

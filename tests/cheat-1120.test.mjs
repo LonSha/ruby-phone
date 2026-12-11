@@ -41,7 +41,7 @@ const LEDGER = JSON.parse(read('tests/audit/cheat-packs-1120.json'));
 /* [1128 批次] 库规模真源前移到 1128 台账（与 cheat-1108 同规）：本批的 230 仍是
  *   本组自己的读数（A1 保留），但「库内实数」与「分片形状」两件随库增长的判据
  *   必须跟着最新台账走，否则等于要求以后不许入库。 */
-const LIB_SIZE = JSON.parse(read('tests/audit/cheat-packs-1128.json')).totalCount;
+const LIB_SIZE = JSON.parse(read('tests/audit/cheat-packs-1205.json')).totalCount;
 const FROZEN = JSON.parse(read('tests/audit/cheat-packs-before-v3160.json'));
 const byId = new Map(cheatPacks.map((p) => [p.id, p]));
 

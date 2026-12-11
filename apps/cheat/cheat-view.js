@@ -48,8 +48,7 @@ export class CheatView {
   <div class="ch-head">
     <div class="ch-title">🪄 金手指</div>
     <div class="ch-badge">
-      <span class="ch-badge-main">${sum.count}/${sum.limit}</span>
-      <span class="ch-badge-sub">${fmtChars(sum.chars)}</span>
+      <span class="ch-badge-main" aria-label="已装配 ${sum.count}，上限 ${sum.limit}">${sum.count}/${sum.limit}</span>
     </div>
   </div>
   <div class="ch-tabs">
@@ -135,16 +134,15 @@ export class CheatView {
       ? `<button class="ch-btn ch-btn-off" data-ch-toggle="${esc(p.id)}">卸下</button>`
       : (has
         ? `<button class="ch-btn ch-btn-on" data-ch-toggle="${esc(p.id)}">装配</button>`
-        : `<button class="ch-btn ch-btn-lock" disabled>未获得</button>`);
+        : '<span class="ch-lock-tag">未获得</span>');
     return `<div class="ch-row">
-      <div class="ch-row-main" data-ch-open="${esc(p.id)}">
-        <div class="ch-card-top">
-          <span class="ch-q" style="background:${qualityColorOf(p.quality)}">${esc(p.quality)}</span>
-          <span class="ch-name">${esc(p.name)}${has ? '' : '<i class="ch-lock-tag">未获得</i>'}</span>
-          <span class="ch-chars">${fmtChars(p.chars)}</span>
-        </div>
-        <div class="ch-desc">${esc(p.desc || '（无简介）')}</div>
-      </div>
+      <button type="button" class="ch-row-main" data-ch-open="${esc(p.id)}">
+        <span class="ch-card-top">
+          ${this.q ? `<span class="ch-q" style="background:${qualityColorOf(p.quality)}">${esc(p.quality)}</span>` : ''}
+          <span class="ch-name">${esc(p.name)}</span>
+        </span>
+        <span class="ch-desc">${esc(p.desc || '')}</span>
+      </button>
       <div class="ch-row-op">${op}</div>
     </div>`;
   }

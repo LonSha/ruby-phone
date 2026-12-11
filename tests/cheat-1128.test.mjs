@@ -68,7 +68,7 @@ test('A1 台账自洽：230 + 13 = 243，且与库内实数一致', () => {
   assert.equal(LEDGER.beforeCount, 230, '本批入库前 230 包');
   assert.equal(LEDGER.addedCount, 13, '本批新增 13 包');
   assert.equal(LEDGER.totalCount, 243, '入库后 243 包');
-  assert.equal(cheatPacks.length, LEDGER.totalCount, '库内实数与台账总数');
+  assert.equal(cheatPacks.length, JSON.parse(read('tests/audit/cheat-packs-1205.json')).totalCount, '当前库规模');
   assert.equal(CHEAT_PART_COUNT, Math.ceil(243 / PACKS_PER_PART), '分片数 = ceil(243/6)');
 });
 test('A2 新增段 id 连续 ch231–ch243，紧接旧库末尾、不插队不撞号', () => {
