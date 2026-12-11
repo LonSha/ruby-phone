@@ -1131,7 +1131,44 @@ export class DiagnoseView {
             });
             html += '</ul>';
         }
+        /* [R28-EO13] 六件治理面：相册算好的那一份旁听过来（本视图不重算结论）。 */
+        html += this._mediaMemoryHtml((pkg && pkg.mediaMemory) || null);
         return html;
+    }
+    /** [R28-EO13] 媒体内存六块（上限 / 淘汰 / 重取 / 统计 / 告警 / 降级）。
+     *   对象为 null 就写「还没算过」，不写「一切正常」。降级那一块还要写清「真生效的动作是什么」。 */
+    _mediaMemoryHtml(mm) {
+        if (!mm || typeof mm !== 'object') {
+            return '<div class=' + Q + 'dg-sub' + Q + '>媒体内存治理：相册还没算过（不是「都很宽裕」）</div>';
+        }
+        const legs = [
+            { name: '上限', part: mm.cap, state: mm.cap && mm.cap.state },
+            { name: '淘汰', part: mm.eviction, state: mm.eviction && mm.eviction.state },
+            { name: '重取', part: mm.refetch, state: mm.refetch ? 'ok' : 'unknown' },
+            { name: '统计', part: mm.statistics, state: mm.statistics && mm.statistics.state },
+            { name: '告警', part: mm.alert, state: mm.alert && mm.alert.level },
+            { name: '降级', part: mm.degradation, state: mm.degradation && mm.degradation.tier }
+        ];
+        let out = '<ul class=' + Q + 'dg-list' + Q + '>';
+        legs.forEach((leg) => {
+            const line = leg.part && typeof leg.part.line === 'string' ? leg.part.line : '读不到';
+            const bad = (leg.state === 'unknown' || leg.state === 'crit') ? ' dg-bad' : '';
+            out += '<li class=' + Q + 'dg-row' + bad + Q + '>'
+                + escapeHtml(leg.name) + ' · ' + escapeHtml(String(leg.state || 'unknown'))
+                + ' · ' + escapeHtml(line)
+                + '</li>';
+        });
+        out += '</ul>';
+        /* 回执那一格：只在档位真变时才写盘。 number/boolean 三态分开写，不混成一个「已记」。 */
+        const saved = mm.receiptSaved;
+        const receiptText = saved === true
+            ? ('档位变更已落回执（从 ' + String(mm.receiptTierFrom || '无') + ' 到 ' + String(mm.tier || 'unknown') + '）')
+            : (saved === false
+                ? '档位变了但回执写失败（不假装记过）'
+                : '档位没变，本次不写盘');
+        out += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(receiptText
+            + ' · 读数来源 ' + String(mm.statsKind || 'absent') + '（' + String(mm.statsWhy || '') + '）') + '</div>';
+        return out;
     }
     /** [R26-O4] 日志分级与采样卡片：分级留/丢逐级列出，error 那一格写「恒留」。 */
     _logGateHtml(pkg) {

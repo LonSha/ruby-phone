@@ -12,6 +12,13 @@ import { phoneConfirm, phonePrompt } from '../../config/phone-feedback.js';
 import { PHONE_CONFIG } from '../../config/apps.js';
 /* [R25-O3] 媒体生命周期台账：登记 / 释放方案 / 回执。视图只执行 steps，决策全在内核（同一纪律：判据只有一处）。 */
 import { ML_MAX_LIVE, mlTrack, mlReleasePlan, mlReceipt, mlBytesOfSrc } from '../../config/media-lifetime.js';
+/* [R28-EO13] 媒体内存治理面：上限 / 淘汰 / 重取 / 统计 / 告警 / 降级六件事的**判据只在内核**
+ *   （apps/album/media-memory-face.js），视图只执行它的结论 —— 与 R25-O3 同一条纪律。
+ *   读数从 config/media-cache-hooks.js 的 mediaCacheFace 取（缺 cache 是 absent，不是 0 字节）。 */
+import { capOf, evictionOf, refetchOf, statisticsOf, alertOf, degradationOf, REFETCH_THROTTLE_MS } from './media-memory-face.js';
+import { mediaCacheFace } from '../../config/media-cache-hooks.js';
+/* 墙钟只走这一个口（本轮新增代码一律 wallNow，绝不裸 Date.now）。 */
+import { wallNow } from '../../config/time-source.js';
 /* [v3.24.0 · L0-3] 分享面板：25 个平台图标（L0 素材第 2 类）。
  *   URL 解析只在取数口一处（`shareIconUrl`），本文件只把 key 列表画成按钮。 */
 import { L0_ASSETS, shareIconUrl } from '../../config/l0-assets.js';
@@ -70,6 +77,14 @@ export class AlbumView {
         this._search = '';
         /* [R27-X2] 往年今日卡的展开态（现场态，换页即复位；已读态另落盘）。 */
         this._thisDayOpen = false;
+        /* [R28-EO13] 媒体内存治理现场态：六面合成结果 / 档位 / 重取记账 / 重取日志（有界）。
+         *   tier 只由 mediaMemoryView() 写；renderTile 只读它 —— 档位与渲染不许各判一套。 */
+        this._mediaMemory = null;
+        this._mediaMemoryAt = 0;
+        this._mediaMemoryTier = 'full';
+        this._mediaMemoryLastTier = undefined;
+        this._mediaRetry = new Map();
+        this._mediaRefetchLog = [];
     }
 
     loadCSS() {
@@ -88,6 +103,9 @@ export class AlbumView {
 
     render() {
         this.loadCSS();
+        /* [R28-EO13] 重绘前先算一次治理结论：档位要影响**这一屏**怎么取图（不是下一页才生效）。
+         *   面算错也不许把相册整页拖黑 —— 相册能打开比「读数漂亮」重要。 */
+        try { this.mediaMemoryView(); } catch (_e) { /* 降级：按上一档渲染 */ }
         this.images = this.app.albumData.getMedia();
         const sourceGroups = this.app.albumData.groupImagesBySource(this.images);
         if (this.activeSource !== 'all' && !sourceGroups.some(group => group.key === this.activeSource)) {
@@ -743,12 +761,155 @@ export class AlbumView {
         this.render();
     }
 
+    /* ══════════ [R28-EO13] 媒体内存治理（六件）══════════
+     * 【为什么在这里合成一次】六件互为依据（告警读上限与统计，降级读告警），
+     *   每处各算一遍就会得出两个互相矛盾的结论。合成点只此一处，别的路径只读 `_mediaMemory`。
+     * 【为什么降级不删缓存】降级只改「接下来怎么取」；删用户东西不叫降级，叫丢数据。
+     */
+    mediaMemoryView(nowMs) {
+        const at = Number.isFinite(Number(nowMs)) ? Number(nowMs) : wallNow();
+        let face = null;
+        try { face = mediaCacheFace(typeof window === 'undefined' ? null : window); } catch (_e) { face = null; }
+        const stats = (face && face.kind === 'ok') ? face.stats : null;
+        const liveMap = this._mediaLive instanceof Map ? this._mediaLive : new Map();
+        const liveItems = [...liveMap.values()];
+        const unknownItems = liveItems.filter(item => !item || ['image', 'video', 'audio'].indexOf(item.kind) === -1);
+        const cap = capOf(stats, liveItems.length);
+        const statistics = statisticsOf(stats);
+        const eviction = evictionOf(stats, this._mediaReceipts || [], liveItems, unknownItems);
+        const alert = alertOf(cap, statistics, eviction);
+        const degradation = degradationOf(alert);
+        const view = {
+            at: at,
+            statsKind: face ? String(face.kind) : 'absent',
+            statsWhy: face ? String(face.reason || '') : 'no-face',
+            cap: cap,
+            statistics: statistics,
+            eviction: eviction,
+            alert: alert,
+            degradation: degradation,
+            tier: degradation.tier,
+            refetch: this.mediaRefetchSummary()
+        };
+        this._mediaMemory = view;
+        this._mediaMemoryAt = at;
+        /* 档位真生效：下一次 mediaTileHtml 就按这一档出图。 */
+        this._mediaMemoryTier = degradation.tier;
+        /* 回执：**只在档位真变了**才落一条（不是每次重绘都写盘）。
+         *   写不成功就如实记 receiptSaved=false，不假装记过。 */
+        if (this._mediaMemoryLastTier !== degradation.tier) {
+            let saved = false;
+            try {
+                saved = this.app?.albumData?.saveMediaMemoryReceipt?.({
+                    at: at,
+                    tier: degradation.tier,
+                    capState: cap.state,
+                    alertLevel: alert.level,
+                    worst: cap.worst ? String(cap.worst.kind) : '',
+                    live: liveItems.length
+                }) === true;
+            } catch (_e) { saved = false; }
+            view.receiptSaved = saved;
+            view.receiptTierFrom = this._mediaMemoryLastTier === undefined ? '' : String(this._mediaMemoryLastTier);
+            this._mediaMemoryLastTier = degradation.tier;
+        } else {
+            view.receiptSaved = null;
+        }
+        /* 供诊断卡片旁听（不另算一份）。 */
+        try {
+            if (typeof window !== 'undefined' && window.VirtualPhone) window.VirtualPhone._mediaMemory = view;
+        } catch (_e) { /* 宿主读不到不是错误：面自己仍在 */ }
+        /* 与 R25-O3 的 mlLive / mlReleased 同一个位置落现场态：档位不只存在内存里，根节点上也能读到（调试 / 断言都不用去猜面）。 */
+        try {
+            const host = (document.querySelector('.album-app') || null);
+            if (host && host.dataset) {
+                host.dataset.mmTier = String(degradation.tier);
+                host.dataset.mmAlert = String(alert.level);
+                host.dataset.mmCap = String(cap.state);
+            }
+        } catch (_e) { /* 没 DOM 就不落：面的结论不受影响 */ }
+        return view;
+    }
+    /** 重取记账：这一轮真重取了几次 / 放弃几条 / 最近一次怎么判的。 */
+    mediaRefetchSummary() {
+        const log = Array.isArray(this._mediaRefetchLog) ? this._mediaRefetchLog : [];
+        const byFace = { fetch: 0, throttled: 0, 'give-up': 0, none: 0, 'do-not-refetch': 0, unknown: 0 };
+        log.forEach((e) => {
+            const k = String((e && e.face) || 'unknown');
+            byFace[k] = (byFace[k] || 0) + 1;
+        });
+        const last = log.length ? log[log.length - 1] : null;
+        const line = log.length
+            ? ('这一轮重取 ' + String(byFace.fetch) + ' 次·节流挡下 ' + String(byFace.throttled) + ' 次·放弃 ' + String(byFace['give-up']) + ' 条（最近：' + String(last && last.line) + '）')
+            : '这一轮还没有重取（不是「重取失败」）';
+        return { attempts: byFace.fetch, byFace: byFace, last: last, line: line };
+    }
+    /** 按档位出格子的媒体节点：降级只改「取多大」，不改数据、不改排版。 */
+    mediaTileHtml(image, isVideo) {
+        const tier = this._mediaMemoryTier;
+        const src = this.escapeAttr(image && image.src);
+        if (isVideo) {
+            /* 不缓存档：格子这一层就不建解码（预览层点开才真建 video）。
+             *   这不是「视频坏了」：角标与 aria 说明照旧，手势照旧打开预览。 */
+            const withSrc = tier === 'no-cache' ? '' : ' src="' + src + '"';
+            const preload = tier === 'full' ? 'metadata' : 'none';
+            return '<video' + withSrc + ' muted playsinline webkit-playsinline preload="' + preload + '" aria-hidden="true"></video><span class="album-video-indicator" aria-hidden="true"><i class="fa-solid fa-play"></i></span>';
+        }
+        const lazy = tier === 'full' ? '' : ' loading="lazy" decoding="async"';
+        return '<img src="' + src + '" alt=""' + lazy + '>';
+    }
+    /** 取图失败：先问面「还能不能重取」，能就重取（有节流与次数上限），不能才清账。
+     *   【修前是什么样子】一次加载失败（内存紧 / 解码报错 / 瞬时抖动）就直接
+     *   把这张图从相册账里删掉，且 `once: true` 不再重试—— 一次偶发就是一次不可逆的丢数据。
+     */
+    async handleMediaFetchError(image, imgEl) {
+        const key = String((image && image.path) || '');
+        const now = wallNow();
+        const rec = (this._mediaRetry instanceof Map ? this._mediaRetry.get(key) : null) || { attempts: 0, lastAt: 0 };
+        const decision = refetchOf(key, {
+            face: 'missing',
+            attempts: rec.attempts,
+            lastAt: rec.lastAt,
+            now: now,
+            throttleMs: REFETCH_THROTTLE_MS
+        });
+        this._pushRefetchLog({ key: key, face: decision.face, at: now, attempts: rec.attempts, line: decision.line });
+        if (decision.face === 'fetch') {
+            this._mediaRetry.set(key, { attempts: rec.attempts + 1, lastAt: now });
+            /* 真重取：给 URL 打一个代号，绕开浏览器那一格的失败缓存。 */
+            try {
+                const base = String((image && image.src) || '');
+                if (imgEl && typeof imgEl.setAttribute === 'function' && base) {
+                    imgEl.setAttribute('src', base + (base.indexOf('?') === -1 ? '?' : '&') + 'mmr=' + String(rec.attempts + 1));
+                    if (typeof imgEl.addEventListener === 'function') {
+                        imgEl.addEventListener('error', () => { this.handleMediaFetchError(image, imgEl); }, { once: true });
+                    }
+                }
+            } catch (_e) { /* DOM 不可用就当没重取 */ }
+            return decision;
+        }
+        if (decision.face === 'throttled' && typeof setTimeout === 'function') {
+            /* 节流窗口内不硬取：等窗口过了再来一次（次数上限仍由面判）。 */
+            const waitMs = Number(decision.waitMs) > 0 ? Number(decision.waitMs) : REFETCH_THROTTLE_MS;
+            setTimeout(() => { this.handleMediaFetchError(image, imgEl); }, waitMs);
+            return decision;
+        }
+        if (decision.face === 'give-up' || decision.face === 'do-not-refetch') {
+            if (this._mediaRetry instanceof Map) this._mediaRetry.delete(key);
+            await this.handleMissingImage(image);
+        }
+        return decision;
+    }
+    _pushRefetchLog(entry) {
+        if (!Array.isArray(this._mediaRefetchLog)) this._mediaRefetchLog = [];
+        this._mediaRefetchLog.push(entry);
+        if (this._mediaRefetchLog.length > 32) this._mediaRefetchLog.splice(0, this._mediaRefetchLog.length - 32);
+    }
     renderTile(image) {
         const index = this.images.indexOf(image);
         const isVideo = image?.mediaType === 'video';
-        const mediaHtml = isVideo
-            ? `<video src="${this.escapeAttr(image.src)}" muted playsinline webkit-playsinline preload="metadata" aria-hidden="true"></video><span class="album-video-indicator" aria-hidden="true"><i class="fa-solid fa-play"></i></span>`
-            : `<img src="${this.escapeAttr(image.src)}" alt="">`;
+        /* [R28-EO13] 出图按档位（mediaTileHtml）：full 档与修前一模一样，降级档才少取。 */
+        const mediaHtml = this.mediaTileHtml(image, isVideo);
         /* [v4.154.0 · R21-X4] 时间角标：时间不详的照片**明说**「时间不详」——
          *   判定与文案全走数据层出口（桥的单一口径），这里只排版。 */
         const undated = this.app.albumData.isImageUndated(image);
@@ -1000,7 +1161,9 @@ export class AlbumView {
                 img.closest('.album-tile')?.classList.add('is-broken');
                 const index = Number.parseInt(img.closest('.album-tile')?.dataset?.index || '', 10);
                 const image = Number.isFinite(index) ? this.images[index] : null;
-                await this.handleMissingImage(image);
+                /* [R28-EO13] 不再「一次失败就从账里删」：先走重取策略（节流 + 次数上限），
+                 *   真到放弃那一步才走 handleMissingImage。 */
+                await this.handleMediaFetchError(image, img);
             }, { once: true });
         });
         host.querySelectorAll('.album-tile video').forEach(video => {

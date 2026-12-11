@@ -70,14 +70,14 @@ export const ENGINE_LEDGER = {
   },
   "album": {
     "face": {
-      "files": 5,
-      "viewFiles": 4,
-      "lines": 2202,
-      "exports": 10
+      "files": 6,
+      "viewFiles": 5,
+      "lines": 2914,
+      "exports": 25
     },
     "kernel": {
       "files": 3,
-      "lines": 1247,
+      "lines": 1319,
       "exports": 4,
       "unconsumed": [
         "album-image-picker.js"
@@ -426,12 +426,12 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 6,
       "viewFiles": 5,
-      "lines": 2939,
+      "lines": 2976,
       "exports": 27
     },
     "kernel": {
       "files": 4,
-      "lines": 3426,
+      "lines": 3434,
       "exports": 73,
       "unconsumed": [
         "device-faces.js",

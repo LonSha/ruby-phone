@@ -55,6 +55,9 @@ import { alignOne, photoTimeLabel, photoTimeSelfCheck as photoTimeCoreSelfCheck 
  *   本层只透传 —— 视图照旧只认 AlbumData 的出口，不直接 import config。 */
 import { albumTimeline, albumTimelineLine } from '../../config/album-timeline.js';
 
+/* [R28-EO13] 媒体内存回执：只这一个键、只这一处写。 */
+const MEDIA_MEMORY_RECEIPT_KEY = 'phone_album_media_memory_receipt';
+const MEDIA_MEMORY_RECEIPT_CAP = 5;
 export class AlbumData {
     constructor(storage) {
         this.storage = storage;
@@ -212,6 +215,75 @@ export class AlbumData {
 
     /** [R27-X2] 往年今日纯面自检（装配点消费：三态不同形 + 往年口径）。 */
     thisDaySelfCheck() { return coreThisDaySelfCheck(); }
+    /* ══════════ [R28-EO13] 媒体内存治理落账（唯一写键 `phone_album_media_memory_receipt`） ══════════
+     * 【为什么要落盘】内存治理的结论（上限紧不紧 / 有没有说不清怎么释放的句柄 / 现在降到哪一档）
+     *   过了这一次就没了；出现异常回看时只能说「好像卡过」—— 那就等于没有回执。
+     * 【为什么只有这一个键】两处各写一份就会互相覆盖，读回来也说不清哪份是准的。
+     *   album-view 只在档位真变了的时候调 saveMediaMemoryReceipt，别的路径一律只读。
+     * 【为什么读不到与读空要分开】unreadable（键坏了 / 存储挂了）不是「没记过账」，
+     *   前者不许被画成「一切正常」。
+     */
+    mediaMemoryReceiptRead() {
+        let raw = null;
+        try {
+            raw = this.storage?.get?.(MEDIA_MEMORY_RECEIPT_KEY, null) ?? null;
+        } catch (_e) {
+            return { state: 'unreadable', rows: [], dropped: 0, why: 'storage-threw' };
+        }
+        if (raw === null || raw === undefined || raw === '') return { state: 'empty', rows: [], dropped: 0, why: 'no-key' };
+        let list = raw;
+        if (typeof raw === 'string') {
+            try { list = JSON.parse(raw); } catch (_e) { return { state: 'unreadable', rows: [], dropped: 0, why: 'bad-json' }; }
+        }
+        if (!Array.isArray(list)) return { state: 'unreadable', rows: [], dropped: 0, why: 'not-list' };
+        const rows = [];
+        let dropped = 0;
+        list.forEach((item) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) { dropped += 1; return; }
+            const at = Number(item.at);
+            const tier = String(item.tier || '');
+            if (!Number.isFinite(at) || at <= 0 || !tier) { dropped += 1; return; }
+            rows.push({
+                at: at,
+                tier: tier,
+                capState: String(item.capState || 'unknown'),
+                alertLevel: String(item.alertLevel || 'unknown'),
+                worst: String(item.worst || ''),
+                live: Number.isFinite(Number(item.live)) ? Number(item.live) : null
+            });
+        });
+        rows.sort((a, b) => b.at - a.at);
+        return {
+            state: rows.length ? 'ok' : 'empty',
+            rows: rows.slice(0, MEDIA_MEMORY_RECEIPT_CAP),
+            dropped: dropped,
+            why: rows.length ? 'ok' : 'all-dropped'
+        };
+    }
+    /** 落一条回执（新的在前、有界）。写失败返回 false，不假装写过。 */
+    saveMediaMemoryReceipt(row) {
+        const r = row && typeof row === 'object' ? row : null;
+        if (!r) return false;
+        const at = Number(r.at);
+        const tier = String(r.tier || '');
+        if (!Number.isFinite(at) || at <= 0 || !tier) return false;
+        const prev = this.mediaMemoryReceiptRead();
+        const base = prev.state === 'ok' ? prev.rows : [];
+        const next = [{
+            at: at,
+            tier: tier,
+            capState: String(r.capState || 'unknown'),
+            alertLevel: String(r.alertLevel || 'unknown'),
+            worst: String(r.worst || ''),
+            live: Number.isFinite(Number(r.live)) ? Number(r.live) : null
+        }].concat(base).slice(0, MEDIA_MEMORY_RECEIPT_CAP);
+        try {
+            const out = this.storage?.set?.(MEDIA_MEMORY_RECEIPT_KEY, JSON.stringify(next));
+            return out !== false;
+        } catch (_e) {
+            return false;
+        }
+    }
 
     /* ══════════ [v4.99.9 · R11-X9] 回看面取数（只读已落盘记录，不生成内容） ══════════
      * 【为什么不在这里拼文案 / 不在这里判三态】

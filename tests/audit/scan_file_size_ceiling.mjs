@@ -254,6 +254,14 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
             + '降级 / 报告五件都从这一轮真读数算出来写进 window.VirtualPhone._bootStartup；设置页只加了 5 行挂卡，'
             + '没有新开 App、没有新增大文件。这一包修掉的真缺陷是 numOr：Number(null) 是 0，于是「首屏没读数」被当成 '
             + '「0 毫秒很快」，骨架该出三块却一块都不出；改的是源码，不放宽断言，并加了一组「不编 0」自检盯着它。'
+        + 'R28 拓展类 EO13 新增 apps/album/media-memory-face.js 548（上限 / 淘汰 / 重取 / 统计 / 告警 / 降级六个出口，'
+            + 'A~G 七组自检）；接线在既有相册与既有诊断：album-view 重绘前算一次治理结论、档位真决定格子怎么取'
+            + '（full / 只出缩略图 / 不缓存），取图失败先走重取策略（节流 4 秒、最多 2 次）而不再一次失败就从账里删，'
+            + '回执一条键 phone_album_media_memory_receipt（上限五条，只在档位真变时写，写者唯一在 album-data），'
+            + '诊断只旁听 VirtualPhone._mediaMemory、不重算第二份结论（两处各算一遍必然给出两个矛盾的「最紧的是谁」）；'
+            + '没有新开 App、没有新增大文件。这一包修掉的第二个真缺陷是上限读数不全时仍判 ok —— 用两条读数断言'
+            + '「最紧的是 X」，而缺的那条恰恰可能更紧；改成 partial 并点名缺谁，同时让告警出一条 cap-partial，'
+            + '不许把「没量全」画成「都很宽裕」。'
         + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),
