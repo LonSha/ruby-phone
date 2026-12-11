@@ -43,6 +43,14 @@
  *   本件不许出现正则字面量与反斜杠、也不许出现反引号。
  * ======================================================== */
 'use strict';
+/* [R28-EO15] 数据体检面：六件事（重复 / 损坏 / 孤儿 / 修复 / 回执 / 历史）的唯一实现。
+ *   为什么接在这里：`config/data-health.js` 的 inspect / planFix / applyFix 全仓只有自检在引，
+ *   而 applyFix 只返回一个数、一个键都没动 —— 那不是一个能用的「修」。本件把它换成真修。 */
+import {
+    scanOf as dhScanOf, repairOf as dhRepairOf, receiptOf as dhReceiptOf,
+    historyOf as dhHistoryOf, HEALTH_EXITS, RECEIPT_CAP, HISTORY_CAP
+} from '../../config/data-health-face.js';
+import { APPS } from '../../config/apps.js';
 import {
     DD_TEXT_MAX, DD_LEDGER_MAX, DD_ROWS_MAX, DD_INTAKE_WHYS,
     DD_STATUSES, DD_STATUS_TEXT, DD_DELTAS, DD_DELTA_TEXT,
@@ -73,6 +81,9 @@ import {
 export const DD_ARCHIVE_KEY = 'diagdesk_archive';
 export const DD_DRAFT_KEY = 'diagdesk_draft';
 export const DD_LEDGER_KEY = 'diagdesk_ledger';
+/* [R28-EO15] 数据体检：回执带备份值，历史只带读数 —— 两条键分开，上限也分开。 */
+export const DD_DH_RECEIPT_KEY = 'diagdesk_dh_receipt';
+export const DD_DH_HISTORY_KEY = 'diagdesk_dh_history';
 /* [R28-EO10] 权限中心的两条键：撤销集合 / 改动回执。
  *   为什么另立两条而不是塞进 diagdesk_ledger：动作台账记的是「收档出单」，
  *   权限改动记的是「谁能读什么」，两类混一条键会互相挤掉。 */
@@ -190,6 +201,14 @@ export class DiagdeskApp {
         this._qLoaded = false;
         this._qQueueFace = 'absent';
         this._qReceiptsFace = 'absent';
+        /* [R28-EO15] 数据体检：最近一次读数 / 回执 / 历史 / 读不出来的地方 / 确认闸 / 一行回话。
+         *   确认闸 _dhPending 是「点了修但还没确认」——它挡在真删之前，不是界面上的装饰。 */
+        this._dhReport = null;
+        this._dhReceipts = [];
+        this._dhHistory = [];
+        this._dhFaults = [];
+        this._dhPending = false;
+        this._dhFlash = '';
         /* 草稿是不是真从盘上读过（见 _loadDraft）。 */
         this._draftLoaded = false;
     }
@@ -294,6 +313,132 @@ export class DiagdeskApp {
     _persistLedger() {
         return this._writeJSON(DD_LEDGER_KEY, { ledger: this._ledger, dropped: this._dropped });
     }
+    /* ---------- [R28-EO15] 数据体检：真扫 / 真修 / 回执 / 历史 ---------- */
+    dhDeclaredApps() {
+        try {
+            if (typeof APPS !== 'undefined' && Array.isArray(APPS)) {
+                const out = [];
+                for (let i = 0; i < APPS.length; i += 1) {
+                    const id = (APPS[i] && APPS[i].id) ? String(APPS[i].id) : '';
+                    if (id.length) out.push(id);
+                }
+                return out;
+            }
+        } catch (_e) { /* 读不到声明表就空表：孤儿这一项会全部落进 unattributed，不会乱删 */ }
+        return [];
+    }
+    dhMemoryRecords() {
+        try {
+            const w = (typeof window !== 'undefined') ? window : null;
+            const vp = (w && w.VirtualPhone) ? w.VirtualPhone : null;
+            if (vp && Array.isArray(vp._memoryRecords)) return vp._memoryRecords;
+        } catch (_e) { return null; }
+        return null;
+    }
+    dhIo() {
+        const self = this;
+        return {
+            read: function (k) {
+                try { return (self.storage && typeof self.storage.get === 'function') ? self.storage.get(k) : undefined; }
+                catch (_e) { return undefined; }
+            },
+            remove: function (k) {
+                try {
+                    if (!self.storage || typeof self.storage.remove !== 'function') return { ok: false, why: '存储层没有删除口' };
+                    const r = self.storage.remove(k, true);
+                    if (r && typeof r.then === 'function') { r.then(function () { }, function () { }); }
+                    return { ok: true };
+                } catch (e) { return { ok: false, why: '删的时候报错：' + String((e && e.message) || e) }; }
+            }
+        };
+    }
+    dhRawSnapshots(keys) {
+        /* 原始串只从 localStorage 拿：storage.get 给的是**解析后**的值，坏 JSON 在那一层就炸了，
+         * 拿它判「损坏」等于永远判不出来。这一层没有 localStorage 就如实说读不到（不许画成「都不坏」）。 */
+        const out = {};
+        let ls = null;
+        try { ls = (typeof localStorage !== 'undefined') ? localStorage : null; } catch (_e) { ls = null; }
+        if (!ls) return { readable: false, why: '这一层没有 localStorage（Node 或宿主未就绪）', raws: out };
+        for (let i = 0; i < keys.length; i += 1) {
+            try { out[keys[i]] = ls.getItem(keys[i]); } catch (_e) { out[keys[i]] = null; }
+        }
+        return { readable: true, why: '', raws: out };
+    }
+    dhLoad() {
+        this._dhReceipts = [];
+        this._dhHistory = [];
+        this._dhFaults = [];
+        const sr = this._parse(DD_DH_RECEIPT_KEY);
+        if (sr.face === FACE_MALFORMED) this._dhFaults.push(DD_DH_RECEIPT_KEY + ':' + (sr.why || 'malformed'));
+        else if (sr.face === FACE_OK) this._dhReceipts = listOf(sr.obj.receipts).slice(0, RECEIPT_CAP);
+        const sh = this._parse(DD_DH_HISTORY_KEY);
+        if (sh.face === FACE_MALFORMED) this._dhFaults.push(DD_DH_HISTORY_KEY + ':' + (sh.why || 'malformed'));
+        else if (sh.face === FACE_OK) this._dhHistory = listOf(sh.obj.series).slice(0, HISTORY_CAP);
+    }
+    _persistDhReceipts() {
+        return this._writeJSON(DD_DH_RECEIPT_KEY, { receipts: this._dhReceipts.slice(0, RECEIPT_CAP) });
+    }
+    _persistDhHistory() {
+        return this._writeJSON(DD_DH_HISTORY_KEY, { series: this._dhHistory.slice(0, HISTORY_CAP) });
+    }
+    /** 只读体检：真枚举、真取原值（每次点都重取，不拿上一轮的读数充数）。 */
+    dhScan() {
+        let keys = { readable: false, chat: [], global: [], why: '存储层没有枚举口' };
+        try {
+            if (this.storage && typeof this.storage.enumerateKeys === 'function') keys = this.storage.enumerateKeys();
+        } catch (e) {
+            keys = { readable: false, chat: [], global: [], why: '枚举报错：' + String((e && e.message) || e) };
+        }
+        const all = listOf(keys.chat).concat(listOf(keys.global));
+        const snap = this.dhRawSnapshots(all);
+        const records = this.dhMemoryRecords();
+        const report = dhScanOf({
+            readable: keys.readable === true,
+            why: keys.why,
+            keys: all,
+            raws: snap.raws,
+            declaredApps: this.dhDeclaredApps(),
+            records: records === null ? undefined : records,
+            at: (typeof this.now === 'function') ? this.now() : null
+        });
+        if (snap.readable !== true) this._dhFaults.push('原值:' + snap.why);
+        this._dhReport = report;
+        this._dhPending = false;
+        this._dhFlash = report.line;
+        return report;
+    }
+    /** 只算账（永远只读，一个 io 方法都不调）。 */
+    dhPlan() {
+        const p = dhRepairOf(this._dhReport || null, this.dhIo(), {});
+        this._dhPending = true;
+        this._dhFlash = p.line;
+        return p;
+    }
+    /** 真修：第一次只算账并要求确认，第二次（confirmed === true）才动盘，动完记回执与历史。 */
+    dhRepair(confirmed) {
+        if (confirmed !== true) return this.dhPlan();
+        const r = dhRepairOf(this._dhReport || null, this.dhIo(), { dryRun: false, confirmed: true, at: (typeof this.now === 'function') ? this.now() : null });
+        this._dhPending = false;
+        let flash = r.line;
+        if (r.receipt) {
+            const got = dhReceiptOf(this._dhReceipts, r.receipt);
+            this._dhReceipts = got.entries;
+            this._persistDhReceipts();
+            flash += ' ｜ ' + got.line;
+        }
+        const at = (r.receipt && r.receipt.at !== null) ? r.receipt.at : ((typeof this.now === 'function') ? this.now() : 0);
+        const problems = this._dhReport ? this._dhReport.problems : 0;
+        const state = this._dhReport ? this._dhReport.state : 'unknown';
+        const hf = dhHistoryOf(this._dhHistory.concat([{ at: at, problems: problems, state: state }]), {});
+        this._dhHistory = hf.series.slice();
+        this._persistDhHistory();
+        this.dhScan();
+        this._dhFlash = flash;
+        return r;
+    }
+    dhReceiptsView() { return { entries: this._dhReceipts.slice(), cap: RECEIPT_CAP }; }
+    dhHistoryView() { return dhHistoryOf(this._dhHistory, { cap: HISTORY_CAP }); }
+    dhFaceLine() { return HEALTH_EXITS.repair; }
     /* ---------- 取数（每次 render / 换会话都重取） ---------- */
     probe() {
         const ar = this._loadArchive();
@@ -306,6 +451,8 @@ export class DiagdeskApp {
         this.permLoad();
         /* [R28-EO11] 离线待发：两条键同一条装载路径。 */
         this.oqLoad();
+        /* [R28-EO15] 数据体检的两条键同一条装载路径（首次渲染与换会话都走这里）。 */
+        this.dhLoad();
         this._recompute();
         return { face: this._face, why: this._why };
     }
@@ -613,7 +760,9 @@ Object.assign(DiagdeskApp.prototype, {
     setTab(k) {
         const s = toStr(k);
         if (s === 'overview' || s === 'fields' || s === 'pipeline' || s === 'ledger' || s === 'perms'
-            || s === 'offline') this._tab = s;
+            || s === 'offline'
+            /* [R28-EO15] 数据体检页签 */
+            || s === 'health') this._tab = s;
         return this._tab;
     },
     setInput(v) { this._input = toStr(v); return this._input; },

@@ -172,6 +172,11 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   ② apps/diagnose/diagnose-view.js 2430 涨到 2460：加「跨应用状态总线」卡（六块逐行 +
    *      拒收与隔离分开写 + 无读数时写「总线还没起来或没挂上」），只拼卡片不重算结论。
    *   台账已按 `--write` 重压到真读数。 */
+  /* [R28-EO15] 数据体检接进既有诊断案头（没有新开 App，也没有新增大文件）：
+   *   apps/diagdesk/diagdesk-app.js 涨 151 行（真枚举 / 真取原值 / 真删 / 两条键的装载与落盘），
+   *   apps/diagdesk/diagdesk-view.js 涨 73 行（一个页签 + 四个动作 + 回执与历史两块账）。
+   *   判定与文案全在 config/data-health-face.js（573 行，七个出口 + A~H 自检）。
+   *   台账已按 `--write` 重压到真读数。 */
   assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });

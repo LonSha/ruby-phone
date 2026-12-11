@@ -40,7 +40,9 @@ const TABS = [
     /* [R28-EO10] 权限：谁能读什么（判据表是真的，界面只复述它的读数）。 */
     { key: 'perms', label: '权限' },
     /* [R28-EO11] 待发：离线攒下的操作与补发回执（队列是真的，补发也是真写）。 */
-    { key: 'offline', label: '待发' }
+    { key: 'offline', label: '待发' },
+    /* [R28-EO15] 数据体检：重复 / 损坏 / 孤儿 / 修复 / 回执 / 历史（修是真删，删前备份）。 */
+    { key: 'health', label: '数据体检' }
 ];
 const FACE_TONE = Object.freeze({
     ok: 'ok',
@@ -132,6 +134,7 @@ export class DiagdeskView {
         else if (tab === 'pipeline') parts.push(this._pipelinePanel());
         else if (tab === 'perms') parts.push(this._permsPanel());
         else if (tab === 'offline') parts.push(this._offlinePanel());
+        else if (tab === 'health') parts.push(this._dataHealthPanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="dd-flash">' + this._esc(this._flash) + '</div>');
         return parts.join('');
@@ -709,6 +712,62 @@ export class DiagdeskView {
         parts.push(this._box('读不出来记在案', faults));
         return parts.join('');
     }
+    /* ---------- [R28-EO15] 数据体检页签 ---------- */
+    _dataHealthPanel() {
+        const app = this.app;
+        const parts = [];
+        const rep = app._dhReport;
+        let inner = '';
+        inner += '<div class="dd-sub">' + this._esc('六件事：重复 / 损坏 / 孤儿 / 修复 / 回执 / 历史。体检只读；修要点两次 —— 第一次只算账，第二次才真删（删前备份进回执）。') + '</div>';
+        if (!rep) {
+            inner += this._note('还没体检过：点「只读体检」现取一次（这不是「数据没问题」）。', 'warn');
+        } else {
+            inner += this._metricBlock([
+                { k: '结论', v: rep.state },
+                { k: '问题', v: String(rep.problems) },
+                { k: '重复', v: rep.dupMeasured ? String(rep.counts.dup) : '没量' },
+                { k: '损坏', v: String(rep.counts.corrupt) },
+                { k: '孤儿', v: String(rep.counts.orphan) },
+                { k: '认不出的键', v: String(rep.counts.unattributed) }
+            ]);
+            const tone = (rep.state === 'found') ? 'err' : ((rep.state === 'unreadable') ? 'warn' : 'ok');
+            inner += this._note(rep.line, tone);
+        }
+        inner += '<div class="dd-btns">';
+        inner += '<button class="dd-btn dd-btn-main" data-act="dh_scan">只读体检</button>';
+        inner += '<button class="dd-btn dd-btn-quiet" data-act="dh_repair">修（先算账）</button>';
+        inner += '<button class="dd-btn dd-btn-quiet" data-act="dh_confirm">确认修</button>';
+        inner += '<button class="dd-btn dd-btn-quiet" data-act="dh_cancel">算了</button>';
+        inner += '</div>';
+        if (app._dhPending) inner += this._note('「修」已经算过账，还差一次确认。确认之后才真删键（删前会读原值备份进回执）。', 'warn');
+        parts.push(this._box('体检（只读）', '枚举键 + 逐键取原值 + 三类判据；修必须两次点击', inner));
+
+        const rcv = app.dhReceiptsView();
+        let ri = '';
+        if (!rcv.entries.length) {
+            ri += this._note('还没有过一次真修（不是「修过没留痕」）。', '');
+        } else {
+            for (let i = 0; i < rcv.entries.length; i += 1) {
+                const e = rcv.entries[i];
+                const bk = e && e.backups && typeof e.backups === 'object' ? Object.keys(e.backups) : [];
+                ri += '<div class="dd-sub">' + this._esc('删 ' + String(e.removedCount || 0) + ' 个键 · 合并待定 ' + String(e.merged || 0) + ' 条 · 备份 ' + String(bk.length) + ' 份 · ' + String(e.at === null || e.at === undefined ? '时刻读不到' : e.at)) + '</div>';
+            }
+        }
+        parts.push(this._box('回执（只有真变了才记，上限 ' + String(rcv.cap) + '）', '删错了还能照备份放回去', ri));
+
+        const h = app.dhHistoryView();
+        let hi = '<div class="dd-sub">' + this._esc(h.line) + '</div>';
+        if (h.series.length) {
+            const tail = h.series.slice(h.series.length - 6);
+            hi += '<div class="dd-sub">' + this._esc(tail.map(function (x) { return String(x.problems); }).join(' 到 ') + ' 处') + '</div>';
+        }
+        parts.push(this._box('历史（趋势要有基线才算）', '没有基线就写「判不了」，不写「一直很好」', hi));
+
+        if (app._dhFlash) parts.push('<div class="dd-flash">' + this._esc(app._dhFlash) + '</div>');
+        const faults = Array.isArray(app._dhFaults) ? app._dhFaults : [];
+        if (faults.length) parts.push(this._note('读不出来的地方 ' + String(faults.length) + ' 处：' + faults.join('、'), 'warn'));
+        return parts.join('');
+    }
     /* ---------- 事件 ---------- */
     _bindEvents() {
         const root = this._root;
@@ -801,6 +860,18 @@ export class DiagdeskView {
             const key = el.getAttribute('data-key') || '';
             const r = app.oqRetry(key, app.now());
             this._flash = r.line;
+        } else if (a === 'dh_scan') {
+            const r = app.dhScan();
+            this._flash = r.line;
+        } else if (a === 'dh_repair') {
+            const p = app.dhPlan();
+            this._flash = p.line;
+        } else if (a === 'dh_confirm') {
+            const r = app.dhRepair(true);
+            this._flash = app._dhFlash || r.line;
+        } else if (a === 'dh_cancel') {
+            app._dhPending = false;
+            this._flash = '算了：一个键都没动。';
         } else if (a === 'oq_abandon') {
             const key = el.getAttribute('data-key') || '';
             const r = app.oqAbandon(key, '用户在待发页手动放弃');

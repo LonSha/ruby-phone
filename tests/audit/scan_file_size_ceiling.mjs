@@ -273,6 +273,14 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
             + '这一包修掉的两个真缺陷是：作用域闭集把 App 自报作用域整体拒掉（那不是隔离，是把订阅者静默挡在门外，'
             + '改成宿主级角色 + App id 两路口径），以及作用域门会把桥那三个不带作用域的订阅静默断线（改成特权观察者全收，'
             + '并补两条自检盯着它）。'
+            + 'R28 拓展类 EO15 新增 config/data-health-face.js 573（重复 / 损坏 / 孤儿 / 修复 / 回执 / 历史六件事，'
+            + '外加组装口 scanOf，七个出口 + A~H 自检）；接线在既有诊断案头的「数据体检」页签（diagdesk-app +151 / '
+            + 'diagdesk-view +73），没有新开 App、没有新增大文件。这一包治的是一处比「没做」更难看的债：'
+            + 'config/data-health.js（R24-O7）里写着 inspect / planFix / applyFix / reportText 四件，全仓只有自检在引，'
+            + '而且 applyFix 只返回一个数、一个键都没动却把 ok:true 交回去 —— 调用方以为修完了、盘上什么都没变。'
+            + '本包把「修」换成真修：默认只读（io 零调用）、要两次点击确认、删前把原值备份进回执（可逆）、'
+            + '坏数据与别人的键一律不进删除队列；另立两条键记回执与历史，历史没有基线就写「判不了」而不是「一直很好」。'
+            + '这一包修掉的第二个真缺陷是「读不到画成 0」：没有记录源时重复那一项写「这次没量」，不是「没有重复」。'
 + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),
