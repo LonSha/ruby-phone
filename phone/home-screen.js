@@ -281,26 +281,11 @@ export class HomeScreen {
         })).filter(group => group.apps.length > 0);
     }
 
-    /** 「应用库」入口的伪 App 对象。
-     *  为什么是伪对象而不是往 APPS 里塞一条：APPS 与懒加载分支必须**互为子集**
-     *  （registry-audit R1）。塞一条没有模块/没有路由的 id 会立刻制造孤儿。
-     *  故它只活在渲染层，点击时走 openLibrary() 而不是 phone:openApp。 */
-    _libraryEntry() {
-        return {
-            /* [v4.98.0 · R11-O7] 本方法此前**全库零调用**（v4.92.0 丢入口的实证之一）。
-             *   现由 `buildIconPages()` 的库入口闸门与 `renderLibraryDockTile()` 的
-             *   数据源共用；保留伪对象形态，不往 APPS 里塞一条（R1 会判孤儿）。 */
-            id: APP_LIBRARY_ENTRY_ID,
-            name: '应用库',
-            icon: '📚',
-            color: '#64748b',
-            badge: 0,
-            zone: 'desktop',
-            libraryCategory: '',
-            isLibraryEntry: true,
-            data: {}
-        };
-    }
+    /* [R28-O4] 这里曾有一个 `_libraryEntry()` 伪 App 对象：v4.92.0 之后它已全库零调用，
+     *   上一版又被 `renderLibraryDockTile()`（本版一并撤掉的 dock 库入口格）当作数据源。
+     *   两个调用点都不存在以后，它只剩「一条没人读的伪对象」——删掉。
+     *   仍留在 `openApp()` 里的是**伪 id 分流**（`appId === APP_LIBRARY_ENTRY_ID`），
+     *   那条是给外部/AI 标签发来的历史 id 用的，不是本仓自己发的图标。 */
 
     /** 打开应用库（独立图层，自带返回）。 */
     openLibrary() {
@@ -1103,32 +1088,17 @@ export class HomeScreen {
                 </div>
             `;
         });
-        /* [v4.98.0 · R11-O7] 应用库入口接回 dock（计划选项 A = 复活）。
-         *   修前实况：v4.92.0 桌面改成「8 核心 + 7 聚合壳」后，库里 143 行代码
-         *   （`_libraryApps / _libraryEntry / openLibrary / renderLibraryApp /
-         *   bindLibraryEvents` + `phone.css` 22 条规则）**失去唯一入口**：
-         *   `_libraryEntry()` 全库仅定义处、零调用；`openLibrary()` 的唯一调用点是
-         *   `openApp(APP_LIBRARY_ENTRY_ID)` 分支，而那个伪 id 已不在任何图标上。
-         *   ⇒ 一个功能面对用户静默消失，且没有任何门或测试提到它。
-         *   为什么放 dock 而不是「桌面第 16 格」：桌面格数由 `buildDesktopTiles`
-         *   （8+7=15）这一条真源决定，硬塞第 16 格会让「桌面铺什么」出现第二份真源；
-         *   dock 是常驻条，天然适合「跨类目的全量入口」。 */
-        dockTiles.push(this.renderLibraryDockTile());
+        /* [R28-O4 · 撤掉 dock 第 5 格「应用库」]
+         *   上一版（v4.98.0 · R11-O7）把库入口挂在 dock 尾巴上，是为了给 `openLibrary()`
+         *   一个**真实用户入口**（当时它零调用）。但 iOS 的 dock 只有 App 图标，且那一格
+         *   与上方搜索胶囊功能完全重复（两者都进同一个库）—— 真机观感就是「dock 里塞了个
+         *   文件夹」。本版把入口收敛到**唯一一处**：主屏搜索胶囊 `#rp-home-search`
+         *   （点击 → `openLibrary()`，语义仍是「一处搜到全部」）。
+         *   伪 id `__library` 的分流仍留在 `openApp()` 里：它不是本仓自己发的 id，
+         *   而是外部/AI 标签可能发来的历史 id，删掉会让旧话术静默失效。 */
         return dockTiles.join('');
     }
-    /** 应用库在 dock 上的入口格（像素文件夹 + 无 emoji 冒充）。
-     *  点击链路：dock 图标 `data-app="__library"` → `openApp()` 的伪 id 分支 →
-     *  `openLibrary()`；伪 id 不进 `APPS`，故 registry-audit 的 R1 不会判它孤儿。 */
-    renderLibraryDockTile() {
-        const svg = folderIconSvg('#64748b', ['#f77b8f', '#9de64e', '#f9e14e']);
-        const url = svgToDataUri(svg);
-        return `
-            <div class="dock-app yzp-home-dock-app px-dock-app app-library-dock-entry" data-app="${APP_LIBRARY_ENTRY_ID}" role="button" tabindex="0" aria-label="应用库（全量搜索）">
-                <span class="px-dock-icon" style="background-image:url('${url}');background-size:contain;background-position:center;background-repeat:no-repeat;"></span>
-            </div>
-        `;
-    }
-    
+
     /* [v4.218.0 · 现代桌面] 聚合壳桌面图标：**2×2 成员图标实测预览**。
      *   为什么改（用户原话：「外观还是这个屌样子，堆叠的堆叠」）：
      *     旧版所有壳都调 folderIconSvg(分类色, 成员色) —— 画出来是同一张像素文件夹 +

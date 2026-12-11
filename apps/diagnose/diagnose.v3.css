@@ -46,7 +46,18 @@
     #phone-panel[data-rp-ios="3"] .dg-list { margin: var(--rp33-sp-1) 0; padding: 0; list-style: none; }
     #phone-panel[data-rp-ios="3"] .dg-table { gap: 0; margin-block: var(--rp33-sp-1); }
     #phone-panel[data-rp-ios="3"] .dg-trow { flex-wrap: wrap; align-items: center; gap: var(--rp33-sp-1) var(--rp33-sp-2); min-block-size: 32px; padding: var(--rp33-sp-1) 0; border-block-start: 0.5px solid var(--rp33-sep); box-sizing: border-box; }
+    /* [视觉验收 1209] 表行里的 chip 内容可能是长串（例：「F1_inject · F2_search · F3_notif」
+     *   共 33 字）。.dg-chip 是 inline-block + 无 max-inline-size，故它按内容撑到 426px，
+     *   360 档实测右边缘到 451px（屏宽 333px）—— 直接画到屏幕外，父级 .dg-trow 是
+     *   overflow:visible 不裁，于是那串文字就压在屏外的虚空里，谁也读不到后半截。
+     *   修法：本行内允许 chip 缩到容器宽并折行（先前只给 .dg-chips 容器 flex-wrap，
+     *   chip 自己还是 nowrap 一行）。只在 ios 皮肤加，不动基础 .dg-chip 的胶囊外观。 */
+    #phone-panel[data-rp-ios="3"] .dg-trow > .dg-chip { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
     #phone-panel[data-rp-ios="3"] .dg-key { padding: 1px var(--rp33-sp-1); border-radius: var(--rp33-sp-1); background: var(--rp33-fill); color: var(--rp33-label); font: 400 var(--lt-ios-caption1-size) / 1.35 var(--lt-font-ios-mono); }
+    /* [视觉验收 1209] 同一条表行里的键名也可能是长串：`import:./apps/creationdesk/...`
+     *   这类模块路径实测右边缘 354px（屏宽 333px），后半截直接画到屏外。等宽字体不能折在
+     *   空格上（路径没空格），故用 overflow-wrap:anywhere 允许在任意字符处断开。 */
+    #phone-panel[data-rp-ios="3"] .dg-trow > .dg-key { max-inline-size: 100%; overflow-wrap: anywhere; }
     #phone-panel[data-rp-ios="3"] .dg-face { color: var(--rp33-label-2); font: var(--lt-type-caption1); opacity: 1; }
 
     /* ===== 组件：chip（ok / warn / bad / muted）+ chip 组 ===== */

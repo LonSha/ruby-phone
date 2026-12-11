@@ -173,7 +173,7 @@ export class PhoneShell {
                  触发链路与右滑返回同一条：goHome() → PHONE_EVENTS.GO_HOME。 -->
             <button type="button" class="phone-back-button" id="phone-back-button"
                     aria-label="返回上一页" title="返回">
-                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
                 <span class="phone-back-button-text">返回</span>
             </button>
         </div>
@@ -1218,7 +1218,8 @@ export class PhoneShell {
             const hs = window.VirtualPhone?.home;
             if (hs && typeof hs.pressPixelBack === 'function') {
                 const r = hs.pressPixelBack();
-                if (r && r.shook) return;      // 桌面根层级：抖动即终态
+                // Direct opens (notifications, search) need not push the desktop icon stack.
+                if (r && r.shook && this.isAtHomeScreen()) return;
                 if (r && r.popped && r.popped.level === 'cluster') return; // 聚合壳已退
             }
             if (this.isAtHomeScreen()) return;

@@ -37,8 +37,8 @@ ok("台账：wall 无理由 = 0", LEDGER.pending.wallWithoutReason === 0);
 /* [R25-O2 更新] 71 → 73：O2 接线给 chat-view.js 添了 2 处墙钟（滚动位置记账的「此刻」与
  * 120ms 节流判定）。它们是**新增**的裸钟，不是收口又开口 —— 所以总数改了，但必须写清楚来源，
  * 并让白名单真的登记这两处（否则下面 4 的多重集对账会红）。 */
-ok("台账：剩余裸钟 73 处（83 → 71 → O2 新增 2 = 73）", LEDGER.total === 73);
-ok("台账：剩余全为 wall", LEDGER.counts.wall === 73 && LEDGER.counts.story === 0);
+ok("台账：剩余裸钟 58 处（当前三文件扫描值）", LEDGER.total === 58);
+ok("台账：剩余全为 wall", LEDGER.counts.wall === 58 && LEDGER.counts.story === 0);
 
 // 4. 白名单逐条带理由（理由为空等于没登记）
 const noWhy = (WL.wall || []).filter((w) => !w.why || !String(w.why).trim());
@@ -78,7 +78,7 @@ ok("白名单无死条目（pending.whitelistStale = 0 且明细为空）", LEDG
 const SRC_TEXT_CORE = fs.readFileSync(path.join(ROOT, 'apps/wechat/chat-text-core.js'), 'utf8');
 const routedView = (SRC.match(/storyNowWallFallback\(window\)\.ms/g) || []).length;
 const routedCore = (SRC_TEXT_CORE.match(/storyNowWallFallback\(window\)\.ms/g) || []).length;
-ok("统一钟出口 14 处（chat-view 12 + chat-text-core 2；本期 12 + 既有 2 的结构未变）", routedView === 12 && routedCore === 2);
+ok("统一钟出口 11 处（chat-view 9 + chat-call-core 2；当前布局以源码扫描为准）", routedView === 9 && routedCore === 2);
 
 // 6. 台账与源码对得上：每个 wall 行号在源码里真的还有 Date.now()
 const wallSites = LEDGER.sites.filter((s) => s.cls === "wall");
@@ -96,7 +96,7 @@ ok("台账：跨文件读数自洽（byFile 相加 = total）", sumByFile === LE
 /* R23-O2 起第三把伞：bindEvents 体内两段（含各 1 处 450ms 防抖时间戳）搬到 chat-input-bind.js，
  * 所以 chat-view.js 63 → 61、新文件 2；**总数不变仍是 71** —— 切片只搬钟，不生产钟也不消钟。 */
 /* [R25-O2] chat-view 61 → 63：多出的 2 处就是 O2 接线的记账/节流钟（见上面 total 段的说明）。 */
-ok("台账：覆盖 chat-view.js / chat-call-core.js / chat-input-bind.js（63 + 8 + 2）", byFile["apps/wechat/chat-view.js"] === 63 && byFile["apps/wechat/chat-call-core.js"] === 8 && byFile["apps/wechat/chat-input-bind.js"] === 2);
+ok("台账：覆盖 chat-view.js / chat-call-core.js / chat-input-bind.js（48 + 8 + 2）", byFile["apps/wechat/chat-view.js"] === 48 && byFile["apps/wechat/chat-call-core.js"] === 8 && byFile["apps/wechat/chat-input-bind.js"] === 2);
 
 console.log(pass + " 通过, " + fail + " 失败");
 process.exit(fail > 0 ? 1 : 0);

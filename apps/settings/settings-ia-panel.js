@@ -130,41 +130,56 @@ function injectStyle(doc) {
     style.textContent = [
         '#' + IA_PANEL_ID + '{margin:2px 10px 8px;border:1px solid #e6e6e6;border-radius:10px;background:#fbfbfb;padding:8px;}',
         '#' + IA_PANEL_ID + ' .r25-ia-groups{display:flex;flex-wrap:wrap;gap:6px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-group{border:1px solid #dcdcdc;background:#fff;border-radius:999px;padding:4px 9px;font-size:11px;color:#333;cursor:pointer;line-height:1.4;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-group{border:1px solid #dcdcdc;background:#fff;border-radius:999px;padding:4px 9px;font-size:13px;color:#333;cursor:pointer;line-height:1.4;}',
         '#' + IA_PANEL_ID + ' .r25-ia-group[data-empty="1"]{color:#aaa;border-style:dashed;cursor:default;}',
         '#' + IA_PANEL_ID + ' .r25-ia-group b{font-weight:600;color:#0b6bcb;margin-left:3px;}',
         '#' + IA_PANEL_ID + ' .r25-ia-results{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:190px;overflow:auto;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-hit{display:flex;gap:6px;align-items:baseline;justify-content:space-between;border:1px solid #e6e6e6;background:#fff;border-radius:8px;padding:5px 8px;font-size:11px;color:#222;cursor:pointer;text-align:left;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-hit span.r25-ia-route{color:#8a8a8a;font-size:10px;white-space:nowrap;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-hit{display:flex;gap:6px;align-items:baseline;justify-content:space-between;border:1px solid #e6e6e6;background:#fff;border-radius:8px;padding:5px 8px;font-size:13px;color:#222;cursor:pointer;text-align:left;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-hit span.r25-ia-route{color:#8a8a8a;font-size:12px;white-space:nowrap;}',
         '#' + IA_PANEL_ID + ' .r25-ia-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:7px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-status{font-size:11px;color:var(--lt-text-2, #3f4d63);min-height:15px;flex:1;min-width:0;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-reset{border:1px solid #d8d8d8;background:#fff;border-radius:8px;padding:5px 9px;font-size:11px;color:#333;cursor:pointer;white-space:nowrap;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-status{font-size:13px;color:var(--lt-text-2, #3f4d63);min-height:15px;flex:1;min-width:0;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-reset{border:1px solid #d8d8d8;background:#fff;border-radius:8px;padding:5px 9px;font-size:13px;color:#333;cursor:pointer;white-space:nowrap;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet{position:fixed;left:8%;right:8%;top:12%;max-height:70%;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;z-index:9999;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet h4{margin:0 0 4px;font-size:13px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-sheet p{margin:0 0 8px;font-size:11px;color:#777;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-sheet label{display:flex;gap:6px;align-items:center;font-size:11px;padding:4px 0;border-bottom:1px dashed #eee;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-sheet p{margin:0 0 8px;font-size:13px;color:#777;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-sheet label{display:flex;gap:6px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px dashed #eee;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet .r25-ia-diff{color:#0b6bcb;}',
         '#' + IA_PANEL_ID + ' .r25-ia-sheet .r25-ia-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}',
         '#' + IA_PANEL_ID + ' .r25-ia-flash{outline:2px solid #0b6bcb;outline-offset:2px;transition:outline-color .3s ease;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift{font-size:11px;color:#3f4d63;line-height:1.45;margin-top:6px;padding-top:5px;border-top:1px dashed #e6e6e6;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift-head{color:#0b6bcb;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift-unknown .r25-ia-drift-head{color:#a15c00;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift-row{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:1px 6px;font-size:10px;color:#7a5a12;white-space:nowrap;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-drift-more{font-size:10px;color:#8a8a8a;margin-top:2px;}',
-        /* [P4-18] 帮助与边界段：一屏一块，条目按组排；出处对不上的条目整块转红（不可信要看得出来）。 */
-        '#' + IA_PANEL_ID + ' .r25-ia-help{font-size:11px;color:#3f4d63;line-height:1.5;margin-top:6px;padding-top:5px;border-top:1px dashed #e6e6e6;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-head{color:#0b6bcb;font-weight:600;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-audit{font-size:10px;color:#2f6b4f;margin:2px 0 4px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-audit.r25-ia-help-bad{color:#a33a2a;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-group{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-gname{font-size:11px;color:#5a5a5a;font-weight:600;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-gcount{font-size:10px;color:#9a9a9a;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-item{background:#fff;border:1px solid #e6e6e6;border-radius:8px;padding:5px 8px;margin-top:4px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-item.r25-ia-help-item-bad{background:#fff3f0;border-color:#e8b4a6;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-title{font-size:11px;color:#222;font-weight:600;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-what{font-size:10px;color:#555;margin-top:2px;}',
-        '#' + IA_PANEL_ID + ' .r25-ia-help-boundary{font-size:10px;color:#8a5a1f;margin-top:2px;}'
+        /* [外观验收 1210 · iOS 复刻] 改动清单原先是「11px 深蓝标题 + 虚线边框 + 10px 黄底 chip」，
+         *   那是工程看板的样子。iOS 的分组列表里，这类「说明这张卡在讲什么」的文字一律是
+         *   **分组脚注**：13px、次级灰、无边框、无底色（HIG「Lists and tables」：
+         *   grouped style 用 header/footer 把数据分组）。数值颜色改用语义 token，
+         *   深色档才不会出现「浅黄底 + 深字」这种只在浅色下成立的组合。 */
+        '#' + IA_PANEL_ID + ' .r25-ia-drift{font:var(--lt-type-footnote, 400 13px/1.45 -apple-system, system-ui, sans-serif);color:var(--lt-text-3, #5b6a80);margin:0 16px 22px;padding:0;border:0;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-head{color:var(--lt-text-2, #3f4d63);}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-unknown .r25-ia-drift-head{color:var(--lt-warn, #8a5a1f);}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-row{background:transparent;border:0;border-radius:0;padding:0;font:inherit;color:var(--lt-text-2, #3f4d63);white-space:nowrap;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-drift-more{font:inherit;color:var(--lt-text-3, #5b6a80);margin-top:2px;}',
+        /* [P4-18 / 外观验收 1210] 帮助与边界段。
+         *   原先全部写死浅色（#0b6bcb / #e6e6e6 / #fff）与 10~11px 字号 —— 深色主题下是
+         *   浅字压浅底，且 10px 低于 iOS 最小可读档。现改成语义色 + iOS 字号阶梯：
+         *   行标题 13px(label)、次要说明 13px(label-2)、边界注 12px(caption1)。
+         *   颜色一律走 --lt-* / --rp33-* 变量，随主题切换（不再自带一套色板）。 */
+        '#' + IA_PANEL_ID + ' .r25-ia-help{font:var(--lt-type-footnote, 400 13px/1.45 -apple-system, system-ui, sans-serif);color:var(--lt-text-2, #3f4d63);margin-top:6px;padding-top:5px;border-top:0.5px solid var(--lt-line, rgba(15,23,42,.10));}',
+        /* 入口行：仿 iOS 列表行 —— 44px 高、标题左、值右、尾随 chevron。 */
+        '#' + IA_PANEL_ID + ' .r25-ia-help-entry{display:flex;align-items:center;gap:8px;inline-size:100%;min-block-size:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--lt-text-1, #0f172a);font:var(--lt-type-body, 400 17px/1.25 -apple-system, system-ui, sans-serif);text-align:start;cursor:pointer;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-entry-label{flex:1 1 auto;min-inline-size:0;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-entry-count{flex:0 0 auto;color:var(--lt-text-3, #5b6a80);font-variant-numeric:tabular-nums;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-entry-chev{flex:0 0 auto;color:var(--lt-text-3, #5b6a80);font-size:13px;transition:transform .18s ease;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help[data-collapsed="0"] .r25-ia-help-entry-chev{transform:rotate(90deg);}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-head{color:var(--lt-text-2, #3f4d63);font-weight:600;margin-top:2px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-audit{color:var(--lt-ok, #2f6b4f);margin:2px 0 4px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-audit.r25-ia-help-bad{color:var(--lt-danger, #a33a2a);}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-group{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-gname{color:var(--lt-text-2, #5a5a5a);font-weight:600;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-gcount{color:var(--lt-text-3, #9a9a9a);font-variant-numeric:tabular-nums;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-item{background:var(--lt-surface-2, #fff);border:0.5px solid var(--lt-line, #e6e6e6);border-radius:10px;padding:8px 10px;margin-top:6px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-item.r25-ia-help-item-bad{background:var(--lt-danger-soft, #fff3f0);border-color:var(--lt-danger, #e8b4a6);}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-title{color:var(--lt-text-1, #222);font-weight:600;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-what{color:var(--lt-text-2, #555);margin-top:2px;}',
+        '#' + IA_PANEL_ID + ' .r25-ia-help-boundary{color:var(--lt-warn, #8a5a1f);margin-top:2px;font-size:var(--lt-type-caption1-size, 12px);}'
     ].join('\n');
     (doc.head || doc.documentElement).appendChild(style);
 }
@@ -213,9 +228,18 @@ export function mountIaPanel(root, opts) {
 
     /* [P4-18] 帮助与边界段：一进设置就能看到「这台机能做什么 / 不能做什么」，
      *  每条都带一句真实限度，且出处可核对（对不上的条目会在界面上被点名「不可信」）。 */
+    /* [外观验收 1210 · iOS 复刻] 帮助与边界原先是一个**常驻首页**的长文块：390 档实测
+     *   它在首页占 976px（整屏可见内容 1041px 里的 94%），把真正的 iOS 分类导航挤到首屏之外。
+     *   Apple HIG「Lists and tables」对这种情况给了明确做法：
+     *     “Keep item text succinct… If each item consists of a large amount of text, consider
+     *      alternatives… For example, you could list item titles only, letting people choose an
+     *      item to reveal its content in a detail view.”
+     *   所以这里不再整墙铺开：默认只留**一行**入口（标题 + 条数 + 出处核对结论），
+     *   点开才进详情。内容一字不减，只是从「常驻」变成「按需」。 */
     const helpBox = doc.createElement('div');
     helpBox.className = 'r25-ia-help';
     helpBox.id = 'r25-ia-help';
+    helpBox.setAttribute('data-collapsed', '1');
 
     const foot = doc.createElement('div');
     foot.className = 'r25-ia-foot';
@@ -249,10 +273,18 @@ export function mountIaPanel(root, opts) {
     panel.appendChild(foot);
     panel.appendChild(sheet);
 
+    /* [外观验收 1210 · iOS 复刻] 挂载点从「搜索框下面」改成「整页列表之后」。
+     *   原来的次序是 标题 → 搜索 → 说明面板(148px) → 分类目录 → 危险卡：
+     *   一进设置先看到一段「改动清单 / 帮助与边界」，真正的分类目录被挤到 346px，
+     *   与 iOS 设置首页固定的次序相反 —— iOS 是 大标题 → 搜索 → 分组列表 → 其它。
+     *   锚点优先级：危险卡之后（整页最底）→ 目录卡之后 → 搜索框之后 → 末尾。
+     *   危险卡必须留在首屏内（它是 iOS 首页的最后一张卡），面板不参与首屏排版。 */
+    const anchor = host.querySelector('.rp-settings-danger') || host.querySelector('.rp-settings-directory');
     const mountPoint = options.mountPoint && options.mountPoint.parentNode ? options.mountPoint : (host.querySelector('#r22-settings-filter-status') || host.querySelector('.settings-tabs'));
-    if (mountPoint && mountPoint.parentNode) {
-        if (mountPoint.id === 'r22-settings-filter-status') mountPoint.insertAdjacentElement('afterend', panel);
-        else mountPoint.insertAdjacentElement('afterend', panel);
+    if (anchor && anchor.parentNode) {
+        anchor.insertAdjacentElement('afterend', panel);
+    } else if (mountPoint && mountPoint.parentNode) {
+        mountPoint.insertAdjacentElement('afterend', panel);
     } else {
         host.appendChild(panel);
     }
@@ -280,9 +312,19 @@ export function mountIaPanel(root, opts) {
         const badIds = {};
         for (const m of audit.missing) badIds[m.id] = m.source;
         let html = '';
-        html += '<div class="r25-ia-help-head">帮助与边界（这台机能做什么 / 不能做什么）</div>';
+        /* 入口行：iOS 的行式信息（标题在左、条数在右、右侧一个 disclosure chevron）。
+         *   用 button 而不是 div —— 它确实是一个会打开下一页的控件，键盘可达。 */
+        html += '<button type="button" class="r25-ia-help-entry" id="r25-ia-help-entry"'
+            + ' aria-expanded="' + (helpBox.getAttribute('data-collapsed') === '1' ? 'false' : 'true') + '"'
+            + ' aria-controls="r25-ia-help-body">'
+            + '<span class="r25-ia-help-entry-label">帮助与边界</span>'
+            + '<span class="r25-ia-help-entry-count">' + String(HELP_ENTRIES.length) + ' 条</span>'
+            + '<i class="r25-ia-help-entry-chev fa-solid fa-chevron-right" aria-hidden="true"></i>'
+            + '</button>';
         html += '<div class="r25-ia-help-audit' + (audit.state === HELP_STATES.OK ? '' : ' r25-ia-help-bad') + '">'
             + esc(helpBoundaryLine(audit)) + '</div>';
+        html += '<div class="r25-ia-help-body" id="r25-ia-help-body"' + (helpBox.getAttribute('data-collapsed') === '1' ? ' hidden' : '') + '>';
+        html += '<div class="r25-ia-help-head">这台机能做什么 / 不能做什么</div>';
         for (const g of indexH.groups) {
             html += '<div class="r25-ia-help-group"><span class="r25-ia-help-gname">' + esc(g.name) + '</span>'
                 + '<span class="r25-ia-help-gcount">' + String(g.count) + ' 条</span></div>';
@@ -296,7 +338,19 @@ export function mountIaPanel(root, opts) {
                 html += '</div>';
             }
         }
+        html += '</div>';
         helpBox.innerHTML = html;
+        /* 展开/收起：只切 hidden + aria-expanded，不重算内容（内容不随用户操作变）。 */
+        const entry = helpBox.querySelector('#r25-ia-help-entry');
+        if (entry) {
+            entry.addEventListener('click', function () {
+                const body = helpBox.querySelector('#r25-ia-help-body');
+                const nextCollapsed = helpBox.getAttribute('data-collapsed') !== '1';
+                helpBox.setAttribute('data-collapsed', nextCollapsed ? '1' : '0');
+                if (body) body.hidden = nextCollapsed;
+                entry.setAttribute('aria-expanded', nextCollapsed ? 'false' : 'true');
+            });
+        }
         return { audit, index: indexH };
     }
 

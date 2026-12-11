@@ -5,12 +5,17 @@
   "measured_at": "v4.218.0",
   "measured_by": "npm run check:file（全链一次）",
   "measured_log": "/sdcard/rpwork/cf_baseline.txt",
-  "total_ms": 319156,
+  "total_ms": 321692,
   "gates": {
     "syntax": {
       "ms": 1052,
       "limit_ms": 1157,
       "why": "语法门只做 node --check，随文件数线性涨（当前 460 文件）—— 超预算通常意味着文件数暴涨"
+    },
+    "path-portability": {
+      "ms": 633,
+      "limit_ms": 696,
+      "why": "实测单次耗时；路径可移植性扫描随跟踪文件数增长。"
     },
     "css-brace-check": {
       "ms": 150,
@@ -71,6 +76,16 @@
       "ms": 1638,
       "limit_ms": 1802,
       "why": "弱口径门扫枚举面 + 唯一实现引用，中等"
+    },
+    "back-semantics": {
+      "ms": 1279,
+      "limit_ms": 1407,
+      "why": "实测单次耗时；返回语义审计扫描 App 文件。"
+    },
+    "shell-acceptance": {
+      "ms": 624,
+      "limit_ms": 686,
+      "why": "实测单次耗时；宿主验收清单运行耗时。"
     },
     "named-import": {
       "ms": 956,

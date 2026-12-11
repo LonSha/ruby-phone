@@ -56,7 +56,10 @@ test('A1 真跑审计工具与盘上读数逐字一致（第二证人）', () =>
 });
 
 test('A2 扫描面与契约读数落真仓实值', () => {
-    assert.equal(READING.contractSize, 26, '契约 26 事件（config/phone-events.js 真源）');
+    /* [R28-O6 · 拆除桌面宠物] 契约 26 → 25：PET_STATECHANGE（宠物状态广播事件）
+     *   随 phone/pet-controller.js 一并删除。契约数不是「越大越好」的指标，
+     *   它只是本判据的下限锚 —— 真正的守卫在 A4（每条 no-subscriber 事件要有证据）。 */
+    assert.equal(READING.contractSize, 25, '契约 25 事件（config/phone-events.js 真源）');
     assert.ok(READING.scannedFiles >= 796, '扫描面 ≥ 796 文件');
     assert.equal(READING.zeroUse.length, 0, 'emit 与 on 双零事件为空');
 });
@@ -78,17 +81,22 @@ test('A3 事件方向读数抽点逐字对账（松窗修复后的真读数）',
     assert.equal(sumOn, 46, '全契约订阅文件数合计 46');
 });
 
-test('A4 欠账清零，五条改判逐条带证据（改判不是免单）', () => {
-    /* [v4.157.0 口径校正] 这五条已由 R22-O7 从 debt **改判**为「对外遥测 / 跨仓转交」，
+test('A4 欠账清零，四条改判逐条带证据（改判不是免单）', () => {
+    /* [v4.157.0 口径校正] 这些条已由 R22-O7 从 debt **改判**为「对外遥测 / 跨仓转交」，
      * debt 因此清零。老判据把「debt 恰好 5 条」写死，改判一落地它就恒红 —— 它守的其实
      * 不是「5」这个数，而是「每条 no-subscriber 事件要么进 debt、要么带证据进改判层」。
-     * 故改成守结构：debt 必须为空（不许有没证据的欠账）+ 改判五条逐条在场且带 why/evidence。 */
+     * 故改成守结构：debt 必须为空（不许有没证据的欠账）+ 改判四条逐条在场且带 why/evidence。
+     *
+     * [R28-O6 · 拆除桌面宠物] 五条 → 四条：宠物状态广播事件（PET_STATECHANGE）的派发方
+     *   （phone/pet-controller.js）与契约项一并删除，事件本身不复存在。改判是对「仍存在的
+     *   no-subscriber 事件」的处置 —— 给一个已删除的事件保留改判条目，等于台账里留一条
+     *   查不到真源的账（反向闸也永远找不到它的 emit 方）。 */
     assert.deepEqual(READING.debt, [], '欠账必须清零（emit>0 且 on=0 又没改判理由的才叫欠账）');
     assert.deepEqual(READING.zeroUse, [], 'emit 与 on 双零事件必须为空');
-    const want = ['phone:pet-statechange', 'phone:motionResume',
+    const want = ['phone:motionResume',
         'phone:viewBack', 'phone:canonAdopt', 'phone:causalSource'];
     assert.deepEqual(READING.reclassified.map((r) => r.event).sort(), want.slice().sort(),
-        '五条改判必须在读数里逐条在场');
+        '四条改判必须在读数里逐条在场');
     for (const r of READING.reclassified) {
         const row = findEv(r.event);
         assert.ok(row.emit > 0 && row.on === 0, r.event + ' 必须是 emit>0 且 on=0');

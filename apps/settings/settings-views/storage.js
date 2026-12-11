@@ -52,19 +52,19 @@ export function renderRecycleBinSection(__app) {
                 <div class="recycle-bin-row" style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                     <div style="flex:1; min-width:0;">
                         <div style="font-size:12px; color:var(--lt-text-1, #0f172a); line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${__app._escapeHtml(title)}</div>
-                        <div style="font-size:10px; color:var(--lt-text-3, #5b6a80); margin-top:2px;">${__app._escapeHtml(__app._recycleBinTimeText(row?.deletedAt))}${canRestore ? '' : ' · 无快照（无法恢复）'}</div>
+                        <div style="font-size:12px; color:var(--lt-text-3, #5b6a80); margin-top:2px;">${__app._escapeHtml(__app._recycleBinTimeText(row?.deletedAt))}${canRestore ? '' : ' · 无快照（无法恢复）'}</div>
                     </div>
-                    ${canRestore ? `<button type="button" class="recycle-bin-act" data-bin-act="restore" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:11px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-success, #047857); border-radius:6px; cursor:pointer;">恢复</button>` : ''}
-                    <button type="button" class="recycle-bin-act" data-bin-act="purge" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:11px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); border-radius:6px; cursor:pointer;">彻底删除</button>
+                    ${canRestore ? `<button type="button" class="recycle-bin-act" data-bin-act="restore" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:13px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-success, #047857); border-radius:6px; cursor:pointer;">恢复</button>` : ''}
+                    <button type="button" class="recycle-bin-act" data-bin-act="purge" data-bin-id="${binId}" style="flex:none; padding:4px 8px; font-size:13px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); border-radius:6px; cursor:pointer;">彻底删除</button>
                 </div>
             `;
         };
 
         const listHtml = groupOrder.length === 0
-            ? '<div style="font-size:11px; color:var(--lt-text-3, #5b6a80); padding:8px 0;">回收站是空的。删掉的内容会先出现在这里，能逐条拿回来。</div>'
+            ? '<div style="font-size:13px; color:var(--lt-text-3, #5b6a80); padding:8px 0;">回收站是空的。删掉的内容会先出现在这里，能逐条拿回来。</div>'
             : groupOrder.map((app) => `
                 <div class="recycle-bin-group" style="margin-top:8px;">
-                    <div style="font-size:11px; font-weight:700; color:var(--lt-text-2, #3f4d63); display:flex; justify-content:space-between;">
+                    <div style="font-size:13px; font-weight:700; color:var(--lt-text-2, #3f4d63); display:flex; justify-content:space-between;">
                         <span>${__app._escapeHtml(__app._recycleBinAppLabel(app))}</span>
                         <span style="font-weight:400; color:var(--lt-text-3, #5b6a80);">${grouped.get(app).length} 条</span>
                     </div>
@@ -90,7 +90,7 @@ export function renderRecycleBinSection(__app) {
                         </label>
                     </div>
 
-                    <div style="font-size:11px; color:var(--lt-text-2, #3f4d63); line-height:1.5; margin-top:6px;">
+                    <div style="font-size:13px; color:var(--lt-text-2, #3f4d63); line-height:1.5; margin-top:6px;">
                         共 ${stats.total} 条 · 可恢复 ${stats.restorable} 条${stats.total ? ` · 约 ${approxKb} KB` : ''}${stats.total >= stats.limit ? ` · 已达上限 ${stats.limit} 条（更早的会自动清出）` : ''}
                         ${stats.noPayload > 0 ? `<br>其中 ${stats.noPayload} 条没有快照，只能彻底删除。` : ''}
                         <br>恢复需要对应 App 至少打开过一次；回收站占本地空间，不跨设备同步，也不参与备份。
@@ -99,7 +99,7 @@ export function renderRecycleBinSection(__app) {
                     <div id="recycle-bin-list" style="margin-top:4px;">${listHtml}</div>
 
                     <div style="display:grid; grid-template-columns:1fr; gap:6px; margin-top:12px;">
-                        <button type="button" id="recycle-bin-clear" class="setting-btn" style="padding:6px 10px; font-size:11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:6px; color:var(--lt-danger, #dc2626); cursor:pointer;">
+                        <button type="button" id="recycle-bin-clear" class="setting-btn" style="padding:6px 10px; font-size:13px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:6px; color:var(--lt-danger, #dc2626); cursor:pointer;">
                             清空回收站
                         </button>
                     </div>

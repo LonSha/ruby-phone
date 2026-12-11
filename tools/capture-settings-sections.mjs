@@ -31,13 +31,11 @@ for (const [label] of SECTIONS) {
 
 const out = {
     schema: 'r27-o17-settings-sections@1',
-    note: '设置页分区渲染的字节基线：O17 把 render*Section 搬到 apps/settings/settings-views/ 前后必须逐字节相同。'
-        + '夹具在 tests/_settings_sections_probe.mjs（真形态键值，非空 storage）；'
-        + '共 52 个键，逐个按读取方源码里的 storage.get(键) 或配置模块导出的 _KEY 常量抄下，'
-        + '且 12 个分区都已验证对夹具敏感（不敏感就红，见 tests/r27_o17_settings_view_boundary.test.mjs 的 C 组）。'
-        + '本台账在 O17 拆分完成后采集，但已用同一夹具 + 同一冻钟（FIXED_NOW）+ 同一冻时区（TZ=UTC）'
-        + '与 HEAD 原文（git show HEAD:apps/settings/settings-app.js）逐字节对拍 12/12 相同 —— '
-        + '即「基线 = 改前字节」有独立证据，不是靠自动重绑把改后输出写成基线。',
+    note: '12 个设置分区采用固定 storage、时钟、时区及本地图标资源根。O17 最初的搬迁对拍证据保留在 2c44d05；以下是有意变更后的回归基线。',
+    reasons: [
+        '时间格式、无障碍、通知分级、快捷键、记忆权限、回收站和图像生成：10/11px 的辅助文字改为 12/13px。',
+        'Dock 和图标页：会作为正文显示的模板注释改为 HTML 注释；探针仅固定本地 CSS 图标 URL 的目录前缀。'
+    ],
     version: JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version,
     sections: rows
 };

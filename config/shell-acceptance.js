@@ -105,17 +105,20 @@ export const SHELL_FACES = Object.freeze([
         face: 'floating', title: '悬浮入口可关（关掉后不残留监听）',
         evidence: 'tests/floating-entry-lifecycle.test.mjs',
         probe: () => {
+            /* [R28-O6 · 拆除桌面宠物] 残留项从五项收到三项（按钮 / resize 监听 / 自愈轮询）：
+             *   petPresent 与 docVisBound 只为宠物而存在，宠物整体拆除后它们
+             *   永远是 false —— 探针里继续传它们，等于用「恒假项」冒充「已收干净」。 */
             const on = floatingEntryLifecycle({
-                enabled: true, buttonPresent: true, petPresent: true,
-                resizeBound: true, docVisBound: true, pollBound: true
+                enabled: true, buttonPresent: true,
+                resizeBound: true, pollBound: true
             });
             const off = floatingEntryLifecycle({
-                enabled: false, buttonPresent: false, petPresent: false,
-                resizeBound: false, docVisBound: false, pollBound: false
+                enabled: false, buttonPresent: false,
+                resizeBound: false, pollBound: false
             });
             const dirty = floatingEntryLifecycle({
-                enabled: false, buttonPresent: false, petPresent: true,
-                resizeBound: false, docVisBound: false, pollBound: false
+                enabled: false, buttonPresent: true,
+                resizeBound: false, pollBound: false
             });
             return on.mounted === true && off.ok === true && dirty.ok === false;
         }

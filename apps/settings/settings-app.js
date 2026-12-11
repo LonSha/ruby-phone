@@ -1658,7 +1658,7 @@ export class SettingsApp {
                     }
                     .settings-app .setting-toggle {
                         display: grid !important;
-                        grid-template-columns: minmax(0, 1fr) 42px !important;
+                        grid-template-columns: minmax(0, 1fr) 63px !important;
                         align-items: center !important;
                         column-gap: 12px !important;
                         width: 100% !important;
@@ -1671,7 +1671,7 @@ export class SettingsApp {
                     .settings-app .setting-toggle > .toggle-switch,
                     .settings-app .setting-toggle > input[type="checkbox"] {
                         justify-self: end !important;
-                        flex: 0 0 42px !important;
+                        flex: 0 0 63px !important;
                     }
                     .settings-app .setting-desc,
                     .settings-app .setting-info {
@@ -1774,7 +1774,7 @@ export class SettingsApp {
                         transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
                     }
                     .settings-fold-arrow i {
-                        font-size: 11px;
+                        font-size: 13px;
                         line-height: 1;
                     }
                     .settings-app details[open] > summary .settings-fold-arrow {
@@ -1914,7 +1914,7 @@ export class SettingsApp {
                         border-radius: 10px !important;
                         background: var(--lt-surface-1, #ffffff) !important;
                         color: color-mix(in srgb, var(--settings-text-color) 68%, transparent) !important;
-                        font-size: 11px !important;
+                        font-size: 13px !important;
                         line-height: 1.55 !important;
                     }
                     #tab-general > details[data-settings-fold-key] input[type="number"] {
@@ -2057,10 +2057,10 @@ export class SettingsApp {
                     .settings-app .toggle-switch {
                         position: relative !important;
                         display: inline-block !important;
-                        width: 42px !important;
-                        min-width: 42px !important;
-                        height: 26px !important;
-                        flex: 0 0 42px !important;
+                        width: 63px !important;
+                        min-width: 63px !important;
+                        height: 28px !important;
+                        flex: 0 0 63px !important;
                         border-radius: 999px !important;
                     }
                     .settings-app .toggle-switch input {
@@ -2296,11 +2296,11 @@ export class SettingsApp {
                         mix-blend-mode: normal !important;
                     }
                 </style>
-                <div class="settings-app-header yzp-settings-header" style="background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border-bottom: 0.5px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 100; height: 78px; min-height: 78px; padding: 34px 14px 0; box-sizing: border-box; flex-shrink: 0;">
+                <div class="settings-app-header yzp-settings-header" style="background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border-bottom: 0.5px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); display: flex; align-items: center; position: sticky; top: 0; z-index: 100; height: 78px; min-height: 78px; padding: 34px 14px 0; box-sizing: border-box; flex-shrink: 0;">
                     <button type="button" id="yzp-settings-home-back" class="yzp-settings-home-back" aria-label="返回手机桌面" title="返回桌面">
                         <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                     </button>
-                    <h2 style="color: var(--lt-text-1, #0f172a); font-size: 17px; font-weight: 500; margin: 0;">设置</h2>
+                    <h2 style="color: var(--lt-text-1, #0f172a); margin: 0;">设置</h2>
                 </div>
 
                 <div class="settings-tabs yzp-settings-tabs" style="position: sticky; top: 78px; z-index: 99; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 0.5px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); min-height: 48px; padding: 7px 10px 8px; box-sizing: border-box; flex-shrink: 0;">
@@ -2813,7 +2813,7 @@ export class SettingsApp {
                                 <textarea id="phone-card-layout-custom-css"
                                           spellcheck="false"
                                           placeholder="在这里写卡片式首页 CSS"
-                                          style="width: 100%; min-height: 150px; max-height: 42vh; resize: vertical; box-sizing: border-box; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 9px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 11px; line-height: 1.45; font-family: Consolas, Monaco, monospace;">${this._escapeHtml(cardLayoutCustomCss)}</textarea>
+                                          style="width: 100%; min-height: 150px; max-height: 42vh; resize: vertical; box-sizing: border-box; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 9px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 13px; line-height: 1.45; font-family: Consolas, Monaco, monospace;">${this._escapeHtml(cardLayoutCustomCss)}</textarea>
                                 <div style="margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
                                     <button type="button" id="save-card-layout-css" class="setting-btn" style="padding: 6px 8px; font-size: 12px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); border: none; color: var(--lt-on-accent, #ffffff); border-radius: 6px;">
                                         保存
@@ -2942,7 +2942,7 @@ export class SettingsApp {
                             </div>
 
                             <div class="setting-item setting-button">
-                                <button class="setting-btn" id="sync-time-btn" style="padding: 4px 10px; font-size: 11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-text-1, #0f172a); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
+                                <button class="setting-btn" id="sync-time-btn" style="padding: 4px 10px; font-size: 13px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-text-1, #0f172a); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
                                     从正文同步时间
                                 </button>
                             </div>
@@ -2961,13 +2961,13 @@ export class SettingsApp {
                             <div style="padding: 10px 10px 4px;">
 
                             <div class="setting-item setting-button">
-                                <button class="setting-btn" id="clear-current-data" style="padding: 4px 10px; font-size: 11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-danger, #dc2626); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
+                                <button class="setting-btn" id="clear-current-data" style="padding: 4px 10px; font-size: 13px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-danger, #dc2626); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
                                     清空当前角色数据
                                 </button>
                             </div>
 
                             <div class="setting-item setting-button">
-                                <button class="setting-btn" id="clear-all-data" style="padding: 4px 10px; font-size: 11px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-danger, #dc2626); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
+                                <button class="setting-btn" id="clear-all-data" style="padding: 4px 10px; font-size: 13px; background: var(--lt-surface-glass, rgba(255, 255, 255, 0.82)); backdrop-filter: blur(8px); border: none; border-radius: 4px; color: var(--lt-danger, #dc2626); box-shadow: 0 1px 4px rgba(0,0,0,0.12);">
                                     重置手机数据
                                 </button>
                                 <span id="rp-reset-result" role="status" aria-live="polite"></span>
@@ -3024,15 +3024,15 @@ export class SettingsApp {
                                         <option value="">-- 选择预设 --</option>
                                     </select>
                                     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px;">
-                                        <button id="phone-api-profile-save-current" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">保存当前</button>
-                                        <button id="phone-api-profile-save" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">新建预设</button>
-                                        <button id="phone-api-profile-delete" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">删除预设</button>
+                                        <button id="phone-api-profile-save-current" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">保存当前</button>
+                                        <button id="phone-api-profile-save" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">新建预设</button>
+                                        <button id="phone-api-profile-delete" style="padding: 8px 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-danger, #dc2626); border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">删除预设</button>
                                     </div>
                                 </div>
 
                                 <div style="margin-bottom: 12px; padding: 10px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 8px;">
                                     <div style="font-size: 12px; color: var(--lt-text-1, #0f172a); font-weight: 700; margin-bottom: 4px;">App API 路由</div>
-                                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); line-height: 1.5; margin-bottom: 8px;">可让蜜语、微信分别使用不同 API 预设；不选则使用上方当前预设。</div>
+                                    <div style="font-size: 13px; color: var(--lt-text-2, #3f4d63); line-height: 1.5; margin-bottom: 8px;">可让蜜语、微信分别使用不同 API 预设；不选则使用上方当前预设。</div>
                                     <div style="display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; margin-bottom: 8px;">
                                         <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63);">微信</div>
                                         <select id="phone-api-route-wechat" data-api-route-app="wechat" style="width: 100%; padding: 7px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
@@ -3079,7 +3079,7 @@ export class SettingsApp {
                                 <div style="margin-bottom: 12px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                         <div style="font-size: 12px; color: var(--lt-text-2, #3f4d63);">模型名称 (Model)</div>
-                                        <button id="phone-api-fetch-models" style="background: none; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); color: var(--lt-success, #047857); border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer;">🔄 拉取列表</button>
+                                        <button id="phone-api-fetch-models" style="background: none; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); color: var(--lt-success, #047857); border-radius: 4px; padding: 2px 8px; font-size: 13px; cursor: pointer;">🔄 拉取列表</button>
                                     </div>
                                     <input type="text" id="phone-api-model" placeholder="例如: gpt-4o" style="width: 100%; padding: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                     <select id="phone-api-model-select" style="display:none; width: 100%; min-width: 0; height: 36px; min-height: 36px; padding: 0 10px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 6px; font-size: 13px; line-height: 20px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box; margin: 0;"></select>
@@ -3116,7 +3116,7 @@ export class SettingsApp {
                                 <div style="padding: 10px 10px 4px;">
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
                                         <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">TTS 服务商</span>
-                                        <select id="phone-tts-provider" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                        <select id="phone-tts-provider" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                             ${renderTtsProviderOptions(currentTtsProvider)}
                                         </select>
                                     </div>
@@ -3125,7 +3125,7 @@ export class SettingsApp {
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
                                             <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">API 接口地址</span>
-                                            <select id="phone-tts-url-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                            <select id="phone-tts-url-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="">-- 快速选择 --</option>
                                                 <option value="https://api.minimaxi.com/v1/t2a_v2">MiniMax 国内版</option>
                                                 <option value="https://api.minimax.io/v1/t2a_v2">MiniMax 国际版</option>
@@ -3161,8 +3161,8 @@ export class SettingsApp {
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
                                             <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">语音模型</span>
                                             <div style="display: flex; align-items: center; gap: 6px;">
-                                                <button id="phone-tts-fetch-models" type="button" style="height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); font-size: 11px; cursor: pointer; white-space: nowrap;">拉取模型</button>
-                                                <select id="phone-tts-model-preset" style="width: 110px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                                <button id="phone-tts-fetch-models" type="button" style="height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-accent, #0369a1); font-size: 13px; cursor: pointer; white-space: nowrap;">拉取模型</button>
+                                                <select id="phone-tts-model-preset" style="width: 110px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                                     <option value="">-- 快速选择 --</option>
                                                 </select>
                                             </div>
@@ -3188,7 +3188,7 @@ export class SettingsApp {
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
                                             <span id="phone-tts-voice-label" style="font-size: 14px; color: var(--lt-text-1, #0f172a);">${currentTtsProvider === 'indextts' ? '参考音频 / 音色 ID' : '音色 ID (Voice)'}</span>
-                                            <select id="phone-tts-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                            <select id="phone-tts-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="">-- 历史音色 --</option>
                                             </select>
                                         </div>
@@ -3198,8 +3198,8 @@ export class SettingsApp {
                                                style="width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); margin-top: 6px; box-sizing: border-box;">
                                         <div id="phone-tts-voice-help" class="setting-desc" style="margin-top: 4px; display: ${currentTtsProvider === 'indextts' ? 'block' : 'none'} !important;">雨落版填写 resources/prompt_audio 内的文件名或参考音频绝对路径；旧兼容版填写 Voice。</div>
                                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
-                                            <button id="phone-tts-preview" style="padding: 2px 8px; border: none; background: none; color: var(--lt-accent, #0369a1); font-size: 10px; cursor: pointer;">试听当前音色</button>
-                                            <button id="phone-tts-voice-delete" style="padding: 2px 8px; border: none; background: none; color: var(--lt-danger, #dc2626); font-size: 10px; cursor: pointer;">删除当前音色</button>
+                                            <button id="phone-tts-preview" style="padding: 2px 8px; border: none; background: none; color: var(--lt-accent, #0369a1); font-size: 12px; cursor: pointer;">试听当前音色</button>
+                                            <button id="phone-tts-voice-delete" style="padding: 2px 8px; border: none; background: none; color: var(--lt-danger, #dc2626); font-size: 12px; cursor: pointer;">删除当前音色</button>
                                         </div>
                                     </div>
 
@@ -3261,7 +3261,7 @@ export class SettingsApp {
                                     <div class="setting-item">
                                         <div style="display: flex; align-items: center; justify-content: space-between;">
                                             <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">音色 ID (Voice)</span>
-                                            <select id="phone-tts-volc-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                            <select id="phone-tts-volc-voice-preset" style="width: 140px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                                 <option value="">-- 历史音色 --</option>
                                                 ${volcTtsVoiceHistory.map(v => `<option value="${v}">${v}</option>`).join('')}
                                             </select>
@@ -3273,8 +3273,8 @@ export class SettingsApp {
                                                    style="flex: 1; height: 30px; padding: 0 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 12px; background: var(--lt-surface-1, #ffffff); box-sizing: border-box;">
                                         </div>
                                         <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
-                                            <span style="font-size: 10px; color: var(--lt-text-3, #5b6a80);">填写后自动记入历史列表</span>
-                                            <button id="phone-tts-volc-voice-delete" style="padding: 2px 8px; border: none; background: none; color: var(--lt-danger, #dc2626); font-size: 10px; cursor: pointer;">删除当前音色</button>
+                                            <span style="font-size: 12px; color: var(--lt-text-3, #5b6a80);">填写后自动记入历史列表</span>
+                                            <button id="phone-tts-volc-voice-delete" style="padding: 2px 8px; border: none; background: none; color: var(--lt-danger, #dc2626); font-size: 12px; cursor: pointer;">删除当前音色</button>
                                         </div>
                                         <button id="phone-tts-volc-preview" style="width: 100%; height: 30px; margin-top: 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer;">试听当前豆包音色</button>
                                     </div>
@@ -3428,13 +3428,13 @@ export class SettingsApp {
                             <!-- 🎤 [v2.13.0] 语音输入 (ASR) -->
                             <details data-tts-fold-key="phone-asr-section-open" ${isAsrSectionOpen ? 'open' : ''} style="margin: 12px 0 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 10px; background: var(--lt-surface-1, #ffffff); overflow: hidden;">
                                 <summary style="height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--lt-text-1, #0f172a); background: var(--lt-surface-1, #ffffff);">
-                                    <span>语音输入 ASR ${currentAsrProvider === 'local' ? '<span style="font-size: 10px; color: var(--lt-success, #047857); font-weight: 500;">免费</span>' : ''}</span>
+                                    <span>语音输入 ASR ${currentAsrProvider === 'local' ? '<span style="font-size: 12px; color: var(--lt-success, #047857); font-weight: 500;">免费</span>' : ''}</span>
                                     ${SETTINGS_FOLD_ARROW_HTML}
                                 </summary>
                                 <div style="padding: 10px 10px 4px;">
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between;">
                                         <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">识别服务商</span>
-                                        <select id="phone-asr-provider" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                        <select id="phone-asr-provider" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                             ${renderAsrProviderOptions(currentAsrProvider)}
                                         </select>
                                     </div>
@@ -3486,7 +3486,7 @@ export class SettingsApp {
 
                                     <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
                                         <span style="font-size: 14px; color: var(--lt-text-1, #0f172a);">识别语言</span>
-                                        <select id="phone-asr-language" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 11px; background: var(--lt-surface-1, #ffffff);">
+                                        <select id="phone-asr-language" style="width: 150px; height: 30px; padding: 0 4px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 8px; font-size: 13px; background: var(--lt-surface-1, #ffffff);">
                                             <option value="zh-CN" ${currentAsrLanguage === 'zh-CN' ? 'selected' : ''}>中文（简体）</option>
                                             <option value="zh-TW" ${currentAsrLanguage === 'zh-TW' ? 'selected' : ''}>中文（繁体）</option>
                                             <option value="en-US" ${currentAsrLanguage === 'en-US' ? 'selected' : ''}>英语</option>
@@ -3552,7 +3552,7 @@ export class SettingsApp {
                 _r22SearchClear = document.createElement('button'); _r22SearchClear.type = 'button'; _r22SearchClear.id = 'r22-settings-filter-clear'; _r22SearchClear.textContent = '取消'; _r22SearchClear.setAttribute('aria-label', '清空设置搜索');
                 _r22SearchClear.style.cssText = 'flex:0 0 auto;height:36px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--lt-accent, #007aff);font-size:15px;cursor:pointer;';
                 wrap.append(_r22Search, _r22SearchClear);
-                _r22SearchStatus = document.createElement('div'); _r22SearchStatus.id = 'r22-settings-filter-status'; _r22SearchStatus.setAttribute('role', 'status'); _r22SearchStatus.setAttribute('aria-live', 'polite'); _r22SearchStatus.style.cssText = 'min-height:18px;margin:0 12px 6px;color:var(--rp34-js-label-2, #777);font-size:11px;';
+                _r22SearchStatus = document.createElement('div'); _r22SearchStatus.id = 'r22-settings-filter-status'; _r22SearchStatus.setAttribute('role', 'status'); _r22SearchStatus.setAttribute('aria-live', 'polite'); _r22SearchStatus.style.cssText = 'min-height:18px;margin:0 12px 6px;color:var(--rp34-js-label-2, #777);font-size:13px;';
                 const _r22Tabs = _r22Root.querySelector('.settings-tabs'); if (_r22Tabs) { _r22Tabs.insertAdjacentElement('afterend', wrap); wrap.insertAdjacentElement('afterend', _r22SearchStatus); }
             }
             const _r22Containers = Array.from(_r22Root.querySelectorAll('.setting-section, details')).filter((el) => el.querySelector('.setting-item'));
@@ -7084,8 +7084,8 @@ export class SettingsApp {
                     <div style="min-width:0;">
                         <input type="text" class="phone-image-vibe-name" value="${this._escapeHtml(item.name || `Vibe ${index + 1}`)}" placeholder="Vibe 名称" style="width:100%; height:28px; padding:0 8px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:12px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-                            <input type="number" class="phone-image-vibe-strength" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.strength, 0.6))}" title="Reference Strength" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:11px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
-                            <input type="number" class="phone-image-vibe-info" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.informationExtracted, 1))}" title="Information Extracted" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:11px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
+                            <input type="number" class="phone-image-vibe-strength" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.strength, 0.6))}" title="Reference Strength" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:13px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
+                            <input type="number" class="phone-image-vibe-info" min="0" max="1" step="0.01" value="${this._escapeHtml(this._clampNovelAIVibeValue(item.informationExtracted, 1))}" title="Information Extracted" style="width:100%; height:26px; padding:0 6px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:7px; font-size:13px; background:var(--lt-surface-1, #ffffff); box-sizing:border-box;">
                         </div>
                     </div>
                     <button type="button" class="phone-image-vibe-remove" aria-label="删除 Vibe" title="删除 Vibe" style="width:34px; height:34px; border:1px solid var(--lt-line, rgba(255, 255, 255, 0.08)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-danger, #dc2626); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;">
@@ -7359,7 +7359,7 @@ export class SettingsApp {
                 <div class="phone-image-preset-export-dialog" style="width:100%; max-width:320px; max-height:82%; background:var(--lt-surface-1, #ffffff); border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.22); display:flex; flex-direction:column; overflow:hidden; touch-action:pan-y; overscroll-behavior:contain;">
                     <div style="padding:12px 14px 8px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                         <div style="font-size:15px; font-weight:700; color:var(--lt-text-1, #0f172a);">${this._escapeHtml(title)}</div>
-                        <div style="font-size:11px; line-height:1.45; color:var(--lt-text-2, #3f4d63); margin-top:4px;">${this._escapeHtml(desc)}</div>
+                        <div style="font-size:13px; line-height:1.45; color:var(--lt-text-2, #3f4d63); margin-top:4px;">${this._escapeHtml(desc)}</div>
                     </div>
                     <div style="padding:8px 12px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                         <button type="button" id="phone-image-preset-export-all" style="height:28px; border:1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius:8px; background:var(--lt-surface-1, #ffffff); color:var(--lt-text-1, #0f172a); font-size:12px; cursor:pointer;">全选</button>
@@ -7725,12 +7725,12 @@ export class SettingsApp {
                 : 'max-height:82%;';
             const textareaSizeStyle = large
                 ? 'height:auto; min-height:0; max-height:none; flex:1 1 auto; resize:none; font-size:12px;'
-                : 'height:240px; min-height:160px; max-height:48vh; resize:vertical; font-size:11px;';
+                : 'height:240px; min-height:160px; max-height:48vh; resize:vertical; font-size:13px;';
             overlay.innerHTML = `
                 <div style="width:100%; max-width:320px; ${dialogSizeStyle} background:#fff; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.22); display:flex; flex-direction:column; overflow:hidden; touch-action:pan-y; overscroll-behavior:contain;">
                     <div style="padding:12px 14px 8px; border-bottom:1px solid var(--lt-line, rgba(15, 23, 42, 0.10));">
                         <div style="font-size:15px; font-weight:700; color:var(--lt-text-1, #0f172a);">${this._escapeHtml(title)}</div>
-                        <div style="font-size:11px; line-height:1.45; color:var(--lt-text-2, #3f4d63); margin-top:4px;">${this._escapeHtml(desc)}</div>
+                        <div style="font-size:13px; line-height:1.45; color:var(--lt-text-2, #3f4d63); margin-top:4px;">${this._escapeHtml(desc)}</div>
                     </div>
                     <textarea id="phone-image-preset-share-text" spellcheck="false" style="${textareaSizeStyle} width:100%; border:none; outline:none; padding:10px 12px; box-sizing:border-box; line-height:1.45; font-family:Consolas, Monaco, monospace; color:var(--lt-text-1, #0f172a); background:var(--lt-surface-1, #ffffff); touch-action:pan-y; overscroll-behavior:contain;">${this._escapeHtml(value)}</textarea>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 12px; border-top:1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); background:var(--lt-surface-1, #ffffff);">

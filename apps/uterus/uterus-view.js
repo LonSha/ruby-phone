@@ -164,6 +164,10 @@ export class UterusView {
         const why = this.app.whyOf();
         if (why) parts.push('<div class="ud-why">' + this._esc(why) + '</div>');
         parts.push('</div>');
+        /* 页签条放在内容之前、标题之下：画板页表单很长，页签若排在正文后
+         *   会整条落到首屏之外（实测 360/390 两档五个页签全部不可见、也点不到）。
+         *   类名与 data-act/data-key 一字未改，切换逻辑不动。 */
+        parts.push(this._tabsBlock());
         const tab = this.app.tab();
         if (tab === 'fetuses') parts.push(this._fetusPanel());
         else if (tab === 'readings') parts.push(this._readingPanel());
@@ -171,9 +175,6 @@ export class UterusView {
         else if (tab === 'extarch') parts.push(this._extarchPanel());
         else parts.push(this._boardPanel());
         if (this._flash) parts.push('<div class="ud-flash">' + this._esc(this._flash) + NL + '</div>');
-        /* 页签条放在内容之下 —— 先把这一页给你，再让你换页。
-         *   类名与 data-act/data-key 一字未改，样式零改动。 */
-        parts.push(this._tabsBlock());
         return parts.join('');
     }
     _tabsBlock() {
@@ -210,7 +211,7 @@ export class UterusView {
         inner += '<button class="ud-btn ud-btn-quiet" data-act="clear_input">清空输入</button>';
         inner += '<button class="ud-btn ud-btn-quiet" data-act="clear_subject">放下一份状态</button>';
         inner += '</div>';
-        return this._box('贴回一份状态', '只读成一张画板 —— **不写回角色状态、不读宿主界面元素、不起定时器**', inner);
+        return this._box('贴回一份状态', '只读成一张画板 —— 不写回角色状态、不读宿主界面元素、不起定时器', inner);
     }
     _canvasBlock() {
         const L = this.app.layoutOf();
@@ -224,7 +225,7 @@ export class UterusView {
         inner += '<button class="ud-btn ud-btn-quiet" data-act="frame_tick">推一帧（帧由调用方显式推）</button>';
         inner += '</div>';
         return this._box('画布 ' + String(UTERUS_CANVAS.width) + ' × ' + String(UTERUS_CANVAS.height),
-            '源每 180 毫秒自己推一帧；本件**只在点了才推**', inner);
+            '源每 180 毫秒自己推一帧；本件只在点了才推', inner);
     }
     _sideBlock(L) {
         if (!L) return this._empty('没有状态可画。');
@@ -262,7 +263,7 @@ export class UterusView {
                     + '<span class="ud-td-val' + (warn ? ' warn' : '') + '">' + this._esc(r.value) + '</span></div>';
             }
             inner += '</div>';
-            inner += this._note('只报当下这一帧的读数；缺栏位与真值 0 **不同形**（缺栏位另列在下一格）。', 'ok');
+            inner += this._note('只报当下这一帧的读数；缺栏位与真值 0 不同形（缺栏位另列在下一格）。', 'ok');
         }
         const parts = [];
         parts.push(this._box('逐格读数（' + this._esc(this.app.verdictText()) + '）', '', inner));
@@ -294,7 +295,7 @@ export class UterusView {
         inner += '<div class="ud-btns">';
         inner += '<button class="ud-btn ud-btn-main" data-act="make_text">出一份读数文本</button>';
         inner += '</div>';
-        return this._box('读数文本（本件唯一的产物）', '只产文本，**不写回角色状态、不改宿主任何键**', inner);
+        return this._box('读数文本（本件唯一的产物）', '只产文本，不写回角色状态、不改宿主任何键', inner);
     }
     _sourceBlock() {
         const files = this.app.sourceFiles();

@@ -434,7 +434,7 @@ export class ImageCropper {
                 }
 
                 .cropper-hint {
-                    font-size: 10px !important;
+                    font-size: 12px !important;
                     margin: 4px 0 !important;
                 }
 
@@ -446,7 +446,7 @@ export class ImageCropper {
                 .cropper-zoom-btn {
                     width: 26px !important;
                     height: 26px !important;
-                    font-size: 10px !important;
+                    font-size: 12px !important;
                 }
 
                 .cropper-slider {

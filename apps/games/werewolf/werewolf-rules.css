@@ -19,7 +19,11 @@
 .ww-seatno { font-size:11px; opacity:.7; }
 .ww-role { font-size:13px; font-weight:600; min-height:20px; }
 .ww-seatacts { display:flex; gap:4px; }
-.ww-mini { border:1px solid rgba(255,255,255,.16); background:transparent; color:inherit; font:inherit; font-size:11px; padding:2px 7px; border-radius:7px; cursor:pointer; }
+/* [视觉验收 1209] .ww-mini 是座位牌上的「杀 / 换身份」操作键：`padding:2px 7px` 让
+ *   「杀」只有 28×44px。它跟旁边座位卡同宽，横着放不下一行，故按高度补齐 —— 用伪元素
+ *   向下扩命中区到 44px 高（视觉不变），宽度靠 4px 内边距补到 32px 下限。 */
+.ww-mini { position: relative; min-width: 32px; border:1px solid rgba(255,255,255,.16); background:transparent; color:inherit; font:inherit; font-size:11px; padding:2px 7px; border-radius:7px; cursor:pointer; }
+.ww-mini::after { content: ""; position: absolute; inset: -8px 0; }
 .ww-foot { margin-top:auto; padding-top:8px; display:flex; gap:6px; }
 .ww-btn { border:1px solid rgba(56,189,248,.5); background:rgba(56,189,248,.12); color:inherit; font:inherit; font-size:12px; padding:6px 12px; border-radius:8px; cursor:pointer; }
 .ww-btn-ghost { border-color:rgba(255,255,255,.16); background:transparent; opacity:.75; }

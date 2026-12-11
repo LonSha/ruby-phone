@@ -28,7 +28,9 @@ const NL = String.fromCharCode(10);
 
 const INDEX_REL = 'index.js';
 const CSS_REL = 'phone.css';
-const PET_CSS_REL = 'phone/pet.css';
+/* [R28-O6 · 拆除桌面宠物] PET_CSS_REL（phone/pet.css）已随宠物系统一并删除 ——
+ *   本套件不再有「读 pet.css」的判据，故该常量一并移除（留着它就是一条指向不存在
+ *   文件的引用，`readFrom` 会在每一条用到它的判据里直接抛）。 */
 const HOME_REL = 'phone/home-screen.js';
 const SHELL_REL = 'phone/phone-shell.js';
 const FLOAT_REL = 'phone/floating-entry.js';
@@ -243,45 +245,51 @@ function brandProblems(root) {
 }
 
 /* ============================================================
- * D 面：桌面宠物拖拽（cursor: grab 的空头承诺）
+ * D 面：桌面宠物系统已整体拆除（[R28-O6 · 用户指令「把宠物系统给我删掉」]）
+ *
+ * 为什么这一面要**改写**而不是删掉：
+ *   原 D 面守的是「pet.css 写着 cursor: grab 却零拖拽实现」那六条缺陷（D1~D7）。
+ *   宠物系统整体删除后，pet.css / pet-controller.js / webm 素材全部不在场 ——
+ *   原判据的每一条锚点都读不到文件（readFrom 直接抛），留着等于一套「跑不起来」的判据。
+ *   但「删净了没有」本身是需要长期守的：删一半最危险（半死的构造路径 / 悬空的事件契约
+ *   / 判据里永远为 false 的残留项），且任何一次「顺手加回来」都该当场报红。
+ *   故这一面从「守缺陷修复」转为「守拆除完整性」，判据名也随之改为 petRemovalProblems。
  * ============================================================ */
-function petProblems(root) {
+function petRemovalProblems(root) {
     const bad = [];
-    const src = readFrom(root, FLOAT_REL);
-    const petCss = readFrom(root, PET_CSS_REL);
+    const abs = (rel) => path.join(root, rel);
 
-    /* D1 键必须先定义再引用（否则 set() 里抛 ReferenceError，拖拽静默失效） */
-    if (hits(src, 'export const PHONE_PET_POSITION_KEY = ' + Q + 'phone-pet-position' + Q + ';') !== 1) {
-        bad.push('D1 PHONE_PET_POSITION_KEY 未定义（引用它会抛 ReferenceError）');
+    /* D1 专属文件必须不在场（下拉回任何一个就是「删了一半」） */
+    for (const rel of ['phone/pet.css', 'phone/pet-controller.js']) {
+        if (fs.existsSync(abs(rel))) bad.push('D1 ' + rel + ' 仍在场（宠物系统未拆净）');
     }
-    if (hits(src, 'this.storage?.set?.(PHONE_PET_POSITION_KEY, payload)') !== 1) bad.push('D1 写点未接键');
-    if (hits(src, 'this.storage?.get?.(PHONE_PET_POSITION_KEY)') !== 1) bad.push('D1 读点未接键');
-    /* D2 拖拽真被接线：定义 + 在 ensurePet 内调用 */
-    if (hits(src, 'bindPetDrag(petRoot) {') !== 1) bad.push('D2 缺 bindPetDrag 定义');
-    if (hits(src, 'this.bindPetDrag(petRoot);') !== 1) bad.push('D2 bindPetDrag 未被调用（定义过 ≠ 被调起）');
-    /* D3 位移阈值：点击与拖拽必须分流，否则拖完松手会顺手开关手机 */
-    if (hits(src, 'DRAG_MIN') < 2) bad.push('D3 缺拖拽位移阈值');
-    /* D4 吞噬那一次 click 必须用捕获 + stopImmediatePropagation：
-     *    开/关手机的 click 挂在**同一个** petRoot 上，同节点监听器按注册顺序触发，
-     *    stopPropagation 拦不住同节点的后一个监听器 —— 用错方法等于没吞。 */
-    if (hits(src, 'e.stopImmediatePropagation();') !== 1) bad.push('D4 未用 stopImmediatePropagation 吞掉拖后 click');
-    if (hits(src, 'true, ' + Q + 'pet:click-swallow' + Q) !== 1) bad.push('D4 吞噬监听未走捕获期');
-    /* D5 坐标系：起点必须反解到「未变换原点」，夹取/存点必须用 offsetWidth（未变换尺寸）。
-     *    宠物根带 scale(0.86)（手机开着时），拿 rect 当原点会让拖拽全程偏半个缩放量。 */
-    if (hits(src, '(Number(rect.width) || 0) - (petRoot.offsetWidth || 0)') !== 1) bad.push('D5 起点未反解未变换原点');
-    /* 该串在真仓恰有 2 处（拖拽夹取 + 恢复夹取），两处都必须用未变换尺寸 ——
-     *   故下限是 2 而非 1：写死「恰 1 次」会让判据**恒红**（假红），破坏任一处才应报红。 */
-    if (hits(src, 'const w = Math.max(1, petRoot.offsetWidth || 120);') < 2) bad.push('D5 夹取用了缩放后的 rect 尺寸');
-    /* D6 落点/恢复都必须夹取，否则宠物会被推出视口且**没有找回来的入口** */
-    if (hits(src, 'clampToViewport(left, top)') < 1) bad.push('D6 拖拽未夹取');
-    if (hits(src, 'const safeLeft = Math.max(-w / 3, Math.min(vw - w / 3, left));') !== 1) bad.push('D6 恢复位置未夹取（换屏/旋转后会丢）');
-    /* D7 光标承诺兑现：grab 必须有 grabbing 态，且 :active 不得再动 transform
-     *    （缩放反馈会在按住瞬间改几何，与拖拽抢同一个属性）。 */
-    if (hits(petCss, 'cursor: grabbing !important;') !== 1) bad.push('D7 拖拽态缺 grabbing 光标');
-    /* 与 A1/A7 同一条纪律：负判据必须走**代码面**。pet.css 的说明注释里引用了旧写法
-     *   （「已从 transform: scale(0.95) 换成 filter: brightness()」），
-     *   裸文本扫描会把「解释这次修正」的那句话判成缺陷本体（本套件第三种自指伪证形态）。 */
-    if (hits(codeOf(petCss), 'transform: scale(0.95)') > 0) bad.push('D7 :active 仍在缩放（按住即改几何，拖拽会漂）');
+    /* D2 webm 素材目录必须不在场，或在场但已空 */
+    const petDir = abs('phone/pet');
+    if (fs.existsSync(petDir)) {
+        const left = fs.readdirSync(petDir);
+        if (left.length) bad.push('D2 phone/pet/ 仍留 ' + left.length + ' 个素材：' + left.join(','));
+    }
+    /* D3 各层代码面不许再有宠物标识（注释里留考古说明不算 —— 走 codeOf 代码面）。
+     *   ★ 必须同时覆盖「事件契约名」这一面：漏了它，R3 那条破坏（把 PET_STATECHANGE
+     *   加回去）在判据上完全不响 —— 破坏表当场把这条缺口报了出来。 */
+    const FACES = [FLOAT_REL, 'config/floating-entry-lifecycle.js', 'config/phone-events.js', CSS_REL];
+    const TOKENS = ['PetController', 'ensurePet', 'PHONE_PET_POSITION_KEY', 'bindPetDrag',
+        'phone-pet-root', 'phone-pet-position', 'petPresent', 'docVisBound',
+        /* ★ 这里只放**契约键名**，不放事件值整串：tests/system-v226.test.mjs 的对账①
+         *   用 `/phone:[A-Za-z0-9_-]+/g` 扫全仓（含本文件），把事件值写在这里会被它
+         *   判成「契约外漂移」。契约项被加回来时 `PET_STATECHANGE:` 这一格照样会被本判据抓到。 */
+        'PET_STATECHANGE'];
+    for (const rel of FACES) {
+        let code;
+        try { code = codeOf(readFrom(root, rel)); } catch (_e) { bad.push('D3 读不到 ' + rel); continue; }
+        for (const t of TOKENS) {
+            if (code.includes(t)) bad.push('D3 ' + rel + ' 代码面仍含 ' + t + '（拆除不完整）');
+        }
+    }
+    /* D4 样式面类名 */
+    if (codeOf(readFrom(root, CSS_REL)).includes('.phone-pet-root')) {
+        bad.push('D4 ' + CSS_REL + ' 仍有 .phone-pet-root 规则');
+    }
     return bad;
 }
 
@@ -290,8 +298,10 @@ function petProblems(root) {
  * ============================================================ */
 function toolProblems(root) {
     const bad = [];
-    /* G1 扫描面下限锚：四个面各自至少要能读到目标文件，否则判据在空集上恒绿 */
-    for (const rel of [HOME_REL, SHELL_REL, FLOAT_REL, CSS_REL, PET_CSS_REL, INDEX_REL]) {
+    /* G1 扫描面下限锚：四个面各自至少要能读到目标文件，否则判据在空集上恒绿。
+     *   [R28-O6] 原列表里的 PET_CSS_REL 已删除；换成拆除面真正会读的三处配置/样式载体。 */
+    for (const rel of [HOME_REL, SHELL_REL, FLOAT_REL, CSS_REL, INDEX_REL,
+        'config/floating-entry-lifecycle.js', 'config/phone-events.js']) {
         const src = readFrom(root, rel);
         if (typeof src !== 'string' || src.length < 1000) bad.push('G1 读不到或过短：' + rel);
     }
@@ -435,9 +445,23 @@ test('E4 翻页手势：真调 bindIconPager 注册的监听器，横滑翻页�
     assert.deepEqual(moves, [0, 1], '纵向手势不得翻页');
 });
 
-test('E5 宠物位置键：真模块导出的键必须与读写点一致且非空', () => {
-    assert.equal(floatMod.PHONE_PET_POSITION_KEY, 'phone-pet-position');
-    assert.equal(typeof floatMod.PhoneFloatingEntry.prototype.bindPetDrag, 'function', 'bindPetDrag 必须是真方法');
+/* [R28-O6 · 拆除桌面宠物] 原 E5「宠物位置键：真模块导出的键必须与读写点一致」已删除 ——
+ *   它断言 PHONE_PET_POSITION_KEY 与 bindPetDrag 存在，而这两样随宠物系统一并删除。
+ *   换成本条同构的行为面：**拆除之后，真模块导出的东西不许再带宠物面**，
+ *   且「删净」这件事要在**真模块**上验（不是只扫源码文本）。
+ *   为什么这条不能省：`export` 面是外部唯一能看到的契约，宠物删了但导出还在，
+ *   等于给下一个人留一个「看起来能用」的入口。 */
+test('E5 拆除后真模块导出面不含宠物契约（删净要看真模块，不看注释）', () => {
+    assert.equal('PHONE_PET_POSITION_KEY' in floatMod, false,
+        '真模块不许再导出 PHONE_PET_POSITION_KEY');
+    assert.equal(typeof floatMod.PhoneFloatingEntry.prototype.bindPetDrag, 'undefined',
+        'bindPetDrag 必须已删除（留着就是一条指向不存在节点的拖拽实现）');
+    assert.equal(typeof floatMod.PhoneFloatingEntry.prototype.ensurePet, 'undefined',
+        'ensurePet 必须已删除（半死的构造路径比不删更危险）');
+    /* 反向自证：真模块仍在、按钮真方法仍在 —— 免得「导出面为空」被当成「模块坏了」。 */
+    assert.equal(typeof floatMod.PhoneFloatingEntry.prototype.mount, 'function', 'mount 必须仍在');
+    assert.equal(typeof floatMod.PhoneFloatingEntry.prototype.unmountButtonOnly, 'function',
+        'unmountButtonOnly 必须仍在（关掉入口的唯一出口）');
 });
 
 /* ============================================================
@@ -455,8 +479,8 @@ test('C 面 品牌串：真仓无缺陷', () => {
     const bad = brandProblems(ROOT);
     assert.deepEqual(bad, [], bad.join(' | '));
 });
-test('D 面 桌面宠物拖拽：真仓无缺陷', () => {
-    const bad = petProblems(ROOT);
+test('D 面 桌面宠物已整体拆除：真仓无残留', () => {
+    const bad = petRemovalProblems(ROOT);
     assert.deepEqual(bad, [], bad.join(' | '));
 });
 test('G 面 判据工具自证：扫描面非空且口径可分辨', () => {
@@ -470,8 +494,11 @@ test('V1 ★ 版本下限锚：本套件只在 3.56.0 及以后成立', () => {
 test('V2 台账：本套件必须与「六项缺陷」一一对得上，不留无人认领的文件', () => {
     /* 本版六项缺陷的载体文件集，必须逐个都能被至少一条判据读到 ——
      *   防「缺陷改了但没人守」。 */
-    const carriers = [HOME_REL, SHELL_REL, FLOAT_REL, CSS_REL, PET_CSS_REL, INDEX_REL];
-    const JUDGES = [pagerProblems, backProblems, brandProblems, petProblems, toolProblems];
+    /* [R28-O6 · 拆除桌面宠物] 载体清单去掉 PET_CSS_REL（文件已删除），
+     *   换成拆除面真正读取的两处配置载体；判据清单把 petProblems 换成 petRemovalProblems。 */
+    const carriers = [HOME_REL, SHELL_REL, FLOAT_REL, CSS_REL, INDEX_REL,
+        'config/floating-entry-lifecycle.js', 'config/phone-events.js'];
+    const JUDGES = [pagerProblems, backProblems, brandProblems, petRemovalProblems, toolProblems];
     for (const rel of carriers) {
         const touched = JUDGES.some((fn) => {
             const src = readRel(rel);
@@ -536,30 +563,28 @@ const D = [
     ['C3 品牌面混入上游版权头', 'config/apps.js',
         '/* ========================================================',
         '/* Copyright (c) yuzuki. All rights reserved.', 'brandProblems'],
-    /* D11：宠物键常量定义被删（引用即抛 ReferenceError） */
-    ['D1 宠物位置键未定义', FLOAT_REL,
-        'export const PHONE_PET_POSITION_KEY = ' + Q + 'phone-pet-position' + Q + ';',
-        '// 键被删', 'petProblems'],
-    /* D12：bindPetDrag 不再被调用（拖拽失效但函数仍在） */
-    ['D2 拖拽未接线', FLOAT_REL,
-        'this.bindPetDrag(petRoot);',
-        'void 0;', 'petProblems'],
-    /* D13：吞噬改用 stopPropagation（同节点拦不住 ⇒ 拖完手机会开关一次） */
-    ['D4 吞噬方法用错', FLOAT_REL,
-        'e.stopImmediatePropagation();',
-        'e.stopPropagation();', 'petProblems'],
-    /* D14：起点退回 rect（缩放态下拖拽整体偏移） */
-    ['D5 起点未反解未变换原点', FLOAT_REL,
-        '(Number(rect.width) || 0) - (petRoot.offsetWidth || 0)',
-        '0 * (Number(rect.width) || 0)', 'petProblems'],
-    /* D15：恢复位置不再夹取（换屏/旋转后宠物丢在视口外） */
-    ['D6 恢复位置未夹取', FLOAT_REL,
-        'const safeLeft = Math.max(-w / 3, Math.min(vw - w / 3, left));',
-        'const safeLeft = left;', 'petProblems'],
-    /* D16：:active 又去动 transform（按住即改几何，拖拽会漂） */
-    ['D7 :active 又缩放', PET_CSS_REL,
-        '.phone-pet-root:active { filter: brightness(1.12); cursor: grabbing; }',
-        '.phone-pet-root:active { transform: scale(0.95); cursor: grabbing; }', 'petProblems'],
+    /* [R28-O6 · 拆除桌面宠物] 原 D11~D16 六条破坏全部针对「宠物拖拽实现」——
+     *   锚点（PHONE_PET_POSITION_KEY / bindPetDrag / e.stopImmediatePropagation /
+     *   pet.css 规则）随宠物系统一并从真源消失。破坏锚点在真源上命中 0 次时
+     *   `breakIn` 会直接抛「锚点不唯一 ⇒ 跑不起来」，那是本仓定性过的坏形态
+     *   （负控制必须「响过了」，不能「跑不起来」）。
+     *
+     *   换成同构的三条**拆除面**破坏：拆一半的三种典型形态，都必须让 D 面转红。
+     *   —— 今后任何人把宠物代码加回去，这张表都能证明判据会响。 */
+    ['R1 宠物控制器文件被加回', 'config/floating-entry-lifecycle.js',
+        'export const FLOATING_RESIDUE_ITEMS',
+        'export const PetController = class {};\nexport const FLOATING_RESIDUE_ITEMS',
+        'petRemovalProblems'],
+    ['R2 残留项被加回（恒假判据）', 'config/floating-entry-lifecycle.js',
+        'key: ' + Q + 'pollBound' + Q + ', label: ' + Q + '自愈轮询定时器' + Q + ' })',
+        'key: ' + Q + 'pollBound' + Q + ', label: ' + Q + '自愈轮询定时器' + Q + ' }),\n    Object.freeze({ key: ' + Q + 'petPresent' + Q + ', label: ' + Q + '桌面宠物节点' + Q + ' })',
+        'petRemovalProblems'],
+    ['R3 契约项被加回', 'config/phone-events.js',
+        'MOTION_RESUME: ' + Q + 'phone:motionResume' + Q + ',',
+        /* 用字符串拼接造出事件值，不写字面量：v226 的对账①扫全仓字面量（含本文件），
+         *   写整串会被判成「契约外漂移」。拼接出来的破坏串在副本上仍是合法 JS。 */
+        'PET_STATECHANGE: ' + Q + 'phone:' + 'pet-statechange' + Q + ',\n    MOTION_RESUME: ' + Q + 'phone:motionResume' + Q + ',',
+        'petRemovalProblems'],
     /* D17：版本五源脱节（动态锚：把 latest 指到一个与四源都不相符的版本） */
     ['V1 五源脱节', UPDLOG_REL,
         CUR_LATEST_ANCHOR,
@@ -586,7 +611,7 @@ function breakIn(rel, from, to) {
     return d;
 }
 
-const JUDGES = { pagerProblems, backProblems, brandProblems, petProblems, toolProblems, versionProblems };
+const JUDGES = { pagerProblems, backProblems, brandProblems, petRemovalProblems, toolProblems, versionProblems };
 
 async function runBreak(row) {
     const ws = breakIn(row[1], row[2], row[3]);

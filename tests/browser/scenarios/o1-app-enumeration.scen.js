@@ -16,6 +16,8 @@
  *   ④ 保存后丢失 → 归 o1-settings-save 场景（本场景不重复量）
  * ============================================================ */
 import { installBrowserHost, waitFor } from '/tests/browser/host-stub.mjs';
+import { v4PlanFor } from '/config/style-v4-delivery.js';
+const selfStyled = new Set(['annidate', 'gacha', 'magazine', 'mood', 'periodmath', 'piggy', 'punchcard', 'shop', 'soundkit', 'taobao', 'traveldesk', 'weather']);
 const mod = await import('/config/apps.js');
 const APPS = mod.APPS;
 const ids = APPS.map((a) => a.id);
@@ -306,12 +308,45 @@ async function probeOne(id) {
   await new Promise((res) => setTimeout(res, 560));
 }
 const results = [];
+const workbenches = {weibotext:'wt', phonetext:'pt', honeytext:'ht', gamesprotocol:'gp', diagnosereason:'dr', bilifmt:'bf', musiccore:'mc', pokereval:'pe', wwrules:'ww', ucrules:'uc'};
+const v4Results = [];
 const shellDestroyed = [];
 const backFailed = [];
 let backWorked = 0;
 for (const id of ids) {
   const r = await probeOne(id);
   results.push(r);
+  const expected = v4PlanFor(id)?.css || (selfStyled.has(id) ? `./apps/${id}/${id}.v4.css` : null);
+  if (expected) {
+    const href = new URL(expected.slice(1), location.origin).href;
+    const ready = await waitFor(() => {
+      const sheets = [...document.styleSheets].filter(sheet => sheet.href === href);
+      return sheets.length === 1 && !sheets[0].disabled && sheets[0].cssRules.length > 0;
+    }, { timeoutMs: 1800, stepMs: 50 });
+    v4Results.push({ id, ok: ready && r.stage === 'ok' });
+    if (!ready) report({name:`sheet-${id}`,ok:false,detail:href});
+  }
+  const prefix = workbenches[id];
+  if (prefix) {
+    const root = document.querySelector(`.phone-view-current .${prefix}-root`);
+    const title = root?.querySelector(`.${prefix}-title`);
+    const btn = root?.querySelector(`.${prefix}-grid > button`);
+    const font = title && getComputedStyle(title).fontSize;
+    const height = btn && parseFloat(getComputedStyle(btn).height);
+    const hasCommandGrid = !['pe', 'ww', 'uc'].includes(prefix);
+    report({name:`tool-layout-${id}`,ok:!!title?.getClientRects().length && font === '18px' && (!hasCommandGrid || height >= 44),detail:`title=${font} button=${height}`});
+  }
+  if (id === 'bilibili' || id === 'callscene') {
+    const cases = id === 'bilibili' ? [
+      ['.bl-top', {height:'44px'}], ['.bl-tabbar', {height:'50px'}],
+      ['.bl-pub', {width:'44px', height:'44px', borderRadius:'50%'}],
+    ] : [['.call-scene', {minHeight:'44px',borderRadius:'10px'}]];
+    for (const [selector, props] of cases) {
+      const el = document.querySelector('.phone-view-current ' + selector);
+      const got = el ? Object.fromEntries(Object.keys(props).map(k => [k, getComputedStyle(el)[k]])) : {};
+      report({name:id + selector, ok: !!el?.getClientRects().length && Object.keys(props).every(k => got[k] === props[k]), detail:JSON.stringify(got)});
+    }
+  }
   /* 回主屏：点真返回键（不调内部函数）—— 「按钮在 DOM 里」不等于「接线了」 */
   const back = document.getElementById('phone-back-button');
   if (back) back.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -333,6 +368,8 @@ for (const id of ids) {
   /* 等过 _homeReturnGuardUntil（500ms）再开下一个 —— 否则会被自己的返回键屏蔽掉 */
   await new Promise((res) => setTimeout(res, 560));
 }
+const missingV4 = v4Results.filter(row => !row.ok).map(row => row.id);
+report({name:'app-v4-styles',ok:v4Results.length > 0 && !missingV4.length,detail:`${v4Results.length - missingV4.length}/${v4Results.length} failed=${missingV4.join(',')}`});
 const noView = results.filter((r) => r.stage === 'no-view').map((r) => r.id);
 const emptyScreen = results.filter((r) => r.stage === 'ok' && r.textLen < 5).map((r) => r.id);
 const noNodes = results.filter((r) => r.stage === 'ok' && r.nodes < 3).map((r) => r.id);

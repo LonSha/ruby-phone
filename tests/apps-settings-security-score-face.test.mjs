@@ -51,8 +51,10 @@ test('读不到项不计入评分，但报「N 项读不到」', () => {
 
 test('视图真接线：评分环 + 消费 face', () => {
     const app = readFileSync(new URL('../apps/settings/settings-app.js', import.meta.url), 'utf8');
-    assert.match(app, /from '\.\/security-score-face\.js'/);
-    assert.match(app, /securityScoreFace\(face\.items\)/);
-    assert.match(app, /data-security-score=/);
-    assert.match(app, /securityScoreSelfCheck\(\)/);
+    assert.ok(app.includes('return securityPanelHtml(this.storage)'));
+    const panel = readFileSync(new URL('../apps/settings/security-panel.js', import.meta.url), 'utf8');
+    assert.match(panel, /from '\.\/security-score-face\.js'/);
+    assert.match(panel, /securityScoreFace\(face\.items\)/);
+    assert.match(panel, /data-security-score=/);
+    assert.match(panel, /securityScoreSelfCheck\(\)/);
 });

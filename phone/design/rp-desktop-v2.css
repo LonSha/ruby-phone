@@ -72,8 +72,17 @@
 #phone-panel-content .phone-screen [data-rp-desktop="2"] .app-grid {
     grid-template-columns: repeat(var(--rp-page-cols, 4), minmax(0, 1fr));
     gap: 18px 14px;
-    padding: 2px 18px 0;
-    align-content: start;
+    /* [R28-O5] 底部 14px：铺满后末行会正贴可视区底边（实测空档 -1px），
+     *   而可视区底边下面紧接着就是主屏搜索胶囊 —— 两者贴死会看起来「图标压在搜索条上」。
+     *   这 14px 是**呼吸**，不是净空（净空在 .home-screen 的 padding-bottom 上）。 */
+    padding: 2px 18px 14px;
+    /* [R28-O5 · iOS 铺满] 由 `start` 改 `space-between`：真机读数（390x844）页高 438、
+     *   内容高 325，`start` 把 113px 全堆在页底（图标区看起来「只铺了上面一半」）。
+     *   iOS 是把行距拉开来铺满的 —— 图标尺寸与格子宽度一个不动，只分配行间空档。
+     *   内容高于轨道时（320x568：434 > 253）没有剩余，本行自然失效，滚动承接不变。
+     *   ★ 这里必须是**唯一出处**：`rp-home-fix.css` 里也写 align-content 的话，
+     *   那条（无 ID 前缀）会被本行的 ID 特异性压住，改了那边等于没改 —— 两处真源走岔。 */
+    align-content: space-between;
 }
 #phone-panel-content .phone-screen [data-rp-desktop="2"] .app-icon {
     display: flex;

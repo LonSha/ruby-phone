@@ -16,6 +16,9 @@
  *   与「宿主没装」同形 —— 这也是本仓一贯的降级口径）。
  */
 
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
 /* ── 宿主桩 ───────────────────────────────────────────────────────────── */
 /* 冻钟：设置页的「时间格式」分区会渲染一行**实时预览**（`预览：21:17 · 2026-12-07 …`）。
  *   那是产品行为（预览就该是真时间），但对拍必须确定 —— 否则 md5 每一分钟变一次，
@@ -210,7 +213,8 @@ export async function renderSections(repoRoot, appRelPath = 'apps/settings/setti
     installHostStub();
     /* appRelPath：允许指向「改前的同一份源码」副本（如 `_head_app.js`）——
      *   这样基线与现状可以在同一个冻钟、同一套夹具下逐字节对拍。 */
-    const mod = await import(repoRoot + '/' + appRelPath);
+    const mod = await import(pathToFileURL(path.resolve(repoRoot, appRelPath)).href);
+    const localIconDir = pathToFileURL(path.resolve(repoRoot, 'phone') + path.sep).href;
     const app = new mod.SettingsApp({}, storage || makeStorage(), {});
     const out = {};
     for (const [label, method, args] of SECTIONS) {
@@ -220,6 +224,10 @@ export async function renderSections(repoRoot, appRelPath = 'apps/settings/setti
             continue;
         }
         out[label] = String(fn.apply(app, args));
+        // 两个网格的默认图标来自 import.meta.url；只固定目录，保留资源名和自定义图标。
+        if (label === 'appearance.dock' || label === 'appearance.appIcon') {
+            out[label] = out[label].replaceAll("url('" + localIconDir, "url('file:///__rp_fixture__/phone/");
+        }
     }
     return out;
 }

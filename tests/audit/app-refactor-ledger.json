@@ -214,7 +214,7 @@
     {
       "dir": "accounting",
       "js_files": 5,
-      "js_lines": 1280,
+      "js_lines": 1285,
       "core_files": [
         "accounting-data.js"
       ],
@@ -442,7 +442,7 @@
     {
       "dir": "cheat",
       "js_files": 3,
-      "js_lines": 695,
+      "js_lines": 693,
       "core_files": [
         "cheat-data.js"
       ],
@@ -476,7 +476,7 @@
     {
       "dir": "cotdesk",
       "js_files": 3,
-      "js_lines": 1745,
+      "js_lines": 1748,
       "core_files": [
         "cotdesk-data.js"
       ],
@@ -1093,7 +1093,7 @@
     {
       "dir": "playbook",
       "js_files": 3,
-      "js_lines": 351,
+      "js_lines": 385,
       "core_files": [
         "playbook-data.js"
       ],
@@ -1102,6 +1102,7 @@
       "impurities": {
         "playbook-data.js": {
           "Date.now": 1,
+          "setTimeout": 1,
           "fetch": 1
         }
       },
@@ -1233,7 +1234,7 @@
     {
       "dir": "settings",
       "js_files": 22,
-      "js_lines": 16270,
+      "js_lines": 16375,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1458,7 +1459,7 @@
     {
       "dir": "uterus",
       "js_files": 3,
-      "js_lines": 2904,
+      "js_lines": 2905,
       "core_files": [
         "uterus-data.js"
       ],

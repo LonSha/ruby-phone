@@ -13,21 +13,46 @@ export class PlaybookData {
     this.autoClear = true;
     this.injectDepth = 0;
     this.injectPosition = 'at_depth'; // 'at_depth' | 'before_char' | 'after_char'
+    /* 目录到货闸：plays.json 是异步拉的，构造函数返回时目录还是空的。
+     *   视图若只在 render() 时读一次，目录晚到就永远停在空态 —— 必须先登记回调，
+     *   到货后再让视图重画一次（不必重开 App）。 */
+    this.catalogLoaded = false;
+    this._catalogWaiters = new Set();
     this._loadCatalog();
     this.loadState();
   }
-
   async _loadCatalog() {
     try {
       const res = await fetch(new URL('../../data/plays.json', import.meta.url));
       if (res.ok) {
-        this.playsCatalog = await res.json();
+        const parsed = await res.json();
+        if (parsed && typeof parsed === 'object') this.playsCatalog = parsed;
       }
     } catch (e) {
       console.warn('[PlaybookData] 加载 plays.json 失败，使用内联兜底:', e);
+    } finally {
+      /* 成功与失败都放行：失败时也把空态画出来，不能让视图停在「加载中」假象上。 */
+      this.catalogLoaded = true;
+      this._flushCatalogWaiters();
     }
   }
-
+  /** 目录到货回调。已到货则立刻异步回调一次（视图可能在到货后才挂上来）。 */
+  onCatalog(cb) {
+    if (typeof cb !== 'function') return () => {};
+    if (this.catalogLoaded) {
+      setTimeout(cb, 0);
+      return () => {};
+    }
+    this._catalogWaiters.add(cb);
+    return () => this._catalogWaiters.delete(cb);
+  }
+  _flushCatalogWaiters() {
+    const list = Array.from(this._catalogWaiters);
+    this._catalogWaiters.clear();
+    for (const cb of list) {
+      try { cb(); } catch (e) { console.warn('[PlaybookData] 目录到货回调失败:', e); }
+    }
+  }
   getCategories() {
     return Object.keys(this.playsCatalog);
   }

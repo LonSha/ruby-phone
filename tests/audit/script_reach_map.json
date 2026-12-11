@@ -3,9 +3,9 @@
   "generated_by": "scripts/reach-map.mjs",
   "note": "scripts/ 下每个脚本「谁跑到它」的总表。优先序：显式豁免（ALLOW，须写清为什么天生不接例行任务）> 被 npm script 跑到 > 被测试跑到 > 被别的代码引用 > 只在文档里；都落不到 = UNEXPLAINED。证据面纪律：注释不算跑到（先剥注释）、tests/audit/ 整目录不取证、脚本自己提到自己不算引用。",
   "source_dir": "scripts",
-  "total": 37,
+  "total": 38,
   "by_class": {
-    "ALLOWED": 3,
+    "ALLOWED": 4,
     "REACHABLE_BY_TEST": 8,
     "REACHABLE_BY_NPM": 26
   },
@@ -24,6 +24,11 @@
       "file": "merge-cheats-v41.mjs",
       "kind": "one_off_merge",
       "why": "一次性合并器：把 V4.1 万界武库 JSON 合进 data/cheats.js + data/cheat-index.js（同名覆盖、新包追加、id 原地保留）。需要外部输入文件作参数（`node scripts/merge-cheats-v41.mjs <V4.1.json>`），库里没有这个输入就不该例行跑。"
+    },
+    {
+      "file": "merge-cheats-1205.mjs",
+      "kind": "one_off_merge",
+      "why": "一次性合并器：把 1205 万界武库 JSON 合进 data/cheats/part-41.js + data/cheat-index.js（ch244~ch246 三条，id 原地保留）。输入 .sourcematerial/wuku-1205.json 已被 .gitignore 排除，库里没有这个输入；脚本自带 sha256 断言与「已是 246 条则只 verify 不写」的幂等分支，所以例行跑它既没有输入、也没有事可做 —— 留档供追溯这六行词条是谁写的。"
     }
   ],
   "rows": [
@@ -144,6 +149,14 @@
       "file": "merge-cheats-1128.mjs",
       "class": "REACHABLE_BY_TEST",
       "evidence": "tests/cheat-1128.test.mjs"
+    },
+    {
+      "file": "merge-cheats-1205.mjs",
+      "class": "ALLOWED",
+      "evidence": "one_off_merge：一次性合并器：把 1205 万界武库 JSON 合进 data/cheats/part-41.js + data/cheat-index.js（ch244~ch246 三条，id 原地保留）。输入 .sourcematerial/wuku-1205.json 已被 .gitignore 排除，库里没有这个输入；脚本自带 sha256 断言与「已是 246 条则只 verify 不写」的幂等分支，所以例行跑它既没有输入、也没有事可做 —— 留档供追溯这六行词条是谁写的。",
+      "also_mentioned_in": [
+        "scripts/reach-map.mjs"
+      ]
     },
     {
       "file": "merge-cheats-v41.mjs",

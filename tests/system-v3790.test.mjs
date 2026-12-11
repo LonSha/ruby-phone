@@ -229,9 +229,22 @@ test('v3790 A5. 写入口唯一 + 键已登记 + 运行时挂在唯一出口上'
     assert.ok(idx.includes('initMotionRuntime()'), 'index.js 必须真起运行时');
     assert.ok(idx.includes('motion: motionRuntime'), '运行时必须挂到 VirtualPhone 这个唯一出口');
     assert.ok(idx.includes('applyMotionGate(document'), '闸门结果必须真的写到 documentElement 上');
-    /* 后台降频的两个消费方（宠物 / 锁屏时钟）必须真接上闸门。 */
-    assert.ok(read('phone/pet-controller.js').includes('setActive('), '宠物控制器必须提供 setActive（降频口）');
-    assert.ok(read('phone/floating-entry.js').includes('applyMotionGate()'), '悬浮层必须在宠物创建点绑可见性闸');
+    /* 后台降频的消费方（锁屏时钟）必须真接上闸门。
+     * [R28-O6 · 拆除桌面宠物] 原第 233/234 行钉的是宠物那条链：
+     *   `phone/pet-controller.js` 必须有 setActive（降频口）、
+     *   `phone/floating-entry.js` 必须有 applyMotionGate()（宠物创建点绑可见性闸）。
+     *   宠物系统整体拆除后，这两条判据的对象**已不存在** —— 留着就是
+     *   「读一个不存在的文件」的 ENOENT 红（不是判据发现了缺陷，是判据自己失效了）。
+     *   换成同构的反向判据：**这两个文件里不许再有闸门/降频的宠物残留** ——
+     *   宠物删了、闸门仍挂在它身上，等于留下一条只对空气生效的接线。 */
+    const floatSrc = read('phone/floating-entry.js');
+    /* 判定代码面而非注释；注释会记录拆除历史，不能造成自指假红。 */
+    const floatCode = floatSrc.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+    assert.equal(/\bapplyMotionGate\s*\(/.test(floatCode), false,
+        '宠物拆除后悬浮层不许再调用动效闸门');
+    assert.equal(/\b_onDocVisibility\b/.test(floatCode), false,
+        '宠物拆除后悬浮层不许再有可见性回调');
+    /* 锁屏时钟这一条**不是宠物**：它在隐藏期不重算，独立于宠物系统，判据原样保留。 */
     assert.ok(read('phone/lock-screen.js').includes('document.hidden === true'), '锁屏时钟必须在隐藏期不重算');
 });
 

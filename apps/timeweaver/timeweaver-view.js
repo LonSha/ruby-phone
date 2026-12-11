@@ -533,7 +533,7 @@ export class TimeweaverView {
 .tw-letter-title{font-size:15px;font-weight:700;color:#e8a33d;margin-bottom:10px}
 .tw-letter-p{font-size:13px;line-height:1.9;color:#e6d9c8;margin:8px 0}
 .tw-letter-stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.tw-chip{font-size:11px;background:#ffffff12;border-radius:10px;padding:3px 8px;color:#cbb89a}
+.tw-chip{font-size:11px;background:#ffffff12;border-radius:10px;padding:3px 8px;color:#cbb89a;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0}
 .tw-export{width:100%;margin-top:12px;padding:10px;border:none;border-radius:10px;background:#e8a33d;color:#1a1410;font-weight:700;cursor:pointer}
 .tw-day{margin-bottom:14px}
 .tw-day-head{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #ffffff18;margin-bottom:6px}

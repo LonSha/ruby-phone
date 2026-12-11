@@ -3779,8 +3779,15 @@ body > .st-phone-honey-invite-modal.honey-live-collab-modal {
 .toggle-switch {
     position: relative;
     display: inline-block;
-    width: 42px;
-    height: 26px;
+    /* [外观验收 1210 · iOS 26 开关] 尺寸以设计 token 为准：--rp3-toggle-w/h = 63x28，
+     *   滑块 37x24、行程 22px（phone/design/phone-tokens-v3.css:47-48 与
+     *   app-skins-common-v3.3.css:306-311 是同一组值）。
+     *   原先这里与另外几处写成 51x31（iOS 18 及更早的 UISwitch 尺寸），
+     *   于是同一条开关在「皮肤层 63x28」与「基础层 51x31」之间打架：
+     *   实测渲染出 63x28，而源码写着 51x31 —— 改尺寸的人改不动效果，是隐性缺陷。
+     *   现在基础层、!important 覆盖层、滑块、行程四组值全部对齐 63x28。 */
+    width: 63px;
+    height: 28px;
 }
 
 .toggle-switch input {
@@ -3806,14 +3813,14 @@ body > .st-phone-honey-invite-modal.honey-live-collab-modal {
 .toggle-slider:before {
     position: absolute;
     content: "";
-    height: 22px;
-    width: 22px;
+    height: 24px;
+    width: 37px;
     left: 2px;
     bottom: 2px;
     background-color: white;
     transition: 0.3s;
     border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
 }
 
 input:checked + .toggle-slider {
@@ -3825,7 +3832,7 @@ input:checked + .toggle-slider {
 }
 
 input:checked + .toggle-slider:before {
-    transform: translateX(16px);
+    transform: translateX(22px);
 }
 
 /* ========================================
@@ -3883,10 +3890,11 @@ input:checked + .toggle-slider:before {
 .phone-screen .st-phone-toggle-switch {
     position: relative !important;
     display: inline-block !important;
-    width: 42px !important;
-    min-width: 42px !important;
-    height: 26px !important;
-    flex: 0 0 42px !important;
+    /* [外观验收 1210] 与 .toggle-switch 同步到设计 token 的 iOS 26 尺寸 63x28。 */
+    width: 63px !important;
+    min-width: 63px !important;
+    height: 28px !important;
+    flex: 0 0 63px !important;
     overflow: visible !important;
     border: 0 !important;
     border-radius: 999px !important;
@@ -3933,8 +3941,8 @@ input:checked + .toggle-slider:before {
     position: absolute !important;
     display: block !important;
     box-sizing: border-box !important;
-    width: 22px !important;
-    height: 22px !important;
+    width: 37px !important;
+    height: 24px !important;
     left: 2px !important;
     top: 2px !important;
     bottom: auto !important;
@@ -3952,7 +3960,7 @@ input:checked + .toggle-slider:before {
 }
 
 .phone-screen .st-phone-toggle-switch input:checked + .st-phone-toggle-slider::before {
-    transform: translateX(16px) !important;
+    transform: translateX(22px) !important;
 }
 
 .phone-screen .toggle-switch,
@@ -4021,10 +4029,10 @@ input:checked + .toggle-slider:before {
 }
 
 .phone-screen .toggle-switch {
-    width: 42px !important;
-    min-width: 42px !important;
-    height: 26px !important;
-    flex-basis: 42px !important;
+    width: 63px !important;
+    min-width: 63px !important;
+    height: 28px !important;
+    flex-basis: 63px !important;
 }
 
 .phone-screen .toggle-switch .toggle-slider {
@@ -4034,13 +4042,13 @@ input:checked + .toggle-slider:before {
 }
 
 .phone-screen .toggle-switch .toggle-slider::before {
-    width: 22px !important;
-    height: 22px !important;
+    width: 37px !important;
+    height: 24px !important;
     left: 2px !important;
     top: 2px !important;
     bottom: auto !important;
     transition: transform 0.2s ease !important;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15) !important;
 }
 
 .phone-screen .toggle-switch input:checked + .toggle-slider {
@@ -4049,7 +4057,7 @@ input:checked + .toggle-slider:before {
 }
 
 .phone-screen .toggle-switch input:checked + .toggle-slider::before {
-    transform: translateX(16px) !important;
+    transform: translateX(22px) !important;
 }
 
 .phone-screen .honey-toggle-switch,
@@ -12344,60 +12352,6 @@ input:checked + .toggle-slider:before {
 .gph-mem-item { background: #fff; border-radius: 8px; padding: 7px 10px; margin-bottom: 5px; box-shadow: 0 1px 4px rgba(120,80,220,0.05); }
 .gph-mem-layer { font-size: 9px; color: #4f46e5; background: rgba(99,102,241,0.1); padding: 1px 6px; border-radius: 5px; margin-right: 6px; }
 .gph-mem-text { font-size: 11.5px; color: #3a3a4e; line-height: 1.5; margin-top: 3px; }
-
-/* ===== 桌面宠物 (移植自道渊小手机) ===== */
-.phone-pet-root {
-    position: fixed;
-    left: 16px;
-    bottom: 90px;
-    width: 120px;
-    height: 120px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: grab;
-    z-index: 2147483000;
-    touch-action: none;
-    -webkit-tap-highlight-color: transparent;
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
-    transition: transform 0.15s ease;
-}
-
-.phone-pet-root:active { transform: scale(0.95); cursor: grabbing; }
-
-.phone-pet-root .pet-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease;
-}
-
-.phone-pet-root .pet-video.is-front { opacity: 1; }
-
-.phone-pet-root .pet-fallback-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: none;
-    pointer-events: none;
-}
-
-/* 兜底: video 失败或 alpha 丢失时显示静态图 */
-.phone-pet-root.is-pet-fallback .pet-video { opacity: 0 !important; }
-.phone-pet-root.is-pet-fallback .pet-fallback-img { display: block; }
-
-/* 尺寸档位 */
-.phone-pet-root[data-pet-size="small"] { width: 80px; height: 80px; }
-.phone-pet-root[data-pet-size="large"] { width: 170px; height: 170px; }
-
-/* 手机开出时宠物稍微缩小避让 */
-.phone-pet-root[data-pet-state="PhoneLoop"] { transform: scale(0.86); }
 
 /* ===== 桌面歌词 (移植自 Selene Music) ===== */
 .rp-desktop-lyrics {

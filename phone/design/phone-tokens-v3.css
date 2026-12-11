@@ -136,8 +136,15 @@
     --rp3-label-shadow: 0 0.5px 1px rgb(0 0 0 / 0.35), 0 0 6px rgb(0 0 0 / 0.22);
     --rp3-badge-bg: #ff3b30;
     --rp3-badge-fg: #ffffff;
-    --rp3-cal-weekday-size: 10px;        /* 日历图标里的星期字样（图标绘制，不是正文） */
-    --rp3-cal-day-size: 32px;
+    /* [R27-UI] 日历图标里的两个字按**图标盒的比例**缩放，不要写死绝对值。
+     * 实测（Chromium 131 / 390x844）：图标底 .app-icon-bg 只有 47x47，而这里的 32px
+     * 让「8」占到图标的 68%，「周二」又被挤成 18px 宽的一列 —— 真机截图里那颗
+     * 日历看着像「周二8」叠在一起的大红块，就是这个比例失控。
+     * iOS 日历图标里日号约占图标高度 38%，星期字样约 12%。故改用 cqw 容器比例：
+     * 图标底声明 container-type:inline-size（见 rp-home-fix.css），这里是它的百分比。
+     * 兜底值仍保留 px，宿主不支持容器查询时退回原行为。 */
+    --rp3-cal-weekday-size: clamp(7px, 13cqw, 12px);   /* 星期字样（图标绘制，不是正文） */
+    --rp3-cal-day-size: clamp(15px, 40cqw, 30px);
     --rp3-cal-fg: #1c1c1e;
     --rp3-cal-red: #ff3b30;
     --rp3-clock-face: #ffffff;

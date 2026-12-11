@@ -40,8 +40,8 @@ export function renderNotifyTierSection(__app) {
             const t = TIER_TABLE[id];
             return `<div class="setting-item" style="padding: 6px 0; border-bottom: 1px dashed var(--lt-line, rgba(15, 23, 42, 0.10));">
                     <div style="font-size: 13px; color: var(--lt-text-1, #0f172a);">${__app._escapeHtml(t.label)}档
-                        <span style="font-size: 11px; color: var(--lt-text-3, #5b6a80);">（${t.banner ? '弹横幅' : '不弹横幅'} · 进中心）</span></div>
-                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px; line-height: 1.5;">${__app._escapeHtml(t.note)}</div>
+                        <span style="font-size: 13px; color: var(--lt-text-3, #5b6a80);">（${t.banner ? '弹横幅' : '不弹横幅'} · 进中心）</span></div>
+                    <div style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 2px; line-height: 1.5;">${__app._escapeHtml(t.note)}</div>
                 </div>`;
         }).join('');
         const receiptLine = receipt.face === 'unreadable'
@@ -51,7 +51,7 @@ export function renderNotifyTierSection(__app) {
             <div class="setting-section" data-notify-tier-section="1" style="margin: 12px 0 8px; padding: 10px 12px;">
                 <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
                     <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">通知分级与免打扰</div>
-                    <div data-notify-tier-state style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(stateLine)}</div>
+                    <div data-notify-tier-state style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(stateLine)}</div>
                 </div>
                 ${tierRows}
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
@@ -66,8 +66,8 @@ export function renderNotifyTierSection(__app) {
                     <label for="setting-notify-dnd-end" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">时段结束</label>
                     <select id="setting-notify-dnd-end" data-notify-dnd="setting-notify-dnd-end" style="font-size: 12px; padding: 2px 6px;">${hourOptions(sched.window.end)}</select>
                 </div>
-                <div data-notify-receipt style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">${__app._escapeHtml(receiptLine)}</div>
-                <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 4px; line-height: 1.5;">时段内一律只进通知中心、不弹横幅（开始 23 / 结束 07 表示 23:00→次日 07:00）。</div>
+                <div data-notify-receipt style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">${__app._escapeHtml(receiptLine)}</div>
+                <div style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 4px; line-height: 1.5;">时段内一律只进通知中心、不弹横幅（开始 23 / 结束 07 表示 23:00→次日 07:00）。</div>
             </div>`;
 }
 
@@ -79,18 +79,18 @@ export function renderShortcutSection(__app) {
                 <div class="setting-item" data-shortcut-row="${r.id}" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--lt-line, rgba(15, 23, 42, 0.10));">
                     <span style="font-size: 13px; color: var(--lt-text-1, #0f172a);">${__app._escapeHtml(r.label)}</span>
                     <span style="display: flex; align-items: center; gap: 6px;">
-                        <code data-shortcut-combo="${r.id}" style="font-size: 11px; padding: 2px 6px; background: var(--lt-surface-2, #f1f5f9); border-radius: 4px; color: var(--lt-text-1, #0f172a);">${__app._escapeHtml(r.human)}</code>
-                        <button type="button" data-shortcut-capture="${r.id}" style="font-size: 11px; padding: 2px 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); cursor: pointer;">改键</button>
-                        <button type="button" data-shortcut-reset="${r.id}" style="font-size: 11px; padding: 2px 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-2, #3f4d63); cursor: pointer;">默认</button>
+                        <code data-shortcut-combo="${r.id}" style="font-size: 13px; padding: 2px 6px; background: var(--lt-surface-2, #f1f5f9); border-radius: 4px; color: var(--lt-text-1, #0f172a);">${__app._escapeHtml(r.human)}</code>
+                        <button type="button" data-shortcut-capture="${r.id}" style="font-size: 13px; padding: 2px 8px; border: 1px solid var(--lt-line-strong, rgba(15, 23, 42, 0.18)); border-radius: 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); cursor: pointer;">改键</button>
+                        <button type="button" data-shortcut-reset="${r.id}" style="font-size: 13px; padding: 2px 8px; border: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); border-radius: 4px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-2, #3f4d63); cursor: pointer;">默认</button>
                     </span>
                 </div>`).join('');
         return `
             <div class="setting-section" style="margin: 12px 0 8px; padding: 10px 12px;">
                 <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
                     <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">键盘快捷键（桌面 / 外接键盘）</div>
-                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(shortcutText(face))}</div>
+                    <div style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(shortcutText(face))}</div>
                 </div>
                 ${list}
-                <div data-shortcut-hint style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">点「改键」后按下你想要的组合（必须带 Ctrl / Alt / Shift / Cmd；Esc 只给「返回」用）。冲突的键位不会生效，并会在这里如实告诉你。</div>
+                <div data-shortcut-hint style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">点「改键」后按下你想要的组合（必须带 Ctrl / Alt / Shift / Cmd；Esc 只给「返回」用）。冲突的键位不会生效，并会在这里如实告诉你。</div>
             </div>`;
 }

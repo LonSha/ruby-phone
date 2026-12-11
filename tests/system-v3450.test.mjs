@@ -21,6 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { copyTreeSafe } from './_mirror_tree.mjs';
 import * as DAT from '../apps/archive/archive-data.js';
 import * as APP from '../apps/archive/archive-app.js';
 import { LAZY_ROUTE_TABLE_REL, readRepoTable, routeSurface, withRouteSurface } from './_lazy_routes.mjs';
@@ -898,7 +899,7 @@ const DAMAGE = {
         '    clearLedger() {' + NL + "        this._packRaw = ''; this._persistPack(); this.probe();" + NL + '        const had = this._ledger.length;'],
     /* ㉒ App：页签自由字符串（源用自由字符串，错一个就画空白页）。 */
     q22: [AR_APP,
-        "        const ok = ['pack', 'face', 'reset', 'ledger', 'canon'];" + NL + "        this._tab = ok.indexOf(k) >= 0 ? k : 'pack';",
+        "        const ok = ['pack', 'face', 'reset', 'ledger', 'canon', 'case'];" + NL + "        this._tab = ok.indexOf(k) >= 0 ? k : 'pack';",
         "        this._tab = k;"],
     /* ㉓ App：草稿不落盘（源把草稿与进度挤一个对象，写一次带上）。 */
     q23: [AR_APP,
@@ -981,7 +982,8 @@ function stageTree() {
     fs.copyFileSync(path.join(ROOT, 'config', 'text-face.js'), path.join(dir, 'config', 'text-face.js'));
     const ad = path.join(dir, 'apps', 'archive');
     fs.mkdirSync(ad, { recursive: true });
-    for (const f of ['archive-data.js', 'archive-view.js', 'archive-app.js', 'archive-canon.js']) {
+    copyTreeSafe(path.join(ROOT, 'apps', 'investigation'), path.join(dir, 'apps', 'investigation'));
+    for (const f of ['archive-data.js', 'archive-view.js', 'archive-app.js', 'archive-canon.js', 'case-face.js']) {
         fs.copyFileSync(path.join(ROOT, 'apps', 'archive', f), path.join(ad, f));
     }
     return dir;

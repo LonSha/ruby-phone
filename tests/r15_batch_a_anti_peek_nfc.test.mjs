@@ -84,7 +84,7 @@ test('R15-X1: LonSha bridge NFC near field scan and item transmission', async ()
 test('R15-O9 & R15-X1: Control center and Notification view cross-layer integration and negative control', () => {
     // 1. 验证 control-center.js 挂接了防偷窥磁贴与近场通信雷达
     const ccSrc = fs.readFileSync(path.join(ROOT, CONTROL_CENTER_REL), 'utf8');
-    assert.ok(ccSrc.includes('sys-cc-anti-peek'), '控制中心必须挂接防偷窥磁贴');
+    assert.ok(ccSrc.includes('CC_TILE_DEFS') && ccSrc.includes('setAntiPeek'), '控制中心应通过能力表挂接防偷窥磁贴');
     assert.ok(ccSrc.includes('sys-cc-near-field'), '控制中心必须挂接 NFC 雷达面板');
     assert.ok(ccSrc.includes('scanNearFieldRadar'), '控制中心必须调用 scanNearFieldRadar');
     assert.ok(ccSrc.includes('transmitNearFieldItem'), '控制中心必须调用 transmitNearFieldItem');

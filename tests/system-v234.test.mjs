@@ -108,7 +108,7 @@ const A = {
     // 时无参调用走默认 min=2 -> Math.max(1, 2) = 2，破坏实际不生效
     // （首版踩过：负控制假绿，real=true 且 broken=true）。
     kernelFloorLoose: 'export function childRuntimeDuplicates(min = 2) {\n    const floor = Math.max(2, Number(min) || 2);',
-    raceMusic: "if (window.VirtualPhone?.musicApp) return window.VirtualPhone.musicApp;\n            window.VirtualPhone.musicApp = new module.MusicApp(",
+    raceMusic: "if (window.VirtualPhone?.honeyApp) return window.VirtualPhone.honeyApp;\n        const phoneShell = window.VirtualPhone?.phoneShell || this.app.phoneShell;",
 };
 const judges = {
     /* B 同款：阈值口径 = 非法阈值回落 2（两个锚点缺一不可） */
@@ -121,9 +121,9 @@ const judges = {
     hostExit: (code) => /function reloadPhoneSurface\(\)[\s\S]{0,400}retireSessionScopedSlots\(\)/.test(code),
     /* E 同款：chat-view 三处 await 懒建各自在赋值前重查槽位 */
     raceRecheck: (code) => {
-        const ms = [...code.matchAll(/await import\('\.\.\/(?:music|honey|weibo)\/[a-z]+-app\.js'\)/g)];
+        const ms = [...code.matchAll(/await import\('\.\.\/(?:honey|weibo)\/[a-z]+-app\.js'\)/g)];
         const hit = ms.filter(m => /VirtualPhone\?\.\w+App/.test(code.slice(m.index, m.index + 700)));
-        return ms.length === 3 && hit.length === 3;
+        return ms.length === 2 && hit.length === 2;
     },
 };
 const KERNEL_SRC = read('config/runtime-lifecycle.js');
@@ -365,10 +365,9 @@ const W = runWrong();
  * E. 竞态根治：await 之后的 check-then-act
  * ============================================================ */
 {
-    ok('E1 chat-view 三处 await 懒建均在赋值前重查槽位', judges.raceRecheck(CV_CODE));
-    ok('E2 三处懒建入口齐备（music / honey / weibo）',
-        ['_ensureMusicAppForInvite', '_ensureHoneyAppReady']
-            .every(n => CV_CODE.includes(n))
+    ok('E1 chat-view 两处 await 懒建均在赋值前重查槽位', judges.raceRecheck(CV_CODE));
+    ok('E2 两处懒建入口齐备（honey / weibo）',
+        CV_CODE.includes('_ensureHoneyAppReady')
         && /await import\('\.\.\/weibo\/weibo-app\.js'\)/.test(CV_CODE));
     ok('E3 重查与 index.js 既有正确写法同构（先判后建，不裸建）',
         /if \(!window\.VirtualPhone\.honeyApp\) \{\s*\n\s*window\.VirtualPhone\.honeyApp = new/.test(IDX_CODE)

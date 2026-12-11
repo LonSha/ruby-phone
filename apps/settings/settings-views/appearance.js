@@ -50,7 +50,7 @@ export function renderDockConfig(__app) {
                         ${iconImage ? '' : app.icon}
                         ${isSelected ? '<span style="position: absolute; bottom: -2px; right: -2px; background: var(--lt-accent-soft, rgba(3, 105, 161, 0.10)); color: var(--lt-on-accent, #ffffff); width: 14px; height: 14px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center;">✓</span>' : ''}
                     </div>
-                    /* [iOS 观感 · 字号下限] 图标下的 App 名是正文的一部分，不是标注：9px 在任何机型上都读不清。 */
+                    <!-- App 名按 12px（iOS caption1 上一档），9px 在任何机型上都读不清。 -->
                                                     <div style="font-size: 12px; margin-top: 4px; color: var(--lt-text-2, #3f4d63);">${__app._escapeHtml(displayName)}</div>
                 </div>
             `;
@@ -76,7 +76,7 @@ export function renderAppIconUpload(__app) {
                                     font-size: 20px;">
                             ${iconImage ? '' : app.icon}
                         </div>
-                        /* [iOS 观感 · 字号下限] 图标下的 App 名是正文的一部分，不是标注：9px 在任何机型上都读不清。 */
+                        <!-- App 名按 12px（iOS caption1 上一档），9px 在任何机型上都读不清。 -->
                                                     <div style="font-size: 12px; margin-top: 4px; color: var(--lt-text-2, #3f4d63);">${__app._escapeHtml(displayName)}</div>
                     </div>
                     <input type="file" id="upload-icon-${app.id}" accept="image/png, image/jpeg, image/gif, image/webp, image/svg+xml, image/*" style="position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; opacity: 0;" class="app-icon-upload" data-app-id="${app.id}" tabindex="-1">
@@ -106,7 +106,7 @@ export function renderTimeFormatSection(__app) {
             <div class="setting-section" data-time-format-section="1" style="margin: 12px 0 8px; padding: 10px 12px;">
                 <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
                     <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">时间与格式</div>
-                    <div data-time-format-state style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(timeFormatText(face))}</div>
+                    <div data-time-format-state style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(timeFormatText(face))}</div>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
                     <label for="setting-time-hour-cycle" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">小时制</label>
@@ -131,7 +131,7 @@ export function renderTimeFormatSection(__app) {
                     <input type="number" id="setting-time-zone-offset" data-time-format="zoneOffsetMinutes" min="-840" max="840" step="15" value="${Number(cur.zoneOffsetMinutes) || 0}" style="width: 92px; font-size: 12px; padding: 2px 6px;">
                 </div>
                 <div data-time-format-preview style="font-size: 12px; color: var(--lt-text-1, #0f172a); margin-top: 6px; padding: 6px 8px; background: var(--lt-surface-1, #ffffff); border-radius: 6px;">${__app._escapeHtml(__app._timeFormatSampleText(cur, face))}</div>
-                <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">状态栏时钟、微信 / 短信会话列表、日历头部都跟随这里。诊断中心「时间格式」卡片会把 8 种组合逐格真算一遍，不是文案。固定偏移只在「固定偏移」档生效。</div>
+                <div style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 6px; line-height: 1.5;">状态栏时钟、微信 / 短信会话列表、日历头部都跟随这里。诊断中心「时间格式」卡片会把 8 种组合逐格真算一遍，不是文案。固定偏移只在「固定偏移」档生效。</div>
             </div>`;
 }
 
@@ -149,7 +149,7 @@ export function renderA11yTriadSection(__app) {
             <div class="setting-section" style="margin: 12px 0 8px; padding: 10px 12px;">
                 <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
                     <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a);">无障碍三档</div>
-                    <div style="font-size: 11px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(stateLine)}</div>
+                    <div style="font-size: 13px; color: var(--lt-text-2, #3f4d63); margin-top: 2px;">${__app._escapeHtml(stateLine)}</div>
                 </div>
                 <div class="setting-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
                     <label for="setting-a11y-font-scale" style="font-size: 13px; color: var(--lt-text-1, #0f172a);">字号</label>

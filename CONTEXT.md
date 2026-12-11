@@ -21,7 +21,7 @@ RubyPhone 是 SillyTavern 原生第三方扩展，**独立实现**（Zero-Databa
 
 ## 发布链路
 - 修改后必须通过 `npm run syntax`（即 `node scripts/syntax-check.mjs`）全量语法校验，再跑 `npm test`；`npm run check` 一次跑完全部门。
-- `npm run check` = **二十三道子门**串联：`syntax` → `css-brace-check` → `import-resolve` → `test` → `dead-exports` → `bind-consuming` → `method-consuming` → `lifecycle` → `registry` → `keys` → `source-derivation` → `bridge-contract` → `weak-coercion` → `named-import` → `screen-host` → `session-writeback` → `memory-trend` → `coverage-debt` → `hardlink-safety` → `doc-path-claim` → `reach-map` → `browser` → `upstream-face`。
+- `npm run check` = **26 道子门**串联：syntax → path-portability → css-brace-check → import-resolve → test → dead-exports → bind-consuming → method-consuming → lifecycle → registry → keys → source-derivation → bridge-contract → weak-coercion → back-semantics → shell-acceptance → named-import → screen-host → session-writeback → memory-trend → coverage-debt → hardlink-safety → doc-path-claim → reach-map → browser → upstream-face。
   > 【本行订正 · v3.78.0】新增第十五段 `hardlink-safety`（`scripts/hardlink-safety-check.mjs`：
   > 硬链接安全的四判据 —— 真调用面 / 工作树被改写 / 版本库可用 / HEAD 可达），故本行由「十四道」改「**十五道**」。
   > 同规：只照 `package.json` 的 `scripts.check` 抄，不凭印象 —— C4 判据当场就会替我们核对。
@@ -208,7 +208,7 @@ RubyPhone 是 SillyTavern 原生第三方扩展，**独立实现**（Zero-Databa
 
 ## 金手指 (apps/cheat/，v2.47.0)
 - 消费上游外供的《万界武库V4》世界书（185 条 / 508,555 字）。形态判定先于实现：174/185 条带 `disable=true`，它是**武库**（可选外挂目录）而非人设——**「拥有」与「生效」拆开**：157 个可抽卡包 + 3 个装配位（1–5 可调）+ 生成前一次性注入；全量注入 500K 字等于自杀，装配上限是核心机制。
-- **批次扩库（1108 / 1120 / 1128）**：库现 **243 包**（1108 +37、1120 +27 并授权改写 126 包、1128 +13 纯新增）。规模唯一真源是**最新批次台账** `tests/audit/cheat-packs-1128.json` 的 `totalCount`；旧包正文一律「历史快照 `cheat-packs-before-v3160.json` + 1108 / 1120 / 1128 三本台账 + 授权改写链」叠加算出期望 md5 逐包对拍，越权改包必红。批次判据 `tests/cheat-1108.test.mjs` / `cheat-1120.test.mjs` / `cheat-1128.test.mjs`。本节下面那组「185 条 / 508,555 字 / 157 包」是 v2.47.0 首次入库的存档读数（记的是「当时消费了什么」），不随后续批次改写。
+- **批次扩库（1108 / 1120 / 1128 / 1205）**：库现 **246 包**。1205 更新追加最高待遇、诸天典狱长、词条拓印（ch244–ch246），不改旧条目、不自动装配。规模以 `tests/audit/cheat-packs-1205.json` 的 `totalCount` 为准；旧包继续由历史快照、历批台账和授权改写链校验。以下 185 条、157 包等读数是 v2.47.0 首次入库时的记录。
 - **同源契约双文件**：`data/cheats.js`（1.36MB 全量正文，只给金手指 App）/ `data/cheat-index.js`（36KB 轻量索引，抽卡侧 + 品阶权重单一真源）。`CHEAT_ITEM_PREFIX = 'cheat_'` 只在索引定义一次，抽卡背包 id 与反解都经 `cheat-data.js` re-export（`CHEAT_ITEM_PREFIX` 本身不导出，否则被零消费门禁判死导出）；任何地方手写前缀截取都算漂移。
 - **品阶按包总字数分六档**（≥6000 神话 8 / ≥4500 传说 19 / ≥3500 史诗 12 / ≥2600 稀有 44 / ≥1800 优秀 48 / <1800 普通 26），权重即品阶权重（神话 1 … 普通 30）；185 条按 `·` 切分取主条归并（`sub > 1` 的 8 条为家族条）。
 - **装配语义**：到顶如实拒绝不静默替换；读取时重跑归一（去重 / 丢未知 / 保次序）；`toggleInstall` **写入前**校验 id（写脏 + 读时净化是终将被绕过的兜底），未知 id 如实拒绝不落存储。
@@ -364,3 +364,28 @@ RubyPhone 是 SillyTavern 原生第三方扩展，**独立实现**（Zero-Databa
 - **App 四件套**：`asset-data.js`（纯函数：剧情日转 ISO / 四态归因 / 面板投影 / 公开层注入块 / due→appendFlow）+ `asset-app.js`（store 宿主桥、引导、建条目、结算、行情推进、生成前钩子）+ `asset-view.js`（词从 terms 来）+ `asset.css`（`.as-*`，主色 `#34d399`）。
 - **四处注册**：`config/apps.js` 桌面图标 / `index.js` 懒加载单例+`ST_PHONE_REBIND_APP_KEYS` / `config/storage.js` `/^asset_/`+`/^__la_asset_/` / 微信 `_injectApps` / `phone.css` 尾部。
 - **测试**：`tests/system-v261.test.mjs`。
+## 外观验收批（1209）：19 个 App 逐屏体检 + 8 处修复
+- **口径纠正**：前几轮把「页面能打开、无横向溢出」当验收，漏掉了最刺眼的东西。本批改用可量化的外观判据：文本被裁（scrollWidth>clientWidth 且 overflow 隐藏）、字号 <9px、文字钻进灵动岛、层级内越出屏幕、可点目标 <32px、底部压边。审计脚本 `/tmp/rp-visual-audit.mjs`，360/390 两档，每 App 一张前图 + 审计 JSON。
+- **修复 1 · 万象一级导航标签被裁**：`apps/wangxiang/wangxiang.v3.css` 第 42 行把 `.wangxiang-primary-nav-item` 写进「主按钮」选择器组，导航格吃到 `padding-inline:16px` + 999px 胶囊 + 强调色底，5 个格子每个只剩 18px 内宽，「任务大厅」被裁 24px。现把导航格从该组摘出、单独给几何（透明底 / 16px 圆角 / padding-inline 0）。实测标签 18px→50px。
+- **修复 2 · 游戏大厅卡牌字号**：`apps/games/poker/poker.css` 扑克牌面 8px→10px、牌张 22×30→26×34；数独 2×2 块 8px→10px、容器 26→30。
+- **修复 3 · 剧场清除键高度**：`apps/theater/theater.v3.css` `.th-roll-clear` min-block-size 28→32px。
+- **修复 4 · 灵感工坊目录到货不刷新**：`playbook-data.js` 的 `_loadCatalog()` 是异步且无回调，视图只在 render 时读一次目录，晚到就永远停在空态。现加 `catalogLoaded` 闸 + `onCatalog(cb)` 登记/到货放行（成功失败都放行，失败也画空态），`playbook-view.js` 在 render 末尾登记回调并在容器仍挂载时重画分类/列表/底栏。实测 0→458 项；切分类 239、搜索「骑乘」20、勾选计数同步。
+- **修复 5 · 页签落到首屏之外**：`uterus-view.js` 与 `cotdesk-view.js` 的 `_buildHTML()` 都把 `_tabsBlock()` 推在正文之后，长表单页导致页签整条在屏幕外。两处均把页签条移到标题之下、正文之前，类名与 `data-act`/`data-key` 一字未改。实测子宫画板 5 个、思维链案头 4 个页签首屏全部 `inFirst:true` 且命中测试通过。
+- **修复 6 · 正文里的 Markdown 星号**：`archive-view.js` / `diagdesk-view.js` / `uterus-view.js` / `cotdesk-view.js` 把 `**不导入、不写入**` 这类强调符直接写进可见文案。用字符状态机只在字符串字面量内删 `**`（不碰注释与代码），四处合计 46 处。
+- **修复 7 · 测试宿主把同源请求误判跨源**：`tests/browser/host-stub.mjs` 的 fetch 闸门只比字符串前缀，`new URL('../../data/x.json', import.meta.url)` 解析后本是同源也被拒，导致成就簿/玩法目录在画册里显示成「未就绪」。改为按解析后的 `origin` 比对。成就簿实测载入 666 条。
+- **边界（未改）**：`rp33-gl-txt` 是 1×1 无障碍隐藏文本（`clip-path: inset(50%)`），审计里报「文本被裁」是误报，已在脚本里按 `width/height<4` 排除；B 站首页在测试宿主里显示「生成失败，可重试」，源于 `config/discovery-session.js` 在无 AI 通道时把 job 标失败，属宿主无模型能力，非布局缺陷。
+- **验证**：360/390 两档 × 19 App 外观审计全零；`npm run syntax`(1951 文件) / `npm run css-brace-check`(79 份) / `git diff --check` 均通过；`playbook_min` / `achievement-codex` / `apps-archive-case-face` / `r24_x4_phone_archive` 四套件 19 用例 0 失败。
+- **证据**：`/sdcard/Download/RubyPhone-fix-1209/`（`before-after.png` 八组前后对照、`index.html` 画册、`final360b` / `final390` 全量实拍与 `audit.json`）。
+## 全量外观扫尾（1209·续）：106 个 App 全扫 + 7 处修复
+- **为何要扫全量**：上批只体检了 19 个「高频 App」，占注册表 106 个的 18%。剩下 82% 里恰好藏着最典型的布局崩法（长串不折行、定宽格被挤压、命中区不足）。本批把范围拉到注册表全集。
+- **口径修正（重要）**：`config/apps.js` 里 `apps/` 目录**并不等于** App 清单 —— `audio` / `call` / `darknet` / `hardware` / `investigation` / `moments` / `network` / `security` 这 8 个目录压根不在注册表里（它们是领域引擎/子模块，无独立图标与路由）。上一版按目录名扫描，这 8 个永远报「打不开」，是**扫描器口径错**，不是产品缺陷。真源是 `config/app-library.js` 的 `APP_CATEGORY`（106 键，门禁要求它覆盖 `APPS` 全集）。
+- **审计脚本升到 v3**（`/tmp/rp-audit-v3.mjs`）：v2 会把「其实点得中」的按钮报成小目标，噪音盖住真问题。v3 补了三处：① **伪元素命中区** —— 本仓 ios 皮肤普遍用 `.btn::after{inset:-8px -2px}` 把点击区扩到 44px，而 `getBoundingClientRect()` 只量 border-box，于是 28px 高胶囊被整批误报（avatarframe / backupdesk / widget / workflow / recall 五处的 41 条告警全是这类，实测 ::after 已补齐，无需改代码）；② **原生表单控件** —— range/checkbox/radio 的可点区由浏览器绘制，不含在 border-box 里，单独豁免；③ **设计性外溢白名单** —— `.diary-clasp` 是日记封面的绕背搭扣，`right:-6px` 让它包住书页边缘，收进容器内就不像搭扣了。
+- **修复 1 · 对账卡说明被省略号吃掉**（`accounting`）：`f.summary` 是整句说明（「空 ≠ 账平：0 笔时「收入 − 支出 = 0」是恒等式…」），却复用 `.ac-recon-note` 拿到给对账单行的 `nowrap + ellipsis`，360 档实测裁掉 109px。改为独立 `.ac-recon-summary`（`white-space:normal` + `overflow-wrap:anywhere`），实测 `scrollWidth == clientWidth`。
+- **修复 2 · 家居档位提示画到屏幕外**（`iot`）：`.iot-range`（「2000~6500」）跟 -/+ 挤在同一行 flex，实测右边缘 383px、屏宽 333px，父级 `overflow:visible` 不裁 → 整段压在屏外。改 `flex:0 0 100%` + `box-sizing:border-box` + `padding-inline-start:84px` 单独占行（首版误用 `margin-inline-start` 撑出 84px 又越界，box-sizing 是关键）。实测右边缘 305px，回收 78px。
+- **修复 3 · 表行 chip 与模块路径越界**（`diagnose`）：`.dg-chip` 是 inline-block 且无 `max-inline-size`，长串「F1_inject · F2_search · F3_notif」按内容撑到 426px、右边缘 451px；`.dg-key` 的 `import:./apps/...` 同样到 354px。父级 `.dg-trow` 是 `overflow:visible`，文字直接画进屏外虚空。给 `.dg-trow > .dg-chip` 与 `> .dg-key` 加 `max-inline-size:100%` + `overflow-wrap:anywhere`（路径没空格，只能在字符间断）。
+- **修复 4 · 删除键命中盒 12×44**（`keyboard`）：`.kb-del` 只有 `padding:0 2px`，实测命中盒宽 12px（同屏其他键都是 44px），拇指几乎点不中。用 `.kb-del::after{inset:-13px -16px}` 把命中区扩到 44×44，视觉仍是那个小 x。
+- **修复 5 · 狼人坐牌按钮 28×44**（`games/werewolf-rules`）：`.ww-mini`（「杀 / 换身份」）`padding:2px 7px` 让「杀」只有 28px 宽。改 `min-width:32px` + `::after{inset:-8px 0}` 补高，视觉不变。
+- **修复 6 · 草稿输入框被挤到 26px**（`punchcard`，390 档才暴露）：草稿行是「种类 84px + 时间 96px + 做什么 flex:1 + 删」四格，390 档下 `.pch-draft-label` 的 `flex:1` 收缩到 26px 宽 —— 连占位符「做什么」都放不下。给 `min-inline-size:120px`，窄到放不下就整格换行（`.pch-draft` 本有 `flex-wrap:wrap`）。实测 26px→222px。
+- **边界（确认不修）**：`.diary-clasp` / `.diary-clasp-strap` 外溢 6-8px 是设计意图（搭扣要包住书页边缘），已写进脚本白名单并在注释里说明理由 —— 不是压平告警，是承认它是正确形态。
+- **验证**：360 档 × 106 App、390 档 × 106 App，两档 `withIssues: 0`、`blocked: 0`、各 106 张实拍。`npm run syntax`(1951 文件) / `npm run css-brace-check`(79 份) / `git diff --check` 全过；定向测试 85 用例（accounting 三套 + diagnose 四套 + keyboard 两套 + punchcard + iot + X7 键盘映射）0 失败，上批 87 用例复跑 0 失败，累计 172 用例。
+- **证据**：`/sdcard/Download/RubyPhone-sweep-1209/`（`sweep-before-after.png` 六组前后对照、`index.html` 画册、`full-360` 修复前 / `final-360` `final-390` 修复后全量实拍与 `audit.json`）。

@@ -88,48 +88,6 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "text": "const generationId = `wechat_img_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;",
-      "fn": "generateImagePromptMessage",
-      "col": 44,
-      "why": "生成任务唯一 id"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const uniquePart = String(generationId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_');",
-      "fn": "_persistWechatGeneratedImage",
-      "col": 51,
-      "why": "落盘文件名唯一后缀"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const uniquePart = String(generationId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_');",
-      "fn": "_persistWechatGeneratedVideo",
-      "col": 51,
-      "why": "落盘文件名唯一后缀"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const cardId = this.escapeInlineStickerAttr(String(msg?.id || `imgprompt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`));",
-      "fn": "renderImagePromptCard",
-      "col": 84,
-      "why": "卡片 DOM id"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "this._suppressEmptySendUntil = Date.now() + 650;",
-      "fn": "_sendActiveQuickReply",
-      "col": 48,
-      "why": "分类器按字段/上下文判为 wall（渲染节奏）"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "img.src = `${source}${separator}phone_emoji_retry=${Date.now()}`;",
-      "fn": "_bindCustomEmojiImageRecovery",
-      "col": 69,
-      "why": "图片重试破缓存参数"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
       "text": "const now = Date.now();",
       "fn": "_getPersistentStickerCacheEntry",
       "col": 21,
@@ -379,69 +337,6 @@
       "fn": "buildMessagesArray",
       "col": 59,
       "why": "图片占位符唯一标记"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const transferId = `transfer_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;",
-      "fn": "showTransferDialog",
-      "col": 44,
-      "why": "转账 id"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const giftMsgId = `gift_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;",
-      "fn": "_sendGift",
-      "col": 35,
-      "why": "礼物消息 id"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const openedAt = Date.now();",
-      "fn": "showMessageMenu",
-      "col": 30,
-      "why": "分类器按字段/上下文判为 wall（渲染节奏）"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "if (Date.now() - openedAt < 350) return;",
-      "fn": "showMessageMenu",
-      "col": 21,
-      "why": "消息菜单双击防抖窗口"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const redpacketId = `rp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;",
-      "fn": "showRedPacketDialog",
-      "col": 43,
-      "why": "红包 id"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "const redpacketId = `rp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;",
-      "fn": "showRedPacketDialog",
-      "col": 39,
-      "why": "红包 id"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "lastModified: Date.now()",
-      "fn": "showAddCustomEmojiDialog",
-      "col": 35,
-      "why": "自定义表情 lastModified"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "paymentHandledAt: Date.now()",
-      "fn": "_claimGroupRedPacketForCurrentUser",
-      "col": 31,
-      "why": "领取幂等标记"
-    },
-    {
-      "file": "apps/wechat/chat-view.js",
-      "text": "this.currentTtsRound = 'manual_' + Date.now(); // 生成新手工队列标记，打断旧队列",
-      "fn": "bindCallBubbleClickEvents",
-      "col": 48,
-      "why": "TTS 手工队列标记"
     },
     {
       "file": "apps/wechat/chat-call-core.js",

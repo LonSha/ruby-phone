@@ -260,7 +260,8 @@ export function attachSkinRuntime(root, opts = {}) {
     function adoptLink(link) {
         if (!on.adopt || !link || link.hasAttribute('data-rp33-skin') || link.hasAttribute('data-rp33-adopted')) return;
         const href = link.href || '';
-        if (!/\/apps\/[^?#]+\.css(?:[?#]|$)/.test(href) || /\.v3\.css(?:[?#]|$)/.test(href) ) return;
+        // Versioned skins own their cascade; only legacy App links may be demoted.
+        if (!/\/apps\/[^?#]+\.css(?:[?#]|$)/.test(href) || /\.v[34]\.css(?:[?#]|$)/.test(href)) return;
         link.setAttribute('data-rp33-adopted', 'pending');
         fetchText(href).then((text) => {
             if (detached || !link.isConnected) return;

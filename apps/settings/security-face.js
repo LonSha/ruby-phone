@@ -89,7 +89,7 @@ export function securityFace(opts) {
         duress ? (wiped ? 'wiped' : 'armed') : 'unknown',
         duress ? (wiped ? ('已执行过（不可逆）· 历史 ' + String(wipeHistory) + ' 条') : '待命 · 未触发') : '读不到',
         'HIGH',
-        '触发后粉碎敏感相册与聊天记录并回写出厂假象 —— 这一步**回不去**，所以它是状态位不是开关。',
+        '触发后粉碎敏感相册与聊天记录并回写出厂假象 —— 这一步回不去，所以它是状态位不是开关。',
         duress ? '' : '缺 `duressState`。'));
 
     /* ⑤ 绝密文件加密：真源是 `vaultFiles` 里每条的 `isEncrypted`。 */

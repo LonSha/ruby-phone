@@ -54,6 +54,11 @@
     #phone-panel[data-rp-ios="3"] .pch-draft { flex-wrap: wrap; align-items: center; gap: var(--rp33-sp-2); margin-block-end: var(--rp33-sp-2); }
     #phone-panel[data-rp-ios="3"] .pch-input { min-block-size: var(--rp33-hit); padding: 0 var(--rp33-sp-3); border: 0; border-radius: var(--rp33-field-radius); background: var(--rp33-field-bg); color: var(--rp33-label); caret-color: var(--rp33-accent); font: var(--lt-type-body); font-family: var(--lt-font-ios); outline: none; box-sizing: border-box; }
     #phone-panel[data-rp-ios="3"] .pch-draft-at { font-variant-numeric: tabular-nums; }
+    /* [视觉验收 1209] 草稿行是「种类 84px + 时间 96px + 做什么 flex:1 + 删」四格。
+     *   390 档实测「做什么」输入框被挤到 26px 宽（.pch-draft-label 的 flex:1 允许无限收缩，
+     *   而 .pch-input 是 box-sizing:border-box，26px 里连占位符「做什么」都放不下）。
+     *   给个下限：窄到放不下就整格换行（.pch-draft 本来就有 flex-wrap:wrap）。 */
+    #phone-panel[data-rp-ios="3"] .pch-draft-label { min-inline-size: 120px; }
     #phone-panel[data-rp-ios="3"] .pch-input::placeholder { color: var(--rp33-label-3); }
     #phone-panel[data-rp-ios="3"] .pch-input:focus-visible { box-shadow: 0 0 0 3px var(--rp33-accent-ring); }
     #phone-panel[data-rp-ios="3"] .pch-actions { flex-wrap: wrap; gap: var(--rp33-sp-2); }

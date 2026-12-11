@@ -127,10 +127,13 @@ test('security: 擦除预览只读不写（点开预览不许把手机擦掉）'
 
 test('接线判据：安全卡真的是设置页的一块，不是新注册的 App', () => {
   const app = readFileSync(new URL('../apps/settings/settings-app.js', import.meta.url), 'utf8');
-  assert.ok(app.includes("from './security-face.js'"));
+  const panel = readFileSync(new URL('../apps/settings/security-panel.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("from './security-panel.js'"));
+  assert.ok(app.includes('return securityPanelHtml(this.storage)'));
+  assert.ok(panel.includes("from './security-face.js'"));
   assert.ok(app.includes('_securityFaceHtml() {'));
   assert.ok(app.includes('${this._securityFaceHtml()}'), '只定义不调用 = 没有面');
-  assert.ok(app.includes("data-security-source"));
+  assert.ok(panel.includes("data-security-source"));
   /* 负控制：`apps/` 不许凭空多出一个 security App（用户口径：并进去） */
   const apps = readFileSync(new URL('../config/apps.js', import.meta.url), 'utf8');
   assert.ok(!/'(security|darknet|hardware|network|audio|investigation|moments)'\s*[,:]/m.test(apps),

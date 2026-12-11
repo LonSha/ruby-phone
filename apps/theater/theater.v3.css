@@ -40,7 +40,7 @@
     #phone-panel[data-rp-ios="3"] .th-roll-btn::after { content: ""; position: absolute; inset: -4px 0; }
     #phone-panel[data-rp-ios="3"] .th-roll-btn:active { background: var(--rp33-accent-soft); filter: brightness(0.92); }
     #phone-panel[data-rp-ios="3"] .th-roll-status { flex: 1 1 auto; color: var(--rp33-label-2); font: var(--lt-type-footnote); font-variant-numeric: tabular-nums; }
-    #phone-panel[data-rp-ios="3"] .th-roll-clear { min-block-size: 28px; padding: 0 var(--rp33-sp-3); border: 0; border-radius: 999px; background: var(--rp33-fill); color: var(--rp33-label-2); font: 500 var(--lt-ios-footnote-size) / 1 var(--lt-font-ios); cursor: pointer; position: relative; }
+    #phone-panel[data-rp-ios="3"] .th-roll-clear { min-block-size: 32px; padding: 0 var(--rp33-sp-3); border: 0; border-radius: 999px; background: var(--rp33-fill); color: var(--rp33-label-2); font: 500 var(--lt-ios-footnote-size) / 1 var(--lt-font-ios); cursor: pointer; position: relative; }
     #phone-panel[data-rp-ios="3"] .th-roll-clear::after { content: ""; position: absolute; inset: -8px -2px; }
     #phone-panel[data-rp-ios="3"] .th-roll-clear:active { background: var(--rp33-fill); filter: brightness(0.92); }
     #phone-panel[data-rp-ios="3"] .th-roll-preview { margin: 0 var(--rp33-sp-3) var(--rp33-sp-3); padding: var(--rp33-sp-2) var(--rp33-sp-3); border-radius: var(--rp33-field-radius); background: var(--rp33-surface-2); color: var(--rp33-label-2); font: 400 var(--lt-ios-caption1-size) / 1.5 var(--lt-font-ios-mono); white-space: pre-wrap; }

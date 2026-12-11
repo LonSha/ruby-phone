@@ -49,7 +49,7 @@ export class DynamicIsland {
     /** 打开 App：岛上报「正在用哪个 App」。appId 为空（回桌面）时收起。 */
     showApp(appId) {
         if (!appId) { this.idle(); return; }
-        this.present({ app: appId, title: this._appName(appId), subtitle: '正在使用' });
+        this.present({ title: this._appName(appId) });
     }
 
     /** 销毁：清掉自动收起的定时器（随壳 destroy 级联调用）。 */

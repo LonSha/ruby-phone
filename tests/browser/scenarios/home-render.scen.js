@@ -131,6 +131,34 @@ for (const el of document.querySelectorAll('.home-screen *')) {
 }
 report({ name: 'no-float-circles', ok: strays.length === 0, detail: 'count=' + strays.length + ' ' + JSON.stringify(strays.slice(0, 6)) });
 
+/* ---------- ④-b [R28-O5] 图标区必须铺满可视高度，不许把空白全堆在底部 ----------
+ * 真机报障形态（用户原话「桌面像 iOS 吗」）：图标只铺了上面一半，下面一大片空。
+ * 病因不是网格小，是**行分配**：`align-content: start` 把「页高 − 内容高」的差额
+ *   全堆在页底。真宿主读数（390x844）：pager 438 / 内容 325 ⇒ 空白 113px。
+ * 判据只问一件事：内容**装得下**时，末行图标底到可视区底的空档必须 ≤ 一个行距
+ *   （18px）+ 余量。装不下时（320x568 实测 434 > 253）本判据不打分 —— 那是滚动取舍，
+ *   由 icons-vs-dock 的可滚判定负责，不该在这里再判一次。 */
+const pageEl = document.querySelector('.app-grid-page');
+const pagerEl2 = document.querySelector('.app-grid-pager');
+if (pageEl && pagerEl2 && icons.length) {
+  const lastIcon = icons.reduce((a, b) => (a.box.y + a.box.h >= b.box.y + b.box.h ? a : b));
+  const contentBottom = lastIcon.box.y + lastIcon.box.h;
+  const pageBox = R(pageEl);
+  const fits = pagerEl2.scrollHeight <= pagerEl2.clientHeight + 1;
+  const slack = Math.round(pagerEl2.getBoundingClientRect().bottom - contentBottom);
+  const rowGap = parseFloat(CS(pageEl).rowGap || '18') || 18;
+  report({
+    name: 'desktop-fills-vertically',
+    ok: !fits || slack <= rowGap + 8,
+    detail: 'fits=' + fits + ' 末行底=' + contentBottom + ' 可视区底=' + Math.round(pagerEl2.getBoundingClientRect().bottom)
+      + ' 底部空档=' + slack + 'px（行距 ' + rowGap + '）alignContent=' + CS(pageEl).alignContent
+      + ' page=' + JSON.stringify(pageBox)
+      + (fits ? '' : ' —— 内容装不下：本条不打分（由「可滚」承担）'),
+  });
+} else {
+  report({ name: 'desktop-fills-vertically', ok: false, detail: '页 / 分页器 / 图标缺席，无法量' });
+}
+
 report({ name: 'done', ok: true, detail: '' });
 /* ---------- ⑤ [v4.216.1] 壁纸不许被主题底色盖死 ----------
  * 真机报障形态：「背景黑的、不像 iOS」—— 桌面一整块死黑，图标只剩灰玻璃。

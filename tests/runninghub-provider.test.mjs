@@ -434,9 +434,9 @@ test('settings-app 与 chat-view 含 runninghub 接线', () => {
     assert.ok(settingsSource.includes('phone-image-test-runninghub'), 'settings 应有测试按钮');
     assert.ok(/allowedProviders = new Set\(\[[^\]]*'runninghub'/.test(settingsSource), 'settings 白名单应含 runninghub');
 
-    const chatSource = fs.readFileSync(new URL('../apps/wechat/chat-view.js', import.meta.url), 'utf8');
-    assert.ok(chatSource.includes('_persistWechatGeneratedVideo'), 'chat-view 应有视频持久化方法');
-    assert.ok(/mediaType: '视频'/.test(chatSource), 'chat-view 应标记视频媒体类型');
+    const mediaSource = fs.readFileSync(new URL('../apps/wechat/chat-media-core.js', import.meta.url), 'utf8');
+    assert.ok(mediaSource.includes('_persistWechatGeneratedVideo'), '微信媒体核心应有视频持久化方法');
+    assert.ok(/mediaType: '视频'/.test(mediaSource), '微信媒体核心应标记视频媒体类型');
 });
 
 test('RunningHub 常量与基础 URL', () => {

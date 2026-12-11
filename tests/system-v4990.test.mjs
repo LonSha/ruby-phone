@@ -4,7 +4,7 @@
  * 覆盖：
  *   - R11-O6 分类语义三层收敛（CORE_APP_IDS ≠ CORE_DESKTOP_IDS ≠ APP_CATEGORY；
  *             APP_CATEGORY 必须覆盖 APPS 全集；system 壳成员不得再被内容类 App 挤占）
- *   - R11-O7 应用库复活（dock 入口真存在、库取全量 89 项、`_libraryEntry` 不再零调用）
+ *   - R11-O7 应用库可达（唯一入口 = 主屏搜索胶囊；库取全量 89 项；dock 上不再有库入口格）
  *   - R11-O8 图标覆盖率（89/89、与磁盘双向对账、lintPixelSvg 全过、无 emoji 冒充）
  *   - R11-O9 预算时效（三态不同形、告警不改退出码、负控制改装旧基线必 stale）
  *
@@ -137,29 +137,32 @@ test('A4: 负控制 — 抹掉一个类目键，A1 同款判据必须在副本�
     fs.rmSync(dir, { recursive: true, force: true });
 });
 
-/* ══════════════════ B 组：R11-O7 应用库复活 ══════════════════ */
-test('B1: 应用库入口在 dock 上真存在，且点击链路指向 openLibrary（不是死代码）', () => {
+/* ══════════════════ B 组：R11-O7 应用库可达（R28-O4 改为「唯一入口」） ══════════════════ */
+test('B1: 应用库的唯一入口是主屏搜索胶囊 —— dock 上不得再有第 5 格库入口', () => {
     const home = read('phone/home-screen.js');
-    /* 入口格真被渲染进 dock（renderDock 的返回里必须 push 它）。 */
-    assert.ok(/dockTiles\.push\(this\.renderLibraryDockTile\(\)\)/.test(home),
-        'renderDock 必须把库入口格 push 进返回序列（否则入口是个没人调的方法）');
-    assert.ok(/renderLibraryDockTile\(\)\s*\{/.test(home), 'renderLibraryDockTile 必须定义');
-    /* 入口格带 data-app=__library ⇒ 走 openApp 的伪 id 分支。 */
-    assert.ok(home.includes('data-app="${APP_LIBRARY_ENTRY_ID}"'), '入口格必须带伪 id 供点击分流');
-    /* [v4.182.0 交棒改写] 由「恰有一处」改为「两处，且两处都点名」：dock 的库入口格一处、搜索按钮一处。
-     *   钉 1 处是在搜索按钮接进来之前写的；接进来之后这条就读成了「死代码检查失败」，
-     *   而它要守的本意是「不是死代码」，不是「只许一个入口」。将来加第三个入口必须改这一行。 */
+    /* [R28-O4 交棒改写] 这条修前钉的是「dock 上必须有一格库入口」（当时 openLibrary 零调用，
+     *   需要一个真入口来证明它不是死代码）。现在反过来钉：**iOS 的 dock 只装 App 图标**，
+     *   那一格与上方搜索胶囊进的是同一个库，真机观感就是「dock 里塞了个文件夹」。
+     *   判据仍然守「不是死代码」，只是入口面收敛成一处，另加三条反向断言（不许回来）：
+     *     ① 用户入口恰一处：搜索胶囊 `#rp-home-search` → `openLibrary()` 点击直连；
+     *     ② 兼容分流恰一处：`openApp()` 的伪 id 分支（外部/AI 会发历史 id `__library`）；
+     *     ③ dock 的返回序列里不得再 push 库入口格，方法与类名都不许复活。 */
     const libCalls = countOf(home, 'this.openLibrary()');
-    assert.equal(libCalls, 2, 'openLibrary 必须恰有两处真调用（dock 库入口 + 搜索按钮）');
-    assert.ok(home.indexOf("searchBtn.addEventListener('click', () => this.openLibrary())") >= 0, '搜索按钮那处必须仍是点击直连');
-    assert.ok(home.indexOf('this.openLibrary();') >= 0, 'dock 入口那处必须仍在');
-    /* openApp 的伪 id 分流仍在。 */
-    assert.ok(/appId === APP_LIBRARY_ENTRY_ID/.test(home), 'openApp 必须保留伪 id 分流');
+    assert.equal(libCalls, 2, 'openLibrary 必须恰两处真调用：搜索胶囊（唯一用户入口）+ openApp 伪 id 分流');
+    assert.ok(home.indexOf("searchBtn.addEventListener('click', () => this.openLibrary())") >= 0,
+        '搜索胶囊那处必须仍是点击直连（库的唯一用户入口）');
+    assert.equal(/dockTiles\.push\(this\.renderLibraryDockTile\(\)\)/.test(home), false,
+        '★ renderDock 不得再把库入口格 push 进 dock —— iOS 的 dock 只有 App 图标');
+    assert.equal(/renderLibraryDockTile\s*\(\)\s*\{/.test(home), false,
+        '★ renderLibraryDockTile 已删，不得复活成没人调的死方法');
+    assert.equal(home.includes('app-library-dock-entry'), false,
+        '★ dock 上不得再有库入口格的类名（.app-library-dock-entry）');
+    assert.ok(/appId === APP_LIBRARY_ENTRY_ID/.test(home), 'openApp 必须保留伪 id 分流（外部历史 id 兼容）');
 });
 test('B2: 库取全量 —— 89 项全部可搜（核心 App 不再在库里缺席）', () => {
     const home = read('phone/home-screen.js');
     /* _libraryApps 不得再按 zone 过滤（那会让 21 个核心 App 从库里消失）。 */
-    const seg = home.slice(home.indexOf('_libraryApps()'), home.indexOf('_libraryEntry()'));
+    const seg = home.slice(home.indexOf('_libraryApps()'), home.indexOf('openLibrary()'));
     assert.ok(seg.length > 0, '_libraryApps 必须在场');
     assert.equal(/app\.zone === 'library'/.test(seg), false,
         '★ 库不得再按 zone 过滤 —— 聚合壳已负责分类浏览，库的独占价值是「搜到全部」');
@@ -176,7 +179,7 @@ test('B3: 负控制 — 把库取数改回 zone 过滤，B2 同款判据必须�
     const anchor = 'const inLib = all.filter(app => app && typeof app === \'object\');';
     assert.equal(countOf(src, anchor), 1, '锚点必须恰出现 1 次');
     const broken = src.replace(anchor, 'const inLib = all.filter(app => app && app.zone === \'library\');');
-    const seg = broken.slice(broken.indexOf('_libraryApps()'), broken.indexOf('_libraryEntry()'));
+    const seg = broken.slice(broken.indexOf('_libraryApps()'), broken.indexOf('openLibrary()'));
     /* 同款判据：库里不得出现 zone 过滤。 */
     assert.equal(/app\.zone === 'library'/.test(seg), true,
         '★ 破坏必须可观测地改变行为（改回 zone 过滤后同款判据必须报出它）');

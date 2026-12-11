@@ -60,6 +60,15 @@ export class PlaybookView {
     this._renderCategories();
     this._renderPlays();
     this._updateBottomBar();
+    /* 目录是异步拉的：到货后重画分类与列表，不让页面停在「未找到匹配」空态。
+     *   只解绑自己在容器上登记的那一次回调，换会话重建数据层不会留旧监听。 */
+    this._unbindCatalog?.();
+    this._unbindCatalog = this.app.data.onCatalog(() => {
+      if (!this.container || !this.container.isConnected) return;
+      this._renderCategories();
+      this._renderPlays();
+      this._updateBottomBar();
+    });
   }
 
   _renderCategories() {

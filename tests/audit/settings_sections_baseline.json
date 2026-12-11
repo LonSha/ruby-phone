@@ -1,17 +1,21 @@
 {
   "schema": "r27-o17-settings-sections@1",
-  "note": "设置页分区渲染的字节基线：O17 把 render*Section 搬到 apps/settings/settings-views/ 前后必须逐字节相同。夹具在 tests/_settings_sections_probe.mjs（真形态键值，非空 storage）；共 52 个键，逐个按读取方源码里的 storage.get(键) 或配置模块导出的 _KEY 常量抄下，且 12 个分区都已验证对夹具敏感（不敏感就红，见 tests/r27_o17_settings_view_boundary.test.mjs 的 C 组）。本台账在 O17 拆分完成后采集，但已用同一夹具 + 同一冻钟（FIXED_NOW）+ 同一冻时区（TZ=UTC）与 HEAD 原文（git show HEAD:apps/settings/settings-app.js）逐字节对拍 12/12 相同 —— 即「基线 = 改前字节」有独立证据，不是靠自动重绑把改后输出写成基线。",
+  "note": "12 个设置分区采用固定 storage、时钟、时区及本地图标资源根。O17 最初的搬迁对拍证据保留在 2c44d05；以下是有意变更后的回归基线。",
+  "reasons": [
+    "时间格式、无障碍、通知分级、快捷键、记忆权限、回收站和图像生成：10/11px 的辅助文字改为 12/13px。",
+    "Dock 和图标页：会作为正文显示的模板注释改为 HTML 注释；探针仅固定本地 CSS 图标 URL 的目录前缀。"
+  ],
   "version": "4.218.0",
   "sections": {
     "appearance.dock": {
       "present": true,
-      "length": 13860,
-      "md5": "109576fed24a9c42a23068c4fe076844"
+      "length": 13722,
+      "md5": "441d27a8708c21e81fd80390a87144a0"
     },
     "appearance.appIcon": {
       "present": true,
-      "length": 16610,
-      "md5": "da92a6c8c96821186f6259fa74e8051b"
+      "length": 16472,
+      "md5": "99da12dc82613c7a96be0991e1bd349e"
     },
     "appearance.appName": {
       "present": true,
@@ -21,27 +25,27 @@
     "appearance.timeFormat": {
       "present": true,
       "length": 3320,
-      "md5": "551b31499046e6cba77a17b8d4809aa8"
+      "md5": "3009b5d58da0fb69f3b960e2b7a10549"
     },
     "appearance.a11y": {
       "present": true,
       "length": 2149,
-      "md5": "64c8159df260920db1635b7dfb3fa1a0"
+      "md5": "8c0f3841d48cf2fd20fb3bf527f3cb4f"
     },
     "notification.tier": {
       "present": true,
       "length": 5319,
-      "md5": "e2bf71eb6569696bb3e52687f7015474"
+      "md5": "3084be5729696bea5fe6a001e852a59a"
     },
     "notification.shortcut": {
       "present": true,
       "length": 7291,
-      "md5": "7b1836cb7a0a82f8ec84c1bec33a50cd"
+      "md5": "7a1c3747ff9c5ca83527116711bbb900"
     },
     "privacy.memoryPermission": {
       "present": true,
       "length": 20023,
-      "md5": "3e73204d81017b9269cbe1d52c27bb26"
+      "md5": "8a6bb88608666adb1ebdca1373f0337b"
     },
     "privacy.tagFilter": {
       "present": true,
@@ -51,7 +55,7 @@
     "storage.recycleBin": {
       "present": true,
       "length": 7278,
-      "md5": "f6d1ff1b3891c08111d5ce2815d8b9d8"
+      "md5": "4c5536cf97f3d10c0047f25a9f95a0be"
     },
     "about.lobbyLink": {
       "present": true,
@@ -61,7 +65,7 @@
     "image.generation": {
       "present": true,
       "length": 83100,
-      "md5": "a2ac057799aca39e2055a75dbfc33e6d"
+      "md5": "fcb592952fba2ade41fcc4d160aa3205"
     }
   }
 }

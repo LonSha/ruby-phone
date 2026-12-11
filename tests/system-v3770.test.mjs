@@ -422,7 +422,9 @@ test('v3770 D1. 摘掉消息图片的懒加载 ⇒ L1/L2/L7 必须转红，且�
 });
 
 test('v3770 D2. 摘掉全部懒加载（两处） ⇒ 媒体指令契约回归失败', () => {
-    const m = mirrorFor();
+    /* 使用本测试独占的干净镜像，不能复用已被 D1 破坏过的共享缓存镜像。 */
+    const m = fs.mkdtempSync(path.join(os.tmpdir(), 'o6d2-'));
+    buildMirrorInto(m);
     breakFile(m, CV, (s) => {
         const before = s;
         s = s.split(' loading="lazy" decoding="async"').join('');

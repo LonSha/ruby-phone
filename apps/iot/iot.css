@@ -1,7 +1,10 @@
 /* iot.css - v4.186.0 智能家居中枢 */
 .iot-root { padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
 .iot-head { display: flex; align-items: center; gap: 8px; }
-.iot-back { border: 0; background: transparent; font-size: 20px; line-height: 1; padding: 4px 6px; cursor: pointer; }
+/* [视觉验收 1209] 返回键命中盒 32×44：宽度卡在 32 下限。用伪元素左右各扩 6px 到 44px 宽，
+ *   顶部对齐灵动岛下方，避免与状态栏抢点击。 */
+.iot-back { position: relative; border: 0; background: transparent; font-size: 20px; line-height: 1; padding: 4px 6px; cursor: pointer; }
+.iot-back::after { content: ""; position: absolute; inset: 0 -6px; }
 .iot-title { font-size: 17px; font-weight: 600; flex: 1; }
 .iot-face { font-size: 11px; padding: 3px 8px; border-radius: 10px; }
 .iot-face-ok { background: rgba(34,197,94,.14); color: #15803d; }
@@ -17,10 +20,13 @@
 .iot-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .iot-icon { font-size: 18px; }
 .iot-name { font-weight: 600; font-size: 14px; }
-.iot-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; }
+.iot-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; flex-wrap: wrap; }
 .iot-k { width: 76px; color: #6b7280; }
 .iot-v { min-width: 68px; text-align: center; }
-.iot-range { font-size: 11px; color: #9ca3af; }
+/* [视觉验收 1209] 档位提示（2000~6500）原先跟 -/+ 挤在同一行 flex 里，
+ *   360 档实测右边缘到 383px、屏宽 333px —— 直接画到屏幕外（父级 overflow:visible 不裁）。
+ *   改法：让它单独占满一行（flex-basis:100%），左缩进对齐到值列，不再参与定宽竞争。 */
+.iot-range { flex: 0 0 100%; box-sizing: border-box; padding-inline-start: 84px; font-size: 11px; color: #9ca3af; }
 .iot-step { border: 1px solid rgba(0,0,0,.12); background: #f9fafb; border-radius: 8px; width: 30px; height: 26px; cursor: pointer; }
 .iot-switch { border: 0; border-radius: 999px; padding: 5px 14px; font-size: 12px; background: #e5e7eb; color: #374151; cursor: pointer; }
 .iot-switch.is-on { background: #2563eb; color: #fff; }

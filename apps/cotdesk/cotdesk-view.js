@@ -145,14 +145,16 @@ export class CotdeskView {
         const why = this.app.whyText();
         if (why) parts.push('<div class="cd-why">' + this._esc(why) + '</div>');
         parts.push('</div>');
+        /* 页签条放在内容之前、标题之下：正文较长时页签若排在后面会整条落到
+         *   首屏之外（复测实测四个页签全部在屏幕外、点不到）。类名与
+         *   data-act/data-key 一字未改，切换逻辑不动。 */
+        parts.push(this._tabsBlock());
         const tab = this.app.tab();
         if (tab === 'items') parts.push(this._itemsPanel());
         else if (tab === 'config') parts.push(this._configPanel());
         else if (tab === 'sides') parts.push(this._sidesPanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="cd-flash">' + this._esc(this._flash) + '</div>');
-        /* 页签条放在内容之下 —— 先把这一页给你，再让你换页；类名与 data-act/data-key 一字未改。 */
-        parts.push(this._tabsBlock());
         return parts.join('');
     }
     _tabsBlock() {
@@ -179,7 +181,7 @@ export class CotdeskView {
         inner += '<button class="cd-btn cd-btn-quiet" data-act="clear_items">放下一份册子</button>';
         inner += '</div>';
         parts.push(this._box('贴回一份思维链条目册',
-            '只认条目 / 落点 / 深度 / 开关与字面数 —— **不注入、不改提示词、不发请求**', inner));
+            '只认条目 / 落点 / 深度 / 开关与字面数 —— 不注入、不改提示词、不发请求', inner));
         const sum = app.itemSum();
         parts.push(this._box('条目总账（取不出来的画横线，不画 0）', '', this._metricBlock([
             { k: '条目数', v: (sum && sum.items) ? String(sum.items) : '0' },
@@ -256,7 +258,7 @@ export class CotdeskView {
         }
         inner += '</div>';
         parts.push(this._box('锁定面（数据字段与界面禁令两个语义都画）',
-            '源装载时还有一段**静默解锁**：把首末条目的锁定改成未锁 —— 这一面只报当前声明值', inner));
+            '源装载时还有一段静默解锁：把首末条目的锁定改成未锁 —— 这一面只报当前声明值', inner));
         return parts.join('');
     }
     _scanBlock() {
@@ -278,7 +280,7 @@ export class CotdeskView {
         inner += this._sub('读数');
         inner += this._note(s.text, s.unpaired ? 'warn' : 'ok');
         parts.push(this._box('正文标记体检（只数，不改写、不抠字）',
-            '源按起止标记从回复里截出思考段**并从正文里删掉** —— 本件只数标记对，一个字都不动', inner));
+            '源按起止标记从回复里截出思考段并从正文里删掉 —— 本件只数标记对，一个字都不动', inner));
         return parts.join('');
     }
     _sourceBlock() {
@@ -306,7 +308,7 @@ export class CotdeskView {
         inner += '<button class="cd-btn cd-btn-quiet" data-act="clear_cfg">放下这份配置</button>';
         inner += '</div>';
         parts.push(this._box('贴回册子上的配置',
-            '四格（模式 / 接口 / 原生强度 / 末尾预填）原样收下 —— **不替它补默认值**', inner));
+            '四格（模式 / 接口 / 原生强度 / 末尾预填）原样收下 —— 不替它补默认值', inner));
         const cf = app.configRow();
         if (!cf || !cf.given) {
             parts.push(this._box('配置面', '', this._empty('还没收过配置片 —— 模式 / 接口 / 预填 / 原生强度都读不出来。')));
@@ -377,13 +379,14 @@ export class CotdeskView {
             inner += '<div class="cd-list-row"><span class="cd-list-k">claude</span><span class="cd-list-v">thinking.type（关闭型）</span></div>';
             inner += '</div>';
         }
-        parts.push(this._box('原生思考字段（逐接口列，认不出的**不许静默丢**）',
+        parts.push(this._box('原生思考字段（逐接口列，认不出的不许静默丢）',
             '源对认不出的接口把思考参数整块丢掉，界面上只写一句话', inner));
         return parts.join('');
     }
     _textBlock() {
         const app = this.app;
         const drafts = app.drafts();
+        const parts = [];
         let inner = '';
         inner += this._fieldInput('target', '目标（可空）', this._targetInput, '例：把这套条目配到当前会话');
         inner += this._fieldInput('extra', '追加要求（可空）', this._extraInput, '例：先把落点被塌平的条目列出来再配');
@@ -394,7 +397,7 @@ export class CotdeskView {
         inner += this._sub('当前草稿');
         inner += this._note('目标 ' + String(drafts.target.length) + ' 字符，追加要求 ' + String(drafts.extra.length) + ' 字符。', 'ok');
         parts.push(this._box('要求文本（本件唯一的产出物）',
-            '只产描述，一个字段都不写 —— **裁定不等于注入**', inner));
+            '只产描述，一个字段都不写 —— 裁定不等于注入', inner));
         return parts.join('');
     }
     /* ---------- 五格分布页签 ---------- */

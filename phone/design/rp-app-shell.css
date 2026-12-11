@@ -43,6 +43,31 @@
     --sh-glyph-absent: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.4'/%3E%3Cpath d='M12 7.4v5.2M12 16.4v.2'/%3E%3C/svg%3E");
 }
 
+/* The active App starts below the system controls. Leave the home and lock overlays alone. */
+#phone-panel[data-rp-refresh="4"] #phone-screen:has(> #phone-back-button[aria-hidden="false"]) > .view-stack-container {
+    top: 48px; max-height: calc(100% - 48px); border-start-start-radius: 0; border-start-end-radius: 0;
+}
+#phone-panel[data-rp-refresh="4"] #phone-back-button:not(.is-hidden) {
+    box-sizing: border-box; left: 8px; top: 0; width: 44px; height: 44px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
+    color: var(--lt-sys-label, #222); border-radius: 50%;
+}
+#phone-panel[data-rp-refresh="4"] #phone-back-button:active { background: var(--rf-fill2); }
+#phone-panel[data-rp-refresh="4"] .phone-in-panel:has(#phone-back-button[aria-hidden="false"]) .statusbar-left { margin-left: 47px; }
+#phone-panel[data-rp-refresh="4"] .phone-punch-hole[data-state="activity"] { max-width: 32%; min-width: 0; gap: 4px; padding-inline: 6px; }
+#phone-panel[data-rp-refresh="4"] .rp-island-sub:empty,
+#phone-panel[data-rp-refresh="4"] .rp-island-icon[hidden] { display: none; }
+#phone-panel[data-rp-refresh="4"] .rp-island[data-state="activity"] .rp-island-text:has(.rp-island-sub:empty) { justify-content: center; align-self: stretch; text-align: center; }
+#phone-panel[data-rp-refresh="4"] .rp-island-text:has(.rp-island-sub:empty) .rp-island-title { line-height: 16px; font-size: 12px; letter-spacing: 0; }
+#phone-panel[data-rp-refresh="4"] .ch-row-main { background: none; border: none; padding: 0; text-align: start; color: inherit; }
+#phone-panel[data-rp-refresh="4"] .ch-row .ch-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#phone-panel[data-rp-refresh="4"] .ch-row .ch-lock-tag { white-space: nowrap; font-style: normal; }
+#phone-panel[data-rp-refresh="4"][data-app-id="cotdesk"] :is(.cd-sub,.cd-metric-k,.cd-empty) { color: color-mix(in srgb, var(--cd-ink) 78%, var(--cd-panel)); opacity: 1; }
+#phone-panel[data-rp-refresh="4"][data-app-id="cotdesk"] .cd-title { font-size: 22px; line-height: 1.25; letter-spacing: 0; }
+#phone-panel[data-rp-refresh="4"][data-app-id="cotdesk"] .cd-tabs { display: grid; grid-template-columns: 3fr 5fr 4fr 3fr; }
+#phone-panel[data-rp-refresh="4"][data-app-id="cotdesk"] .cd-tab { min-width: 0; min-height: 44px; padding-inline: 0; font-size: 13px; }
+#phone-panel[data-rp-refresh="4"][data-app-id="cotdesk"] .cd-tab::after { inset: 0; }
 /* ---------- 1. 页面骨架 ----------
    · 导航栏：高度下限 + 发丝底 + 毛玻璃。不写 display / position ——
      各 App 的顶栏有的是 flex、有的是 grid、有的带左侧返回，抢 display 会把它们打散。
@@ -92,7 +117,12 @@
     [class*="-item-text"], [class*="-item-title"], [class*="-item-desc"], [class*="-item-time"],
     [class*="-item-meta"], [class*="-item-name"], [class*="-item-count"], [class*="-item-badge"],
     [class*="-row-text"], [class*="-row-title"], [class*="-row-desc"], [class*="-cell-text"],
-    [class*="-empty"], [class*="-none"]
+    [class*="-empty"], [class*="-none"],
+    /* [R27-UI] 桌面聚合壳的 2x2 预览格：它不是「列表行」，是 42x42 容器里的 1/4 格。
+       实测（Chromium 131 / 390x844）：这一条把它按 52px 行高撑开，格内图标被挤成
+       17x52 竖条，整个聚合壳变成「一堆小色块」—— 用户截图里那团方块的真因就在这。
+       同族的还有 .cluster-preview-img（图片，本就该由容器决定尺寸）。 */
+    [class*="-cell-preview"], [class*="cluster-preview-cell"]
 ) {
     min-height: var(--sh-row-h);
     box-sizing: border-box;
@@ -210,6 +240,55 @@
    （首版就是这么写的，真读数证明没生效：usage 的 6 个按钮仍在 12px）。 */
 #phone-panel[data-rp-refresh="4"] :is(button, select, input):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
     font-size: max(13px, 1em);
+}
+
+/* Text and rules workbenches share a layout, but the card/rules grids must keep
+   their own number of columns and selection colours. Scope by route: short
+   class prefixes such as .pt-root are not globally unique. */
+#phone-panel[data-rp-refresh="4"]:is([data-app-id="weibotext"], [data-app-id="phonetext"],
+    [data-app-id="honeytext"], [data-app-id="gamesprotocol"], [data-app-id="diagnosereason"],
+    [data-app-id="bilifmt"], [data-app-id="musiccore"], [data-app-id="pokereval"],
+    [data-app-id="wwrules"], [data-app-id="ucrules"]) .phone-view-current {
+    & :is(.wt-root, .pt-root, .ht-root, .gp-root, .dr-root, .bf-root, .mc-root, .pe-root, .ww-root, .uc-root) {
+        --rp-bg: var(--lt-bg, Canvas);
+        --rp-text: var(--lt-text-1, CanvasText);
+        padding: 16px;
+        gap: 12px;
+        background-color: var(--rp-bg);
+        color: var(--rp-text);
+    }
+    & :is(.wt-title, .pt-title, .ht-title, .gp-title, .dr-title, .bf-title, .mc-title, .pe-title, .ww-title, .uc-title) {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: 0;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+    & :is(.wt-grid, .pt-grid, .ht-grid, .gp-grid, .dr-grid, .bf-grid, .mc-grid) > button {
+        min-block-size: 44px;
+        border: 1px solid var(--lt-line-strong, currentColor);
+        border-radius: 8px;
+        background-color: var(--lt-surface-1, Canvas);
+        color: var(--lt-text-1, CanvasText);
+        font-size: 14px;
+        white-space: normal;
+    }
+    & :is(button, input, textarea):focus-visible {
+        outline: 2px solid var(--rf-accent, Highlight);
+        outline-offset: 1px;
+    }
+    & :is(.wt-out, .pt-out, .ht-out, .gp-out, .dr-out, .bf-out, .mc-out) {
+        font: 13px/1.55 ui-monospace, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        background-color: var(--lt-surface-2, Canvas);
+        border: 0;
+        border-inline-start: 3px solid var(--rf-accent, Highlight);
+        border-radius: 0;
+        padding: 10px 12px;
+    }
 }
 
 /* ---------- 6. 深色 / 窄屏 ----------

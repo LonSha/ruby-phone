@@ -9,14 +9,15 @@
  *   · `prefers-reduced-motion` 全仓零命中、`animation-play-state` 全仓零命中；
  *   · 卡片布局首页那条 `yzp-home-vinyl-spin` 是 Infinity / running；
  *   · 把页面标记为隐藏（`document.hidden` 替换 + `visibilitychange`）后，
- *     该动画**仍是 running**、宠物 video **仍是 playing**。
+ *     该动画**仍是 running**（当时宠物 video 也仍是 playing —— 宠物系统已于
+ *     [R28-O6] 整体拆除，本场景不再有 video 对照体）。
  *
  * 本场景回答六个问题（真排版引擎 + 真 phone.css + 真入口）：
  *   ① 档位是否真写到浏览器懂的载体上？四档互不同形？
  *   ② 装饰类动效在各档下到底停没停？（读 playState / iterations —— 那是浏览器的结果；
  *      我们自己写的属性只是**请求**。两者不同形，本仓治过「属性在但不表达这件事」。）
- *   ③ 后台（页面隐藏）时：动画 paused / 宠物 paused / 采样器断开？三条都要真读数。
- *   ④ 恢复时：宠物复播 / 采样器复订 / 恢复次数真增长？（挡的是「恢复了但什么都没做」）
+ *   ③ 后台（页面隐藏）时：面板内动画 paused / 采样器断开？两条都要真读数。
+ *   ④ 恢复时：动画复跑 / 采样器复订 / 恢复次数真增长？（挡的是「恢复了但什么都没做」）
  *   ⑤ 采样器自身不得常驻拖累：有界，且「没测到」不得读成「0 条」。
  *   ⑥ 本读数不是帧率（写进读数，不只是注释）。
  *
@@ -50,15 +51,6 @@ const countOf = (rows, pred) => rows.filter(pred).length;
 const runningInfinite = (rows) => countOf(rows, (r) => r.state === 'running' && r.iterations === 'Infinity');
 const runningAny = (rows) => countOf(rows, (r) => r.state === 'running');
 
-function petFace() {
-  const vids = Array.from(document.querySelectorAll('#phone-pet-root video'));
-  return {
-    videos: vids.length,
-    playing: vids.filter((v) => !v.paused && !v.ended).length,
-    paused: vids.filter((v) => v.paused).length,
-    withSrc: vids.filter((v) => String(v.getAttribute('src') || '').length > 0).length,
-  };
-}
 function setHidden(v) {
   try { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v === true }); } catch (_e) { /* 忽略 */ }
   document.dispatchEvent(new Event('visibilitychange'));
@@ -93,15 +85,40 @@ try { window.VirtualPhone.home.render({ forceDomRefresh: true }); } catch (_e) {
 try { window.VirtualPhone.phoneShell?.syncHomeLayoutChromeClass?.(); } catch (_e) { /* 忽略 */ }
 await window.__sleep(1200);
 
+/* ---------- 对照体：面板内唯一常驻无限动画（黑胶唱片） ----------
+ * [R28-O6 · 拆除桌面宠物] 修前这里还有第二段夹具「显式打开浮动入口 → 等宠物 video 真在播」，
+ *   用来给 ③④ 提供「停了 / 复播了」的对照体。宠物系统整体拆除后那段夹具**没有对象**了：
+ *   再打开浮动入口只会造出一个静态按钮，video 永远是 0 —— 判据 `pet.playing > 0`
+ *   在任何产品状态下都不可能成立（本仓最贵的「拿不存在的对象做对照」假红形态）。
+ *   现改为只保留黑胶唱片这一个对照体，并要求它**真的在跑**：
+ *   少这一步，③ 的「runningAny before > 0」也可能是空读数（唱片没渲染出来时
+ *   「隐藏后 0 条 running」与「本来就没跑」同形）。 */
+const vinylFace = () => {
+  const el = document.querySelector('.home-vinyl-record');
+  if (!el) return { present: false, running: 0 };
+  let rows = [];
+  try { rows = animsIn('#phone-panel'); } catch (_e) { rows = []; }
+  const mine = rows.filter((r) => r.state === 'running' && String(r.target || '').includes('home-vinyl-record'));
+  return { present: true, running: mine.length };
+};
+let vinylUp = false;
+for (let i = 0; i < 6 && !vinylUp; i++) {
+  await window.__sleep(400);
+  try { window.VirtualPhone.home.render({ forceDomRefresh: true }); } catch (_e) { /* 忽略 */ }
+  vinylUp = vinylFace().running > 0;
+}
+
 const hasVinyl = !!document.querySelector('.home-vinyl-record');
 report({
   name: 'o6m-fixture-ready',
-  ok: !!(up && panelUp && window.VirtualPhone.motion) && hasVinyl,
+  ok: !!(up && panelUp && window.VirtualPhone.motion) && vinylUp,
   detail: 'ver=' + String(window.VirtualPhone && window.VirtualPhone.version) + ' panel=' + panelUp
     + ' motionApi=' + String(!!(window.VirtualPhone && window.VirtualPhone.motion)) + ' vinylEl=' + hasVinyl
-    + '（黑胶唱片是面板内唯一常驻无限动画的载体：缺它就无法区分「没有动画」与「动画被停了」）',
+    + ' vinylRunning=' + vinylFace().running
+    + '（黑胶唱片是面板内唯一常驻无限动画的载体：缺它就无法区分「没有动画」与「动画被停了」；'
+    + '宠物 video 已于 [R28-O6] 随宠物系统拆除，不再作为对照体）',
 });
-if (!panelUp || !hasVinyl) { done(); }
+if (!panelUp || !vinylUp) { done(); }
 
 /* ---------- ① 档位载体：两属性四档互不同形 ---------- */
 const snapAttr = () => ({
@@ -137,43 +154,46 @@ report({
     + ' 口径=读 playState 与 iterations（浏览器结果），不读我们自己写的属性（那是请求）',
 });
 
-/* ---------- ③ 后台降频：动画 paused / 宠物 paused / 采样器断开 ---------- */
+/* ---------- ③ 后台降频：动画 paused / 采样器断开 ----------
+ * [R28-O6] 宠物 video 的下半句已删（宠物系统整体拆除）：现在只剩「面板内动画真停」
+ *   与「采样器真断开」两条。**不许**把宠物那半句留着写成恒真条件 —— 那会让
+ *   本条在「动画其实没停」时也通过（恒真判据是本仓定性过的假绿形态）。 */
 setLevel('full');
 await window.__sleep(700);
-const beforeHide = { anims: animsIn('#phone-panel'), pet: petFace(), stats: motionStats() };
+const beforeHide = { anims: animsIn('#phone-panel'), stats: motionStats() };
 setHidden(true);
 await window.__sleep(1400);
-const afterHide = { anims: animsIn('#phone-panel'), pet: petFace(), stats: motionStats(), bg: document.documentElement.getAttribute('data-bg') };
+const afterHide = { anims: animsIn('#phone-panel'), stats: motionStats(), bg: document.documentElement.getAttribute('data-bg') };
 report({
   name: 'o6m-background-throttle',
   ok: !!beforeHide.stats && !!afterHide.stats
     && String(afterHide.bg || '').length > 0
     && runningAny(beforeHide.anims) > 0 && runningAny(afterHide.anims) === 0
-    && beforeHide.pet.playing > 0 && afterHide.pet.playing === 0
     && afterHide.stats.sampler && afterHide.stats.sampler.armed === false,
   detail: 'data-bg=' + String(afterHide.bg)
     + ' remaining=' + JSON.stringify(afterHide.anims.filter(r => r.state === 'running').map(r => [r.name, r.target]))
     + ' runningAnims before=' + runningAny(beforeHide.anims) + ' after=' + runningAny(afterHide.anims)
-    + ' petPlaying before=' + beforeHide.pet.playing + ' after=' + afterHide.pet.playing
     + ' samplerArmed before=' + String(beforeHide.stats && beforeHide.stats.sampler && beforeHide.stats.sampler.armed)
     + ' after=' + String(afterHide.stats && afterHide.stats.sampler && afterHide.stats.sampler.armed)
     + '（document.hidden 是属性替换模拟，不触发真实节流窗口：本项证明代码收到隐藏信号后真停了，不证明省了多少电）',
 });
 
-/* ---------- ④ 恢复：复播 / 复订 / 恢复次数真增长 ---------- */
+/* ---------- ④ 恢复：动画复跑 / 复订 / 恢复次数真增长 ----------
+ * [R28-O6] 宠物复播那半句已删（同 ③ 的理由：宠物系统整体拆除）。保留的三条都是
+ *   「恢复发生了」的实证据：data-bg 消失（不是写空值）、采样器复订、resumes 真增长。 */
 const resumesBefore = Number(afterHide.stats && afterHide.stats.resumes);
 setHidden(false);
 await window.__sleep(1400);
-const afterShow = { anims: animsIn('#phone-panel'), pet: petFace(), stats: motionStats(), bg: document.documentElement.getAttribute('data-bg') };
+const afterShow = { anims: animsIn('#phone-panel'), stats: motionStats(), bg: document.documentElement.getAttribute('data-bg') };
 report({
   name: 'o6m-resume-restores',
   ok: !!afterShow.stats
     && afterShow.bg === null                          // 恢复后属性必须消失（不是写空值）
-    && afterShow.pet.playing > 0
+    && runningAny(afterShow.anims) > 0                // 恢复后动画必须真的重新跑起来
     && afterShow.stats.sampler && afterShow.stats.sampler.armed === true
     && Number(afterShow.stats.resumes) > resumesBefore,
   detail: 'data-bg=' + String(afterShow.bg)
-    + ' petPlaying=' + afterShow.pet.playing
+    + ' runningAnims=' + runningAny(afterShow.anims)
     + ' samplerArmed=' + String(afterShow.stats && afterShow.stats.sampler && afterShow.stats.sampler.armed)
     + ' resumes=' + resumesBefore + '→' + String(afterShow.stats && afterShow.stats.resumes)
     + ' pending=' + String(afterShow.stats && afterShow.stats.pending)

@@ -187,7 +187,7 @@ for (const t of TARGETS) {
    *   也不是 aria-label 文案 —— 文案会被 i18n 与自定义名改掉）。
    *   ★ 图标可能落在**非当前页**或**聚合文件夹/应用库**中：
    *   1. 核心 App 平铺在桌面；
-   *   2. 非核心 App 聚合在像素文件夹（.app-cluster-tile）或应用库（.app-library-dock-entry）。
+   *   2. 非核心 App 聚合在像素文件夹（.app-cluster-tile）或应用库（入口 = 主屏搜索胶囊 #rp-home-search）。
    *   故先在本页找；找不到翻页；仍找不到则打开对应的聚合文件夹或应用库取入口。 */
   const findTile = () => {
     const all = [...document.querySelectorAll('.home-screen [data-app="' + t.id + '"]')];
@@ -224,9 +224,11 @@ for (const t of TARGETS) {
     }
   }
   if (!tile) {
-    const libDock = document.querySelector('.app-library-dock-entry, [data-app="__library"]');
-    if (libDock) {
-      realClick(libDock);
+    /* [R28-O4] 库的入口已收敛成主屏搜索胶囊（dock 第 5 格撤掉了：iOS 的 dock 只有 App 图标）。
+     *   这条兜底也因此改走**同一个真用户入口** —— 否则「入口可达」测的会是一个已经不存在的入口。 */
+    const libEntry = document.querySelector('#rp-home-search');
+    if (libEntry) {
+      realClick(libEntry);
       await window.__sleep(200);
       tile = document.querySelector(`.app-library-app-item[data-app="${t.id}"]`);
     }

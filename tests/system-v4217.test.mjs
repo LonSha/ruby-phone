@@ -96,8 +96,32 @@ test('v4217 CSS-3. 几何兜底层必须被加载，且落在 rp.components 层'
   /* [v4.216.0 交棒改写] 净空从死数 146px 变成 `calc(146px + 2vh)`：dock 位置是
    *   `bottom: 8%`（相对 home-screen 高度），手机壳随视口拉高后同一份 146px 在
    *   768x1024 / 1280x800 下差 10px / 1px（浏览器门实测，改前就是那两条红）。
-   *   判据改钉「底数 146px 仍在，且只允许加项」——把净空往下调（<146px）仍然必红。 */
-  assert.match(fix, /\.home-screen\.home-layout-icons\s*\{[^}]*padding-bottom:\s*(?:146px|calc\(\s*146px\s*\+[^)]*\))/, 'home-screen 必须留足 146px 的 dock 净空（允许 calc 加项，不许减项）');
+   * [R28-O3 二次改写] dock 改成 iOS 几何（贴底 11 + 高 81 = 92px，见 rp-refresh-v4.css §8），
+   *   净空底数随之 146 → 108。**这次不再钉死数字，而是钉「咬合」**：
+   *   底数必须 ≥ dock 真实占用（bottom + height）且不超过它 +40px。
+   *   为什么这样更严：钉死数字只防「改小」，防不住「dock 改了高度、净空没跟着改」——
+   *   那才是本项目反复出现的「两处真源走岔」形态。读数口径：两条规则都在 CSS 里，
+   *   静态可判；排版层的同一条关系由 o5-settings-ia 场景的真净空读数兜。 */
+  const refresh = stripComments(read(path.join(ROOT, 'phone/design/rp-refresh-v4.css')));
+  const dockRule = (refresh.match(/\[data-rp-refresh="4"\]\s*\.home-screen\s*\.dock\s*\{([^}]*)\}/) || [])[1] || '';
+  const num = (prop) => {
+    const m = dockRule.match(new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*([\\d.]+)px'));
+    return m ? Number(m[1]) : NaN;
+  };
+  const dockBottom = num('bottom');
+  const dockHeight = num('height');
+  assert.ok(Number.isFinite(dockBottom) && Number.isFinite(dockHeight),
+    'refresh 层的 .dock 必须用 px 写死 bottom / height（iOS 几何），否则本判据无法咬合：' + dockRule.slice(0, 120));
+  const occupancy = dockBottom + dockHeight;
+  const padM = fix.match(/\.home-screen\.home-layout-icons\s*\{[^}]*padding-bottom:\s*(?:(\d+)px|calc\(\s*(\d+)px\s*\+[^)]*\))/);
+  assert.ok(padM, 'home-screen 必须留 dock 净空（px 底数 或 calc(px 底数 + …)）');
+  const padBase = Number(padM[1] || padM[2]);
+  assert.ok(padBase >= occupancy,
+    'dock 净空底数 ' + padBase + 'px < dock 真实占用 ' + occupancy + 'px（bottom ' + dockBottom
+    + ' + height ' + dockHeight + '）—— 末行图标会压到底栏上');
+  assert.ok(padBase <= occupancy + 40,
+    'dock 净空底数 ' + padBase + 'px 比 dock 占用 ' + occupancy + 'px 多出 '
+    + (padBase - occupancy) + 'px —— 桌面底部会空出一条（iOS 里图标区离 dock 约 16px）');
   assert.match(fix, /\.app-grid-pager\s*\{[^}]*overflow-y:\s*auto/, '矮屏必须让图标区可纵向滚动，而不是溢出压住 dock');
 });
 

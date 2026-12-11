@@ -51,7 +51,7 @@ export function renderMemoryPermissionSection(__app) {
                 <div class="setting-item" style="padding: 4px 0 8px; border-bottom: 1px solid var(--lt-line, rgba(15, 23, 42, 0.10)); margin-bottom: 8px;">
                     <div style="font-size: 13px; font-weight: 600; color: var(--lt-text-1, #0f172a); display: flex; align-items: center; justify-content: space-between;">
                         <span>🔗 手机与记忆中枢</span>
-                        <span class="phone-clock-alignment-badge" style="font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: normal; background: ${clockAlignment.state === 'aligned' ? 'var(--lt-success-soft, rgba(4, 120, 87, 0.10))' : (clockAlignment.state === 'skewed' ? 'var(--lt-warn-soft, rgba(251, 191, 36, 0.10))' : 'var(--lt-surface-2, #f1f5f9)')}; color: ${clockAlignment.state === 'aligned' ? 'var(--lt-success, #047857)' : (clockAlignment.state === 'skewed' ? 'var(--lt-warn, #a15c07)' : 'var(--lt-text-3, #5b6a80)')}">${__app._escapeHtml(clockAlignment.label)}</span>
+                        <span class="phone-clock-alignment-badge" style="font-size: 13px; padding: 2px 6px; border-radius: 4px; font-weight: normal; background: ${clockAlignment.state === 'aligned' ? 'var(--lt-success-soft, rgba(4, 120, 87, 0.10))' : (clockAlignment.state === 'skewed' ? 'var(--lt-warn-soft, rgba(251, 191, 36, 0.10))' : 'var(--lt-surface-2, #f1f5f9)')}; color: ${clockAlignment.state === 'aligned' ? 'var(--lt-success, #047857)' : (clockAlignment.state === 'skewed' ? 'var(--lt-warn, #a15c07)' : 'var(--lt-text-3, #5b6a80)')}">${__app._escapeHtml(clockAlignment.label)}</span>
                     </div>
                 </div>
                 <div class="setting-item setting-toggle">

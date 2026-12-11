@@ -31,19 +31,70 @@ export function mountSettingsDirectory(root, controller) {
         back.title = detail ? '返回设置' : '返回手机桌面';
         back.setAttribute('aria-label', back.title);
     }
+    /* [外观验收 1210 · iOS 复刻] iOS 设置首页不是「一张卡拉完全部分类」，而是**多张卡**，
+     *   每张卡上方一行 13px 灰色分组标题。Apple HIG「Lists and tables」讲的就是这个：
+     *     “In iOS and iPadOS, the grouped style uses headers, footers, and additional space
+     *      to separate groups of data.”
+     *   这里按同一惯例把分类分组成卡；卡与行的几何一字不改（52px 行高 / 29px 图标 /
+     *   行末 disclosure chevron），只是从「一坨平铺」变成「分组」。 */
+    const groups = [
+        { title: '', keys: ['general', 'lobby'] },
+        { title: '连接与联动', keys: ['memory'] },
+        { title: '智能与生成', keys: ['llm', 'tts', 'image'] }
+    ];
+    const rowByKey = new Map();
     for (const tab of tabButtons) {
         const key = tab.dataset.tab;
-        const [label, icon, color] = entries[key] || [tab.textContent, 'gear', '#626974'];
+        /* [外观验收 1210 · 真缺陷] 没有 entries 词条的 tab 不画。
+         *   原来这里的兜底是 `[tab.textContent, 'gear', '#626974']`：任何新加的 tab
+         *   都会以「裸文字 + 灰齿轮」混进 iOS 分组卡里，既不统一也读不懂是什么。
+         *   entries 是本文件的分类词表（标签/图标/底色三件套），没登记就说明还没设计，
+         *   宁可先不出现，也不该用占位符糊上去。 */
+        if (!entries[key]) continue;
+        const [label, icon, color] = entries[key];
         const row = doc.createElement('button');
         row.type = 'button'; row.dataset.category = key;
         const glyph = doc.createElement('i'); glyph.className = 'fa-solid fa-' + icon;
         glyph.setAttribute('aria-hidden', 'true'); glyph.style.backgroundColor = color;
         const text = doc.createElement('span'); text.textContent = label;
         const chevron = doc.createElement('i'); chevron.className = 'fa-solid fa-chevron-right'; chevron.setAttribute('aria-hidden','true');
-        row.append(glyph, text, chevron); directory.append(row);
+        row.append(glyph, text, chevron);
         row.addEventListener('click', () => { display(key); tab.click(); controller._getActiveSettingsRoot()?.querySelector('#yzp-settings-home-back')?.focus(); });
         tab.addEventListener('click', () => display(key), true);
+        rowByKey.set(key, row);
     }
+    /* [外观验收 1210 · 真缺陷] 目录**只画真实存在的 tab**。
+     *   `lobby`（大厅）只在 `_isLobbyMode()` 为真时才渲染那颗 tab；普通会话里
+     *   render() 还会主动把 currentTab 从 lobby 重置回 general（settings-app.js:1210）。
+     *   原先这里按 entries 表补 `[tab.textContent, ...]` 兜底，于是普通会话下
+     *   大厅也会被画成一行 —— 点进去没有面板、标题写着「大厅」但内容空，
+     *   等于给用户一个死入口（审计里 lobby 页 rows=0 就是这么来的）。
+     *   现在只遍历实际存在的 tabButtons，不存在的分类一律不画。 */
+    const claimed = new Set();
+    const place = (title, keys) => {
+        const rows = keys.filter((k) => {
+            if (!rowByKey.has(k) || claimed.has(k)) return false;
+            claimed.add(k); return true;
+        });
+        if (!rows.length) return;
+        const section = doc.createElement('section');
+        section.className = 'rp-settings-group';
+        if (title) {
+            const head = doc.createElement('h3');
+            head.className = 'rp-settings-group-title';
+            head.textContent = title;
+            section.append(head);
+        }
+        const card = doc.createElement('div');
+        card.className = 'rp-settings-group-card';
+        for (const k of rows) card.append(rowByKey.get(k));
+        section.append(card);
+        directory.append(section);
+    };
+    for (const g of groups) place(g.title, g.keys);
+    /* 兜底：新加的分类 tab 若没在任何分组里出现，不能被吞掉（宁可多一张无标题卡）。 */
+    const rest = tabButtons.map((t) => t.dataset.tab).filter((k) => rowByKey.has(k) && !claimed.has(k));
+    if (rest.length) place('', rest);
 
     /* [iOS 观感 · 破坏性行单独一张卡] iOS 的「抹掉所有内容和设置」永远是列表**外**的一张卡，
      *   红字居中、没有图标。原先把「恢复默认设置」塞在 IA 面板的脚注里，旁边还并着一条

@@ -60,6 +60,17 @@ export const ALLOW = [
         why: '一次性合并器：把 V4.1 万界武库 JSON 合进 data/cheats.js + data/cheat-index.js（同名覆盖、新包追加、id 原地保留）。'
             + '需要外部输入文件作参数（`node scripts/merge-cheats-v41.mjs <V4.1.json>`），库里没有这个输入就不该例行跑。',
     },
+    /* [R28-O6 清存量] 上一笔 ch244~ch246 词条提交留下的合并器（工作区未提交）。
+     *   与 merge-cheats-v41 同族：吃外部输入（.sourcematerial/wuku-1205.json，已被 .gitignore 排除，
+     *   库里根本没有这个输入），且**自带幂等校验** —— 重跑时若 packs 已是 246 条就走 verify 分支
+     *   逐字对账（sha256 / 三条 rows / 台账），不改任何文件。所以它天生不该进例行任务。 */
+    {
+        file: 'merge-cheats-1205.mjs',
+        kind: 'one_off_merge',
+        why: '一次性合并器：把 1205 万界武库 JSON 合进 data/cheats/part-41.js + data/cheat-index.js（ch244~ch246 三条，id 原地保留）。'
+            + '输入 .sourcematerial/wuku-1205.json 已被 .gitignore 排除，库里没有这个输入；脚本自带 sha256 断言与「已是 246 条则只 verify 不写」的幂等分支，'
+            + '所以例行跑它既没有输入、也没有事可做 —— 留档供追溯这六行词条是谁写的。',
+    },
 ];
 
 /** 剥注释：只剥「真注释」，字符串/模板串里的内容原样保留。 */
