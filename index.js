@@ -193,6 +193,7 @@ import { dataHealthSelfCheck } from './config/data-health.js';
 import { themeSystemSelfCheck } from './config/theme-system-face.js';
 import { a11yContractSelfCheck } from './config/a11y-contract-face.js';
 import { a11yProbeSelfCheck } from './phone/a11y-contract-probe.js';
+import { quickActionsSelfCheck } from './config/quick-actions-face.js';
 /* [v4.158.0 · R24-O2/O8] 窗口化挂载策略 + 三层焦点模型。 */
 import { chatWindowSelfCheck } from './config/chat-window.js';
 import { focusScopeSelfCheck } from './config/focus-scope.js';
@@ -2824,6 +2825,7 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
                 ['_r28EO16', themeSystemSelfCheck],
                 ['_r28EO17', a11yContractSelfCheck],
                 ['_r28EO17p', a11yProbeSelfCheck],
+                ['_r28EO18', quickActionsSelfCheck],
                 ['_r26X3', relationTimelineSelfCheck],
                 ['_r28EO7', undoLedgerSelfCheck],
                 ['_r26X6', healthBoardSelfCheck],

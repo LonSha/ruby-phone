@@ -300,6 +300,18 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
             + '窄屏只有档位、没有横向溢出读数。写面时自己修掉的两处真缺陷是：`Number(null) === 0` 会把「没量到」算成 0px（'
             + '于是缺一半被当成够大），以及把原生 button（不带 tabindex 也在 Tab 序列里）判成「键盘够不着」——那会把整屏一律判红、'
             + '于是这条判据就没人看了。'
+            + 'R28 拓展类 EO18 新增 config/quick-actions-face.js 783（动作目录 / 参数校验 / 集合归一 / 串联判定 / '
+            + '串联执行 / 回执映射 / 存盘三态 / 触发源 / 编辑五子操作九件，十条出口 + A~J 自检）；'
+            + '接线在既有控制中心与既有诊断：phone/control-center.js 从 442 行涨到 534 行（executeShortcutMacro 换成真执行 + 真回执，'
+            + '新增 _actionAdapters / _actionSupports / _legacyActions / readState / lastChain），'
+            + 'diagnose-data 涨到 3121、diagnose-view 涨到 2639（快捷动作卡），没有新开 App、没有新增大文件。'
+            + '这一包治的是四处真缝：executeShortcutMacro 全仓零调用方；它自己只有 toggleWifi / setDnd 两个动作真写状态，'
+            + '其余（含 openApp）一律 push({ success: true, note: dispatched }) —— 没开 App 也报成功；'
+            + '五个范式各写了三个 quickActions 字符串 id（合计十四个），全仓没有任何注册表把它们变成真动作，也没有任何地方渲染；'
+            + '存盘与编辑两头都空（连一个 qa_ 键都没有）。'
+            + '写面与写控制中心时自己修掉的三处真缺陷是：归一阶段被丢掉的步会从链里静默消失（写五步跑三步，界面上看不出少了两步，'
+            + '改成丢弃项也必须占一步并标 blocked）；after 指向后面一步被误报成「依赖不存在」（两种修法完全不同，'
+            + '改成预建全表后判 after-order）；adapter 返回 undefined 曾被当成成功（改成 no-ack 判失败，没有回执就不算成功）。'
             + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),

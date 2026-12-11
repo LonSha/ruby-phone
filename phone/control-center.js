@@ -30,6 +30,12 @@ import { childRuntimeReleaseLog, childRuntimePrematureLog, childRuntimePremature
  *   而「开关背后有没有面」也没人判：防偷窥要靠插件桥，插件没装时那一格照样画出来、
  *   照样能点，点了什么也不发生（假开关）。 */
 import { CC_TILES_KEY, CC_TILE_DEFS, ccTilePlan, normalizeTileIds, serializeTileIds } from '../config/control-center-tiles.js';
+/* [EO18 快捷动作] 动作目录 / 串联判定 / 真回执全在 config/quick-actions-face.js。
+ *   为什么换掉下面那版 executeShortcutMacro：它只有 toggleWifi / setDnd 两个写过状态，
+ *   其余（包括 openApp）一律 push({ success: true, note: 'dispatched' }) —— 没开 App 也报成功，
+ *   而全仓又没有调用方，等于一段没人跑的自证。 */
+import { runChain, receiptOf } from '../config/quick-actions-face.js';
+import { safeStr } from '../config/str-face.js';
 
 function _esc(s) {
     return String(s ?? '')
@@ -53,6 +59,10 @@ export class ControlCenter {
         //   —— 用户看到的是「控制器没反应」，而对象图里多出一个谁也不认领的 overlay。
         //   注意守卫必须落在 show()（唯一能造出界面的入口），只守 close() 等于没守。
         this._disposed = false;
+        /* [EO18] 最近一次宏执行的真实账（run + receipt）。
+         *   原先没有这本账：执行结果只作为返回值存在局部变量里，没人接就没了，
+         *   诊断卡只能看到「控制中心开了几次」。 */
+        this._lastChain = null;
     }
 
     isOpen() { return this.open; }
@@ -401,28 +411,110 @@ export class ControlCenter {
     }
 
     /**
-     * [v4.131.0 · R15-O8] 执行自动化快捷指令宏
-     * @param {Array<Object>} actions 宏动作列表 [{ type: 'toggleWifi'|'setDnd'|'openApp', value }]
+     * [EO18] 执行一条快捷动作链（真执行 + 真回执）。
+     *   旧版 [v4.131.0 · R15-O8] 的两处硬伤：
+     *     【真缝一】只有 toggleWifi / setDnd 写了状态，其余（含 openApp）一律
+     *       `{ success: true, note: 'dispatched' }` —— 没开 App 也报成功。
+     *     【真缝二】全仓零调用方，等于一段没人跑的自证。
+     *   现在：目录外的类型直接 unsupported（不假执行）；adapter 返回 undefined 判 no-ack；
+     *   某步没过，后面全部 skipped 并说出是第几步挡的；回执走既有 action-receipt 五态。
+     * @param {Array<Object>} actions [{ id, kind, args, after }] 或旧形状 [{ type, value }]
+     * @param {Object} opts { chainId, appId, existing, now, trigger }
+     * @returns {{ run: Object, receipt: Object, results: Array }}
      */
-    executeShortcutMacro(actions = []) {
-        const results = [];
-        for (const act of actions) {
-            try {
-                if (act.type === 'toggleWifi') {
-                    writeFlag(this.storage, 'sys_wifi', !!act.value);
-                    results.push({ action: act.type, success: true, state: act.value });
-                } else if (act.type === 'setDnd') {
-                    writeFlag(this.storage, 'sys_dnd', !!act.value);
-                    results.push({ action: act.type, success: true, state: act.value });
-                } else {
-                    results.push({ action: act.type, success: true, note: 'dispatched' });
-                }
-            } catch (e) {
-                results.push({ action: act.type, success: false, error: String(e) });
-            }
-        }
+    executeShortcutMacro(actions = [], opts = {}) {
+        const list = this._legacyActions(actions);
+        const run = runChain(list, { adapters: this._actionAdapters(), supports: this._actionSupports() });
+        const receipt = receiptOf(run, {
+            chainId: safeStr(opts.chainId) || 'control-center',
+            appId: safeStr(opts.appId) || 'control-center',
+            existing: opts.existing,
+            now: opts.now
+        });
+        this._lastChain = { run, receipt, trigger: safeStr(opts.trigger) };
         this.syncFromStorage();
-        return results;
+        /* results 保留旧字段名（action / success / state），但内容一律是真实结果：
+         *   以前没做完也写 success:true，现在 success 只等于 state === 'done'。 */
+        const results = run.steps.map((s) => ({
+            action: s.kind,
+            success: s.state === 'done',
+            state: s.state,
+            note: s.state === 'done' ? '' : (s.why || '')
+        }));
+        return { run, receipt, results };
+    }
+    /** 最近一次宏执行的真实账（诊断卡读它，不重算）。 */
+    lastChain() { return this._lastChain; }
+    /**
+     * [EO18] 旧形状兼容：旧调用方写的是 { type: 'toggleWifi' | 'setDnd' | 'openApp', value }。
+     *   认得的翻成新形状；翻不出来的（例如 openApp 没给 appId）原样交给面去拒，
+     *   不在这里补一个默认 App 然后报成功。
+     */
+    _legacyActions(actions) {
+        const list = Array.isArray(actions) ? actions : [];
+        return list.map((act) => {
+            if (!act || typeof act !== 'object') return act;
+            if (safeStr(act.kind) !== '') return act;
+            const t = safeStr(act.type);
+            if (t === 'toggleWifi') return { id: safeStr(act.id), kind: 'sys.toggle', args: { target: 'wifi', value: !!act.value } };
+            if (t === 'setDnd') return { id: safeStr(act.id), kind: 'sys.toggle', args: { target: 'dnd', value: !!act.value } };
+            if (t === 'openApp') return { id: safeStr(act.id), kind: 'app.open', args: { appId: safeStr(act.appId) || safeStr(act.value) } };
+            return act;
+        });
+    }
+    /**
+     * [EO18] 真执行适配器：只放真有面的能力。
+     *   openApp / goHome 走全仓唯一派发链（phone:openApp / phone:goHome），不另造一套；
+     *   setFlag 落到 system-controls 那几支笔；anti-peek 要看插件桥在不在。
+     *   musicControl 按动作类型分流（media.next 就下一首，其余当播放/暂停）。
+     */
+    _actionAdapters() {
+        const self = this;
+        const bridge = (typeof window !== 'undefined') ? (window.VirtualPhone && window.VirtualPhone.lonshaBridge) || null : null;
+        return {
+            openApp: (args) => {
+                try {
+                    window.dispatchEvent(new CustomEvent('phone:openApp', { detail: { appId: String(args.appId) } }));
+                    return { ok: true };
+                } catch (_e) { return { ok: false, reason: 'dispatch-failed' }; }
+            },
+            goHome: () => {
+                try {
+                    window.dispatchEvent(new CustomEvent('phone:goHome'));
+                    return { ok: true };
+                } catch (_e) { return { ok: false, reason: 'dispatch-failed' }; }
+            },
+            setFlag: (args) => {
+                const target = String(args.target);
+                if (target === 'dnd') { writeFlag(self.storage, SYS_KEYS.DND, args.value); return { ok: true }; }
+                if (target === 'wifi') { writeFlag(self.storage, SYS_KEYS.WIFI, args.value); applyWifiIndicator(args.value); return { ok: true }; }
+                if (target === 'torch') { writeFlag(self.storage, SYS_KEYS.FLASHLIGHT, args.value); applyFlashlightVisual(args.value); return { ok: true }; }
+                if (target === 'anti-peek' && bridge && typeof bridge.setManualAntiPeek === 'function') {
+                    bridge.setManualAntiPeek(args.value);
+                    return { ok: true };
+                }
+                return { ok: false, reason: 'target-not-wired' };
+            },
+            lockNow: () => (lockNow(self.phoneShell) ? { ok: true } : { ok: false, reason: 'no-lock-face' }),
+            musicControl: (args, action) => musicControl((action && action.kind === 'media.next') ? 'next' : 'toggle')
+        };
+    }
+    /** [EO18] 目标登记：setFlag 只认真有笔的那几个（anti-peek 要看桥在不在）。 */
+    _actionSupports() {
+        const bridge = (typeof window !== 'undefined') ? (window.VirtualPhone && window.VirtualPhone.lonshaBridge) || null : null;
+        const flags = ['dnd', 'wifi', 'torch'];
+        if (bridge && typeof bridge.setManualAntiPeek === 'function') flags.push('anti-peek');
+        return { setFlag: flags };
+    }
+    /** [EO18] 开关当前真值（不看有没有界面）：诊断与非 UI 环境自证用。 */
+    readState() {
+        return {
+            dnd: isDndOn(this.storage),
+            wifi: isWifiOn(this.storage),
+            torch: isFlashlightOn(this.storage),
+            antiPeek: this._tileState('anti-peek'),
+            scale: readShellScale(this.storage)
+        };
     }
 
     /** 供外部同步开关外观（如设置页改了缩放/开关） */

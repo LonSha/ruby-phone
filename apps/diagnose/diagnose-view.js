@@ -1198,6 +1198,96 @@ export class DiagnoseView {
         html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(notes.join(' · ')) + '</div>';
         return html;
     }
+    /** [R28-EO18] 快捷动作卡片：目录 / 范式声明 / 存盘三态 / 最近一次真账。
+     *   本卡不执行任何动作（诊断不该改变被诊断物），只摆面算好的读数与控制器留下的那本账。
+     *   读不到就写「读不到」，不写「都配好了」。 */
+    _quickActionsHtml(pkg) {
+        const face = (pkg && pkg.quickActions) || null;
+        if (!face) {
+            return '<div class=' + Q + 'dg-sub' + Q + '>快捷动作：读不到（不是「一条都没配」）</div>';
+        }
+        let html = '';
+        const catalog = Array.isArray(face.catalog) ? face.catalog : [];
+        html += '<div class=' + Q + 'dg-sub' + Q + '>'
+            + escapeHtml('目录 ' + String(catalog.length) + ' 类动作，每一类都写死背后那个面的名字（不是「什么都接」）')
+            + '</div>';
+        if (catalog.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            catalog.forEach(function (d) {
+                const trg = Array.isArray(d.triggers) ? d.triggers.join(' / ') : '';
+                html += '<li class=' + Q + 'dg-row' + Q + '>' + escapeHtml(String(d.kind) + '：' + String(d.label)
+                    + ' · 面 ' + String(d.adapter) + ' · 触发 ' + trg) + '</li>';
+            });
+            html += '</ul>';
+        }
+        const declared = Number(face.paradigmDeclared) || 0;
+        const runnable = Number(face.paradigmRunnable) || 0;
+        html += '<div class=' + Q + 'dg-sub' + Q + '>'
+            + escapeHtml('范式里声明 ' + String(declared) + ' 个快捷动作，归一后能执行 ' + String(runnable) + ' 个')
+            + (declared > 0 && runnable === 0 ? escapeHtml('：这不是「范式没写」，是写了名字但没有任何动作目录认它') : '')
+            + '</div>';
+        const paras = Array.isArray(face.paradigms) ? face.paradigms : [];
+        if (paras.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            paras.forEach(function (p) {
+                const list = Array.isArray(p.declared) ? p.declared : [];
+                const unk = Array.isArray(p.unknownKinds) ? p.unknownKinds : [];
+                html += '<li class=' + Q + 'dg-row' + Q + '>' + escapeHtml(String(p.name) + '：声明 ' + String(list.length)
+                    + ' 个，能执行 ' + String(Number(p.runnable) || 0) + ' 个'
+                    + (unk.length ? '（认不出：' + unk.join('、') + '）' : '')) + '</li>';
+            });
+            html += '</ul>';
+        }
+        const stored = face.stored || null;
+        if (!stored) {
+            html += '<div class=' + Q + 'dg-sub' + Q + '>存盘：没读到（不是「没存过」）</div>';
+        } else {
+            const stateName = {
+                absent: '没配过（按空处理，这不算坏档）',
+                malformed: '读不出来（按空处理并点名：不是「你一个都没配」）',
+                unreadable: '存储读不了（不是「没配」）',
+                ok: '读到 ' + String(Number(stored.count) || 0) + ' 步'
+            };
+            const st = String(stored.state || 'unknown');
+            html += '<div class=' + Q + 'dg-sub' + Q + '>'
+                + escapeHtml('存盘：' + (stateName[st] || ('状态「' + st + '」认不出'))) + '</div>';
+            if (stored.note) html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(String(stored.note)) + '</div>';
+            if (Number(stored.dropped) > 0) {
+                html += '<div class=' + Q + 'dg-sub' + Q + '>'
+                    + escapeHtml('存盘里有 ' + String(stored.dropped) + ' 步没进链（类型不认识 / 缺参数 / id 撞了 / 超上限）')
+                    + '</div>';
+            }
+        }
+        const last = face.lastChain || null;
+        if (!last) {
+            html += '<div class=' + Q + 'dg-sub' + Q + '>'
+                + escapeHtml(face.hasControlCenter ? '还没跑过一条链（不是「跑过都成了」）' : '控制中心还没起来，所以没有账')
+                + '</div>';
+            return html;
+        }
+        if (last.line) html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml('最近一次：' + String(last.line)) + '</div>';
+        if (last.receiptLine) html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml('回执：' + String(last.receiptLine)) + '</div>';
+        const steps = Array.isArray(last.steps) ? last.steps : [];
+        if (steps.length) {
+            const stateName2 = { done: '成了', failed: '败了', unsupported: '没接上', skipped: '没跑' };
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            steps.forEach(function (st, i) {
+                const nm = stateName2[st.state] || String(st.state || '认不出');
+                html += '<li class=' + Q + 'dg-row' + Q + '>' + escapeHtml('第 ' + String(i + 1) + ' 步 '
+                    + String(st.kind) + '：' + nm + (st.why ? '（' + String(st.why) + '）' : '')) + '</li>';
+            });
+            html += '</ul>';
+        }
+        const rs = face.readState || null;
+        if (rs) {
+            html += '<div class=' + Q + 'dg-sub' + Q + '>'
+                + escapeHtml('开关真值：免打扰 ' + (rs.dnd ? '开' : '关') + ' · Wi-Fi ' + (rs.wifi ? '开' : '关')
+                    + ' · 手电筒 ' + (rs.torch ? '开' : '关') + ' · 防偷窥 ' + (rs.antiPeek ? '开' : '关')
+                    + ' · 缩放 ' + String(rs.scale) + '%')
+                + '</div>';
+        }
+        return html;
+    }
     /** [R28-EO17] 无障碍契约卡片：名字 / 键盘 / 44px 热区 / 对比度 / 窄屏，逐块一行。
      *   读不到就写「没量到」，不写「这屏没问题」。 */
     _a11yContractHtml(pkg) {
@@ -2530,6 +2620,8 @@ export class DiagnoseView {
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>无障碍契约（名字 / 键盘 / 44px / 对比 / 窄屏）</h3>' + this._a11yContractHtml(pkg) + '</section>');
         /* [R28-EO16] 主题体系卡：总线卡答「事件怎么排」，本卡答「明暗从哪来、高对比抬没抬、旧档迁了什么」。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>主题体系（明暗来源 / 高对比 / 结构迁移）</h3>' + this._themeSystemHtml(pkg) + '</section>');
+        /* [R28-EO18] 快捷动作卡：主题卡答「颜色够不够」，本卡答「点了会不会真发生、回执会不会说谎」。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>快捷动作（目录 / 串联 / 存盘 / 触发 / 回执 / 编辑）</h3>' + this._quickActionsHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>错误可读化（用户看到的那句话）</h3>' + this._errorReadableHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>无障碍三档（字号 / 减弱动效 / 高对比 · 写入与读回对拍）</h3>' + this._a11yTriadHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>时间格式（12/24 制 · 日期顺序 · 时区 · 8 格逐算）</h3>' + this._timeFormatHtml(pkg) + '</section>');

@@ -426,12 +426,12 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 6,
       "viewFiles": 5,
-      "lines": 3093,
+      "lines": 3185,
       "exports": 27
     },
     "kernel": {
       "files": 4,
-      "lines": 3491,
+      "lines": 3554,
       "exports": 73,
       "unconsumed": [
         "device-faces.js",

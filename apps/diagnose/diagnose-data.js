@@ -34,6 +34,10 @@ import {
     projectionFreshnessText
 } from '../../config/world-bridge.js';
 import { backGuardReport } from '../../config/back-guard.js';
+/* [R28-EO18] 快捷动作：目录 / 归一 / 存盘三态都在 config/quick-actions-face.js，
+ *   范式里那十四个 quickActions 名字也在这里被归一（它们此前从没被执行过）。 */
+import { ACTION_CATALOG, ACTION_KINDS, loadActions, normalizeActionSet } from '../../config/quick-actions-face.js';
+import { DEFAULT_PARADIGMS } from '../../config/usage-paradigm.js';
 /* [R28-EO17] 无障碍契约：量测口在 phone/，判定在 config/（本文件只把两边接起来）。 */
 import { probeA11yPage } from '../../phone/a11y-contract-probe.js';
 import { contractOf } from '../../config/a11y-contract-face.js';
@@ -914,6 +918,65 @@ export function collectDiagnose(win, storage) {
             schemeSource: String((tf && tf.schemeSource) || 'unknown'),
             highContrast: String((tf && tf.highContrast) || 'off'),
             migration: mig || null
+        };
+    }, null) || null;
+    /* [R28-EO18] 快捷动作面：本块只做三件**只读**的事 ——
+     *   ① 摆目录（六类动作、各自背后的面叫什么、允许从哪儿触发）；
+     *   ② 把五个范式里声明的 quickActions 归一：它们全是字符串名字，
+     *      `normalizeActionSet` 逐条判，认不出的落进 unknownKinds 并点名；
+     *      这一条是整包最扎人的读数：声明了十四个，能执行的是零个；
+     *   ③ 旁听控制中心最近一次真账（lastChain）与开关真值（readState）。
+     *   **不执行任何动作**：诊断不该改变被诊断物。 */
+    const quickActionsSc = safe(() => {
+        const vp = w && w.VirtualPhone ? w.VirtualPhone : null;
+        const loaded = loadActions(storage);
+        const paradigms = DEFAULT_PARADIGMS || {};
+        const declared = [];
+        let declaredCount = 0;
+        let declaredRunnable = 0;
+        for (const key of Object.keys(paradigms)) {
+            const para = paradigms[key] || {};
+            const list = Array.isArray(para.quickActions) ? para.quickActions : [];
+            const norm = normalizeActionSet(list);
+            declaredCount += list.length;
+            declaredRunnable += norm.actions.length;
+            declared.push({
+                id: String(key),
+                name: String(para.name || key),
+                declared: list.map((x) => String(x)),
+                runnable: norm.actions.length,
+                unknownKinds: norm.unknownKinds.slice()
+            });
+        }
+        const cc = vp && vp.controlCenter ? vp.controlCenter : null;
+        const last = (cc && typeof cc.lastChain === 'function') ? cc.lastChain() : null;
+        return {
+            kinds: ACTION_KINDS.slice(),
+            catalog: ACTION_CATALOG.map((d) => ({
+                kind: d.kind, label: d.label, adapter: d.adapter, triggers: d.triggers.slice()
+            })),
+            stored: {
+                state: String(loaded.state || 'unknown'),
+                configReadable: loaded.configReadable !== false,
+                count: loaded.actions.length,
+                dropped: loaded.dropped.length,
+                unknownKinds: loaded.unknownKinds.slice(),
+                note: String(loaded.note || '')
+            },
+            paradigmDeclared: declaredCount,
+            paradigmRunnable: declaredRunnable,
+            paradigms: declared,
+            lastChain: last ? {
+                steps: (last.run && Array.isArray(last.run.steps))
+                    ? last.run.steps.map((st) => ({ id: String(st.id || ''), kind: String(st.kind || ''), state: String(st.state || ''), why: String(st.why || '') }))
+                    : [],
+                line: String((last.run && last.run.note) || ''),
+                receiptLine: String((last.receipt && last.receipt.line) || ''),
+                verdict: String((last.receipt && last.receipt.verdict) || ''),
+                trigger: String(last.trigger || '')
+            } : null,
+            readState: (cc && typeof cc.readState === 'function') ? cc.readState() : null,
+            hasControlCenter: !!cc
         };
     }, null) || null;
     /* [R28-EO13] 媒体内存治理六面：旁听相册算好的那一份（album-view 写的 VirtualPhone._mediaMemory），
@@ -2476,7 +2539,7 @@ export function collectDiagnose(win, storage) {
             };
         } catch (_e) { return null; }
     })();
-    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, mediaMemory: mediaMemorySc, stateBus: stateBusSc, themeSystem: themeSc, a11yContract: a11yContractSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
+    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, mediaMemory: mediaMemorySc, stateBus: stateBusSc, themeSystem: themeSc, a11yContract: a11yContractSc, quickActions: quickActionsSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
 }
 
 /** [v3.83.0 · 计划 R-O7] 诊断处置面的一行读数（视图不自拼）。

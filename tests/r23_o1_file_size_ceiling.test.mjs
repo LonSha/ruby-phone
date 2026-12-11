@@ -198,6 +198,15 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   ④ phone/theme-controller.js 459 涨到 464：交出 themeModel()（这一轮真正发下去的主题
    *      对象），对比度判定读它、不另造一份。
    *   台账已按 `--write` 重压到真读数。 */
+  /* [R28-EO18] 快捷动作：新增 config/quick-actions-face.js（783 行，九件判定 + A~J 自检）是**新文件**，
+   *   三个既有文件只为接线各涨一点（都记在这里，棘轮方向不变：只降不涨）：
+   *   ① phone/control-center.js 442 涨到 534：executeShortcutMacro 从「两个真动作 + 其余报 dispatched」
+   *      换成真执行（适配器走 phone:openApp / phone:goHome 唯一派发链与 system-controls 那几支笔）、
+   *      真回执（映射既有 action-receipt 五态）、真账（_lastChain），另交出 readState 供非 UI 环境自证。
+   *   ② apps/diagnose/diagnose-data.js 3058 涨到 3121：只旁听面与控制器，不执行任何动作。
+   *   ③ apps/diagnose/diagnose-view.js 2547 涨到 2639：加「快捷动作」卡（目录 / 范式声明 / 存盘三态 /
+   *      最近一次真账四块，读不到就写「读不到」）。
+   *   台账已按 `--write` 重压到真读数。 */
   assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
