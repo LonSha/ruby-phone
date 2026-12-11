@@ -52,6 +52,12 @@ import './design/lonsha-dynamic-color.js';   // 侧效导入：挂到 globalThis
 /* [P3-8] 主题令牌：语义/外观令牌 → CSS 变量，真正落到节点上；
  *   对比度机检在 config/theme-tokens.js（contrastAudit），本文件只负责下发。 */
 import { createTheme, applyThemeTokens } from '../config/theme-tokens.js';
+/* [R28-EO16] 主题体系面：明暗来源 / 高对比令牌 / 持久化三态 / 结构迁移，七件判据只在这一处。
+ *   为什么必须接在这里：这一层是**唯一**把主题落到节点上的地方 —— 判据在面里、下发在这里，
+ *   少一侧就是「算了但没人用」或「用了但没判」。 */
+import {
+    tokenOf, schemeOf, contrastOf, highContrastOf, previewOf, persistOf, migrateOf, THEME_STATE_VERSION
+} from '../config/theme-system-face.js';
 
 export const PACKS = ['default', 'obsidian', 'huawei', 'pixel', 'material-you'];
 export const SCHEMES = ['auto', 'light', 'dark'];
@@ -66,6 +72,8 @@ const KEYS = {
     ios: 'phone-ios-version',      // v3：'3' 开启 iOS 拟真外观
     icons: 'phone-icon-style',     // v3：default | dark | clear
     refresh: 'phone-refresh-v4',   // v4：'1' 开启全机 UI 刷新（默认开）
+    /* [R28-EO16] 主题状态的结构版本（只有迁移真升版时才写这一条）。 */
+    schema: 'phone-theme-schema'
 };
 
 function parseRgb(str) {
@@ -205,17 +213,69 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
         return applySeed(seed);
     }
 
+    /* [R28-EO16] 明暗来源：修前这一层读不到宿主就直接 'dark'，猜完不说这是猜的。
+     *   现在来源分四种（user / host / media / unknown），apply() 一并交出去，诊断与界面才看得见。 */
+    let schemeSource = 'unknown';
     function resolveScheme() {
         const pref = getScheme();
-        if (pref !== 'auto') return pref;
+        let media = null;
+        try { media = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_e) { media = null; }
         const host = doc ? detectHostScheme(doc) : null;
-        if (host) return host;
-        try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_) { return 'dark'; }
+        const s = schemeOf(pref, host, media);
+        schemeSource = s.source;
+        return s.decision;
+    }
+    /* [R28-EO16] 高对比：偏好存在无障碍阅读档里（同一个键、同一层），这里只读不写。
+     *   修前高对比只加类名与边框变量，令牌一点没动 —— 于是「开了」和「没开」在颜色上一样。 */
+    let highContrastReport = null;
+    function highContrastOn() {
+        try {
+            const raw = globalThis.localStorage.getItem('trb_touch_readability_v1');
+            if (!raw) return false;
+            const o = JSON.parse(raw);
+            return !!(o && o.highContrast === true);
+        } catch (_e) { return false; }
+    }
+    /* [R28-EO16] 结构迁移：修前这一层没有任何迁移代码 —— 旧档认不出的值要么丢、要么被默认盖掉。
+     *   现在按「有哪些键」推断结构版本，只补缺的键，**认不出的值保留不丢**，且只有真升版才写一条 schema。 */
+    let migration = null;
+    function migrateOnStart() {
+        const raw = {
+            ds: get(KEYS.ds, ''), ui: get(KEYS.ui, ''), ios: get(KEYS.ios, ''),
+            refresh: get(KEYS.refresh, ''), scheme: get(KEYS.scheme, ''), pack: get(KEYS.pack, ''),
+            accent: get(KEYS.accent, ''), icons: get(KEYS.icons, ''), schema: get(KEYS.schema, '')
+        };
+        const p = persistOf(raw);
+        const m = migrateOf(raw);
+        if (m.state === 'migrated') {
+            const bump = m.changed.filter(function (x) { return x.indexOf('schema=') === 0; });
+            bump.forEach(function (x) { set(KEYS.schema, x.slice('schema='.length)); });
+        }
+        migration = {
+            from: m.from, to: m.to, target: THEME_STATE_VERSION, state: m.state,
+            changed: m.changed.slice(), kept: m.kept.slice(),
+            persistence: p.state, rejected: p.rejected.slice(),
+            line: p.line + ' ｜ ' + m.line
+        };
+        return migration;
     }
 
     function apply() {
         const scheme = resolveScheme();
         const tokenFails = [];   // [P3-8] 令牌下发失败原因（进返回值，便于机检与排查）
+        /* [R28-EO16] 一次算好这一轮的主题对象：高对比开着就把令牌真的抬上去（不是只加类名）。 */
+        const themeForRound = createTheme({ mode: scheme });
+        const hcWant = highContrastOn();
+        if (hcWant) {
+            highContrastReport = highContrastOf(themeForRound);
+            Object.keys(highContrastReport.tokens).forEach(function (k) { themeForRound.tokens[k] = highContrastReport.tokens[k]; });
+        } else {
+            highContrastReport = null;
+        }
+        const contrastReport = contrastOf(themeForRound, { mode: hcWant ? 'high' : 'normal' });
+        /* [R28-EO16] 令牌闭集校验：缺项 / 非法值不许被静默当默认 —— 落不到节点就说清是哪一项。 */
+        const tokenCheck = tokenOf(themeForRound);
+        if (tokenCheck.state !== 'ok' && tokenCheck.state !== 'empty') tokenFails.push('token-' + tokenCheck.state);
         const pack = getPack();
         const ds = isDs2();
         const ui = isUiV2();
@@ -236,7 +296,7 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
             applyCharacterVarsTo(el);
             /* [P3-8] 令牌落到节点：颜色真的从令牌来（--rp-surface / --rp-on-surface …），
              *   不再只是算出来给人看。落不上时 applyThemeTokens 如实报 no-style / no-theme。 */
-            const tokenReport = applyThemeTokens(el, createTheme({ mode: scheme }));
+            const tokenReport = applyThemeTokens(el, themeForRound);
             if (!tokenReport.ok) tokenFails.push(tokenReport.reason || 'partial');
         }
         if (pack === 'material-you') {
@@ -258,7 +318,13 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
         syncSkinRuntime(ios);
         return {
             scheme, pack, ds, ui, accent, ios, iconStyle, refresh: isRefreshV4(),
-            tokens: tokenFails.length === 0 ? 'ok' : tokenFails.join(',')
+            tokens: tokenFails.length === 0 ? 'ok' : tokenFails.join(','),
+            /* [R28-EO16] 三件新读数：明暗从哪来 / 对比度量成什么样 / 高对比抬没抬。 */
+            schemeSource: schemeSource,
+            contrast: contrastReport.state,
+            contrastLine: contrastReport.line,
+            tokenState: tokenCheck.state,
+            highContrast: hcWant ? (highContrastReport ? highContrastReport.state : 'unknown') : 'off'
         };
     }
 
@@ -283,6 +349,8 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
 
     function start() {
         stop();
+        /* [R28-EO16] 先迁移再下发：迁移只补缺的键、认不出的值保留，真升版才写一条 schema。 */
+        migrateOnStart();
         apply();
         if (!doc || typeof MutationObserver === 'undefined') return;
         /* 外壳是懒创建的：`createTopPanel()` 跑在 start() 之后，此刻 roots() 恒为空 ——
@@ -365,6 +433,22 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
         /** @param {Record<string,string>|null} vars ThemePackEngine.setActiveCharacter().cssVariables */
         applyCharacterTheme(vars) { characterVars = vars && typeof vars === 'object' ? { ...vars } : null; return apply(); },
         layerize,
+        /** [R28-EO16] 结构迁移读数（诊断卡读它，不重算第二份结论）。 */
+        migration() { return migration; },
+        /** [R28-EO16] 预览：算出「换成这套主题会长什么样」，**不改正式状态、不写盘**。
+         *   设置页要「先看一眼再决定」，就必须有这条出口 —— 否则用户只能真改了再看。 */
+        preview(candidate) {
+            const state = { scheme: getScheme(), pack: getPack(), accent: getAccent(), icons: getIconStyle() };
+            return previewOf(state, candidate);
+        },
+        /** [R28-EO16] 最近一次下发时的明暗来源 / 对比度 / 高对比态。 */
+        themeFace() {
+            return {
+                schemeSource: schemeSource,
+                highContrast: highContrastReport ? highContrastReport.state : 'off',
+                migration: migration
+            };
+        },
         /** 灰度期 App 样式路由：新设计系统开时用 token 版（xxx.css），关时用旧版（xxx.legacy.css） */
         appCssPath(path) {
             const p = String(path || '');

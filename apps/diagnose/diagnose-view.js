@@ -1198,6 +1198,62 @@ export class DiagnoseView {
         html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(notes.join(' · ')) + '</div>';
         return html;
     }
+    /** [R28-EO16] 主题体系卡片：明暗从哪来 / 高对比抬没抬 / 结构迁移迁了什么。
+     *   三件事都只读控制器算好的那一份；读不到就写「还没起来」，不写「一切正常」。 */
+    _themeSystemHtml(pkg) {
+        const face = (pkg && pkg.themeSystem) || null;
+        if (!face) {
+            return '<div class=' + Q + 'dg-sub' + Q + '>主题控制器还没起来（不是「主题一切正常」）</div>';
+        }
+        const srcName = {
+            user: '用户选的（说得清）',
+            host: '跟随宿主（读到了宿主的明暗）',
+            media: '宿主读不到，跟随系统（这条要说清是系统，不是用户）',
+            unknown: '判不了（宿主与系统都没给明暗，先按深色画：这不是「跟随成功」）',
+            'bad-pref': '用户存了个认不出的值，按深色回落（这是回落，不是用户的选择）'
+        };
+        const hcName = {
+            off: '没开（令牌按普通档下发）',
+            ok: '开着且复核达标（令牌已抬到高对比档）',
+            partial: '开着但复核没过（这组底色给不出，要改底色而不是改字色）'
+        };
+        const src = String(face.schemeSource || 'unknown');
+        const hc = String(face.highContrast || 'off');
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>'
+            + escapeHtml('明暗：' + (srcName[src] || ('来源「' + src + '」认不出')))
+            + '</div>';
+        html += '<div class=' + Q + 'dg-sub' + Q + '>'
+            + escapeHtml('高对比：' + (hcName[hc] || ('状态「' + hc + '」认不出')))
+            + '</div>';
+        const m = face.migration;
+        if (!m) {
+            html += '<div class=' + Q + 'dg-sub' + Q + '>结构迁移：这次启动还没跑过（不是「不用迁」）</div>';
+            return html;
+        }
+        const changed = Array.isArray(m.changed) ? m.changed : [];
+        const kept = Array.isArray(m.kept) ? m.kept : [];
+        const rejected = Array.isArray(m.rejected) ? m.rejected : [];
+        const shape = (m.state === 'current')
+            ? '当前结构，没动任何键'
+            : (m.state === 'migrated'
+                ? ('补到新结构：从 v' + String(m.from) + ' 到 v' + String(m.to) + '，补了 ' + String(changed.length) + ' 条')
+                : (m.state === 'newer-than-code'
+                    ? ('这档比代码还新（v' + String(m.from) + '），不动它')
+                    : ('迁移只做了一半：认不出的值留着 ' + String(kept.length) + ' 条，由人决定')));
+        html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml('结构迁移：' + shape) + '</div>';
+        const rows = [];
+        if (changed.length) rows.push('补的键：' + changed.slice(0, 6).join('、'));
+        if (kept.length) rows.push('原样留着（认不出来，没改）：' + kept.map(function (k) { return String((k && k.key) || '') + '=' + String((k && k.value) || ''); }).slice(0, 5).join('、'));
+        if (rejected.length) rows.push('白名单外（保留原值不覆盖）：' + rejected.slice(0, 5).join('、'));
+        if (m.persistence) rows.push('四条主题键读到：' + String(m.persistence));
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach(function (r) { html += '<li class=' + Q + 'dg-row' + Q + '>' + escapeHtml(r) + '</li>'; });
+            html += '</ul>';
+        }
+        if (m.line) html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(String(m.line)) + '</div>';
+        return html;
+    }
     /** [R26-O4] 日志分级与采样卡片：分级留/丢逐级列出，error 那一格写「恒留」。 */
     _logGateHtml(pkg) {
         const face = (pkg && pkg.logGate) || null;
@@ -2443,6 +2499,8 @@ export class DiagnoseView {
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>媒体缓存（图片占多少、谁会放）</h3>' + this._mediaCacheHtml(pkg) + '</section>');
         /* [R28-EO14] 状态总线卡与媒体缓存卡并列：那张答「图片占多少」，本卡答「事件怎么排、谁能收、丢了哪段」。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>跨应用状态总线（序号 / 重放 / 隔离 / 诊断）</h3>' + this._stateBusHtml(pkg) + '</section>');
+        /* [R28-EO16] 主题体系卡：总线卡答「事件怎么排」，本卡答「明暗从哪来、高对比抬没抬、旧档迁了什么」。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>主题体系（明暗来源 / 高对比 / 结构迁移）</h3>' + this._themeSystemHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>错误可读化（用户看到的那句话）</h3>' + this._errorReadableHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>无障碍三档（字号 / 减弱动效 / 高对比 · 写入与读回对拍）</h3>' + this._a11yTriadHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>时间格式（12/24 制 · 日期顺序 · 时区 · 8 格逐算）</h3>' + this._timeFormatHtml(pkg) + '</section>');

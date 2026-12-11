@@ -870,6 +870,23 @@ export function collectDiagnose(win, storage) {
         return (face && typeof face === 'object') ? face : null;
     }, null) || null;
 
+    /* [R28-EO16] 主题体系面：旁听控制器自己算好的那一份（VirtualPhone.theme 的 themeFace / migration），
+     *   诊断**不重算** —— 两处各算一遍必然给出两个矛盾的「明暗从哪来 / 高对比抬没抬」。
+     *   拿不到就是 null（如实写「主题控制器还没起来」，不写成「主题一切正常」）。 */
+    const themeSc = safe(() => {
+        const vp = w && w.VirtualPhone ? w.VirtualPhone : null;
+        const theme = vp && vp.theme ? vp.theme : null;
+        if (!theme) return null;
+        const tf = (typeof theme.themeFace === 'function') ? theme.themeFace() : null;
+        const mg = (typeof theme.migration === 'function') ? theme.migration() : null;
+        if (!tf && !mg) return null;
+        const mig = mg || (tf && tf.migration) || null;
+        return {
+            schemeSource: String((tf && tf.schemeSource) || 'unknown'),
+            highContrast: String((tf && tf.highContrast) || 'off'),
+            migration: mig || null
+        };
+    }, null) || null;
     /* [R28-EO13] 媒体内存治理六面：旁听相册算好的那一份（album-view 写的 VirtualPhone._mediaMemory），
      *   本面不重算 —— 两处各算一遍必然给出两个矛盾的「最紧的是谁」。
      *   拿不到就是 null（如实写「还没算过」，不写成「一切正常」）。 */
@@ -2430,7 +2447,7 @@ export function collectDiagnose(win, storage) {
             };
         } catch (_e) { return null; }
     })();
-    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, mediaMemory: mediaMemorySc, stateBus: stateBusSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
+    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, mediaMemory: mediaMemorySc, stateBus: stateBusSc, themeSystem: themeSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
 }
 
 /** [v3.83.0 · 计划 R-O7] 诊断处置面的一行读数（视图不自拼）。

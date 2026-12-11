@@ -177,6 +177,15 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   apps/diagdesk/diagdesk-view.js 涨 73 行（一个页签 + 四个动作 + 回执与历史两块账）。
    *   判定与文案全在 config/data-health-face.js（573 行，七个出口 + A~H 自检）。
    *   台账已按 `--write` 重压到真读数。 */
+  /* [R28-EO16] 主题体系接进既有诊断案头与既有控制器（没有新开 App，也没有新增大文件）：
+   *   ① phone/theme-controller.js 375 涨到 459：明暗改走 schemeOf 并把来源记下来、
+   *      高对比开时把令牌真抬上去（不是只加类名）、启动先迁移再下发、交出
+   *      themeFace / migration / preview 三条出口（判据全在 config/theme-system-face.js，
+   *      456 行，八条出口 + A~H 自检）。
+   *   ② apps/diagnose/diagnose-data.js 3012 涨到 3029：只旁听控制器算好的那一份，不重算。
+   *   ③ apps/diagnose/diagnose-view.js 2460 涨到 2518：加「主题体系」卡（明暗来源 / 高对比 /
+   *      结构迁移三块，读不到就写「还没起来」）。
+   *   台账已按 `--write` 重压到真读数。 */
   assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });

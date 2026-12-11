@@ -141,8 +141,13 @@ test('A7 接线：主题控制器真把令牌发到根节点上', async () => {
         /import \{ createTheme, applyThemeTokens \} from '\.\.\/config\/theme-tokens\.js'/.test(ctrlSrc),
         '主题控制器必须 import 令牌下发'
     );
-    assert.ok(/applyThemeTokens\(el, createTheme\(\{ mode: scheme \}\)\)/.test(ctrlSrc),
+    /* [R28-EO16] 口径变了：这一轮的主题对象要在 apply() 开头先算好（高对比开着时
+     *   要先把令牌抬上去、再复核对比度），于是下发时交的是 `themeForRound`，
+     *   不再在调用处现造一个 —— 否则「抬了但发的还是原样」这种错没人能看见。 */
+    assert.ok(/applyThemeTokens\(el, themeForRound\)/.test(ctrlSrc),
         'apply() 里必须对每个根真下发令牌');
+    assert.ok(/const themeForRound = createTheme\(\{ mode: scheme \}\)/.test(ctrlSrc),
+        '这一轮的主题对象必须一次算好（高对比要抬它）');
     assert.ok(/tokens: tokenFails\.length === 0 \? 'ok'/.test(ctrlSrc), '下发失败要进返回值');
 
     /* 假根实调：DOM 属性 + CSS 变量都自己记，证明令牌真的落到了节点上。 */
