@@ -228,6 +228,8 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
     /* [R28-EO16] 高对比：偏好存在无障碍阅读档里（同一个键、同一层），这里只读不写。
      *   修前高对比只加类名与边框变量，令牌一点没动 —— 于是「开了」和「没开」在颜色上一样。 */
     let highContrastReport = null;
+    /* [R28-EO17] 这一轮真正发下去的主题对象：无障碍对比度判定要它，不另造一份。 */
+    let lastTheme = null;
     function highContrastOn() {
         try {
             const raw = globalThis.localStorage.getItem('trb_touch_readability_v1');
@@ -273,6 +275,7 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
             highContrastReport = null;
         }
         const contrastReport = contrastOf(themeForRound, { mode: hcWant ? 'high' : 'normal' });
+        lastTheme = themeForRound;
         /* [R28-EO16] 令牌闭集校验：缺项 / 非法值不许被静默当默认 —— 落不到节点就说清是哪一项。 */
         const tokenCheck = tokenOf(themeForRound);
         if (tokenCheck.state !== 'ok' && tokenCheck.state !== 'empty') tokenFails.push('token-' + tokenCheck.state);
@@ -441,6 +444,8 @@ export function createThemeController({ storage, getRoots, getWallpaper, doc = (
             const state = { scheme: getScheme(), pack: getPack(), accent: getAccent(), icons: getIconStyle() };
             return previewOf(state, candidate);
         },
+        /** [R28-EO17] 这一轮真正发下去的主题对象（含高对比抬过的令牌）。对比度判定读它。 */
+        themeModel() { return lastTheme; },
         /** [R28-EO16] 最近一次下发时的明暗来源 / 对比度 / 高对比态。 */
         themeFace() {
             return {

@@ -34,6 +34,9 @@ import {
     projectionFreshnessText
 } from '../../config/world-bridge.js';
 import { backGuardReport } from '../../config/back-guard.js';
+/* [R28-EO17] 无障碍契约：量测口在 phone/，判定在 config/（本文件只把两边接起来）。 */
+import { probeA11yPage } from '../../phone/a11y-contract-probe.js';
+import { contractOf } from '../../config/a11y-contract-face.js';
 /* [R27-O5/O7] 硬件面 / 网络面：引擎（apps/hardware/hardware-core.js）的唯一可见出口。
  *   为什么挂在诊断内核而不是新开 App：这两个目录**不是注册 App**（APPS 里没有它们），
  *   玩家面要落在已注册的 App 上 —— 诊断中心是现成的落点，且它本来就是「一切读数面的出口」。 */
@@ -870,6 +873,32 @@ export function collectDiagnose(win, storage) {
         return (face && typeof face === 'object') ? face : null;
     }, null) || null;
 
+    /* [R28-EO17] 无障碍契约：**先真量一屏，再判**（量在 phone/a11y-contract-probe.js，判在面上）。
+     *   修前这一层只有构建期的静态门禁（扫源码找纯图标按钮），运行时没有任何读数；
+     *   44px 更是从来没量过真元素 —— 判据干净、没人喂真数据。拿不到 document 就是 null（如实写「没量到」）。 */
+    const a11yContractSc = safe(() => {
+        const doc = w && w.document ? w.document : null;
+        if (!doc) return null;
+        const probe = probeA11yPage(doc);
+        if (probe.state !== 'measured') return { state: 'unmeasured', line: probe.line, rows: [], verdict: 'unmeasured' };
+        const vp = w && w.VirtualPhone ? w.VirtualPhone : null;
+        const theme = (vp && vp.theme && typeof vp.theme.themeModel === 'function') ? vp.theme.themeModel() : null;
+        const c = contractOf(
+            { nodes: probe.nodes, viewportWidth: probe.viewportWidth, contentWidth: probe.contentWidth, focusRing: probe.focusRing },
+            { theme: theme }
+        );
+        return {
+            state: probe.state,
+            scanned: probe.scanned,
+            truncated: probe.truncated,
+            verdict: c.verdict,
+            exits: c.exits,
+            gapNow: c.gapNow,
+            unknownNow: c.unknownNow,
+            rows: c.rows.concat([{ key: 'probe', line: probe.line }]),
+            line: c.line
+        };
+    }, null) || null;
     /* [R28-EO16] 主题体系面：旁听控制器自己算好的那一份（VirtualPhone.theme 的 themeFace / migration），
      *   诊断**不重算** —— 两处各算一遍必然给出两个矛盾的「明暗从哪来 / 高对比抬没抬」。
      *   拿不到就是 null（如实写「主题控制器还没起来」，不写成「主题一切正常」）。 */
@@ -2447,7 +2476,7 @@ export function collectDiagnose(win, storage) {
             };
         } catch (_e) { return null; }
     })();
-    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, mediaMemory: mediaMemorySc, stateBus: stateBusSc, themeSystem: themeSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
+    return { at, snapshotAt, secretFace, bridges, bridgeReport: report, probeSelf, fields, backStack, sourceKeys, rulebook, audit, projection, projItems, injection, injBlocks, obsNotes, storageFace, evidence, freshness, knowledge, storyClock: clockSc, rollbackPreview: previewSc, checkpoint, bootTiming: bootSc, bootBudget: bootBudgetSc, batteryPerf: batteryPerfSc, networkFace: deviceNetSc, hardwareFace: deviceHwSc, shellAcceptance: shellAcceptanceSc, crashBoundary: crashSc, mediaCache: mediaCacheSc, mediaMemory: mediaMemorySc, stateBus: stateBusSc, themeSystem: themeSc, a11yContract: a11yContractSc, logGate: logGateSc, bootFallback: bootFallbackSc, migration: migrationSc, migrationLedger, errorReadable: errReadSc, errorReadablePack: errPackSc, a11yTriad: a11ySc, timeFormat: timeFormatSc, timeFormatApplied, notifyTier: notifySc, layout: layoutSc, storyFanout: storyFanoutSc, crossRepo: repoFace, appFaces, iconFace, undoFace, openRefFace, silenceFace, inlineActionFace, provenanceFace, scheduleFace, financeFace, financeCommitFace, resumeWorkbenchFace, workflowFace, groupPaceFace, relationAlbumFace, perspectiveFace, datePlayFace, creationWorkbenchFace, backupFace, capHealthFace, knowledgeBridgeFace, creationFace, characterSlotFace, craftFace, disposalFace, handoff, sessionGate, selfCheckFace, timeFace };
 }
 
 /** [v3.83.0 · 计划 R-O7] 诊断处置面的一行读数（视图不自拼）。

@@ -186,6 +186,18 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   ③ apps/diagnose/diagnose-view.js 2460 涨到 2518：加「主题体系」卡（明暗来源 / 高对比 /
    *      结构迁移三块，读不到就写「还没起来」）。
    *   台账已按 `--write` 重压到真读数。 */
+  /* [R28-EO17] 无障碍契约：量测口与判定面都是**新文件**（没有把既有大文件撑爆），
+   *   两个既有大文件只为接线各涨一点（都记在这里，棘轮方向不变：只降不涨）：
+   *   ① 新增 phone/a11y-contract-probe.js（把眼前一屏量成描述：视口 / 内容宽 / 焦点环 /
+   *      每个可点元素的 rect 与可访问名来源）与 config/a11y-contract-face.js（名字 / 键盘 /
+   *      44px / 对比 / 窄屏五件判定 + 汇总，A~H 自检）。
+   *   ② apps/diagnose/diagnose-data.js 3029 涨到 3058：把量测口与面接起来（先真量再判，
+   *      诊断里不写判定）。
+   *   ③ apps/diagnose/diagnose-view.js 2518 涨到 2547：加「无障碍契约」卡（五行 + 总判 +
+   *      截断提示）。
+   *   ④ phone/theme-controller.js 459 涨到 464：交出 themeModel()（这一轮真正发下去的主题
+   *      对象），对比度判定读它、不另造一份。
+   *   台账已按 `--write` 重压到真读数。 */
   assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });

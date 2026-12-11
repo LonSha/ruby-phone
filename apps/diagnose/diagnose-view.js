@@ -1198,6 +1198,33 @@ export class DiagnoseView {
         html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(notes.join(' · ')) + '</div>';
         return html;
     }
+    /** [R28-EO17] 无障碍契约卡片：名字 / 键盘 / 44px 热区 / 对比度 / 窄屏，逐块一行。
+     *   读不到就写「没量到」，不写「这屏没问题」。 */
+    _a11yContractHtml(pkg) {
+        const face = (pkg && pkg.a11yContract) || null;
+        if (!face) {
+            return '<div class=' + Q + 'dg-sub' + Q + '>无障碍契约：没量到（不是「这屏没问题」）</div>';
+        }
+        const verdictName = {
+            ok: '六件都量到、没有缺口',
+            gaps: '有缺口（下面逐条点名）',
+            unmeasured: '有该量的没量到（这不是「都达标」）'
+        };
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml('总判：' + (verdictName[face.verdict] || ('状态「' + String(face.verdict) + '」认不出'))) + '</div>';
+        if (face.line) html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(String(face.line)) + '</div>';
+        const rows = Array.isArray(face.rows) ? face.rows : [];
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach(function (r) {
+                html += '<li class=' + Q + 'dg-row' + Q + '>' + escapeHtml(String(r.line || '')) + '</li>';
+            });
+            html += '</ul>';
+        }
+        if (face.truncated === true) {
+            html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml('这一屏元素超过量测上限，只量了前 ' + String(face.scanned) + ' 个里的上限那些 —— 剩下的没量到') + '</div>';
+        }
+        return html;
+    }
     /** [R28-EO16] 主题体系卡片：明暗从哪来 / 高对比抬没抬 / 结构迁移迁了什么。
      *   三件事都只读控制器算好的那一份；读不到就写「还没起来」，不写「一切正常」。 */
     _themeSystemHtml(pkg) {
@@ -2499,6 +2526,8 @@ export class DiagnoseView {
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>媒体缓存（图片占多少、谁会放）</h3>' + this._mediaCacheHtml(pkg) + '</section>');
         /* [R28-EO14] 状态总线卡与媒体缓存卡并列：那张答「图片占多少」，本卡答「事件怎么排、谁能收、丢了哪段」。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>跨应用状态总线（序号 / 重放 / 隔离 / 诊断）</h3>' + this._stateBusHtml(pkg) + '</section>');
+        /* [R28-EO17] 无障碍契约卡：主题卡答「颜色够不够」，本卡答「键盘能不能到、热区够不够、读屏叫不叫得出名字」。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>无障碍契约（名字 / 键盘 / 44px / 对比 / 窄屏）</h3>' + this._a11yContractHtml(pkg) + '</section>');
         /* [R28-EO16] 主题体系卡：总线卡答「事件怎么排」，本卡答「明暗从哪来、高对比抬没抬、旧档迁了什么」。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>主题体系（明暗来源 / 高对比 / 结构迁移）</h3>' + this._themeSystemHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>错误可读化（用户看到的那句话）</h3>' + this._errorReadableHtml(pkg) + '</section>');
