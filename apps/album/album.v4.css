@@ -129,3 +129,35 @@
   .album-app .alb-search-grid {
     margin-top: 2px;
   }
+
+  /* ============================================================
+   * 顶栏标题：从「绝对定位压在底边 + 34px 大字」改成「居中于顶栏的 17px 标题」
+   * ------------------------------------------------------------
+   * 真宿主读数（Chromium 131 / 390x844，rp-entry.css 全链）：
+   *   .album-header          h=81，x=45 w=300
+   *   .album-title-wrap      position:absolute; bottom:8px; 左 50% 居中
+   *   .album-title           font-size **34px**（legacy 的 18px 被 v3 皮肤“largetitle”顶上来）
+   *   标题盒 x=165..225，而 .album-header-actions 从 x=203 起 ⇒ **重叠 22px**
+   *   用户截图「图库两个大字压住右上按钮」就是这条。
+   * 为什么不沿用 largetitle：iPhone 照片的「图库」是**导航栏居中标题**（17pt/600），
+   *   大标题只用于滚动到顶时的大字区；本 App 顶栏里同时有返回、回看、声音、选择四个按钮，
+   *   34px 必然撞车。这里是几何决定，不是审美偏好。
+   * ============================================================ */
+  .album-app .album-app:not(.album-selecting) .album-title-wrap,
+  .album-app:not(.album-selecting) .album-title-wrap {
+    position: static;
+    transform: none;
+    inset: auto;
+    max-width: none;
+    justify-self: center;
+    align-self: center;
+    pointer-events: auto;
+  }
+  .album-app .album-title,
+  .album-app:not(.album-selecting) .album-title {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: 0;
+    text-align: center;
+  }

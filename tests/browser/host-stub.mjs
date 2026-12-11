@@ -141,11 +141,18 @@ export function installBrowserHost(opts = {}) {
   window.getContext = () => ctx;
   window.SillyTavern = { getContext: () => ctx, libs: {}, eventSource, event_types: ctx.event_types };
 
-  /* ---------- fetch 闸门：同源放行，跨源拒绝（并记账） ---------- */
+  /* ---------- fetch 闸门：同源放行，跨源拒绝（并记账） ----------
+   * 判据统一按「解析后的 URL 与当前文档同源」来算：应用里大量 `new URL('../../data/x.json', import.meta.url)`
+   * 写法在文档所在协议下本来就是同源，早先只比字符串前缀，把它误判成跨源拒绝
+   * （成就簿目录、玩法目录因此整片显示成「未就绪」，属于测试宿主假象）。 */
   const rawFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
-    const sameOrigin = url.startsWith('/') || url.startsWith(location.origin);
+    let resolved = null;
+    try { resolved = new URL(url, location.href); } catch (_e) { resolved = null; }
+    const sameOrigin = url.startsWith('/')
+      || url.startsWith(location.origin)
+      || (resolved ? resolved.origin === location.origin : false);
     if (!sameOrigin) {
       log.fetchBlocked.push(url.slice(0, 120));
       return Promise.reject(new TypeError('host-stub: cross-origin fetch blocked'));

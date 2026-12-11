@@ -52,6 +52,17 @@
   color: var(--lt-text-3, #64748b);
   opacity: 1;
 }
+/* [视觉验收 1209] .kb-del 是口语法条里的「x」删除键：基础样式只有 `padding:0 2px`，
+ *   360 档实测命中盒 12×44px —— 宽 12px 的竖条，拇指几乎点不中（同屏其他键都在 44px）。
+ *   用伪元素把命中区向外扩到 44×44，视觉上仍是那个小 x，不改布局与字号。 */
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-del {
+  position: relative;
+}
+#phone-panel[data-rp-refresh="4"] .kb-root .kb-del::after {
+  content: "";
+  position: absolute;
+  inset: -13px -16px;
+}
 /* 可点元素下限 44px：原来 .kb-back 是 20px 字的 2px 内边距按钮，拇指难点中 */
 #phone-panel[data-rp-refresh="4"] .kb-root :is(.kb-back, .kb-add, .kb-query, .kb-reset) {
   min-height: 44px;

@@ -139,26 +139,72 @@
  * ============================================================ */
 
 /* ---------- 目录：分组列表 ---------- */
+#phone-screen #yzp-settings-app.settings-app .yzp-settings-header {
+  /* [外观验收 1210 · iOS 复刻] 子页（详情）的导航栏：标题居中、返回键在左。 */
+  justify-content: center;
+}
+#phone-screen #yzp-settings-app.settings-app .yzp-settings-header h2 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+}
 #phone-screen #yzp-settings-app.settings-app[data-settings-view="directory"] .yzp-settings-header {
   padding: 10px 16px 4px;
   border-bottom: 0;
   background: var(--lt-bg, #f5f7fb);
+  /* [外观验收 1210 · iOS 复刻] iOS 设置**首页**是左对齐大标题（34px），
+   *   把「返回」放在标题左侧；而子页（详情）才是标题居中、左侧一个返回按钮。
+   *   原先首页也被 `justify-content:center` 居中（实测标题落在 x=166，屏幕宽 390），
+   *   读起来像「已进入某个子页」，与 iOS 相反。这里首页改回左对齐。 */
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 #phone-screen #yzp-settings-app.settings-app[data-settings-view="directory"] .yzp-settings-header h2 {
   font: 700 34px/1.1 system-ui, -apple-system, "PingFang SC", sans-serif;
   letter-spacing: -0.02em;
+  /* settings-directory.css 用 `font:…30px…!important` 兜过一层，这里要压回去。 */
+  font-size: 34px !important;
+  line-height: 1.1 !important;
+  text-align: start;
 }
 
-#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-directory,
+/* [外观验收 1210 · iOS 复刻] 目录本身不再是「一张卡」。
+ *   iOS 设置首页是**多张卡**、每张卡上方一行 13px 灰分组标题（HIG「Lists and tables」：
+ *   grouped style 用 header/footer 与额外留白把数据分组）。卡由 settings-directory.js
+ *   产出的 .rp-settings-group 承担，外层 .rp-settings-directory 只是容器：
+ *   若这里继续给它圆角 + overflow:hidden，分组之间就被同一层白底连成一整块，
+ *   分组标题也会被压到容器边界外。危险卡仍是独立一张卡，所以单独保留下面这条。 */
+#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-directory {
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
 #phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-danger {
   margin: 0 16px 22px;
   border-radius: 12px;
   background: var(--lt-surface-1, #ffffff);
   overflow: hidden;
 }
+/* [外观验收 1210 · 真缺陷] 危险区被 flex 压扁。
+ *   `#yzp-settings-app` 是 `display:flex; flex-direction:column`，而上面这条只给了
+ *   margin/圆角/底色，没给 flex —— 于是 `.rp-settings-danger` 落回默认 `flex:0 1 auto`
+ *   （可收缩），在 390 档实测被压到 **21.84px**，而里面的按钮是 `min-height:52px`，
+ *   再叠上本条的 `overflow:hidden`，结果就是「恢复默认设置」下半截被切掉（真机读数：
+ *   容器 h=22、scrollHeight=52）。目录卡没事，是因为 settings-directory.css 给了它
+ *   `flex:none`。这里补同样的声明，让危险卡按内容撑开。 */
+#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-danger {
+  flex: none;
+}
 
-#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-directory button {
+/* [外观验收 1210 · 真缺陷] 行选择器必须带上 `.rp-settings-group-card`。
+ *   本文件第 101 行的通用换面规则是 `button:not(.settings-tab-btn):not(.settings-tab):not(.yzp-settings-tab-button)`，
+ *   特异性 (2,4,1)（两个 id + 四个类），而原先这条只有 (2,3,1)，于是被它盖掉：
+ *   行背景实测是 `--lt-surface-2` 的 rgb(241,245,249)，与卡片白底不一致，
+ *   整行看起来像一块灰章。加上 `.rp-settings-group-card` 后两者打平（同为 2,4,1），
+ *   再由文件顺序（这条在后面）压回白底。几何本身不动：仍是 52px 行高、29px 图标。 */
+#phone-screen #yzp-settings-app.settings-app[data-settings-view] .rp-settings-directory .rp-settings-group-card button {
   grid-template-columns: 29px minmax(0, 1fr) 20px;
   gap: 12px;
   min-height: 52px;
@@ -292,6 +338,15 @@
 }
 
 #phone-screen #yzp-settings-app.settings-app .setting-item {
+  /* [外观验收 1210 · 真缺陷] 这里必须显式写 display。
+   *   设置页里有一批条目是 `<label class="setting-item">`（usage-pattern-section.js、
+   *   device-runtime-section.js 等），而 <label> 的**默认 display 是 inline**。
+   *   inline 元素不进块格式化上下文，`min-height: 52px` 会被直接忽略 ——
+   *   实测这两行在 390 档只有 40px（内容撑出来的高度），比同页其他行矮 12px，
+   *   在一列 52px 的 iOS 列表里正好露出来一截。补 display:block 后回归 52px。
+   *   （另有条目用内联 `display:flex !important`，优先级更高，不受这条影响。） */
+  display: block;
+  box-sizing: border-box;
   min-height: 52px;
   padding: 10px 16px;
   background: var(--lt-surface-1, #ffffff);
@@ -390,11 +445,15 @@
 }
 .yzp-settings-security-face .yzp-security-risk {
   margin-left: 6px;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: 999px;
   border: 1px solid rgba(127, 127, 127, .38);
-  font-size: 10px;
-  line-height: 15px;
+  /* [外观验收 1210 · iOS 复刻] 10px 低于 iOS 的最小可读档。
+   *   iOS 列表里唯一的「小字」档是 13px（footnote）和 12px（caption1），
+   *   再小就只出现在 tab 栏/角标这类非正文场合。风险档是**读得出结论的文字**，
+   *   按 12px（caption1）走；行高随之放到 17px，胶囊才不会把字裁掉。 */
+  font-size: 12px;
+  line-height: 17px;
   vertical-align: 1px;
   opacity: .82;
   white-space: nowrap;
@@ -407,7 +466,8 @@
 .yzp-settings-security-face .yzp-security-confirm,
 .yzp-settings-security-face .yzp-security-panic,
 .yzp-settings-security-face .yzp-security-sum {
-  font-size: 11px;
+  /* 同上：11px 提到 13px（iOS footnote），这是分组卡脚注的实际档位。 */
+  font-size: 13px;
   line-height: 1.5;
   opacity: .78;
   overflow-wrap: anywhere;

@@ -253,3 +253,15 @@
   line-height: 1.65;
   color: var(--lt-text-1, #334155);
 }
+/* [视觉验收 1209] 对账卡的整句说明：多行折行，不许被单行省略号吃掉。
+ *   本条与上面的 `.ac-recon-note:last-child` 是同一处文案的两个世代 —— 旧类名带
+ *   nowrap + ellipsis（那是给「一行一条流水备注」的），360 档实测裁掉 109px。
+ *   保留旧规则是为了不留悬空选择器，实际渲染走 .ac-recon-summary。 */
+.ac-recon .ac-recon-summary {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--lt-text-1, #334155);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

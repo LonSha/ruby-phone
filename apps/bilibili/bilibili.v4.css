@@ -189,6 +189,16 @@
     align-content: start;
     scrollbar-width: none;
 }
+/* A content card is not an icon button. Let its cover and text set the row height. */
+.bl-app .bl-feed { grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); gap: 20px 12px; padding: 12px 14px 20px; }
+.bl-app .bl-feed > article[role="button"] { height: auto; max-height: none; block-size: auto; min-block-size: max-content; }
+.bl-app .bl-vcard { gap: 6px; }
+.bl-app .bl-vcard .bl-thumb { width: 100%; flex: none; aspect-ratio: 16 / 9; }
+.bl-app .bl-vtitle { font-size: 15px; line-height: 1.4; flex: none; }
+.bl-app .bl-vcard .bl-sub { flex: none; }
+.bl-app .bl-top { padding-inline: 14px; }
+.bl-app .bl-tabs { padding-inline: 14px; }
+.bl-app [data-act="discover-feed"] { align-self: flex-end; margin-inline-end: 14px; }
 .bl-feed::-webkit-scrollbar { display: none; }
 
 .bl-vcard {

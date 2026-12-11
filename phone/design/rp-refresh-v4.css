@@ -37,10 +37,7 @@
 [data-rp-refresh="4"] .phone-punch-hole {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
 }
-[data-rp-refresh="4"] .cell-bar {
-    min-height: 44px;
-    border-bottom: .5px solid var(--rf-line);
-}
+/* Signal bars are indicators; their five native heights must not inherit a touch target. */
 [data-rp-refresh="4"] .phone-back-button {
     min-width: 34px;
     height: 34px;
@@ -147,10 +144,45 @@
 /* ---------- 8. 桌面：与 rp-desktop-v2 同语汇的微调 ---------- */
 [data-rp-refresh="4"] .home-screen .app-icon { border-radius: 15px; }
 [data-rp-refresh="4"] .home-screen .dock {
-    border-radius: 24px;
-    backdrop-filter: blur(14px);
-    background: var(--rf-fill2);
+    /* [R28-O3 · iOS 底栏] 三条真读数（Chromium 131 / 390x844；home-screen 300x655）：
+     *   旧：rect=84,607,250,70 → 左内缩 39 / 右内缩 10（**没居中**）、离屏底 65、图标 47。
+     *   成因不是一条规则写错，而是两条叠出来：
+     *     · legacy 层 `.dock { left:50%; transform:translateX(-50%) }`（居中意图）；
+     *     · rp-desktop-v2 §7 `margin: 0 16px 14px`（16px 的左外边距把盒子整体右推，
+     *       再被 translateX(-50%) 拉回半个宽度 ⇒ 左 39 / 右 10 的不对称）。
+     *   而 `bottom: 8%`（+14px margin）把底栏挂在离屏底 65px 处 —— iOS 是贴着底边约 11px。
+     * 取值来源：设计 token v3（440×956 稿：dock 内缩 14 / 底 14 / 高 100 / 图标 64）
+     *   按 0.76 的实际缩放比等值取整 —— 内缩 11 / 底 11 / 高 81 / 图标 52
+     *   （图标与桌格同栅格，iOS 里 dock 图标 = 桌面图标尺寸）、圆角 31（与屏幕 42 同心 42-11）。
+     * 为什么用 px 而不是 %：手机壳整体是 transform:scale 缩放，px 随外壳等比；
+     *   % 会分别按 home 的**宽**（左右）与**高**（bottom/height）解析，两处不同源。
+     * 左右同时写 left/right + margin:0 ⇒ 对称性由盒模型保证，不再依赖 translateX 的巧合。 */
+    left: 11px;
+    right: 11px;
+    bottom: 11px;
+    top: auto;
+    width: auto;
+    height: 81px;
+    margin: 0;
+    padding: 0 11px;
+    transform: none;
+    border-radius: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    /* 材质回到 iOS：白玻璃（浅色 0.26 / 深色 0.3 灰）比「深色墨 9%」更贴系统 Dock；
+     * 取现有 token，不在本文件新增颜色字面量。 */
+    background: var(--rp3-dock-bg, var(--rf-fill2));
+    -webkit-backdrop-filter: var(--rp3-dock-blur, saturate(180%) blur(30px));
+    backdrop-filter: var(--rp3-dock-blur, saturate(180%) blur(30px));
     border: .5px solid var(--rf-line);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .18), inset 0 .5px 0 rgba(255, 255, 255, .3);
+}
+[data-rp-refresh="4"] .home-screen .dock .dock-app,
+[data-rp-refresh="4"] .home-screen .dock .dock-app .px-dock-icon {
+    width: 52px;
+    height: 52px;
 }
 
 /* ---------- 9. 深色：只调透明度，不改色相 ---------- */
