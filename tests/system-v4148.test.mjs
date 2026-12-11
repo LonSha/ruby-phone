@@ -69,11 +69,15 @@ test('A3 事件方向读数抽点逐字对账（松窗修复后的真读数）',
      *   phone:goHome 派发收敛成一处（同一个返回动作不再派两遍），emitFiles 里该文件仍在。
      *   读数由官方生成器 `node tools/audit-event-subscribers.mjs --write` 重生成，本行跟着交付物走；
      *   订阅面（onFiles 三点）一个字没动 —— 收紧的是「重复派发」，不是判据。 */
-    assert.equal(findEv('phone:goHome').emit, 34);
+    /* [R28-EO18 跟进] 34 → 35：快捷动作的 goHome 适配器落在 phone/control-center.js，
+     *   那是**真派发点**（点一下真回桌面），不是遥测。读数由官方生成器
+     *   `node tools/audit-event-subscribers.mjs --write` 重生成，本行跟着交付物走。 */
+    assert.equal(findEv('phone:goHome').emit, 35);
     assert.deepEqual(findEv('phone:goHome').onFiles,
         ['apps/music/music-app.js', 'phone/lifecycle-engines-mount.js', 'index.js'],
         'goHome 订阅恰三点：music-app 捕获守卫+处理器 / mount 助手 / index.js 宿主');
-    assert.equal(findEv('phone:openApp').emit, 16);
+    /* [R28-EO18 跟进] 16 → 17：同上，快捷动作的 app.open 适配器也真派发 phone:openApp。 */
+    assert.equal(findEv('phone:openApp').emit, 17);
     assert.deepEqual(findEv('phone:openApp').onFiles,
         ['phone/inline-reply-button.js', 'phone/lifecycle-engines-mount.js', 'index.js']);
     assert.equal(findEv('phone:swipeBack').emit, 1);

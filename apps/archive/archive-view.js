@@ -799,7 +799,7 @@ export class ArchiveView {
      *  六件事**逐块分开画**，因为它们的「没有」各不相同：
      *    文件系统没挂上（attached:false）不是「盘是空的」；配额读不到不是「用了 0」；
      *    回收站读不出不是「回收站是空的」；搜索没命中也与「还没搜」不同形。
-     *  读数一律取自 `app.fileManagerVm()`（现算，不缓存）；本层只拼串与绑事件。
+     *  读数一律取自 app.fileManagerVm()（现算，不缓存）；本层只拼串与绑事件。
      */
     _filesPanel() {
         const vm = this.app.fileManagerVm();
@@ -933,7 +933,7 @@ export class ArchiveView {
         const a = (typeof act === 'string') ? act : '';
         /* ---------- [R28-EO9] 文件页的七个动作：每个都**先落账再播报** ----------
          *  顺序纪律：app 的动作口内部已经 refresh 过一次（画的是落账之后的样子），
-         *  这里再把内核那句原话写进 `_flash` 并整页重画一次 —— 于是「说了什么」与「盘上什么样」同一帧。 */
+         *  这里再把内核那句原话写进 _flash 并整页重画一次 —— 于是「说了什么」与「盘上什么样」同一帧。 */
         if (a === 'fm_search') {
             const r = app.fmSearch(this._fmQuery || '');
             this._flash = r.line || '';

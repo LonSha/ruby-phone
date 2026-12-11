@@ -26,7 +26,7 @@
   "sites": [
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 256,
+      "line": 260,
       "col": 37,
       "field": "(inline)",
       "fn": "_stripWechatTagsFromTavernContext",
@@ -43,7 +43,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 257,
+      "line": 261,
       "col": 54,
       "field": "(inline)",
       "fn": "_stripWechatTagsFromTavernContext",
@@ -60,7 +60,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 659,
+      "line": 663,
       "col": 17,
       "field": "ts",
       "fn": "_setLobbyPersonaCache",
@@ -77,7 +77,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 674,
+      "line": 678,
       "col": 14,
       "field": "(inline)",
       "fn": "_getLobbyPersonaCache",
@@ -94,7 +94,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 842,
+      "line": 846,
       "col": 27,
       "field": "(inline)",
       "fn": "_collectPersonaProfilesByUserSelection",
@@ -111,7 +111,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 843,
+      "line": 847,
       "col": 20,
       "field": "(inline)",
       "fn": "_collectPersonaProfilesByUserSelection",
@@ -128,7 +128,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 852,
+      "line": 856,
       "col": 27,
       "field": "(inline)",
       "fn": "_collectPersonaProfilesByUserSelection",
@@ -145,7 +145,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 853,
+      "line": 857,
       "col": 20,
       "field": "(inline)",
       "fn": "_collectPersonaProfilesByUserSelection",
@@ -162,7 +162,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 2730,
+      "line": 2734,
       "col": 50,
       "field": "(inline)",
       "fn": "_applyAiReplyTimeline",
@@ -179,7 +179,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 2796,
+      "line": 2800,
       "col": 46,
       "field": "(inline)",
       "fn": "_applyAiReplyTimeline",
@@ -196,7 +196,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 2892,
+      "line": 2896,
       "col": 33,
       "field": "at",
       "fn": "renderChatRoom",
@@ -213,7 +213,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 3828,
+      "line": 3835,
       "col": 29,
       "field": "at",
       "fn": "smartUpdateMessages",
@@ -230,7 +230,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 4678,
+      "line": 4685,
       "col": 21,
       "field": "(inline)",
       "fn": "_getPersistentStickerCacheEntry",
@@ -247,7 +247,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 4715,
+      "line": 4722,
       "col": 48,
       "field": "(inline)",
       "fn": "_setPersistentStickerCacheEntry",
@@ -264,7 +264,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 5237,
+      "line": 5244,
       "col": 49,
       "field": "(inline)",
       "fn": "_extractWeiboNewsTokens",
@@ -281,7 +281,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 5845,
+      "line": 5852,
       "col": 35,
       "field": "paymentHandledAt",
       "fn": "_applyWechatPaymentAction",
@@ -298,7 +298,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 5853,
+      "line": 5860,
       "col": 31,
       "field": "paymentHandledAt",
       "fn": "_applyWechatPaymentAction",
@@ -315,7 +315,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 5927,
+      "line": 5934,
       "col": 41,
       "field": "catboxInviteResolvedAt",
       "fn": "_handleCatboxCoAdoptResponse",
@@ -332,7 +332,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 6011,
+      "line": 6018,
       "col": 21,
       "field": "(inline)",
       "fn": "bindSpecialMessageEvents",
@@ -349,7 +349,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 6023,
+      "line": 6030,
       "col": 21,
       "field": "(inline)",
       "fn": "bindSpecialMessageEvents",
@@ -366,7 +366,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 6035,
+      "line": 6042,
       "col": 21,
       "field": "(inline)",
       "fn": "bindSpecialMessageEvents",
@@ -383,7 +383,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 6047,
+      "line": 6054,
       "col": 21,
       "field": "(inline)",
       "fn": "bindSpecialMessageEvents",
@@ -400,7 +400,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 6059,
+      "line": 6066,
       "col": 21,
       "field": "(inline)",
       "fn": "bindSpecialMessageEvents",
@@ -417,7 +417,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 6336,
+      "line": 6343,
       "col": 57,
       "field": "(inline)",
       "fn": "syncWeiboNewsToWeiboApp",
@@ -434,7 +434,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 7337,
+      "line": 7344,
       "col": 68,
       "field": "(inline)",
       "fn": "_scrollMemoryRecord",
@@ -451,7 +451,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 7400,
+      "line": 7407,
       "col": 25,
       "field": "(inline)",
       "fn": "bindScrollMemoryEvents",
@@ -468,7 +468,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 7493,
+      "line": 7500,
       "col": 34,
       "field": "(inline)",
       "fn": "bindEvents",
@@ -485,7 +485,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 7534,
+      "line": 7541,
       "col": 17,
       "field": "(inline)",
       "fn": "bindEvents",
@@ -502,7 +502,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8140,
+      "line": 8177,
       "col": 61,
       "field": "(inline)",
       "fn": "bindMessageLongPressEvents",
@@ -519,7 +519,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8143,
+      "line": 8180,
       "col": 65,
       "field": "(inline)",
       "fn": "bindMessageLongPressEvents",
@@ -536,7 +536,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8146,
+      "line": 8183,
       "col": 61,
       "field": "(inline)",
       "fn": "bindMessageLongPressEvents",
@@ -553,7 +553,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8149,
+      "line": 8186,
       "col": 64,
       "field": "(inline)",
       "fn": "bindMessageLongPressEvents",
@@ -570,7 +570,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8152,
+      "line": 8189,
       "col": 66,
       "field": "(inline)",
       "fn": "bindMessageLongPressEvents",
@@ -587,7 +587,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8383,
+      "line": 8420,
       "col": 30,
       "field": "(inline)",
       "fn": "showManualTimeMarkerMenu",
@@ -604,7 +604,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8385,
+      "line": 8422,
       "col": 21,
       "field": "(inline)",
       "fn": "showManualTimeMarkerMenu",
@@ -621,7 +621,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8398,
+      "line": 8435,
       "col": 21,
       "field": "(inline)",
       "fn": "handleSendClick",
@@ -638,7 +638,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8459,
+      "line": 8496,
       "col": 52,
       "field": "(inline)",
       "fn": "handleSendClick",
@@ -655,7 +655,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8459,
+      "line": 8496,
       "col": 94,
       "field": "(inline)",
       "fn": "handleSendClick",
@@ -672,7 +672,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8778,
+      "line": 8815,
       "col": 31,
       "field": "(inline)",
       "fn": "_gateCompletionClaims",
@@ -689,7 +689,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8828,
+      "line": 8865,
       "col": 86,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -706,7 +706,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 8830,
+      "line": 8867,
       "col": 41,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -723,7 +723,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 9445,
+      "line": 9482,
       "col": 46,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -740,7 +740,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 9477,
+      "line": 9514,
       "col": 65,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -757,7 +757,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 9569,
+      "line": 9606,
       "col": 75,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -774,7 +774,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 9605,
+      "line": 9642,
       "col": 66,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -791,7 +791,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 9722,
+      "line": 9759,
       "col": 71,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -808,7 +808,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 9770,
+      "line": 9807,
       "col": 76,
       "field": "(inline)",
       "fn": "sendToAI",
@@ -825,7 +825,7 @@
     },
     {
       "file": "apps/wechat/chat-view.js",
-      "line": 10745,
+      "line": 10782,
       "col": 59,
       "field": "(inline)",
       "fn": "buildMessagesArray",

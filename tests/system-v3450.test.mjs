@@ -899,7 +899,9 @@ const DAMAGE = {
         '    clearLedger() {' + NL + "        this._packRaw = ''; this._persistPack(); this.probe();" + NL + '        const had = this._ledger.length;'],
     /* ㉒ App：页签自由字符串（源用自由字符串，错一个就画空白页）。 */
     q22: [AR_APP,
-        "        const ok = ['pack', 'face', 'reset', 'ledger', 'canon', 'case'];" + NL + "        this._tab = ok.indexOf(k) >= 0 ? k : 'pack';",
+        /* [锚点跟上真源] 页签白名单由 6 键长到 7 键（多了 files：归档页新增「文件」页签）。
+         *   锚点必须与盘上那一行逐字相同，否则 J2 自证会判「恰中 0 次」——红的是锚点不是产物。 */
+        "        const ok = ['pack', 'face', 'reset', 'ledger', 'canon', 'case', 'files'];" + NL + "        this._tab = ok.indexOf(k) >= 0 ? k : 'pack';",
         "        this._tab = k;"],
     /* ㉓ App：草稿不落盘（源把草稿与进度挤一个对象，写一次带上）。 */
     q23: [AR_APP,

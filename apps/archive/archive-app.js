@@ -755,10 +755,10 @@ export class ArchiveApp {
     /* ==================================================================
      * [R28-EO9] 文件管理器：沙盒 / 配额 / 投递 / 搜索 / 预览 / 回收站
      * ------------------------------------------------------------------
-     * 【真源在哪】盘与三本账都在 `config/virtual-file-system.js` 的那一个实例上
-     *   （咽喉 `window.VirtualPhone.subsystems.vfs`）。本层**不另建第二个 VFS** ——
+     * 【真源在哪】盘与三本账都在 config/virtual-file-system.js 的那一个实例上
+     *   （咽喉 window.VirtualPhone.subsystems.vfs）。本层**不另建第二个 VFS** ——
      *   建第二个就等于有两份盘，删一份另一份还在，那是本仓最贵的形态。
-     * 【判据在哪】六件的判据全在 `config/file-manager-face.js`（纯函数）。
+     * 【判据在哪】六件的判据全在 config/file-manager-face.js（纯函数）。
      *   本层只做两件判据做不到的事：**把读数取出来**（vm）与**把用户的动作用 VFS 落下去**。
      * 【本项目在这里的位置】存档台管的是「这段关系的存档」；文件这一页管的是「这台机器的盘」。
      *   两者只共用一个壳，不共用账 —— 故这一页**不写** archive_* 四条键里的任何一条。
@@ -826,7 +826,13 @@ export class ArchiveApp {
             receipts: vfs.shareReceiptList(),
             list: list.map(function (n) {
                 return {
-                    path: String(n.path), name: String(n.name), dir: String(n.path).replace(/\/[^/]*$/, ''),
+                    path: String(n.path), name: String(n.name), dir: (function (pth) {
+                        /* [字符纪律] 原来写 String(pth).replace(斜杠正则, '') —— 正则里的反斜杠
+                         *   会让本套件的字符状态机剥器失准（H2/J6 明令禁止）。语义等价写法：
+                         *   取最后一个斜杠之前的部分；没有斜杠时原样返回（旧正则此时不匹配）。 */
+                        var cut = String(pth).lastIndexOf('/');
+                        return cut >= 0 ? String(pth).slice(0, cut) : String(pth);
+                    })(n.path),
                     mimeType: String(n.mimeType || ''), sizeBytes: Number(n.sizeBytes) || 0,
                     appOwner: String(n.appOwner || 'system'), isLocked: n.isLocked === true,
                 };
@@ -860,7 +866,7 @@ export class ArchiveApp {
         if (this._view) this._view.refresh();
         return { ok: !!(vm.sandbox && vm.sandbox.ok), line: vm.sandbox ? vm.sandbox.line : '没有可探的路径' };
     }
-    /** 删进回收站（**永不硬删**：这一页不提供硬删，硬删只在 VFS 的 `{purge:true}` 上）。 */
+    /** 删进回收站（**永不硬删**：这一页不提供硬删，硬删只在 VFS 的 {purge:true} 上）。 */
     fmTrash(path, appId) {
         const vfs = this._vfs();
         if (!vfs) return { ok: false, line: '文件系统没挂上，删不了' };

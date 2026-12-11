@@ -1,11 +1,11 @@
 {
   "version": "4.218.0",
-  "scannedFiles": 1051,
+  "scannedFiles": 1091,
   "contractSize": 25,
   "events": [
     {
       "event": "phone:goHome",
-      "emit": 34,
+      "emit": 35,
       "on": 3,
       "onFiles": [
         "apps/music/music-app.js",
@@ -46,6 +46,7 @@
         "apps/weibo/weibo-app.js",
         "apps/weibo/weibo-view.js",
         "apps/xhs/xhs-view.js",
+        "phone/control-center.js",
         "phone/phone-shell.js"
       ]
     },
@@ -73,7 +74,7 @@
     },
     {
       "event": "phone:openApp",
-      "emit": 16,
+      "emit": 17,
       "on": 3,
       "onFiles": [
         "phone/inline-reply-button.js",
@@ -93,6 +94,7 @@
         "apps/wangxiang/wangxiang-app.js",
         "apps/wechat/chat-view.js",
         "apps/weibo/weibo-app.js",
+        "phone/control-center.js",
         "phone/home-screen.js",
         "phone/lock-screen.js",
         "config/task-entry.js",
