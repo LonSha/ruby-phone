@@ -168,7 +168,7 @@ import { mediaCacheEnsure, mediaCacheOnChatChanged, mediaCacheOnInactive } from 
 import { installConsoleBridge, logGateSelfCheck } from './config/log-gate.js';
 /* [R26-O6] 迁移兼容矩阵的自检：启动时留痕，相位与其它桥自检同。 */
 import { migrationMatrixSelfCheck } from './config/migration-matrix.js';
-import { bootFallbackSelfCheck } from './config/boot-fallback.js';
+import { bootFallbackSelfCheck, createBootGuard, DEFAULT_FALLBACK_MS } from './config/boot-fallback.js';
 import { SHIM_IDS, installCompatShims, failedShimReport, compatShimText, isShim, compatShimSelfCheck } from './config/compat-shims.js';
 import { SNAPSHOT_FACES, createStorageSnapshotStore, diffFields, snapshotFaceText, versionSnapshotSelfCheck } from './config/version-snapshot.js';
 import { DEFAULT_THRESHOLDS, RECLAIM_LEVELS, resolveThresholds, assessUsage, planReclaim, runReclaim, memoryFaceText, memoryReclaimSelfCheck } from './config/memory-reclaim.js';
@@ -438,6 +438,10 @@ import { CROSSREPO_FEATURES } from './config/crossrepo-registry.js';
  *   实例刻意在**模块求值时**就建好：这样连「模块求值到入口之间」那段也纳进读数 ——
  *   否则「谁拖慢了启动」这个问题在第一个 span 开出来之前就有一部分答案被丢掉了。 */
 import { createBootTiming, bootTimingLine } from './config/boot-timing.js';
+/* [R28-EO12] 启动性能面的六个出口（纯函数，不碰 storage）。接线只允许读它，不许在这里再算一份。 */
+import { phasesOf as bootPhasesOf, budgetOf as bootBudgetOf, timeoutOf as bootTimeoutOf, skeletonOf as bootSkeletonOf, degradationOf as bootDegradationOf, reportOf as bootReportOf } from './apps/settings/startup-face.js';
+/* [R28-EO12] 骨架的 DOM 面：面判「要不要出、出哪几块」，这里只管把决定落到 document 上。 */
+import { bootSkeletonPlan, mountBootSkeleton, dismissBootSkeleton } from './phone/boot-skeleton.js';
 /* [R25-O7] 无障碍三档的应用面：读真源 + 写到 documentElement（此前 baseline 只被审计调用，
  *   三档值算得出来却从没落到界面上 —— 见 config/a11y-triad.js 文件头）。 */
 import { readA11yTriad, applyA11yTriad } from './config/a11y-triad.js';
@@ -463,6 +467,15 @@ import { createCrashBoundary, crashLine } from './config/app-crash-boundary.js';
 /* [R25-O9]错误可读化：用户侧只看得懂人话，看不到控制台原文。 */
 import { classifyError, errorLine } from './config/error-readable.js';
 const bootTiming = createBootTiming();
+/* [R28-EO12] 启动守卫**真装在启动路径上**（而不是只被诊断页为了读数造一个）。
+ *   装在这里的原因：守卫要能覆盖「同一轮启动」的所有步骤与超时；
+ *   每轮模块求值时新建一份，面（face）就是这一轮的账。 */
+const bootGuard = createBootGuard({ fallbackMs: DEFAULT_FALLBACK_MS });
+/* [R28-EO12] 这一轮启动的降级档（normal / lean / minimal）。
+ *   先给 normal：没拿到读数就不许降级（「没数据」不是降级理由）。 */
+let _bootTier = 'normal';
+/* [R28-EO12] 被档位推迟到首屏之后的非首屏预取（推迟，不是丢掉）。 */
+const _bootDeferredPrefetches = [];
 /* [v3.15.0 · 计划 #52] 使用统计的**采集咽喉点接线**。
  *   为什么采集放在 `phone:openApp` / `phone:goHome` 这两个咽喉点，而不是放在洞察 App 内部：
  *     ① 统计必须在用户**不开洞察页**的时候也照记 —— 把采集搬进 App 会得到自带选择偏差的样本
@@ -1091,6 +1104,9 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
 
     function scheduleHoneyAppPreload() {
         const run = () => preloadHoneyAppAssets();
+        /* [R28-EO12] 降级到 lean / minimal：预取属于「非首屏的东西」，推迟到首屏之后再补。
+         *   为什么是推迟而不是丢掉：丢掉会让「点了蜜语才发现要下载」变成新的慢点。 */
+        if (_bootTier !== 'normal') { _bootDeferredPrefetches.push(run); return; }
         if (typeof requestIdleCallback === 'function') {
             requestIdleCallback(run, { timeout: 2000 });
         } else {
@@ -1162,6 +1178,8 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
 
     function scheduleGamesAppPreload() {
         const run = () => preloadGamesAppAssets();
+        /* [R28-EO12] 同上：省一档 / 最小档推迟到首屏之后。 */
+        if (_bootTier !== 'normal') { _bootDeferredPrefetches.push(run); return; }
         if (typeof requestIdleCallback === 'function') {
             requestIdleCallback(run, { timeout: 2000 });
         } else {
@@ -3305,6 +3323,59 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
                 }
             } catch (_e2) { /* 写历史失败不得影响启动 */ }
         } catch (_e) { /* 预算历史是旁听，坏了不影响手机本身 */ }
+        /* [R28-EO12] 启动性能**真接线**：把这一轮的读数交给面判一次，结论留在
+         *   `window.VirtualPhone._bootStartup`（设置页与诊断页从这里读，不再各算一份）。
+         *   为什么就在核心收段之后：此时段表已是最终的核心读数，而首屏还没到，
+         *   正好用判出的档位决定「非首屏的东西现在要不要做」（这是降级的**唯一**生效点）。
+         *   口径：没有读数不计降级（tier 保持 normal），判不了也不许写成「达标」。 */
+        let _btStartup = null;
+        try {
+            const _btGuardFace = bootGuard.face();
+            const _btPhases = bootPhasesOf(_btSnap);
+            const _btBudget = bootBudgetOf(_btSnap);
+            const _btTimeout = bootTimeoutOf(_btGuardFace);
+            const _btSkeleton = bootSkeletonOf(_btPhases, _btBudget);
+            const _btDegrade = bootDegradationOf(_btBudget, _btTimeout);
+            const _btReport = bootReportOf({
+                version: ST_PHONE_VERSION,
+                at: new Date().toISOString(),
+                phases: _btPhases,
+                budget: _btBudget,
+                timeout: _btTimeout,
+                skeleton: _btSkeleton,
+                degradation: _btDegrade,
+                caps: { missing: _btGuardFace.missingCapabilities || [] }
+            });
+            _bootTier = _btDegrade && _btDegrade.tier ? _btDegrade.tier : 'normal';
+            _btStartup = {
+                phases: _btPhases,
+                budget: _btBudget,
+                timeout: _btTimeout,
+                skeleton: _btSkeleton,
+                degradation: _btDegrade,
+                report: _btReport,
+                guardFace: _btGuardFace,
+                tier: _bootTier,
+                at: Date.now()
+            };
+            if (!window.VirtualPhone) window.VirtualPhone = {};
+            window.VirtualPhone._bootStartup = _btStartup;
+            console.log('[启动预算] ' + _btBudget.line);
+            if (_bootTier !== 'normal') {
+                console.info('[启动降级] ' + _btDegrade.line);
+            }
+        } catch (_btErr) {
+            /* 判不出来不许影响开门，但要说清「这一腿没拿到」，不静默当成达标。 */
+            _bootTier = 'normal';
+            try {
+                if (!window.VirtualPhone) window.VirtualPhone = {};
+                window.VirtualPhone._bootStartup = {
+                    phases: null, budget: null, timeout: null, skeleton: null, degradation: null, report: null,
+                    tier: 'normal', error: String((_btErr && _btErr.message) || _btErr), at: Date.now()
+                };
+            } catch (_e3) { /* 连痕迹都留不下：放弃，但不抛 */ }
+            console.warn('[启动预算] 读数没拿到（不当作达标）:', _btErr && _btErr.message ? _btErr.message : _btErr);
+        }
         /* [R25-O7] 无障碍三档：**在任何 App 渲染之前**写到 documentElement。
          *   写在核心模块之后、UI 模块之前：此时 storage 已就绪（真源可读），
          *   而首页/微信等界面还没建 —— 用户不会先看到默认字号再被改成大字（无闪变）。 */
@@ -3328,6 +3399,15 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
             } catch (_e2) { /* 连痕迹都留不下：放弃，但不抛 */ }
         }
     }
+        /* [R28-EO12] 无障碍三档登记成一个**真步骤**：没应用成功就把守卫判成 failed，
+         *   而不是只 console.warn 一句了事（静默降级是本仓明令禁止的）。 */
+        bootGuard.step('a11y-triad', () => {
+            const rec = window.VirtualPhone && window.VirtualPhone._a11yTriad;
+            if (!rec || !rec.receipt || rec.receipt.applied !== true) {
+                throw new Error((rec && rec.receipt && rec.receipt.reason) || 'not-applied');
+            }
+            return true;
+        });
 
     // 🔥 UI 模块加载状态
     let uiModulesLoaded = false;
@@ -3339,15 +3419,41 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
 
         const startTime = performance.now();
 
-        const [
-            phoneShellModule,
-            homeScreenModule,
-            imageUploadModule
-        ] = await Promise.all([
+        /* [R28-EO12] 这一段就是 Dream fish 那个真故障的形状：UI 模块（尤其 image-upload）
+         *   一旦被浏览器挂住，`await` 永不返回，用户看到的是「点了手机没反应」。
+         *   现在过守卫：预算内照旧；超预算就先挂骨架起屏（readings 已记 degraded），
+         *   模块晚到再补 —— 晚到不等于失败，但要留下痕迹。 */
+        const _uiLoad = Promise.all([
             bootTiming.instrumentImport(import(`./phone/phone-shell.js?v=${ST_PHONE_VERSION}&r=${ST_PHONE_CSS_REVISION}`), `./phone/phone-shell.js?v=${ST_PHONE_VERSION}&r=${ST_PHONE_CSS_REVISION}`),
             bootTiming.instrumentImport(import('./phone/home-screen.js'), './phone/home-screen.js'),
             bootTiming.instrumentImport(import(`./apps/settings/image-upload.js?v=${ST_PHONE_VERSION}&r=20260902-image-mime`), `./apps/settings/image-upload.js?v=${ST_PHONE_VERSION}&r=20260902-image-mime`)
         ]);
+        const _uiRace = await bootGuard.race(_uiLoad, { name: 'ui-modules' });
+        let _uiSkeletonShown = false;
+        if (_uiRace.state === 'timeout') {
+            /* 超预算：先起屏。骨架出几块由面按**当下**读数判（不是写死的三块）。 */
+            try {
+                const _uiSnap = bootTiming.collect();
+                const _uiPlan = bootSkeletonPlan(bootSkeletonOf(bootPhasesOf(_uiSnap), bootBudgetOf(_uiSnap)));
+                const _uiMount = mountBootSkeleton(document, _uiPlan);
+                _uiSkeletonShown = _uiMount.mounted === true;
+                if (window.VirtualPhone) window.VirtualPhone._bootSkeletonMount = _uiMount;
+                if (!_uiMount.mounted) console.warn('[启动骨架] 没挂上：' + String(_uiMount.reason || 'unknown'));
+            } catch (_e) { /* 骨架挂失败不许阻断启动 */ }
+        }
+        let phoneShellModule;
+        let homeScreenModule;
+        let imageUploadModule;
+        try {
+            [phoneShellModule, homeScreenModule, imageUploadModule] = await _uiLoad;
+        } finally {
+            if (_uiSkeletonShown) {
+                try {
+                    const _uiDismiss = dismissBootSkeleton(document, 'late-arrival');
+                    if (window.VirtualPhone) window.VirtualPhone._bootSkeletonDismiss = _uiDismiss;
+                } catch (_e) { /* 撤骨架失败不影响后续 */ }
+            }
+        }
 
         PhoneShell = phoneShellModule.PhoneShell;
         HomeScreen = homeScreenModule.HomeScreen;
@@ -7981,6 +8087,25 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
          *   也漏掉模块求值之外的空档 —— 那不是「用户等到首屏的时间」。
          *   预算表的 first-data 要的是后者，所以这里记墙钟，（boot-budget 的 totalSource 会标明来源）。 */
         try { bootTiming.at('first-data'); } catch (_e) { /* 计时失败不影响开门 */ }
+        /* [R28-EO12] 首屏到了：撤骨架（撤也有据：why='first-paint'）+ 补上被档位推迟的非首屏预取。
+         *   为什么桩要分两步 catch：撤骨架失败不该带倒「补预取」，反之亦然。 */
+        try {
+            const _skDismiss = dismissBootSkeleton(document, 'first-paint');
+            if (window.VirtualPhone && window.VirtualPhone._bootStartup) {
+                window.VirtualPhone._bootStartup.skeletonDismiss = _skDismiss;
+            }
+        } catch (_e) { /* 撤骨架失败不影响开门 */ }
+        try {
+            if (_bootDeferredPrefetches.length) {
+                const _deferred = _bootDeferredPrefetches.splice(0);
+                if (window.VirtualPhone && window.VirtualPhone._bootStartup) {
+                    window.VirtualPhone._bootStartup.deferredPrefetches = _deferred.length;
+                }
+                for (const _fn of _deferred) {
+                    try { _fn(); } catch (_e2) { /* 单项预取失败只缺那一项 */ }
+                }
+            }
+        } catch (_e) { /* 补预取失败不影响开门 */ }
     }
 
     // 更新通知红点

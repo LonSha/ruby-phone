@@ -96,6 +96,9 @@ import * as recycleBin from '../../config/recycle-bin.js';
 import { getAwayMode } from '../../config/away-mode.js';
 import { mountUsagePattern } from './usage-pattern-section.js';
 import { mountDeviceRuntimeSection } from './device-runtime-section.js';
+/* [R28-EO12] 启动性能卡：六块读数全部来自本轮真启动（`window.VirtualPhone._bootStartup`），
+ *   本文件只负责把它挂进设置页，不在壳里重算任何判据。 */
+import { mountStartupSection } from './startup-section.js';
 /* [R27-X7] 安全体检面（读数 / 去修 / 按天历史）：整块 HTML 与事件都在该模块内。 */
 import { securityPanelHtml, bindSecurityPanelEvents } from './security-panel.js';
 // [v2.19.0] 显示缩放双源统一：设置页与控制中心共享 sys_shell_scale 新键
@@ -3575,6 +3578,8 @@ export class SettingsApp {
         mountSettingsDirectory(this._getActiveSettingsRoot(), this);
         mountUsagePattern(this._getActiveSettingsRoot(), this.storage);
         mountDeviceRuntimeSection(this._getActiveSettingsRoot(), this.storage);
+        /* [R28-EO12] 启动性能卡挂载点：与设备模拟卡同一批（每次 render 重挂，靠 dataset 幂等）。 */
+        this._r28StartupSection = mountStartupSection(this._getActiveSettingsRoot(), this.storage, { win: (typeof window !== 'undefined' ? window : null) });
         /* [R27-X7] 「去修」只重画这张卡并回读真实状态；幂等靠 dataset 标志。 */
         bindSecurityPanelEvents(this._getActiveSettingsRoot(), this);
         /* R25-O5：组目录 / 跨 tab 搜索可见 / 统一恢复默认。判据在 config/settings-ia.js、DOM 在 settings-ia-panel.js，

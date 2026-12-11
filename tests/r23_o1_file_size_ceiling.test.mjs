@@ -160,7 +160,11 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   取数 / 落盘 / 重绘（读盘三态、七条动作、卡片重绘），净 +329 行；判定与文案全在
    *   apps/settings/multilingual-face.js，HTML 全在 apps/settings/settings-views/language.js。
    *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11650);
+  /* [R28-EO12] 11650 → 11655：设置页加「启动性能」卡的挂载点（1 行 import + 2 行注释
+   *   + 1 行 mount + 1 行赋值 / 存字段），净 +5 行；判定（六块）在 apps/settings/startup-face.js、
+   *   落账与回执在 apps/settings/startup-section.js、骨架 DOM 在 phone/boot-skeleton.js。
+   *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 

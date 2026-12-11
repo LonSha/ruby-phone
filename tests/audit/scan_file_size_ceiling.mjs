@@ -244,6 +244,16 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
             + '拆完 11303 → 11191（净 -1），并顺手删掉视图里按台账行高自算 top 的那一份（同一个位置不许有两套算法）。'
             + '自检与 27 项测试钉的是「算得对」，不是「跳得顺」：Node 里没有排版引擎，本面算不出帧率，'
             + '真读数归浏览器层场景 tests/browser/scenarios/o2-longlist-10k.scen.js。')
+        + 'R28 拓展类 EO11 新增 apps/diagdesk/offline-queue-face.js 572（状态 / 入队 / 顺序 / 去重 / 冲突 / 退避 / 回执七件，'
+            + '自检 A~I 九组；两条新键 diagdesk_offline_queue 与 diagdesk_offline_receipts，不塞进 diagdesk_ledger；'
+            + '接线在既有 diagdesk-app（+464 行，oqFlush 是唯一真写口）与既有 diagdesk-view（待发页签六块），没有新开 App）。'
+        + 'R28 拓展类 EO12 新增 apps/settings/startup-face.js 619（段 / 预算 / 超时 / 骨架 / 降级 / 报告六个出口，A~I 九组自检）、'
+            + 'apps/settings/startup-section.js 624（六块读数卡，回执一条键 sys_boot_report_receipt 上限五条，自检 A~G）与 '
+            + 'phone/boot-skeleton.js 290（骨架挂 / 撤两个 DOM 出口，假 DOM 自检 A~D）；接线在咽喉 index.js：真装一份 '
+            + 'createBootGuard，把 UI 模块加载包进 race，超预算就按面判出的块数先起屏、首屏到了再撤；预算 / 超时 / 骨架 / '
+            + '降级 / 报告五件都从这一轮真读数算出来写进 window.VirtualPhone._bootStartup；设置页只加了 5 行挂卡，'
+            + '没有新开 App、没有新增大文件。这一包修掉的真缺陷是 numOr：Number(null) 是 0，于是「首屏没读数」被当成 '
+            + '「0 毫秒很快」，骨架该出三块却一块都不出；改的是源码，不放宽断言，并加了一组「不编 0」自检盯着它。'
         + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),

@@ -1238,15 +1238,15 @@ export const ENGINE_LEDGER = {
   },
   "settings": {
     "face": {
-      "files": 13,
-      "viewFiles": 12,
-      "lines": 14545,
-      "exports": 53
+      "files": 14,
+      "viewFiles": 13,
+      "lines": 15170,
+      "exports": 66
     },
     "kernel": {
-      "files": 11,
-      "lines": 2942,
-      "exports": 25,
+      "files": 12,
+      "lines": 3567,
+      "exports": 36,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
         "security-history.js",
