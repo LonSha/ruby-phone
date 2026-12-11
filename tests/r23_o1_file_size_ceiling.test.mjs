@@ -164,6 +164,14 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   + 1 行 mount + 1 行赋值 / 存字段），净 +5 行；判定（六块）在 apps/settings/startup-face.js、
    *   落账与回执在 apps/settings/startup-section.js、骨架 DOM 在 phone/boot-skeleton.js。
    *   台账已按 `--write` 重压到真读数；棘轮方向不变（只降不涨）。 */
+  /* [R28-EO14] 两处涨行数（都记在这里，棘轮方向不变：只降不涨）：
+   *   ① phone/phone-event-bus-pipeline.js 104 涨到 270：跨应用状态总线补齐四件真欠账
+   *      （重放缓冲 / 序号与顺序校验 / 作用域门与毒订阅者隔离 / 六块诊断读数）。
+   *      判定与文案全在 config/state-bus-face.js（529 行，七个出口），总线只执行面的结论，
+   *      自己不再写一份阈值（REPLAY_CAP / QUARANTINE_AFTER 都从面上 import）。
+   *   ② apps/diagnose/diagnose-view.js 2430 涨到 2460：加「跨应用状态总线」卡（六块逐行 +
+   *      拒收与隔离分开写 + 无读数时写「总线还没起来或没挂上」），只拼卡片不重算结论。
+   *   台账已按 `--write` 重压到真读数。 */
   assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });

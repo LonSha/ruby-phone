@@ -1170,6 +1170,34 @@ export class DiagnoseView {
             + ' · 读数来源 ' + String(mm.statsKind || 'absent') + '（' + String(mm.statsWhy || '') + '）') + '</div>';
         return out;
     }
+    /** [R28-EO14] 跨应用状态总线卡：顺序 / 重放 / 隔离 / 诊断四块逐行（读总线算好的那一份）。
+     *  拿不到对象就写「总线还没起来」，**不写「总线正常」** —— 那是把「没量过」画成绿。 */
+    _stateBusHtml(pkg) {
+        const face = (pkg && pkg.stateBus) || null;
+        if (!face) {
+            return '<div class=' + Q + 'dg-sub' + Q + '>状态总线：还没起来或没挂上（不是「总线正常」）</div>';
+        }
+        const rows = Array.isArray(face.rows) ? face.rows : [];
+        let html = '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(String(face.line || '总线路由读数')) + '</div>';
+        if (rows.length) {
+            html += '<ul class=' + Q + 'dg-list' + Q + '>';
+            rows.forEach((r) => {
+                const bad = (face.state === 'warn' && /隔离|缺口|问题/.test(String(r.line))) ? ' dg-bad' : '';
+                html += '<li class=' + Q + 'dg-row' + bad + Q + '>' + escapeHtml(String(r.line || '')) + '</li>';
+            });
+            html += '</ul>';
+        }
+        /* 拒收与隔离两份账**分开写**：拒收是「压根没订上」，隔离是「订上了但被打死」—— 处置完全不同。 */
+        const rejected = Array.isArray(face.rejected) ? face.rejected : [];
+        const quarantined = Array.isArray(face.quarantined) ? face.quarantined : [];
+        const notes = [];
+        notes.push('已发事件序号 ' + String(face.seq === undefined ? '读不到' : face.seq));
+        notes.push(rejected.length ? ('订阅被拒 ' + String(rejected.length) + ' 条（最近：' + String(rejected[rejected.length - 1].reason || '') + '）') : '没有被拒的订阅');
+        notes.push(quarantined.length ? ('被隔离 ' + String(quarantined.length) + ' 条（最近：' + String(quarantined[quarantined.length - 1].id || '') + '）') : '没有订阅者被隔离');
+        if (face.isolation && face.isolation.line) notes.push(String(face.isolation.line));
+        html += '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(notes.join(' · ')) + '</div>';
+        return html;
+    }
     /** [R26-O4] 日志分级与采样卡片：分级留/丢逐级列出，error 那一格写「恒留」。 */
     _logGateHtml(pkg) {
         const face = (pkg && pkg.logGate) || null;
@@ -2413,6 +2441,8 @@ export class DiagnoseView {
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>崩溃边界（谁挂了、还救不救）</h3>' + this._crashBoundaryHtml(pkg) + '</section>');
         /* [R24-O5 边界] 媒体缓存读数卡：数据来自 pkg.mediaCache（本视图不重算）。 */
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>媒体缓存（图片占多少、谁会放）</h3>' + this._mediaCacheHtml(pkg) + '</section>');
+        /* [R28-EO14] 状态总线卡与媒体缓存卡并列：那张答「图片占多少」，本卡答「事件怎么排、谁能收、丢了哪段」。 */
+        h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>跨应用状态总线（序号 / 重放 / 隔离 / 诊断）</h3>' + this._stateBusHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>错误可读化（用户看到的那句话）</h3>' + this._errorReadableHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>无障碍三档（字号 / 减弱动效 / 高对比 · 写入与读回对拍）</h3>' + this._a11yTriadHtml(pkg) + '</section>');
         h.push('  <section class=' + Q + 'dg-card' + Q + '><h3>时间格式（12/24 制 · 日期顺序 · 时区 · 8 格逐算）</h3>' + this._timeFormatHtml(pkg) + '</section>');

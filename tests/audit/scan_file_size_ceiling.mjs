@@ -262,7 +262,18 @@ export function buildLedger(rows, defaultMax = DEFAULT_MAX, now = new Date()) {
             + '没有新开 App、没有新增大文件。这一包修掉的第二个真缺陷是上限读数不全时仍判 ok —— 用两条读数断言'
             + '「最紧的是 X」，而缺的那条恰恰可能更紧；改成 partial 并点名缺谁，同时让告警出一条 cap-partial，'
             + '不许把「没量全」画成「都很宽裕」。'
-        + '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
+                    + 'R28 拓展类 EO14 新增 config/state-bus-face.js 529（订阅准入 / 发布与序号 / 重放 / 顺序 / 隔离 / 诊断七个出口，'
+            + 'A~G 七组自检），并把 phone/phone-event-bus-pipeline.js 从 104 行重写到 270 行：旧版只有 on / off / emit / 半份 '
+            + 'telemetry，envelope 只有 Date.now() 没有序号，on 没有作用域，订阅者抛错只 console.error 且每次 emit 都再调一次。'
+            + '这一版补的四件真欠账是：重放（新订阅者带 replayFrom 当场补历史，缺口如实报 gap、不装作连续）、'
+            + '顺序（seq 是唯一顺序真源，同一毫秒两条也分得出先后）、隔离（作用域门 + 毒订阅者连续失败三次就隔离、'
+            + '账留着可恢复）、诊断（六块：按类型 / 订阅者成败 / 死信 / 重放 / 顺序 / 计数，有隔离就不是 ok）。'
+            + '接线在既有咽喉与既有诊断：index.js 仍是唯一构造点（3021 行），lonsha-bridge 三处两参订阅按宿主级观察者全收、'
+            + '不被静默断掉；诊断卡只旁听 eventBus.busFace()、不重算第二份结论。没有新开 App、没有新增大文件。'
+            + '这一包修掉的两个真缺陷是：作用域闭集把 App 自报作用域整体拒掉（那不是隔离，是把订阅者静默挡在门外，'
+            + '改成宿主级角色 + App id 两路口径），以及作用域门会把桥那三个不带作用域的订阅静默断线（改成特权观察者全收，'
+            + '并补两条自检盯着它）。'
++ '压回原位仍靠继续拆 index.js / settings-app.js，不靠压台账。',
     default_max: defaultMax,
     generated_at: now.toISOString(),
     total_lines_max: rows.reduce((a, r) => a + r.lines, 0),
