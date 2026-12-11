@@ -1,6 +1,6 @@
 {
-  "note": " 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，条数 114 → 113）：`config/life-program-replay.js:8 STORAGE_KEY`（`evidence:\"name-clash\"`）此前是因为\"同名绑定在别处出现过、但本文件这一处零消费\"被记死的；X9 之后它被**真接线**：`config/replay-face-bridge.js` 以 `STORAGE_KEY as REPLAY_LEDGER_KEY` 转出，相册与记忆两侧的取数口都用这个常量去读盘（桥里刻意不写 `lpr_program_replay_v1` 字面量，两处写字面量就会有一处先漂）。摘除前实测：`bind-consumption-audit` 报「1 条基线项已复活（config/life-program-replay.js:8 STORAGE_KEY）」。",
-  "generated_at": "2026-12-06T03:47:27.193Z",
+  "note": " 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，条数 114 → 113）：`config/life-program-replay.js:8 STORAGE_KEY`（`evidence:\"name-clash\"`）此前是因为\"同名绑定在别处出现过、但本文件这一处零消费\"被记死的；X9 之后它被**真接线**：`config/replay-face-bridge.js` 以 `STORAGE_KEY as REPLAY_LEDGER_KEY` 转出，相册与记忆两侧的取数口都用这个常量去读盘（桥里刻意不写 `lpr_program_replay_v1` 字面量，两处写字面量就会有一处先漂）。摘除前实测：`bind-consumption-audit` 报「1 条基线项已复活（config/life-program-replay.js:8 STORAGE_KEY）」。\n【R28 记账 · 2026-12-11】本批 +2 条（77 条）：`config/quick-actions-face.js` 的 editOf / saveActions。两者都是 EO18 九件里**已实现的面**，产品侧只差一个编辑入口按钮，所以按「只判增量、存量冻结」登记，不为了 DEAD=0 好看而假删。同批还修了一处**判据形态缺口**（不是产物）：`index.js` 把三个 UI 模块的 Promise.all 先存进 `_uiLoad`、再由 bootGuard.race 消费，解构落在 20 行外的 try 块里 —— binding-consumption 只认「解构与 Promise.all 同一句」，于是 PhoneShell / HomeScreen 被判「绑定级零消费」。补上「句柄 + 位置解构」这一形态后，绑定级死 79 → 77，两条真在跑的类回到已消费。",
+  "generated_at": "2026-12-11T05:40:57.513Z",
   "generated_version_hint": "auto",
   "rule": "绑定级零消费冻结账本：新增项必须显式登记理由；条目被真接线后应清理。口径见 scripts/bind-consumption-audit.mjs 头注释。",
   "entries": [
@@ -395,6 +395,20 @@
       ]
     },
     {
+      "file": "config/quick-actions-face.js",
+      "name": "editOf",
+      "line": 509,
+      "evidence": "no-ref",
+      "reason": "快捷动作编辑面（add / remove / move / update / clear）。产品侧只接了目录 / 归一 / 串联 / 真回执四件（控制中心 runChain + receiptOf，诊断页签 loadActions 只读展示），编辑入口还没有按钮 —— 「已实现的面、未接线的口」。删掉等于把 EO18 九件的编辑面抹掉，故冻结登记；写盘面 saveActions 是同一条流水线的另一半（J6 明令「写盘只在 saveActions 一处」），一并冻结。"
+    },
+    {
+      "file": "config/quick-actions-face.js",
+      "name": "saveActions",
+      "line": 605,
+      "evidence": "no-ref",
+      "reason": "同上（编辑 ⇒ 写盘是一条流水线，单独删任一半都会让另一半变假接口）。"
+    },
+    {
       "file": "config/resume-anchor.js",
       "name": "resolveAnchorLocation",
       "line": 117,
@@ -551,7 +565,7 @@
     {
       "file": "phone/ui/rp-skin-runtime.js",
       "name": "_internals",
-      "line": 620,
+      "line": 621,
       "evidence": "name-clash",
       "refs": [
         "phone/ui/rp-icons-bridge.js"

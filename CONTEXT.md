@@ -21,7 +21,10 @@ RubyPhone 是 SillyTavern 原生第三方扩展，**独立实现**（Zero-Databa
 
 ## 发布链路
 - 修改后必须通过 `npm run syntax`（即 `node scripts/syntax-check.mjs`）全量语法校验，再跑 `npm test`；`npm run check` 一次跑完全部门。
-- `npm run check` = **26 道子门**串联：syntax → path-portability → css-brace-check → import-resolve → test → dead-exports → bind-consuming → method-consuming → lifecycle → registry → keys → source-derivation → bridge-contract → weak-coercion → back-semantics → shell-acceptance → named-import → screen-host → session-writeback → memory-trend → coverage-debt → hardlink-safety → doc-path-claim → reach-map → browser → upstream-face。
+- `npm run check` = **26 道子门**串联：`syntax` → `path-portability` → `css-brace-check` → `import-resolve` → `test` → `dead-exports` → `bind-consuming` → `method-consuming` → `lifecycle` → `registry` → `keys` → `source-derivation` → `bridge-contract` → `weak-coercion` → `back-semantics` → `shell-acceptance` → `named-import` → `screen-host` → `session-writeback` → `memory-trend` → `coverage-debt` → `hardlink-safety` → `doc-path-claim` → `reach-map` → `browser` → `upstream-face`。
+  > 【本行订正 · R28】门名必须逐个带反引号：F7 判据读的是 `method-consuming` 这种**带反引号**的形式，
+  > 它同时被 C4（门数与顺序逐字同 package.json）与 B2（门数口径与链道数一致）看守 —— 三处转写同源，
+  > 少一个反引号就是一条红。本行按 `package.json` 的 `scripts.check` 逐字抄，26 道与链长相等。
   > 【本行订正 · v3.78.0】新增第十五段 `hardlink-safety`（`scripts/hardlink-safety-check.mjs`：
   > 硬链接安全的四判据 —— 真调用面 / 工作树被改写 / 版本库可用 / HEAD 可达），故本行由「十四道」改「**十五道**」。
   > 同规：只照 `package.json` 的 `scripts.check` 抄，不凭印象 —— C4 判据当场就会替我们核对。

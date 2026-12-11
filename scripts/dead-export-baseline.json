@@ -128,6 +128,18 @@
       "reason": "难度表，同上。"
     },
     {
+      "file": "config/quick-actions-face.js",
+      "name": "editOf",
+      "line": 587,
+      "reason": "快捷动作编辑面（add / remove / move / update / clear 五种子操作）。产品侧目前只接了「目录 / 归一 / 串联 / 真回执」四件：控制中心用 runChain + receiptOf，诊断页签用 loadActions 只读展示；编辑入口还没有按钮。这是**已实现的面、未接线的口**，不是残件 —— 删了等于把 EO18 九件的编辑面整个抹掉，所以按本仓口径冻结登记并留理由，不为了 DEAD=0 好看而假删。"
+    },
+    {
+      "file": "config/quick-actions-face.js",
+      "name": "saveActions",
+      "line": 686,
+      "reason": "快捷动作写盘面（QA_STORAGE_KEY 唯一写入点；J6 明令「写盘只在 saveActions 一处」）。同上：产品侧编辑入口未接线，所以写盘这条也只有测试在真用。冻结理由与 editOf 同源 —— 两者是一条流水线（编辑 ⇒ 写盘），单独删任一半都会让另一半变假接口。"
+    },
+    {
       "file": "config/runtime-lifecycle.js",
       "name": "childRuntimeCount",
       "line": 459,

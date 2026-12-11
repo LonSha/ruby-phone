@@ -48,7 +48,7 @@
  *   而 applyFix 只返回一个数、一个键都没动 —— 那不是一个能用的「修」。本件把它换成真修。 */
 import {
     scanOf as dhScanOf, repairOf as dhRepairOf, receiptOf as dhReceiptOf,
-    historyOf as dhHistoryOf, HEALTH_EXITS, RECEIPT_CAP, HISTORY_CAP
+    historyOf as dhHistoryOf, RECEIPT_CAP, HISTORY_CAP
 } from '../../config/data-health-face.js';
 import { APPS } from '../../config/apps.js';
 import {
@@ -438,7 +438,6 @@ export class DiagdeskApp {
     }
     dhReceiptsView() { return { entries: this._dhReceipts.slice(), cap: RECEIPT_CAP }; }
     dhHistoryView() { return dhHistoryOf(this._dhHistory, { cap: HISTORY_CAP }); }
-    dhFaceLine() { return HEALTH_EXITS.repair; }
     /* ---------- 取数（每次 render / 换会话都重取） ---------- */
     probe() {
         const ar = this._loadArchive();

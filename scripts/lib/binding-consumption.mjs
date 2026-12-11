@@ -257,6 +257,30 @@ export function collectBindings(rel, code) {
     }
   }
 
+  /* ⑨ Promise.all 先落到一个句柄、再按下标解构（v4.92.0 起就有、v5.0 实测 1 处）：
+   *   `const _uiLoad = Promise.all([ instrumentImport(import('./phone/phone-shell.js?v=…')), … ]);`
+   *   `… [phoneShellModule, homeScreenModule, imageUploadModule] = await _uiLoad;`
+   *   `… PhoneShell = phoneShellModule.PhoneShell;`
+   *   ⑦a/b 只认「解构与 Promise.all 同一句」，而真源码为了过启动守卫把 Promise.all 存进
+   *   `_uiLoad`（再由 bootGuard.race 消费），解构落在 20 行之后的 try 块里 —— 于是
+   *   PhoneShell / HomeScreen 被判定「绑定级零消费」。那不是产物，是判据的形态缺口：
+   *   类在 index.js 里真被 `new`，只是走到它的是「句柄 + 位置解构」这条路径。
+   *   判法同 ⑦：句柄名逐字匹配、两侧按顶层逗号切开、长度不等就整体不认（宁可漏，不误判）。 */
+  for (const pm of code.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*Promise\.all\(\s*\[([\s\S]{0,3000}?)\]\s*\)/g)) {
+    const handle = pm[1];
+    const items = splitTopLevel(pm[2]);
+    const assignRe = new RegExp('\\[([^\\]]{0,600}?)\\]\\s*=\\s*(?:await\\s+)?' + handle.replace(/\$/g, '\\$&') + '\\b', 'g');
+    const am = assignRe.exec(code);
+    if (!am) continue;                                          // 句柄没被解构 ⇒ 不认
+    const params = splitTopLevel(am[1]);
+    if (params.length !== items.length) continue;               // 位置对不上 ⇒ 不认
+    for (let i = 0; i < params.length; i++) {
+      const local = params[i];
+      if (!/^[A-Za-z_$][\w$]*$/.test(local)) continue;
+      const target = specOfItem(items[i]);
+      if (target) out.namespaces.push({ target, local, pos: pm.index + i, via: 'promise-all-handle' });
+    }
+  }
   /* ⑧ 赋值别名（v4.92.0 实测 1 处）：
    *   `SettingsApp = module.SettingsApp;` —— 模块成员先被取成模块级变量，
    *   再由回调参数接住（`loadSettingsModule().then(SettingsAppClass => new SettingsAppClass(…))`）。
