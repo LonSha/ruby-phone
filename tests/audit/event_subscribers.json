@@ -1,7 +1,7 @@
 {
   "version": "4.218.0",
-  "scannedFiles": 981,
-  "contractSize": 26,
+  "scannedFiles": 1051,
+  "contractSize": 25,
   "events": [
     {
       "event": "phone:goHome",
@@ -251,15 +251,6 @@
       ]
     },
     {
-      "event": "phone:pet-statechange",
-      "emit": 1,
-      "on": 0,
-      "onFiles": [],
-      "emitFiles": [
-        "phone/pet-controller.js"
-      ]
-    },
-    {
       "event": "phone:motionResume",
       "emit": 1,
       "on": 0,
@@ -303,7 +294,7 @@
         "index.js"
       ],
       "emitFiles": [
-        "apps/wechat/chat-view.js"
+        "apps/wechat/chat-panel-core.js"
       ]
     },
     {
@@ -358,13 +349,6 @@
   "debt": [],
   "reclassified": [
     {
-      "event": "phone:pet-statechange",
-      "kind": "telemetry",
-      "why": "消费由构造器回调 onPhoneReady + dataset.petState 镜像承接，事件为对外遥测",
-      "evidence": "phone/pet-controller.js:158 onPhoneReady / root.dataset.petState",
-      "emit": 1
-    },
-    {
       "event": "phone:motionResume",
       "kind": "telemetry",
       "why": "仓内重取由 resume 合成器承接，RESUME_EVENT 是 config/motion.js 显式对外 API",
@@ -394,7 +378,6 @@
     }
   ],
   "debtLedger": {
-    "phone:pet-statechange": "消费由构造器回调 onPhoneReady + dataset.petState 镜像承接，事件为对外遥测",
     "phone:motionResume": "仓内重取由 resume 合成器承接，RESUME_EVENT 是 config/motion.js 显式对外 API",
     "phone:viewBack": "v4.148.0 外壳已自同步 currentApp（谁动图层谁同步），事件降级为对外遥测",
     "phone:canonAdopt": "跨仓转交凭据：owner 在仓外，本仓零写盘只播报",

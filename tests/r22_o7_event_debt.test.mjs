@@ -14,7 +14,9 @@ const ok = (n, c) => { if (c) { pass++; console.log("✓ " + n); } else { fail++
 const reclass = J.reclassified || [];
 
 ok("debt 已清空", Array.isArray(J.debt) && J.debt.length === 0);
-ok("移出条数 = 5", reclass.length === 5);
+/* [R28-O6 · 拆除桌面宠物] 5 → 4：宠物状态广播事件（PET_STATECHANGE）的派发方与契约项一并删除，
+ *   事件不复存在，改判条目随之移除（给已删事件留改判 = 台账里一条查不到真源的账）。 */
+ok("移出条数 = 4", reclass.length === 4);
 
 const kindsOk = reclass.every((r) => r.kind === "telemetry" || r.kind === "cross-repo");
 ok("每条都标了 kind（telemetry / cross-repo）", kindsOk);
@@ -39,7 +41,9 @@ const sameContent = reclass.every((r) => legacy[r.event] === r.why);
 ok("debtLedger 与 reclassified 同源", sameContent);
 
 // 事件契约没被这次改动改小
-ok("契约事件数 ≥ 26", (J.contractSize || 0) >= 26);
+// [R28-O6 · 拆除桌面宠物] 下限 26 → 25：PET_STATECHANGE 随宠物系统一并删除，
+//   这是**有意收窄**，不是契约被悄悄改小。
+ok("契约事件数 ≥ 25", (J.contractSize || 0) >= 25);
 
 console.log(pass + " 通过, " + fail + " 失败");
 process.exit(fail > 0 ? 1 : 0);

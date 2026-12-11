@@ -164,11 +164,10 @@ for (const row of rows) {
  *   从 debt 移出并单列。移出不等于看过就算 —— 每条必须给出证据字符串，
  *   证据为空则本工具 exit 2 拒判（判决依据进真代码，不靠注释自述）。 */
 const RECLASSIFIED = Object.freeze({
-    'phone:pet-statechange': {
-        kind: 'telemetry',
-        why: '消费由构造器回调 onPhoneReady + dataset.petState 镜像承接，事件为对外遥测',
-        evidence: 'phone/pet-controller.js:158 onPhoneReady / root.dataset.petState'
-    },
+    /* [R28-O6 · 拆除桌面宠物] 原第一条（宠物状态广播事件，PET_STATECHANGE）已移除 ——
+     *   它的派发方 phone/pet-controller.js 与契约项 PET_STATECHANGE 一并删了，
+     *   事件本身不复存在。改判是对「仍存在的 no-subscriber 事件」的处置，
+     *   给一个已删除的事件保留改判条目，等于台账里留一条查不到真源的账。 */
     'phone:motionResume': {
         kind: 'telemetry',
         why: '仓内重取由 resume 合成器承接，RESUME_EVENT 是 config/motion.js 显式对外 API',

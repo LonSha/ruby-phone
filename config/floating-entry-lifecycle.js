@@ -30,20 +30,21 @@
  *   两者都用「没有残留」表达会混读，故前者给 `mounted:false` 并单独一句话。
  * ============================================================ */
 
-/** 关掉后可能残留的五处（顺序即检查顺序，与 unmount 的回收顺序一致）。 */
+/** 关掉后可能残留的四处（顺序即检查顺序，与 unmount 的回收顺序一致）。
+ *  [R28-O6 · 拆除桌面宠物] 原五项里有 `petPresent`（桌面宠物节点）与
+ *  `docVisBound`（页面可见性监听）——两者都只为宠物而存在，宠物整体拆除后一并移除。
+ *  移除而不是「永远返回 false」：那会变成一条**恒假判据**，看起来在检查、实际什么都不检查。 */
 export const FLOATING_RESIDUE_ITEMS = Object.freeze([
     Object.freeze({ key: 'buttonPresent', label: '悬浮按钮节点' }),
-    Object.freeze({ key: 'petPresent', label: '桌面宠物节点' }),
     Object.freeze({ key: 'resizeBound', label: '窗口 resize / scroll 监听' }),
-    Object.freeze({ key: 'docVisBound', label: '页面可见性监听' }),
     Object.freeze({ key: 'pollBound', label: '自愈轮询定时器' })
 ]);
 
 /**
  * 判「关掉之后收干净了没有」。
  *
- * @param {{enabled?:boolean, buttonPresent?:boolean, petPresent?:boolean,
- *          resizeBound?:boolean, docVisBound?:boolean, pollBound?:boolean}} [input]
+ * @param {{enabled?:boolean, buttonPresent?:boolean,
+ *          resizeBound?:boolean, pollBound?:boolean}} [input]
  *   现场读数。**读不到的项按「没有」处理**（缺席不是残留），但 missing 里会如实列出
  *   哪些项没给 —— 免得「没量」被当成「干净」。
  */

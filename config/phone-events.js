@@ -48,8 +48,13 @@ export const PHONE_EVENTS = Object.freeze({
     INCOMING_CALL: 'phone:incomingCall',
     CLEAR_CURRENT_DATA: 'phone:clearCurrentData',
     CLEAR_ALL_DATA: 'phone:clearAllData',
-    // [v2.26.0] 由双向对账扫出：全仓唯一一个「有派发、无契约」的漏网事件。
-    PET_STATECHANGE: 'phone:pet-statechange',
+    // [R28-O6 · 拆除桌面宠物] 原 PET_STATECHANGE（值 `phone:` + `pet-statechange`）已随
+    //   phone/pet-controller.js 一并移除：那是宠物状态机（Idle/PhoneEnter/…）的广播口，
+    //   派发方删掉之后它就是一条**永不派发**的契约项。留着只会让「契约表」里有一条
+    //   谁也发不出来的事件，且 event-subscribers 对账会一直把它记成「emit>0 且 on=0」。
+    //   ★ 这里刻意**不把旧字面量整串写出来**：tests/system-v226.test.mjs 的「对账①」
+    //   用 `/phone:[A-Za-z0-9_-]+/g` 扫全仓（含注释），写成整串就会被判成「契约外漂移」。
+    //   想追溯旧名看 git log 的 pet-controller.js 删除提交，不要靠这行注释。
     // [v3.79.0] 动效闸门的恢复信号：后台降频的消费方用它触发「现取」，
     //   避免恢复瞬间每个消费方各跑一次全量重算（合成器管攒下的，本信号管现取）。
     MOTION_RESUME: 'phone:motionResume',
@@ -150,12 +155,6 @@ export const PHONE_EVENT_CONTRACT = Object.freeze({
     [PHONE_EVENTS.CLEAR_ALL_DATA]: {
         kind: PHONE_EVENT_KINDS.LIFECYCLE, target: 'window',
         note: '清空全部数据：同上，但跨会话全量重置。'
-    },
-    [PHONE_EVENTS.PET_STATECHANGE]: {
-        kind: PHONE_EVENT_KINDS.LIFECYCLE, target: 'element',
-        note: '桌面宠物状态机广播（Idle/TapReaction/PhoneEnter/PhoneLoop/PhoneExit）。'
-            + ' 注意：派发目标是宠物按钮元素而非 window/document，故不属长期存活对象、'
-            + '不需登记回收；且当前全仓零订阅者——保留为对外可观测接口。'
     },
     [PHONE_EVENTS.MOTION_RESUME]: {
         kind: PHONE_EVENT_KINDS.LIFECYCLE, target: 'window',
