@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+/* 「N 道（子）门」的解析唯一实现（见模块头：书写形式不判、数量必须一致）。 */
+import { readGateCounts } from './_numeral_words.mjs';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dir, '..');
@@ -99,21 +101,29 @@ test('B1: package.json 必须有 browser 键，且 check 链包含 browser', () 
 });
 
 test('B2: CONTEXT.md 的门数口径必须与 package.json 的 check 链道数一致', () => {
-  const cn = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-  const num2cn = (n) => {
-    if (n <= 10) return cn[n];
-    if (n < 20) return '十' + cn[n - 10];
-    const t = Math.floor(n / 10);
-    const o = n % 10;
-    return cn[t] + '十' + (o ? cn[o] : '');
-  };
+  /* ★ [v4.218.1] 解析唯一实现：tests/_numeral_words.mjs
+   *   上一版在本文件里**又**写了一份中文数字解析（只认中文数字），与 v3190 的 C4 各一份——
+   *   而 CONTEXT.md 现写「**26 道子门**」（阿拉伯数字）⇒ 两处同时报红，
+   *   报的是「必须写成二十六道」。真源 26 道、文档也写 26，**两侧本来就一致**，
+   *   是判据读不出来。这就是「同一口径两处实现」的老形态，只在测试面复现。
+   *   口径见模块头：书写形式与空格不判，数量必须一致；多写法互相矛盾也红。 */
   const chain = rdJson('package.json').scripts.check.split('&&').map((s) => s.trim());
-  const want = num2cn(chain.length) + '道';
   const ctx = rd('CONTEXT.md');
-  assert.ok(
-    ctx.includes(want + '子门') || ctx.includes(want + '门'),
-    `CONTEXT.md 必须写成「${want}」（门数口径要与 package.json 的 ${chain.length} 道一致）`
-  );
+  /* 只在「当前口径那一行」读：CONTEXT.md 是**追加式历史台账**，正文里留着历代口径
+   *   （「五道子门：syntax → test → …」这类已失效表述）。整篇扫会把历史读数当成
+   *   当下的矛盾 —— 判据的输入面必须与结论面同宽：它判的是「当前那一句写得对不对」。 */
+  const marker = '道子门**串联：';
+  const atMarker = ctx.indexOf(marker);
+  assert.ok(atMarker > 0, 'CONTEXT.md 的检查脚本总述行不见了（判据不该静默通过）');
+  const lineEnd = ctx.indexOf('\n', atMarker);
+  const seg = ctx.slice(Math.max(0, atMarker - 32), lineEnd < 0 ? ctx.length : lineEnd);
+  const got = readGateCounts(seg);
+  assert.ok(got.values.length > 0,
+    'CONTEXT.md 读不到任何「N 道（子）门」数量词（写成中文或阿拉伯数字都认）—— 不许静默通过');
+  assert.deepEqual(got.values, [chain.length],
+    '门数口径与真源不一致：CONTEXT.md 读到 ' + JSON.stringify(got.values)
+    + '，package.json 的 check 链是 ' + chain.length + ' 道'
+    + (got.values.length > 1 ? '（同一份文档里出现了互相矛盾的两个数量 —— 不许挑一个看得顺的）' : ''));
   assert.ok(/browser/.test(ctx), 'CONTEXT.md 的门清单必须列出 browser');
 });
 
