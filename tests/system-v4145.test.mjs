@@ -29,6 +29,8 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+/* 「N 道（子）门」的解析唯一实现（三处判据同源，见模块头）。 */
+import { readGateCounts } from './_numeral_words.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -254,20 +256,13 @@ test('C4 文档写的门数与顺序必须与真源逐字同构（CONTEXT.md 那
     const seg = doc.slice(at, doc.indexOf('。', at));
     const docNames = (seg.match(/`([a-z-]+)`/g) || []).map((s) => s.slice(1, -1));
     assert.deepEqual(docNames, real, '文档门名/顺序与真源不同：文档 ' + JSON.stringify(docNames) + ' 真源 ' + JSON.stringify(real));
-    const cn = /([一二三四五六七八九十]+)道子门/.exec(doc.slice(Math.max(0, at - 40), at + 10));
-    assert.ok(cn, '文档必须写门数量词');
-    const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-    const toNum = (s) => {
-        if (s === '十') return 10;
-        if (s.length === 1) return CN.indexOf(s);
-        const i = s.indexOf('十');
-        if (i === 0) return 10 + (CN.indexOf(s[1]));
-        if (i === s.length - 1) return CN.indexOf(s[0]) * 10;
-        return CN.indexOf(s[0]) * 10 + CN.indexOf(s[2]);
-    };
-    assert.equal(toNum(cn[1]), real.length, '★ 数量词必须与真源门数一致（文档写 ' + cn[1] + '，真源 ' + real.length + ' 道）');
-});
-
+    /* [v4.218.2] 解析唯一实现：tests/_numeral_words.mjs（本处此前是第三份自己写的门数解析，
+     *   与 v3190 C4 / v4100 B2 同族：CONTEXT.md 写阿拉伯数字时它读不出来，就报「必须写门数量词」）。 */
+    const counts = readGateCounts(doc.slice(Math.max(0, at - 40), at + 16));
+    assert.ok(counts.values.length > 0, '文档必须写门数量词（中文或阿拉伯数字都认）');
+    assert.deepEqual(counts.values, [real.length],
+        '★ 数量词必须与真源门数一致（文档读到 ' + JSON.stringify(counts.values) + '，真源 ' + real.length + ' 道）');
+    });
 /* ═══════════════════════════ D · 真量与负控制 ═══════════════════════════ */
 test('D1 账本三列与**真跑日志**逐字一致（离线复算，不重复跑 11 分钟）', () => {
     /* 用本版落盘时的同一份覆盖日志复算：账本必须是它的纯函数结果。
