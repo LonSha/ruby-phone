@@ -45,6 +45,9 @@ export const CLOCK_REASONS = Object.freeze({
     'source-missing': '这一层没有时间读数（不是「读不到」，是「这一层没给」）',
     'bridge-absent': '这一层的桥未安装',
     'no-snapshot': '桥在，但还没产出过快照',
+    'bridge-disabled': '桥在，但被关着（闸门态，不是「没产出过」）',
+    'bridge-refused': '桥拒了这次读取（它自己说「现在不给」，不是「没产出过」）',
+    'pull-failed': '桥在，但这一次没拉到（抛错或返回了非快照）',
     'face-absent': '这版快照没有时间面（需插件较新版本）',
     'unusable': '有面但读不出（本机读不到，等上游修）'
 });
@@ -75,8 +78,25 @@ export function worldAxisClock(win) {
     try {
         const r = readWorldAxisSnapshot({ win });
         if (!r || !r.ok || !r.snapshot) {
-            const reason = (r && r.reason === 'not-mounted') ? 'bridge-absent' : 'no-snapshot';
-            return sourceFace(reason, reason);
+            /* ★ 五种失败归因各说各话（修前这一行把后四种全压成 `no-snapshot`）。
+             *   修前实测：`readWorldAxisSnapshot()` 的 reason 闭集是
+             *   { not-mounted, disabled, refused, pull-failed } —— **它从来不返回 no-snapshot**，
+             *   所以「不是 not-mounted ⇒ no-snapshot」这一支对四种真归因**全部说谎**：
+             *   桥被用户关着（disabled）、桥自己拒了这次读（refused）、拉取抛错（pull-failed）
+             *   三者都被报成「桥在，但还没产出过快照」—— 同一句假话。
+             *   这三种处境的处置正好相反：关着 ⇒ 去打开；拒了 ⇒ 等一次生成；拉错 ⇒ 查上游。
+             *   故按闭集逐条映射，state 与 reason 同步分开（闸门态不是缺席态）。 */
+            const reason = String((r && r.reason) || 'pull-failed');
+            const KNOWN = {
+                'not-mounted': 'bridge-absent',
+                'disabled': 'bridge-disabled',
+                'refused': 'bridge-refused',
+                'pull-failed': 'pull-failed'
+            };
+            const state = KNOWN[reason];
+            // 闭集之外的 reason：不猜、不改写成某一档，state 发 unusable，reason 原值带出。
+            if (!state) return sourceFace('unusable', reason);
+            return sourceFace(state, reason);
         }
         const wc = readWorldClock(r.snapshot);
         if (!wc) return sourceFace('face-absent', 'face-absent');

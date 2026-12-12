@@ -409,6 +409,15 @@ const CLOSURE = [
      *   CLOSURE 不补齐 ⇒ 副本 import 就是 ERR_MODULE_NOT_FOUND，负控制会变成
      *   「因缺文件而红」而不是「因破坏而红」（同一支笔的教训再次出现）。 */
     'config/empty-face.js',
+    /* [R28-EO6 · 本轮补] search-app 多 import 了**同目录**的 search-scope-face.js
+     *   （六档命中范围口径的面）。CLOSURE 是按**仓库相对路径**逐件复制的，所以
+     *   「同目录」并不自动成立 —— 不带它，副本 import 立刻
+     *   ERR_MODULE_NOT_FOUND（副本里那个同目录件不存在）。
+     *   现场后果是 E5 / E6 两条负控制**因缺件而红**（不是因破坏而红），
+     *   而它们的阳性对照在原件上仍是绿的 —— 于是看起来像「判据咬不住」，
+     *   实际是「夹具缺件」。这是本文件注释里重复出现三次的同一条教训，
+     *   本轮第四次踩到：**新增同目录静态依赖 ⇒ 也必须补 CLOSURE**。 */
+    'apps/search/search-scope-face.js',
 ];
 function mkTree(tag) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-v3170-' + tag + '-'));

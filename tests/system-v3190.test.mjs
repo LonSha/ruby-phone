@@ -394,28 +394,42 @@ test('C4 文档写的门数与顺序必须与 package.json 逐字同构（口径
     const docNames = (seg.match(/`([a-z-]+)`/g) || []).map((s) => s.slice(1, -1));
     assert.deepEqual(docNames, real,
         '文档写的门名/顺序与真源不同：文档 ' + JSON.stringify(docNames) + ' 真源 ' + JSON.stringify(real));
-    /* 数量词：中文数字必须与真源门数一致（防「列了十个名字却写五道」） */
-    /* ★ [本轮修正] 中文数字表改**生成式**（支持 0..99）。
-     *   原表写死到「十一」；门数本轮从 11 涨到 13 后，`CN[13]` 是 undefined，
-     *   判据报 `actual '十三' expected undefined` —— 断言方向是对的（真源 13 道），
-     *   错的是**表容量这个隐含假设**。这类「判据自身表达力不足伪装成被测对象不一致」
-     *   正是本仓登记过的形态，故不只补格：换成生成式 + 加容量自证。 */
-    const CN_DIGIT = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-    const cnNum = (n) => {
-        if (n < 10) return CN_DIGIT[n];
-        if (n < 20) return '十' + (n % 10 ? CN_DIGIT[n % 10] : '');
-        if (n < 100) return CN_DIGIT[Math.floor(n / 10)] + '十' + (n % 10 ? CN_DIGIT[n % 10] : '');
-        return null; // 超出可表示范围：如实返回 null，由下方容量自证报出来
-    };
+    /* 数量词：必须与真源门数一致（防「列了十个名字却写五道」）
+     * ★ [本轮修正 · 第二次同族] 判据此前**只认中文数字**（`/[一二三四五六七八九十]+/`），
+     *   而 CONTEXT.md 现写的是阿拉伯数字「**26 道子门**」⇒ 正则取不到 ⇒ 报
+     *   「找不到门数量词」。这与上一节「CN[13] 是 undefined」是同一个病：
+     *   **判据自身的表达力不足，伪装成被测对象不一致**（真源 26 道、文档也写 26 道，
+     *   两者本来就一致，是判据读不出来）。
+     *   口径：数字的**书写形式**不是判据要管的事（它不参与运行），数量才是。
+     *   故接受两种写法，且**两种都各自必须等于真源** —— 这是同宽，不是放宽：
+     *   任何一种写法与真源不符仍然红。 */
     const head = doc.slice(Math.max(0, atMarker - 24), atMarker) + '道子门';
-    const cnt = /([一二三四五六七八九十]+)道子门/.exec(head);
-    assert.ok(cnt, '找不到门数量词（本仓口径要求写「N 道子门」）');
-    const expectCn = cnNum(real.length);
+    const CN_DIGIT2 = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+    const cnNum2 = (n) => {
+        if (n < 10) return CN_DIGIT2[n];
+        if (n < 20) return '十' + (n % 10 ? CN_DIGIT2[n % 10] : '');
+        if (n < 100) return CN_DIGIT2[Math.floor(n / 10)] + '十' + (n % 10 ? CN_DIGIT2[n % 10] : '');
+        return null;
+    };
+    const expectCn = cnNum2(real.length);
     assert.ok(expectCn,
         '★ 判据自身容量不足：真源门数 ' + real.length + ' 超出中文数字可表示范围 ——'
         + ' 这是判据的输入面问题，不是被测对象不一致（不得拿 undefined 当期望值去比）');
-    assert.equal(cnt[1], expectCn,
-        '★ 数量词与真源不一致：文档写「' + cnt[1] + '道」，真源是 ' + real.length + ' 道');
+    /* 数字与「道子门」之间**允许空格**：CONTEXT.md 现写的是「**26 道子门**」——
+     *   数字是粗体、后面有一个普通空格。原正则要求紧贴，于是真源与文档明明都是 26
+     *   也取不到（第三层同族：仍是判据表达力不足）。空格是排版，不是数量。 */
+    const cnHit = /([一二三四五六七八九十]+)\s*道子门/.exec(head);
+    const arHit = /(\d+)\s*道子门/.exec(head);
+    assert.ok(cnHit || arHit,
+        '找不到门数量词（本仓口径要求写「N 道子门」，中文数字或阿拉伯数字都认）');
+    if (cnHit) {
+        assert.equal(cnHit[1], expectCn,
+            '★ 数量词（中文）与真源不一致：文档写「' + cnHit[1] + '道」，真源是 ' + real.length + ' 道');
+    }
+    if (arHit) {
+        assert.equal(Number(arHit[1]), real.length,
+            '★ 数量词（阿拉伯）与真源不一致：文档写「' + arHit[1] + '道」，真源是 ' + real.length + ' 道');
+    }
 });
 
 /** C5 —— 当版自述的判据条数必须等于**真跑读数**（「文档里说的」与「机器真跑的」对得上）
