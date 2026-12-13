@@ -42,7 +42,7 @@ export const GRADE_THRESHOLDS = Object.freeze({ excellent: 90, good: 75, fair: 6
 /** 趋势的最小变化量：小于 3 分只能叫「基本持平」。 */
 export const TREND_MIN = 3;
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function isDay(v) { return DAY_KEYS.indexOf(str(v)) >= 0; }
 function isCapacity(v) { return CAPACITY_KINDS.indexOf(str(v)) >= 0; }
 function round1(v) { return Math.round(v * 10) / 10; }

@@ -7,7 +7,7 @@
  *   不做：「不把投票自动当承诺；不另建跨 App 消息总线。」
  *
  * 【本件治的缺陷形态（读码可复算，不是报错）】
- *   `apps/wechat/chat-view.js::confirmGroupVote` 派发 `phone:groupVoteConfirm` 后**立刻**
+ *   `apps/wechat/chat-panel-core.js::confirmGroupVote` 派发 `phone:groupVoteConfirm` 后**立刻**
  *   弹「已转交日历确认」；而实测 `grep -rn 'GROUP_VOTE_CONFIRM' apps/ config/ index.js`
  *   只命中派发点本身与事件登记表 —— **接收者为 0**。且日历是懒加载 App
  *   （不在 `config/app-lazy-routes.js` 表内，属内联分支），用户没打开过日历时
@@ -46,7 +46,7 @@ const KERNEL_REL = 'config/group-vote-handoff.js';
 const STORE_REL = 'apps/calendar/vote-handoff-store.js';
 const APP_REL = 'apps/calendar/calendar-app.js';
 const VIEW_REL = 'apps/calendar/calendar-view.js';
-const CHAT_REL = 'apps/wechat/chat-view.js';
+const CHAT_REL = 'apps/wechat/chat-panel-core.js';
 const HOST_REL = 'index.js';
 const NL = '\n';
 const countOf = (s, sub) => s.split(sub).length - 1;

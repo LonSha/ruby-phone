@@ -81,19 +81,43 @@
       "uses_this": true,
       "level_before": "READY",
       "note": "B 与 C 原本被一个空行分开，同批搬成一个函数：两段都是「拿一个按钮 → 挂 4 个监听 → 交给同一个处理器」，拆两个函数只是多一层跳转。"
+    },
+    {
+      "id": "D",
+      "name": "bindClipboardAndQuickReplyToggle",
+      "source_file": "apps/wechat/chat-view.js",
+      "source_method": "bindEvents",
+      "source_from": 7406,
+      "source_to": 7449,
+      "source_lines": 44,
+      "body_sha256": "664942eec87348a0712304cd6a874a656020cba37f03e7514996e0bfae4b648d",
+      "target_file": "apps/wechat/chat-input-bind.js",
+      "params": [
+        "query"
+      ],
+      "this_via": ".call(this, query)",
+      "outer_reads": [
+        "query"
+      ],
+      "outer_writes": [],
+      "escapes": [],
+      "uses_this": true,
+      "level_before": "READY",
+      "note": "R29-WX1 切。剪贴板门控粘贴（3 个嵌套 return）+ 快捷回复开关。段内所有声明都在箭头回调体内，顶层深度 0 处无声明/无 return，所以切成薄层不改语义。"
     }
   ],
   "readings": {
     "chat_view_lines_before": 18531,
-    "chat_view_lines_after": 18457,
+    "chat_view_lines_after": 11001,
     "bind_events_lines_before": 690,
-    "bind_events_lines_after": 607,
-    "new_module_lines": 106,
+    "bind_events_lines_after": 601,
+    "new_module_lines": 157,
     "new_module_imports": 0,
     "repo_total_lines_before": 402654,
     "repo_total_lines_after": 402678,
     "repo_total_delta_note": "全仓 +24 行是切片的固有成本（函数壳 + 调用点 + 模块头），不是偷偷长；已在 file_size_ceiling.json 的 note 里写明并随提交可见。",
-    "chat_view_lines_after_note": "R23-O2 切片当场 18449。此后 R25-O1 拆骨 -126 → 18323，R25-O2 滚动记忆四处接线 +134 → 18457。本字段按「当前真读数」维护（判据要拿它跟磁盘对账），但方向没变：切片本身仍是净减（18531 → 18449），O1/O2 各自的上界钉死在各自判据里（r25_o1 O1-13 / file_size_ceiling）。"
+    "chat_view_lines_after_note": "R23-O2 切片当场 18449。此后 R25-O1 拆骨 -126 → 18323，R25-O2 滚动记忆四处接线 +134 → 18457。本字段按「当前真读数」维护（判据要拿它跟磁盘对账），但方向没变：切片本身仍是净减（18531 → 18449），O1/O2 各自的上界钉死在各自判据里（r25_o1 O1-13 / file_size_ceiling）。",
+    "r29_wx1_note": "R29-WX1：chat-view.js 11044 → 11001（群受众判定族搬去 group-audience 共 -197，剪贴板/快捷回复块再切 -43，两处装饰器 +12）；chat-input-bind.js 106 → 157（新增切片 D 共 51 行含注释）。bind_events_lines_after 是真读数，不是拍脑袋。"
   },
   "protocol": {
     "why_not_body_sha256_alone": "R22 的 body_sha256 是「整段方法逐字节」，切片会改调用点，整段逐字节口径不成立。",

@@ -811,8 +811,12 @@ test('E3 视图不自己算内核（那是数据层与 App 的事）', () => {
         '../../config/destructive-confirm.js',
         /* [v4.118.0 · R14-O9] 空态分形：empty-face 是零依赖叶子（纯词表+判定），
          *   视图只取 FACE_ATTR/faceOf 做空态归因，不算「视图自己算内核」。 */
-        '../../config/empty-face.js'
+        '../../config/empty-face.js',
+        // CO12 由适配器提供统计，视图仅调用共享卡片渲染器。
+        './needsim-second-pass.js',
+        '../../config/second-pass-kit.js'
     ];
+    assert.deepEqual([...read(NS_VIEW).matchAll(/import\s*\{([^}]+)\}\s*from ['"][^'"]*second-pass[^'"]*['"]/g)].map(m => m[1].trim()).sort(), ['needsimSecondPass', 'secondPassCard']);
     const imports = [...read(NS_VIEW).matchAll(/from '[^']+'/g)].map((m) => m[0]);
     assert.ok(imports.length >= 1, '视图至少要 import 键面真源');
     const unexpected = imports.filter((x) => !ALLOWED_VIEW_IMPORTS.some((a) => x.includes(a)));

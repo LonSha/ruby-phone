@@ -306,8 +306,12 @@ export class RecallApp {
                 label: toStr(m.label),
                 why: toStr(m.why),
                 state: st,
-                stateLabel: stateLabel(st),
-                severity: stateSeverity(st),
+                /* [R29-CO13] 六态文案与严重度**只从这两个出口出**：修前这里直接
+                 *   调数据层的 stateLabel / stateSeverity，于是 App 的两个同名出口
+                 *   （stateLabelOf / severityOf）写了零消费 —— 视图绕过 App 直接接
+                 *   数据层，多出一个「谁能改文案」的入口。 */
+                stateLabel: this.stateLabelOf(st),
+                severity: this.severityOf(st),
                 configured: o.configured === true,
                 enabled: o.enabled !== false,
                 modelChanged: o.modelChanged === true,
@@ -326,9 +330,13 @@ export class RecallApp {
             roomKnown: rw.known,
             roomSaw: toStr(rw.sawRoom),
             weights: rw.weights,
-            injectEnabled: this.injectEnabled === true,
-            floor: this.floor,
-            topN: this.topN,
+            /* [R29-CO13] 三个读数**只从这三个出口出**（injectEnabled / topN /
+             *   floor）。修前它们是三条各自读私有字段的路，而同名的三个 App 出口
+             *   （injectEnabledOf / topNOf / floorOf）写了零消费 —— 于是「注入开没开」
+             *   在视图、策略行、判据三处各有一次读法，任何一处想加约束都会漏掉另两处。 */
+            injectEnabled: this.injectEnabledOf(),
+            floor: this.floorOf(),
+            topN: this.topNOf(),
             watermark: (this.watermark === null ? null : this.watermark),
             bm25: bm.mode,
             bm25Recognized: bm.recognized,

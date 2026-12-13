@@ -8,6 +8,11 @@
  * 版权 (c) 2026 LonSha。采 MIT 许可。
  * ======================================================== */
 
+/* [R29 收口] 数值取值走全仓唯一实现：本处原写的 Number.isFinite(Number(x)) 是弱口径（null/''/[] 都塌成 0，
+ * 而「没给」与「给了 0」处置常常相反）。scripts/weak-coercion-audit.mjs 的 W1 就是拓这一类：
+ * 不改它，相当于「唯一实现」还没落地。 */
+import { numOrNull } from '../../config/num-gate.js';
+
 const MANAGED_MEDIA_RE = /(https?:\/\/[^\s"'<>)]*\/backgrounds\/phone_[^\s"'<>)]*|\/backgrounds\/phone_[^\s"'<>)]*)/ig;
 const VIDEO_EXT_RE = /\.(?:mp4|webm|mov|m4v)$/i;
 
@@ -249,7 +254,7 @@ export class AlbumData {
                 capState: String(item.capState || 'unknown'),
                 alertLevel: String(item.alertLevel || 'unknown'),
                 worst: String(item.worst || ''),
-                live: Number.isFinite(Number(item.live)) ? Number(item.live) : null
+                live: numOrNull(item.live)
             });
         });
         rows.sort((a, b) => b.at - a.at);
@@ -275,7 +280,7 @@ export class AlbumData {
             capState: String(r.capState || 'unknown'),
             alertLevel: String(r.alertLevel || 'unknown'),
             worst: String(r.worst || ''),
-            live: Number.isFinite(Number(r.live)) ? Number(r.live) : null
+            live: numOrNull(r.live)
         }].concat(base).slice(0, MEDIA_MEMORY_RECEIPT_CAP);
         try {
             const out = this.storage?.set?.(MEDIA_MEMORY_RECEIPT_KEY, JSON.stringify(next));

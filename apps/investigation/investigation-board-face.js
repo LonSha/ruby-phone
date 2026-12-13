@@ -22,7 +22,7 @@ export const BOARD_VERSION = 1;
 export const CLUE_SOURCES = Object.freeze(['wechat', 'album', 'wallet', 'memo', 'other']);
 /** 案板坐标是有界的：拖到板外是错，不是「夹住」。 */
 export const BOARD_BOUNDS = Object.freeze({ minX: 0, minY: 0, maxX: 1000, maxY: 1000 });
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function strList(v, cap) {
     const out = [];
     if (!Array.isArray(v)) return out;

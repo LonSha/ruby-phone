@@ -1,7 +1,7 @@
 {
   "schema": "bind-events-snapshot@1",
   "note": "bindEvents() 运行时事件挂载序列（切片前基线）。口径见 tests/_bind_events_snapshot.mjs 顶部注释。",
-  "count": 48,
+  "count": 49,
   "listeners": [
     "document > .phone-view-current > #chat-input::focus",
     "document > .phone-view-current > #chat-input::blur",
@@ -13,6 +13,7 @@
     "document > .phone-view-current > #chat-input::keypress",
     "document > .phone-view-current > #regenerate-btn::click",
     "document > .phone-view-current > #cancel-quote-btn::click",
+    "document > .phone-view-current > #clip-paste-btn::click",
     "document > .phone-view-current > #quick-reply-btn::click",
     "document > .phone-view-current > #emoji-btn::click",
     "document > .phone-view-current > #voice-input-btn::touchend",

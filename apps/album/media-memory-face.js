@@ -1,3 +1,4 @@
+import { numOrNull } from '../../config/num-gate.js';
 /**
  * apps/album/media-memory-face.js — R28-EO13 媒体内存治理面（纯函数，六件事）
  *
@@ -71,9 +72,9 @@ function listOf(v) {
     return Array.isArray(v) ? v : [];
 }
 function numOr(v) {
-    if (v === null || v === undefined || v === '') return null;
-    const n = typeof v === 'number' ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
+    /* [R29 收口] 纯转发到全仓唯一实现。原写法把 [] 读成 0、true 读成 1、'  ' 读成 0，
+     *   而在读数面上「没给」与「给了 0」处置相反。 */
+    return numOrNull(v);
 }
 function msText(ms) {
     const n = numOr(ms);

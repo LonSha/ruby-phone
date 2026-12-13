@@ -54,3 +54,8 @@
 .wth-hint strong { color: #94a3b8; }
 .wth-toggle, .wth-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 12px; color: #cbd5e1; }
 .wth-field input[type="number"] { width: 68px; padding: 4px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: #e5e7eb; font-size: 12px; }
+.wth-agenda, .wth-agenda-group { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.wth-agenda-head, .wth-agenda-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.wth-agenda-weather, .wth-agenda-group-title, .wth-agenda-title { font-weight: 600; }
+.wth-agenda-line, .wth-agenda-why { line-height: 1.5; }
+.wth-agenda-count, .wth-agenda-label, .wth-agenda-more { font-size: 0.875em; }

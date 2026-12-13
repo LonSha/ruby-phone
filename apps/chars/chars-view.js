@@ -192,6 +192,11 @@ export class CharsView {
         /* 模式非法：如实报错、**不猜一个默认**（那是把「用户选错了」显示成「用户选了作者」）。 */
         const invalid = curMode.ok ? '' :
             '<div class="cs-px-note cs-px-warn">' + this._esc(curMode.text || '模式取值非法') + '</div>';
+        /* [R29-CO15] 读数块：**四个死出口的真消费点**。
+         *   修前 perspectivePack / perspectiveContrastLine / perspectiveTestimonyLine /
+         *   perspectiveRevoke / resetPerspectiveScene 五条写好了、零消费 —— 于是这一整张卡
+         *   只有两个开关和一个输入框，用户看不到「甲独有 3 / 乙独有 1 / 共有 5」这样的读数，
+         *   也按不出「撤回一条证据之后争议还是不是争议」。 */
         return [
             '<div class="cs-card cs-px">',
             '  <div class="cs-card-title">信息差与证词对照<span class="cs-count">' + this._esc(layout.text || '') + '</span></div>',
@@ -202,9 +207,55 @@ export class CharsView {
             '    <span class="cs-seg-group">' + faceIds.map((id) => faceBtn(id, FACE_LABEL[id] || id, face === id)).join('') + '</span></div>',
             '  <div class="cs-px-row"><span class="cs-label">当前角色（角色模式的主体）</span>',
             '    <input class="cs-input" id="cs-px-cur" maxlength="40" value="' + this._esc(cur) + '" placeholder="未选（角色模式下必填）"></div>',
+            this._perspectiveReadout(),
             '  <div class="cs-px-hint">' + this._esc('角色模式只写当前角色**可知**的内容：对方独有的事实一条都不进生成上下文（切换模式不改变任何账）。') + '</div>',
             '</div>'
         ].join('\n');
+    }
+    /**
+     * [R29-CO15] 信息差 / 证词的**读数行**。
+     *   ★ 一行一句，全部走 App 的转发口（视图不自己算差分、不自己数证词四态）。
+     *   ★ 六态各自带话：插件不在 / 这一版没这一面 / 读不出 / 真跑过是空 / 就绪
+     *     —— 「没有内容」与「读不出来」不许同形。
+     */
+    _perspectiveReadout() {
+        const parts = [];
+        let pack = null;
+        try {
+            /* 左右两侧都由用户自己填（本层不猜谁是谁）：
+             *   左侧 = 当前角色（角色模式的「我」），右侧留空 ⇒ 内核按「没给要看的人」如实报。 */
+            const a = String(this.app.perspectiveCurrent ? this.app.perspectiveCurrent() : '');
+            pack = this.app.perspectivePack(a, '', { width: this._width() });
+        } catch (_e) {
+            pack = null;
+        }
+        if (!pack) {
+            parts.push('<div class="cs-px-note cs-px-warn">信息差读数取不出来（不是「他们都没说法」）</div>');
+            return parts.join('\n');
+        }
+        const line = (k, v) => '<div class="cs-px-row"><span class="cs-label">' + this._esc(k) + '</span>'
+            + '<span class="cs-px-val">' + this._esc(v) + '</span></div>';
+        /* 两行读数：一行信息差、一行证词（口径全在 App 的转发口里）。 */
+        let contrastText = '';
+        let testimonyText = '';
+        try { contrastText = this.app.perspectiveContrastLine(pack.read); } catch (_e) { contrastText = ''; }
+        try { testimonyText = this.app.perspectiveTestimonyLine(pack.tb); } catch (_e) { testimonyText = ''; }
+        parts.push(line('信息差', contrastText || '（这一格读不出来）'));
+        parts.push(line('证词', testimonyText || '（这一格读不出来）'));
+        /* 模式闸：角色模式下藏了几条、为什么藏（作者模式恒 0 条）。 */
+        const g = pack.gated || {};
+        parts.push(line('模式闸', g.ok === false
+            ? ('模式取值非法：' + String(g.hiddenWhy || ''))
+            : ('藏起对方独有 ' + String(g.othersHidden || 0) + ' 条' + (g.hiddenWhy ? ('（' + String(g.hiddenWhy) + '）') : ''))));
+        /* 撤回核对：拿「用户填的那一条」当被撤对象；本层不发撤回，只搬上游重算后的状态。 */
+        parts.push('  <div class="cs-px-row"><span class="cs-label">核对撤回</span>'
+            + '<input class="cs-input" id="cs-px-drop" maxlength="60" placeholder="被撤回的证据（原样）">'
+            + '<button class="cs-seg" id="cs-px-revoke">核对撤回后状态</button></div>');
+        parts.push('  <div class="cs-px-note" id="cs-px-revoke-note"></div>');
+        /* 清现场：换会话时也走同一个出口（resetPerspectiveScene 的真消费点之一）。 */
+        parts.push('  <div class="cs-px-row"><span class="cs-label">现场</span>'
+            + '<button class="cs-seg" id="cs-px-reset">清掉当前角色与身份视图</button></div>');
+        return parts.join('\n');
     }
     /** 可用宽度（读不出返回 null ⇒ 内核按**窄屏**保守处置，不按 0 猜）。 */
     _width() {
@@ -464,8 +515,30 @@ export class CharsView {
                 this._draw();
             });
         }
-        q('#cs-px-cur')?.addEventListener('change', (e) => {
+q('#cs-px-cur')?.addEventListener('change', (e) => {
             try { this.app.setPerspectiveCurrent(e?.target?.value); } catch (_e) {}
+            this._draw();
+        });
+        /* [R29-CO15] 撤回核对：把用户填的那一条送给内核，**只搬回上游重算后的状态**。
+         *   ★ 手机端不发撤回（撤是上游控制面的动作）；本按钮做的是「核对撤回之后会怎样」。
+         *   ★ 三种结局分开说：读不到 / 撤了但状态没变 / 撤了且状态变了。 */
+        q('#cs-px-revoke')?.addEventListener('click', () => {
+            const inp = q('#cs-px-drop');
+            const note = q('#cs-px-revoke-note');
+            const dropped = inp ? String(inp.value || '').trim() : '';
+            let r = null;
+            try { r = this.app.perspectiveRevoke(dropped); } catch (_e) { r = null; }
+            let text = '';
+            if (!r) text = '核对不了：撤回读数取不出来（不是「撤了没变化」）';
+            else if (r.state !== 'ok') text = '核对不了：' + String(r.reason || r.state || '读不出原因');
+            else if (!dropped) text = '没填被撤的证据 —— 空撤回不改任何账（状态未变）';
+            else if (r.changed !== true) text = '撤回后争议状态没变（' + String(r.stateBefore || '?') + ' 仍是 ' + String(r.stateAfter || '?') + '）';
+            else text = '撤回后争议状态变了：' + String(r.stateBefore || '?') + ' 变 ' + String(r.stateAfter || '?');
+            if (note) note.textContent = text;
+        });
+        /* [R29-CO15] 清现场：resetPerspectiveScene 的**第二个**消费点（换会话另有 App 侧一处）。 */
+        q('#cs-px-reset')?.addEventListener('click', () => {
+            try { this.app.resetPerspectiveScene(); } catch (_e) {}
             this._draw();
         });
         /* ══════════ [v4.99.2 · R11-X1] 档案面操作点绑定 ══════════

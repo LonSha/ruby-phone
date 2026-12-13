@@ -309,7 +309,9 @@ test('E1 产品端真的 import 了内核与桥（不是只有 tests/ 在用）'
 });
 
 test('E2 视图不写第二套判据：五个授权态字面量一个都不许出现在视图里', () => {
-  const viewSrc = stripComments(read(VIEW_REL));
+  // 撤销时限与分享授权同名；仅豁免撤销标签函数中的这一句。
+  const viewSrc = stripComments(read(VIEW_REL)).replace(
+    /(_undoStateLabel[(]state[)] *[{][^{}]*?)if [(]state === 'expired'[)] return '过期了';/, '$1');
   for (const lit of ['authorized', 'masked_partial', 'unauthorized', 'expired']) {
     assert.equal(viewSrc.includes("'" + lit + "'"), false, '视图里出现了授权态字面量 ' + lit + '（第二份口径）');
   }

@@ -713,6 +713,35 @@ const KEY_REGISTRY = [
   { key: 'sys_away_mode_state', scope: 'chat', note: '离开模式状态机（理由 / 起止 / missed 清单，随会话隔离）' },
   { key: '__migration_ledger', scope: 'global', note: '存储层迁移留痕账本（version+keys）' },
 
+  /* ══ [R29-WX1] K1 存量欠账补齐（12 条）：这批键在 HEAD 上就未登记 ══
+   * 为什么会漏：R28-EO8 ~ R28-EO13 这几包新增键时只写了使用点，没回来登记 ——
+   *   K1 一直在红，而 system-v241 的 C8 判据恰好用 keys-audit 的退出码做断言，
+   *   于是「K1 红」被放大成 5 个 system 套件恒红。清账时逐条按**机制现状**判定：
+   *   一条条拿 config/storage.js 的 CHAT_DATA_PATTERNS 去试，不按「我觉得该不该隔离」拍脑袋。 */
+  /* diagdesk_ 命中 CHAT_DATA_PATTERNS 的 /^diagdesk_/（storage.js:299），落 chatMetadata。
+   *   语义上也该隔离：诊断案头的回执、历史、权限撤销集合、离线待发表，都是「这一段剧情里
+   *   这份档案发生了什么」，换角色/换会话时串味就是错的。与已登记的 diagdesk_archive /
+   *   diagdesk_draft / diagdesk_ledger 同族。 */
+  { key: 'diagdesk_dh_receipt', scope: 'chat', note: '[R28-EO15] 数据体检回执（带备份值；与历史分开两条键，上限也分开）' },
+  { key: 'diagdesk_dh_history', scope: 'chat', note: '[R28-EO15] 数据体检历史（只带读数，不带备份值）' },
+  { key: 'diagdesk_permissions', scope: 'chat', note: '[R28-EO10] 权限中心撤销集合（谁能读什么；与动作台账分开，两类混一条会互相挤掉）' },
+  { key: 'diagdesk_permission_receipts', scope: 'chat', note: '[R28-EO10] 权限改动回执（上限 200）' },
+  { key: 'diagdesk_offline_queue', scope: 'chat', note: '[R28-EO11] 离线待发表（还没送出去的操作；生命周期与台账不同）' },
+  { key: 'diagdesk_offline_receipts', scope: 'chat', note: '[R28-EO11] 离线补发回执（上限 200）' },
+  /* sys_ 命中 /^sys_/（storage.js:484）。这一族当下整体落在会话面 —— 见上方 sys_dnd /
+   *   sys_time_format 的取舍说明：登记跟**机制现状**走，不为了让键全局化去改 patterns
+   *   （那会动存量用户的存档，属迁移工程）。 */
+  { key: 'sys_boot_report_receipt', scope: 'chat', note: '[R28-EO12] 启动性能报告回执（本文件唯一写键，最多留 5 条）' },
+  { key: 'sys_boot_budget_history', scope: 'chat', note: '[R28-EO12] 跨启动预算历史（index.js 独占写，startup-section 只读）' },
+  /* 下面四个**不**命中任何 CHAT_DATA_PATTERNS，机制上落全局 extensionSettings。
+   *   注意 vfs_trash_registry / vfs_share_receipts 与已登记的 vfs_files_registry 不同域：
+   *   后者命中 /^vfs_files_/（文件注册表随会话隔离），而这两个键的键名不带 files 前缀，
+   *   实测不命中 —— 如实登记为 global，不为了让「看起来一致」去改正则。 */
+  { key: 'vfs_trash_registry', scope: 'global', note: '[R28-EO9] 虚拟文件系统回收站（读不出时界面说「读不到」而不是「是空的」）' },
+  { key: 'vfs_share_receipts', scope: 'global', note: '[R28-EO9] 虚拟文件系统投递回执' },
+  { key: 'phone_album_media_memory_receipt', scope: 'global', note: '[R28-EO13] 媒体内存治理回执（只这一个键、只 album-data 一处写，上限 5）' },
+  { key: 'qa_quick_actions_v1', scope: 'global', note: '[R28] 控制中心快捷指令存盘（带版本号；读不出来不许当空、写不进去不许报已保存）' },
+
   // ══ [v3.93.0 · R-X9] 键名字符集放开后**补齐的登记**（142 条）══
   // 为什么现在才有：旧抽取口径的字符集是 `[A-Za-z_][A-Za-z0-9_]*`，把 142 个带连字符的
   //   键整体挡在 K1/K2/K3 之外（实测），其中 3 个真的命中 CHAT_DATA_PATTERNS。

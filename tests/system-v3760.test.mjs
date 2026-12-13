@@ -178,43 +178,15 @@ function judgeProbeBase(root) {
 }
 
 /* ══════════════ 变异工具（真源码破坏 → 副本上重跑同款判据） ══════════════ */
-/* 引擎闭包：global-search-engine 的 import 闭包（6 个文件，实测形态）。
- *   闭包不带全 ⇒ 副本 import 直接 ERR_MODULE_NOT_FOUND ⇒ 负控制会退化成「因缺文件而红」。 */
-const CLOSURE_ENGINE = [GSE, 'data/cheat-index.js', 'data/dirtytalk-index.js',
-    'config/world-bridge.js', 'config/open-ref.js', 'config/num-gate.js'];
-/* [v3.87.0 交棒改写] 视图侧新增来源链行面依赖（provenance-graph 及其闭包）：闭包不带它们，
-   副本 import 就是 ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」。 */
-const CLOSURE_VIEW_EXTRA = ['config/provenance-graph.js', 'config/context-compose.js',
-    'config/knowledge-contract.js', 'config/social-knowledge-bridge.js', 'config/story-clock.js'];
-/* app 闭包：search-app 的 import 闭包（9 个文件，比引擎多视图层两件）。 */
-const CLOSURE_APP = CLOSURE_ENGINE.concat(CLOSURE_VIEW_EXTRA).concat([APP, 'apps/search/search-view.js', 'apps/search/search-core.js', 'config/app-open-detail.js',
-    /* [v4.05.0] v3.97.0 起 search-app 多 import 了 config/search-facets.js(检索分面):
-     *   闭包不带它,副本 import 就是 ERR_MODULE_NOT_FOUND,
-     *   负控制会变成「因缺文件而红」而不是「因破坏而红」(同一支笔的教训反复出现)。 */
-    'config/search-facets.js',
-    'config/view-state.js',
-    /* [v4.99.7] v4.99.5 的全局检索面把四件真依赖塞进 search-app 的静态导入面：
-     *   spotlight-face-bridge（映射层本体）、spotlight-universal-search（内核）、
-     *   apps.js（应用注册表）、app-library.js（注册表读出件）。
-     *   闭包不补齐 ⇒ 副本 import 就是 ERR_MODULE_NOT_FOUND，
-     *   负控制会变成「因缺文件而红」而不是「因破坏而红」（本仓最贵的那类假红）。 */
-    'config/spotlight-face-bridge.js',
-    'config/spotlight-universal-search.js',
-    'config/apps.js',
-    'config/app-library.js',
-    /* [v4.110.0 · R13-X2] 模糊回忆内核三件（vague-recall / -terms / -batch）被
-     *   apps/search/search-app.js 静态导入 —— CLOSURE_APP 不补齐 ⇒ 副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。
-     *   本版实测真红：v281 D1/D2、v3170 E5/E6、v3760 E2 六项全部因缺件转红。
-     *   教训与 v4.99.7 同一条：**新增 config 依赖 ⇒ 同步补全部负控制的闭包**。 */
-    'config/vague-recall.js',
-    'config/vague-recall-terms.js',
-    'config/vague-recall-batch.js',
-    /* [v4.118.0 · R14-O9] search-view 新增 empty-face 依赖（空态分形）——
-     *   CLOSURE 不补齐 ⇒ 副本 import 就是 ERR_MODULE_NOT_FOUND，负控制会变成
-     *   「因缺文件而红」而不是「因破坏而红」（同一支笔的教训再次出现）。 */
-    'config/empty-face.js',
-]);
+import { collectImportClosure } from './_import_closure.mjs';
+function mirrorFiles(entries) {
+    const closure = collectImportClosure(ROOT, entries);
+    assert.deepEqual(closure.missing, []);
+    assert.ok(closure.files.includes('config/world-bridge.js'));
+    return closure.files;
+}
+const CLOSURE_ENGINE = mirrorFiles([GSE]);
+const CLOSURE_APP = mirrorFiles([GSE, APP]);
 function mkTree(tag, files) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-v3760-' + tag + '-'));
     for (const f of files) {

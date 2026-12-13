@@ -365,78 +365,18 @@ test('v3170 B8. [v3.60.0 · 计划 O2] 全历史扫描片间真的让出事件�
 
 /* ══════════════ C ── 控制器与视图面 ══════════════ */
 /** 小仓库：把搜索链路整条复制过去（负控制副本与行为判据共用一份）。 */
-const CLOSURE = [
-    GSE, APP, VIEW, 'apps/search/search-core.js', 'config/world-bridge.js',
-    // [v3.66.0 · X2] 搜索内核新增两个 config 依赖（跨 App 靶心协议件 / 数值门）：
-    //   闭包不带它们，副本 import 直接 ERR_MODULE_NOT_FOUND，
-    //   负控制就变成「因缺文件而红」而不是「因破坏而红」。
-    'config/open-ref.js', 'config/num-gate.js',
-    'config/provenance-graph.js', 'config/context-compose.js', 'config/knowledge-contract.js', 'config/social-knowledge-bridge.js', 'config/story-clock.js',
-    // [v3.66.0 · X2] 视图侧新增详情荷载装配件依赖（target_kind 表挂在它上面）
-    'config/app-open-detail.js',
-    'data/cheat-index.js', 'data/dirtytalk-index.js',
-// 正文库只为 D1 同源判据与轻索引对照:它们**不在**搜索导入闭包里(见 A5)
-    'data/cheats.js', 'data/dirtytalk.js', 'data/dirtytalk-corpus.js',
-    // [v4.05.0] v3.97.0 起 search-app 多 import 了 config/search-facets.js(检索分面):
-    //   闭包不带它,副本 import 就是 ERR_MODULE_NOT_FOUND,
-    //   负控制会变成「因缺文件而红」而不是「因破坏而红」(同一支笔的教训反复出现)。
-    'config/search-facets.js',
-    /* [v4.20.0] v4.15.0 起 search-app 多 import 了 config/view-state.js(页面状态恢复):
-     *   闭包不带它,副本 import 就是 ERR_MODULE_NOT_FOUND,
-     *   负控制会变成「因缺文件而红」而不是「因破坏而红」(同一支笔的教训反复出现)。 */
-    'config/view-state.js',
-    /* [v4.99.7] v4.99.5 落地的 config/spotlight-face-bridge.js（全局检索面纯映射层）
-     *   被 apps/search/search-app.js 静态导入 —— 闭包不带它，负数副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。
-     *   ★ 这一条是本版真红过的形态：不是本版引入，但由本版补上、并写进日志。 */
-    'config/spotlight-face-bridge.js',
-    /* [v4.99.7] v4.99.5 的全局检索面把 search-app 的静态依赖面撑大三件：
-     *   spotlight-universal-search（内核本体）、apps.js（应用注册表，SETTINGS 域的灌入源）、
-     *   app-library.js（注册表读出件）。CLOSURE 不补齐 ⇒ 副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。 */
-    'config/spotlight-universal-search.js',
-    'config/apps.js',
-    'config/app-library.js',
-    /* [v4.110.0 · R13-X2] 模糊回忆内核三件（vague-recall / -terms / -batch）被
-     *   apps/search/search-app.js 静态导入 —— CLOSURE 不补齐 ⇒ 副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。
-     *   本版实测真红：v281 D1/D2、v3170 E5/E6、v3760 E2 六项全部因缺件转红。
-     *   教训与 v4.99.7 同一条：**新增 config 依赖 ⇒ 同步补全部负控制的闭包**。 */
-    'config/vague-recall.js',
-    'config/vague-recall-terms.js',
-    'config/vague-recall-batch.js',
-    /* [v4.118.0 · R14-O9] search-view 新增 empty-face 依赖（空态分形）——
-     *   CLOSURE 不补齐 ⇒ 副本 import 就是 ERR_MODULE_NOT_FOUND，负控制会变成
-     *   「因缺文件而红」而不是「因破坏而红」（同一支笔的教训再次出现）。 */
-    'config/empty-face.js',
-    /* [R28-EO6 · 本轮补] search-app 多 import 了**同目录**的 search-scope-face.js
-     *   （六档命中范围口径的面）。CLOSURE 是按**仓库相对路径**逐件复制的，所以
-     *   「同目录」并不自动成立 —— 不带它，副本 import 立刻
-     *   ERR_MODULE_NOT_FOUND（副本里那个同目录件不存在）。
-     *   现场后果是 E5 / E6 两条负控制**因缺件而红**（不是因破坏而红），
-     *   而它们的阳性对照在原件上仍是绿的 —— 于是看起来像「判据咬不住」，
-     *   实际是「夹具缺件」。这是本文件注释里重复出现三次的同一条教训，
-     *   本轮第四次踩到：**新增同目录静态依赖 ⇒ 也必须补 CLOSURE**。 */
-    'apps/search/search-scope-face.js',
-];
+import { collectImportClosure } from './_import_closure.mjs';
+const { files: CLOSURE, missing } = collectImportClosure(ROOT, [GSE, APP, VIEW,
+    // judgeLightIndex 还独立加载完整数据；分片由遍历器递归收集。
+    'data/cheats.js', 'data/dirtytalk.js']);
+assert.deepEqual(missing, []);
+assert.ok(CLOSURE.length >= 15 && CLOSURE.includes('apps/search/search-scope-face.js'));
 function mkTree(tag) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-v3170-' + tag + '-'));
     for (const f of CLOSURE) {
         const dst = path.join(dir, f);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.copyFileSync(path.join(ROOT, f), dst);
-    }
-    /* [v4.157.x · R25 清红] `data/cheats.js` 自 R24-O9 起改为 import 分片（`data/cheats/part-NN.js`）：
-     *   CLOSURE 里只有聚合文件 ⇒ 副本 import 立刻 ERR_MODULE_NOT_FOUND。
-     *   那不是「破坏被发现」，是「因缺件而红」—— 正是上面几条注释反复点名的坑。
-     *   分片整目录补齐（逐文件搬；不要用 cpSync 的 dest 语义，实测会把目录套一层）。 */
-    const partsDir = path.join(ROOT, 'data', 'cheats');
-    if (fs.existsSync(partsDir)) {
-        const destParts = path.join(dir, 'data', 'cheats');
-        fs.mkdirSync(destParts, { recursive: true });
-        for (const f of fs.readdirSync(partsDir)) {
-            fs.copyFileSync(path.join(partsDir, f), path.join(destParts, f));
-        }
     }
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ type: 'module' }));
     return dir;

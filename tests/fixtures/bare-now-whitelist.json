@@ -196,6 +196,8 @@
     "apps/wangxiang/wangxiang-view.js": "万象渲染动画。",
     "apps/weather/weather-app.js": "天气 App 的刷新节流与粒子动画。注：粒子动画属性能敏感项，卡顿时优先移除。",
     "apps/weather/weather-data.js": "天气数据层的缓存新鲜度。",
+    "apps/wechat/chat-media-core.js": "R27-O16 从 chat-view 拆出的 6 处墙钟用于生成任务及卡片 ID、发送防抖和表情重试缓存参数。",
+    "apps/wechat/chat-panel-core.js": "R27-O16 拆出的 9 处墙钟用于支付标记、交易及语音队列 ID、弹层防抖和文件修改时间。剧情回拨不应改变真实交互间隔。",
     "apps/wechat/chat-view.js": "UI 动画与渲染节流：消息气泡入场、滚动到底的延时合并、输入中点按的防抖。这里是**渲染节奏**，属于机器时间（剧情回拨时不该让动画停止）。【R21-O2 已收口】`_formatRealDateTime` / `_buildWechatRealTimeFields` 的默认参数为渲染格式化（wall 档）；本文件 2 处群红包 `claims[].timestamp` 属内容时间轴，已改走 `storyNowWallFallback`。其余渲染节流处均归 wall 档合法。",
     "apps/wechat/chat-call-core.js": "通话的**真实经过时间**必须跟墙钟走（R22-O2 从 chat-view.js 逐字节搬来的 8 处，与 tests/audit/bare_clock_whitelist.json 同源登记）：`callStartEpoch` 是通话开始时刻、`wallElapsedSeconds` 由它算出差值；两个 `roundId`（`round_greeting_<ts>` / `round_<ts>`）是幂等键。若改用剧情钟，剧情回拨会让通话计时倒退或永不到挂断。",
     "apps/wechat/chat-input-bind.js": "快捷回复按钮的 450ms 连点防抖（R23 从 chat-view.js 搬出的绑定件，2 处）：`dataset.lastActionAt` 记的是**交互节奏**时刻，不写内容时间轴。属 wall 档：剧情回拨不该让连点保护失效。",

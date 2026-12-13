@@ -63,7 +63,7 @@ const kernelSrc = read(KERNEL_REL);
 const wireSrc = read(WIRE_REL);
 /* [R22-O1] 视图层现在是两件：chat-view.js + 抽出去的 chat-render-core.js。
  *   票卡排版已搬进内核文件，判据要认「视图层」整面 —— 否则搬一次就等于判据失明一次。 */
-const viewSrc = read(VIEW_REL) + '\n' + read('apps/wechat/chat-render-core.js');
+const viewSrc = read(VIEW_REL) + String.fromCharCode(10) + read('apps/wechat/chat-panel-core.js') + '\n' + read('apps/wechat/chat-render-core.js');
 const appSrc = read(APP_REL);
 const S = K.GV_STATES;
 const countOf = (hay, needle) => hay.split(needle).length - 1;

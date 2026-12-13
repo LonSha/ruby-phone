@@ -83,19 +83,45 @@ export const chatRenderCore = {
             const isTied = tied.indexOf(oid) >= 0;
             const cls = isPicked ? 'is-picked' : (isTied ? 'is-tied' : '');
             const sup = Array.isArray(row.members) ? row.members : [];
+            /* [R29-WX1] 选项类别徽标：类别文案的唯一出处是内核表
+             *   （`voteOptionKindLabel`），本处只摆字。
+             *   ★ 先用内核的**类别 id 表**（`voteOptionKindIds`）判「这一类认不认得」：
+             *     内核的 label 出口对未知类别会回落成**原始字符串**
+             *     （`GV_KIND_LABEL[k] || String(k)`），直接摆就会把 `foo` 当类别名印在卡上。
+             *   ★ 认不出 ⇒ **不摆徽标**（'' 而不是默认成「其他」）——
+             *     「这一类认不出」与「这一类就是其他」在界面上必须不同形。 */
+            const knownKinds = (this.app && typeof this.app.voteOptionKindIds === 'function')
+                ? (this.app.voteOptionKindIds() || [])
+                : [];
+            const kindRaw = String(row.kind == null ? '' : row.kind);
+            const kindText = (kindRaw && knownKinds.indexOf(kindRaw) >= 0 && this.app
+                && typeof this.app.voteOptionKindLabel === 'function')
+                ? String(this.app.voteOptionKindLabel(kindRaw) || '')
+                : '';
+            const kindHtml = kindText
+                ? `<span class="message-group-vote-kind" data-kind="${this._escapeHtml(kindRaw)}">${this._escapeHtml(kindText)}</span>`
+                : '';
             const meta = '支持 ' + Number(row.support || 0)
                 + (row.oppose ? ' · 反对 ' + Number(row.oppose) : '')
                 + (row.abstain ? ' · 弃权 ' + Number(row.abstain) : '');
             return `
                 <div class="message-group-vote-row ${cls}">
                     <div class="message-group-vote-opt">
-                        <div class="message-group-vote-opt-name">${this._escapeHtml(String(row.label || oid))}</div>
+                        <div class="message-group-vote-opt-name">${kindHtml}${this._escapeHtml(String(row.label || oid))}</div>
                         <div class="message-group-vote-opt-meta">${this._escapeHtml(meta)}${sup.length ? ' · ' + this._escapeHtml(sup.join('、')) : ''}</div>
                     </div>
                     <button type="button" class="message-group-vote-pick ${isPicked ? 'is-on' : ''}" data-action="pick-vote-option" data-option-id="${this._escapeHtml(oid)}">${isPicked ? '已点' : '点这个'}</button>
                 </div>
             `;
         }).join('');
+        /* [R29-WX1] 图例：三态 id 与标签**全部**从内核表读（视图不写第二份三态表）。
+         *   读不到整张图例表 ⇒ 不摆图例（不是「三态就只有两态」）。 */
+        const verdictIds = (this.app && typeof this.app.voteVerdictIds === 'function')
+            ? (this.app.voteVerdictIds() || [])
+            : [];
+        const legendHtml = (verdictIds.length && this.app && typeof this.app.voteVerdictLabel === 'function')
+            ? `<div class="message-group-vote-legend">${verdictIds.map((v) => `<span class="message-group-vote-legend-item" data-verdict="${this._escapeHtml(String(v || ''))}">${this._escapeHtml(String(this.app.voteVerdictLabel(v) || ''))}</span>`).join('')}</div>`
+            : '';
         /* ★ 读不出时**不摆选项行**：摆出来就等于说「这些选项可用」，
          *   而其实这一面压根没读出来（两件事处置相反）。 */
         const bodyHtml = gate.readable ? rowHtml : '';
@@ -118,7 +144,7 @@ export const chatRenderCore = {
                     <span class="message-group-vote-badge">第 ${round} 轮</span>
                 </div>
                 ${question ? `<div class="message-group-vote-question">${this._escapeHtml(question)}</div>` : ''}
-                ${bodyHtml}
+                ${legendHtml}${bodyHtml}
                 ${hintHtml}
                 <div class="message-group-vote-line">${this._escapeHtml(lineText)}</div>
                 ${noteText ? `<div class="message-group-vote-line">${this._escapeHtml(noteText)}</div>` : ''}

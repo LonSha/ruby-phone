@@ -66,8 +66,8 @@ const green = (ok, msg) => assert.equal(ok, true, '本应通过却红了：' + m
 
 /* ---------------- L1：逐字节 ---------------- */
 
-test('L1 模块里两个函数体与台账 body_sha256 逐字节相同', () => {
-  assert.equal(ledger.slices.length, 2, '台账应记 2 段切片');
+test('L1 模块里每个函数体与台账 body_sha256 逐字节相同', () => {
+  assert.equal(ledger.slices.length, 3, '台账应记 3 段切片（A / B+C / D）');
   for (const s of ledger.slices) {
     const body = bodyOf(moduleText, s.name);
     assert.ok(body && body.length > 0, s.name + ' 在模块里找不到');
@@ -116,6 +116,10 @@ test('L2 源文件里已不存在被搬走的原段（不许留第二份实现�
     "const voiceInputBtn = query('#voice-input-btn')",
     "const quickReplySendBtn = query('.quick-reply-send')",
     "const quickReplyCancelBtn = query('.quick-reply-cancel')",
+    /* [R29-WX1] 切片 D：剪贴板门控粘贴。它带 3 个嵌套 return（门控不过就一个字不塞），
+     * 正是探针会认成 READY 候选的形态，所以必须切薄层，不许放宽判据。 */
+    "query('#clip-paste-btn')?.addEventListener",
+    "query('#quick-reply-btn')?.addEventListener",
   ];
   for (const n of needles) {
     assert.equal(count(viewText, n), 0, '源文件里还有：' + n);
@@ -161,7 +165,12 @@ test('L3 切片后 bindEvents 的事件挂载序列与基线逐条相同（含�
     if (nowSeq[i] !== snap.listeners[i]) diffs.push(i + ': ' + snap.listeners[i] + ' -> ' + nowSeq[i]);
   }
   assert.deepEqual(diffs, [], '挂载序列有差异：\n' + diffs.join('\n'));
-  assert.equal(snap.count, 48, '基线应为 48 条（本批读数）');
+  /* [R29-WX1] 48 → 49：R28-EO8 在输入行加了 `#clip-paste-btn`（跨 App 剪贴板粘贴入口），
+   *   它属于 bindEvents 里的一条真挂载，但那次提交只重压了行数台账，没重采本快照 ——
+   *   于是这条从 R28-EO8 起就一直恒红（在 HEAD 上复现过）。按真读数重采到 49。
+   *   本轮（群管理 / 撤回落盘 / 草稿对比）**零新增挂载点**：三处接线都在原型层做装饰，
+   *   草稿对比的 document 监听器是「第一次真渲染面板时才挂」，不进本序列。 */
+  assert.equal(snap.count, 49, '基线应为 49 条（本批读数）');
 });
 
 test('L3 基线里不许出现 __error 形态，且条数不是 0（空快照不算通过）', () => {
@@ -283,8 +292,12 @@ test('探针·漂移自检：括号账本对不上的方法必须盖 unreliable 
   /* 这里钉当前源码的真读数。行数是快照，不是解析正确性的证据；下方仍须独立核对括号漂移。
      演进轨迹：5382（原始）→ 5394（R25-O5 设置导航 + 重置回执接入）
                → 5402（设置页 iOS 列表化：生效时机徽章扫描加 closest 白名单 +8 行，
-                 搜索框改 iOS 形态）。改动一律按真读数重钉，不用放宽判据换绿。 */
-  assert.equal(big.method_lines, 5402, 'settings-app.bindEvents 应是 5402 行');
+                 搜索框改 iOS 形态）
+               → 5414（R28-BO18 长列表「不跳一行」：位置账按 id + 行内偏移记，+12 行）
+               → 5416（R28-EO2 多语言运行时接进设置页：切 / 回退 / 缺键 / 覆盖 / 持久化 / 导出，+2 行）。
+     改动一律按真读数重钉，不用放宽判据换绿。上面两笔都是 git show <rev>:该文件 逐版重算出来的，
+     不是按 diff 行数猜的。 */
+  assert.equal(big.method_lines, 5416, 'settings-app.bindEvents 应是 5416 行');
   assert.equal(big.unreliable, true, '已知漂移 -2；修好后这条会红，请更新本判据');
   assert.ok(big.drift !== 0, '漂移量应为非 0：' + big.drift);
 });

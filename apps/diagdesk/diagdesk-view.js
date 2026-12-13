@@ -175,7 +175,11 @@ export class DiagdeskView {
             { k: '增量状态', v: sum ? this._meter(sum.delta.statusLabel) : DASH },
             { k: '增量条数', v: (sum && sum.delta.countKnown) ? String(sum.delta.count) : DASH },
             { k: '缺栏位', v: sum ? String(sum.fields.missing) : DASH },
-            { k: '收下时刻', v: app.archiveStamp() }
+            { k: '收下时刻', v: app.archiveStamp() },
+            /* [R29-CO7] 收下时刻的**原值**（毫秒）从 archiveAt 出：格式化后的
+             *   「收下时刻」看不出 0 与「读不出」的区别 —— 0 是「这一份没有时刻」，
+             *   读不出是「取不来」。原值摊在这里，两种情形一眼分得开。 */
+            { k: '收下时刻原值', v: app.archiveAt() === 0 ? '0（这一份没有时刻）' : (app.archiveAt() > 0 ? String(app.archiveAt()) : DASH) }
         ])));
         parts.push(this._problemsBlock());
         parts.push(this._statusBlock());
@@ -227,6 +231,10 @@ export class DiagdeskView {
     }
     _deltaBlock() {
         const d = this.app.deltaFaceOf();
+        /* [R29-CO7] 增量四态的**真源清单**从 deltaCells 出：此前这张清单在视图里
+         *   一个字都没画（deltaCells 写好了、零消费），于是「增量的状态有哪几种」
+         *   只能靠读源码相信；现在把表摊在读数下面，当前那一种标出来。 */
+        const cells = this.app.deltaCells();
         let inner = '';
         if (!d) inner = this._empty('没有增量这一栏。');
         else {
@@ -238,6 +246,15 @@ export class DiagdeskView {
             inner += d.conflict
                 ? this._note(d.why, 'err')
                 : this._note(d.why, 'ok');
+            /* 四态表：认得的那一种高亮，其余灰着 —— 逐格列全，不只列命中的那个。 */
+            inner += '<div class="dd-list">';
+            for (let i = 0; i < cells.length; i += 1) {
+                const c = cells[i];
+                const on = (d.status === c.key);
+                inner += '<div class="dd-list-row"><span class="dd-list-k">' + this._esc(on ? '当前' : '') + '</span>'
+                    + '<span class="dd-list-v">' + this._esc(c.label) + '</span></div>';
+            }
+            inner += '</div>';
         }
         return this._box('增量面（状态与条数要互相成立）', '', inner);
     }
@@ -374,8 +391,62 @@ export class DiagdeskView {
             inner += this._note('缺栏位与真值 0 不同形 —— 本件逐格列出，不替它补。', 'ok');
         }
         parts.push(this._box('栏位体检（缺栏位逐格列，不塌成 0）', '', inner));
+        parts.push(this._sourceTablesBlock());
         parts.push(this._planBlock(plan));
         return parts.join('');
+    }
+    /**
+     * [R29-CO7] 真源表清点：把数据层的四张真源表（栏位 / 版本 / 迁移 / 类型）**原样摊开**。
+     *   修前这四张表写好了、出口也备好了（fieldCells / versionCells / stepCells /
+     *   typeUnknownCount），但**一个都不被调用** —— 于是「本件照哪一版体检」这句话
+     *   只能靠读源码相信，界面上看不到表本身长什么样。
+     *   ★ 这一块不判存档、只报表：存档在不在都画得出来（空之于表不是「没有栏位」）。
+     */
+    _sourceTablesBlock() {
+        const app = this.app;
+        let inner = '';
+        /* ① 类型册自证：表里有几个类型是册子里没有的。 */
+        const unknown = app.typeUnknownCount();
+        inner += this._metricBlock([
+            { k: '栏位表', v: String(app.fieldCells().length) + ' 格' },
+            { k: '结构版本表', v: String(app.versionCells().length) + ' 版' },
+            { k: '迁移表', v: String(app.stepCells().length) + ' 步' },
+            { k: '类型认不出', v: unknown === 0 ? '0（册子齐）' : (String(unknown) + ' 格') }
+        ]);
+        if (unknown !== 0) {
+            inner += this._note('栏位表里有 ' + String(unknown) + ' 个类型不在类型册里 —— 声明写错了，不是存档坏了。', 'err');
+        }
+        /* ② 栏位表逐格（含「从哪版起」与类型认不认得）。 */
+        const fields = app.fieldCells();
+        inner += '<div class="dd-table">';
+        inner += '<div class="dd-tr dd-th"><span class="dd-td-name">栏位</span><span class="dd-td-place">类型</span><span class="dd-td-num">从哪版</span></div>';
+        for (let i = 0; i < fields.length; i += 1) {
+            const f = fields[i];
+            inner += '<div class="dd-tr' + (f.known ? '' : ' dd-bad') + '">';
+            inner += '<span class="dd-td-name">' + this._esc(f.label) + '</span>';
+            inner += '<span class="dd-td-place">' + this._esc(f.typeText + (f.known ? '' : '（册子里没有）')) + '</span>';
+            inner += '<span class="dd-td-num">' + this._esc(String(f.since)) + '</span>';
+            inner += '</div>';
+        }
+        inner += '</div>';
+        /* ③ 迁移表逐版（与「计划」不同：这张是**表本身**，与存档无关）。 */
+        const steps = app.stepCells();
+        inner += '<div class="dd-sub-title">迁移表（表本身，与手上这份存档无关）</div>';
+        for (let i = 0; i < steps.length; i += 1) {
+            const st = steps[i];
+            inner += '<div class="dd-step"><div class="dd-step-head">'
+                + this._esc('第 ' + String(st.from) + ' 版到第 ' + String(st.to) + ' 版') + '</div>';
+            inner += '<div class="dd-step-note">' + this._esc(st.note) + '</div></div>';
+        }
+        /* ④ 版本表逐版。 */
+        const vers = app.versionCells();
+        inner += '<div class="dd-sub-title">结构版本表</div><div class="dd-list">';
+        for (let i = 0; i < vers.length; i += 1) {
+            inner += '<div class="dd-list-row"><span class="dd-list-k">' + this._esc(String(vers[i])) + '</span></div>';
+        }
+        inner += '</div>';
+        return this._box('真源表清点（四张表原样摊开，不判存档）',
+            '只读：这四张表是数据层的真源，本块不改也不缓存', inner);
     }
     _planBlock(plan) {
         let inner = '';
@@ -412,9 +483,17 @@ export class DiagdeskView {
     _pipelinePanel() {
         const app = this.app;
         const p = app.pipelineFaceOf();
+        /* [R29-CO7] 十一步的**真源顺序表**从 flowCells 出：此前视图只画命中的那些格，
+         *   而「本该有几步」这件事没有出处 —— 回执只到第 5 步时，界面看起来
+         *   就像流水线只有 5 步。这里把真源表先摊开，再逐格对回执。 */
+        const flow = app.flowCells();
         const parts = [];
         let inner = '';
-        if (!p) inner = this._empty('还没有回执可以清点 —— 先贴回一份存档。');
+        inner += this._metricBlock([
+            { k: '流水线真源', v: String(flow.length) + ' 步' },
+            { k: '回执覆盖', v: p ? (String(p.cells.length) + ' 步') : DASH }
+        ]);
+        if (!p) inner += this._empty('还没有回执可以清点 —— 先贴回一份存档。');
         else {
             inner += this._metricBlock([
                 { k: '回执条数', v: String(p.total) },
@@ -433,9 +512,38 @@ export class DiagdeskView {
             inner += '</div>';
             inner += this._note('十一步各列各的；认不出的步骤另立一格，不硬塞进某一格。', 'ok');
             inner += this._pipelineDetail(p);
+            inner += this._flowCoverage(flow, p);
         }
         parts.push(this._box('流水线逐格（十一步，一步不省）', '', inner));
         return parts.join('');
+    }
+    /**
+     * [R29-CO7] 真源十一步 × 回执覆盖：**没回执的那几步也要占一行**。
+     *   修前只画有回执的格，于是「第 6 步之后一步都没跑」与「流水线只有 5 步」同形。
+     *   这里按真源顺序逐步行，跑到的标序、没跑到的写「没有回执」。
+     */
+    _flowCoverage(flow, p) {
+        if (!flow.length) return '';
+        const hit = new Map();
+        for (let i = 0; i < p.cells.length; i += 1) {
+            const c = p.cells[i];
+            if (c && c.key) hit.set(c.key, c);
+        }
+        let inner = '<div class="dd-sub-title">真源十一步逐格（没有回执的那几步也占一行）</div>';
+        inner += '<div class="dd-table">';
+        inner += '<div class="dd-tr dd-th"><span class="dd-td-name">步骤</span><span class="dd-td-place">回执</span><span class="dd-td-num">序</span></div>';
+        for (let i = 0; i < flow.length; i += 1) {
+            const f = flow[i];
+            const c = hit.get(f.key);
+            const text = c ? c.text : '没有回执（这一步没跑到）';
+            inner += '<div class="dd-tr' + (c ? (c.failed > 0 ? ' dd-bad' : '') : ' dd-miss') + '">';
+            inner += '<span class="dd-td-name">' + this._esc(f.label) + '</span>';
+            inner += '<span class="dd-td-place">' + this._esc(text) + '</span>';
+            inner += '<span class="dd-td-num">' + this._esc(String(f.order)) + '</span>';
+            inner += '</div>';
+        }
+        inner += '</div>';
+        return inner;
     }
     _pipelineDetail(p) {
         const rows = p.shown.rows;
@@ -835,7 +943,7 @@ export class DiagdeskView {
             const key = el.getAttribute('data-key') || '';
             const cut = key.split('|');
             const r = app.permToggle(cut[0], cut[1]);
-            this._flash = r.ok ? r.line : ('没改（' + r.line + '）');
+            this._flash = r.line;
         } else if (a === 'perms_probe') {
             const key = el.getAttribute('data-key') || '';
             const cut = key.split('|');
@@ -846,7 +954,7 @@ export class DiagdeskView {
             this._flash = now ? '切成「在线」：补发按钮现在真的会写。' : '切成「离线」：补发按钮只会说「一条都没补发」。';
         } else if (a === 'oq_enqueue') {
             const r = app.oqEnqueueDraft(app.now());
-            this._flash = r.ok ? r.line : ('没排进去（' + r.line + '）');
+            this._flash = r.line;
         } else if (a === 'oq_select') {
             const key = el.getAttribute('data-key') || '';
             const cur = app.oqSelected();

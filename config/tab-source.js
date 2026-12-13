@@ -39,7 +39,7 @@ export const TAB_SOURCE_NOTE = 'apps/** 真源码的页签白名单快照；由 
 export const TABS_BY_APP = Object.freeze({
     /* ---------- shape: array（app 层显式数组夹取） ---------- */
     archive: Object.freeze({
-        tabs: Object.freeze(['pack', 'face', 'reset', 'ledger', 'canon', 'case']),
+        tabs: Object.freeze(['pack', 'face', 'reset', 'ledger', 'canon', 'case', 'files']),
         file: 'apps/archive/archive-app.js', shape: 'array',
         note: '存档台；兜底包页；canon=支线结局（v4.28.0 · R4-X4）'
     }),
@@ -109,7 +109,7 @@ export const TABS_BY_APP = Object.freeze({
     }),
     /* ---------- shape: ifchain（app 层 if 链白名单） ---------- */
     diagdesk: Object.freeze({
-        tabs: Object.freeze(['overview', 'fields', 'pipeline', 'ledger']),
+        tabs: Object.freeze(['overview', 'fields', 'pipeline', 'ledger', 'health', 'offline', 'perms']),
         file: 'apps/diagdesk/diagdesk-app.js', shape: 'ifchain',
         note: '诊断案头；兜底总览页'
     }),

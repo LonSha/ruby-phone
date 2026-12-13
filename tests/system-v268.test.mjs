@@ -41,6 +41,22 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEAD = path.join(ROOT, 'scripts', 'dead-export-check.mjs');
 const REG = path.join(ROOT, 'scripts', 'registry-audit.mjs');
 
+/* [R29 实测补记：这个套件是**慢**，不是坏]
+ *   2026-12 在 HEAD 上单跑本文件：13/13 全绿，`duration_ms` = **239018**
+ *   （≈ 4 分钟）。耗时全在 spawn 的门禁本身：
+ *       dead-export 在真仓库上 ~14s，registry 在真仓库上 ~53s，
+ *   而 P1/P2/N2/N3/N4/N5 六条各自要跑一遍其中之一 —— 加起来就是 6×14 + 5×53 ≈ 4 分钟。
+ *
+ *   为什么要写在这里：我曾用一个 120s 的**上层**超时去跑分块回归，结果这台机器上
+ *   本文件必然被 SIGKILL，报出来是
+ *       'Promise resolution is still pending but the event loop has already resolved'
+ *   —— 读起来像「有个 Promise 永远不 resolve」，实际是「跑得比我的超时久」。
+ *   **测量工具的超时不是被测物的缺陷**。所以：
+ *     · 下面 SPAWN_TIMEOUT_MS 的 120s 是**单次 spawn** 的上限（4 倍于最长实测 53s），
+ *       够用，不动它；
+ *     · 外层跑本文件的超时必须 ≥ 300s，否则请单跑，不要据此判红。
+ * 这条只记读数，不改任何判据口径。 */
+
 /* [v4.218.0 硬化] 这些 spawn 跑的是「故意写坏的门」+ 真仓库：坏门可能死循环、也可能写出
  *   灾难性回溯的正则。execFileSync 不带 timeout 时一旦挂住就永久阻塞，把整份测试文件
  *   ——进而整个 `npm test` / `npm run check`——拖死，且没有任何诊断信息可看。

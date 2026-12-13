@@ -42,7 +42,7 @@ export const CATEGORY_NAME_MAX = 12;
 /** 自定义分类数量上限。 */
 export const CUSTOM_MAX = 12;
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function centsOf(v) {
     const n = numOrNull(v);
     if (n === null || n < 0) return null;

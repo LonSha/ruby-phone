@@ -1,3 +1,4 @@
+import { numOrNull } from './num-gate.js';
 /**
  * config/state-bus-face.js — R28-EO14 跨应用状态总线的**判据面**（纯函数，六件事）
  *
@@ -43,9 +44,9 @@ function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); 
 function listOf(v) { return Array.isArray(v) ? v : []; }
 function str(v) { return typeof v === 'string' ? v : (v === null || v === undefined ? '' : String(v)); }
 function numOr(v) {
-    if (v === null || v === undefined || v === '') return null;
-    const n = typeof v === 'number' ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
+    /* [R29 收口] 纯转发到全仓唯一实现。原写法把 [] 读成 0、true 读成 1、'  ' 读成 0，
+     *   而在读数面上「没给」与「给了 0」处置相反。 */
+    return numOrNull(v);
 }
 function intOr(v, fallback) {
     const n = numOr(v);

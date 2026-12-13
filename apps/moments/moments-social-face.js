@@ -20,7 +20,7 @@ import { numOrNull } from '../../config/num-gate.js';
 export const SOCIAL_VERSION = 1;
 /** 三档可见度：公开 / 仅好友 / 仅自己。 */
 export const VISIBILITY = Object.freeze(['public', 'friends', 'private']);
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function strList(v, cap) {
     const out = [];
     if (!Array.isArray(v)) return out;

@@ -18,6 +18,7 @@ import { ImageCropper } from '../settings/image-cropper.js';
 /* [v4.29.0 · R4-X7] 群聊投票接线件（取数 / 持起点 / 落点形状）。
  *   判定词与标签表**只许内核一份**（config/group-vote-contract.js），本件只转发。 */
 import { GroupVote } from './group-vote.js';
+import { installGroupSenderGate } from './group-admin-wire.js';
 import { GatheringWire, replyIdOfWord, GP_MESSAGE_KINDS } from './gathering-wire.js';
 /* 答复标签走**内核唯一映射**（视图不写第二份映射表）。 */
 import { replyLabel, gatherIdOfMessage } from '../../config/gathering-plan.js';
@@ -82,6 +83,10 @@ export class WechatApp {
         this.phoneShell = phoneShell;
         this.storage = storage;
         this.wechatData = new WechatData(storage);
+        /* [R29-WX2] 群聊禁言闸：装在数据层，不是渲染层。
+         * 渲染层拦掉的只是「显示」，消息早就进存档了 —— 重载之后被禁言的人的话还在，
+         * 那不叫禁言。装在这里，拒收即 `addMessage` 返回 false（与「亡灵拦截」同语义）。 */
+        try { installGroupSenderGate(this.wechatData); } catch (_e) { /* 闸坏了不能把 App 构造搞崩 */ }
         this.currentView = 'chats';
         this.currentChat = null;
         this._avatarPool = { male: [], female: [], male_elder: [], female_elder: [], all: [] };
@@ -337,6 +342,8 @@ export class WechatApp {
     }
 
     deactivate() {
+        /* [R29-WX5] 草稿对比的两个 document 监听在这里真摘掉（不是只改标记）。 */
+        try { this.chatView?.releaseQuickReplyDraftHostListeners?.(); } catch (_e) { /* 摘不掉不影响停用 */ }
         this.chatView?.releaseInactiveResources?.();
     }
 
@@ -8318,6 +8325,25 @@ export class WechatApp {
     }
     voteBucketLabel(b) {
         try { return this.groupVote.memberBucketLabel(b); } catch (_e) { return String(b == null ? '' : b); }
+    }
+    /* [R29-WX1] 选项类别（时间 / 地点 / 其他）与结果三态的 id 列表 + 标签。
+     *   ★ 为什么这两组必须补在本层：R29-WX1 在群投票卡上摆「类别徽标」与「三态图例」，
+     *     视图按「唯一出处在内核表」的纪律去 `this.app.voteOptionKindIds()` 读，
+     *     但**本层当时没有这两个出口** —— 于是视图里 `typeof === 'function'` 恒假，
+     *     徽标永远渲染成 ''、图例永远不出现：UI 看着「上线了」，实际一行都没执行过。
+     *     这不是渲染层的问题，是**接线断在 app 层**。补法照本文件既有七个 vote* 转发
+     *     的同规格：只转发、不重判、读不到就返回空/原值，绝不在这一层编文案。 */
+    voteOptionKindIds() {
+        try { return this.groupVote.optionKindIds(); } catch (_e) { return []; }
+    }
+    voteOptionKindLabel(k) {
+        try { return this.groupVote.optionKindLabel(k); } catch (_e) { return String(k == null ? '' : k); }
+    }
+    voteVerdictIds() {
+        try { return this.groupVote.verdictIds(); } catch (_e) { return []; }
+    }
+    voteVerdictLabel(v) {
+        try { return this.groupVote.verdictLabel(v); } catch (_e) { return String(v == null ? '' : v); }
     }
     /** 被拒时的一句话（判定词与文案只许内核一份，本层只转发）。 */
     voteReasonHint(r) {

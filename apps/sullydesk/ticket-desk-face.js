@@ -46,7 +46,7 @@ export const TEMPLATES = Object.freeze([
     Object.freeze({ id: 'none', title: '无需处置', body: '复核后确认只是字段名像凭据，值本身是公开内容，登记结论后关闭。' })
 ]);
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function isPriority(v) { return PRIORITIES.indexOf(str(v)) >= 0; }
 function isStatus(v) { return STATUSES.indexOf(str(v)) >= 0; }
 function statusOf(v) { const s = str(v); return isStatus(s) ? s : 'open'; }

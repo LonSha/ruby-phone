@@ -38,7 +38,7 @@ const ACTION_BY_AREA = Object.freeze({
     network: '关掉明文传输'
 });
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function hashOf(text) {
     let h = 0x811c9dc5;
     const s = String(text);

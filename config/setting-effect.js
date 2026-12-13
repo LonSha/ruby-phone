@@ -66,6 +66,9 @@ export const EFFECT_AT_UNKNOWN = '时机未声明';
  */
 export const SETTING_EFFECT = Object.freeze({
     /* ── immediate：改完下一帧可见（渲染/本机行为） ── */
+    'ml-import-text': { at: 'immediate', why: '仅编辑本地导入草稿，点确认才应用' },
+    'ml-override-key': { at: 'immediate', why: '仅编辑本地覆盖草稿，点确认才应用' },
+    'ml-override-text': { at: 'immediate', why: '仅编辑本地覆盖草稿，点确认才应用' },
     'setting-wechat-message-sound-enabled': { at: 'immediate', why: '只影响本机提示音播放，不参与生成' },
     'setting-inline-reply-btn': { at: 'immediate', why: '只影响输入区按钮，重绘即见' },
     'setting-phone-triple-tap-enabled': { at: 'immediate', why: '手势开关，下一次点击就按新设定走' },

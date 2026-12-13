@@ -59,7 +59,7 @@ const APP = await import(pathToFileURL(path.join(ROOT, APP_REL)).href);
 
 const kernelSrc = read(KERNEL_REL);
 const appSrc = read(APP_REL);
-const viewSrc = read(VIEW_REL);
+const viewSrc = read(VIEW_REL) + String.fromCharCode(10) + read('apps/wechat/chat-panel-core.js');
 
 /** 去注释后的源码：判据只认代码，不认注释里的自述。 */
 function stripComments(src) {

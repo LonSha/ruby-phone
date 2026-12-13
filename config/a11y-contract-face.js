@@ -27,6 +27,7 @@
  *     两处各算一遍必然给出两个矛盾的「够不够」。
  * ======================================================== */
 'use strict';
+import { numOrNull } from './num-gate.js';
 import { BREAKPOINTS, LAYOUT_TIERS } from './layout-breaks.js';
 import { DEFAULT_READABILITY_SETTINGS } from './touch-readability-baseline.js';
 import { contrastOf, CONTRAST_GATES, NON_TEXT_GATES } from './theme-system-face.js';
@@ -51,9 +52,11 @@ function str(v) { return v === null || v === undefined ? '' : String(v); }
 /* 注意：`Number(null) === 0`、`Number('') === 0` —— 直接 Number 会把「没量到」算成 0px，
  *   于是「缺一半」被当成「量出来是 0」甚至「够大」。先挡掉空值再转。 */
 function num(v) {
-    if (v === null || v === undefined || v === '') return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
+    /* [R29 收口] 纯转发到全仓唯一实现。本处原写的是弱口径：它拒掉了 null / undefined / ''，
+     *   却把 [] 读成 0、把 true 读成 1、把 '  ' 读成 0 —— 而在读数面上「没量到」与
+     *   「量出来是 0」的处置相反（后者会把热区判成太小、把内容判成不溢出）。
+     * scripts/weak-coercion-audit.mjs 的 W2/W2b/W5 就是拓这个形态。 */
+    return numOrNull(v);
 }
 function arr(v) { return Array.isArray(v) ? v : []; }
 

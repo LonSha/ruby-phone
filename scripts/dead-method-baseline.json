@@ -9,7 +9,7 @@
       "rel": "apps/album/album-data.js",
       "cls": "AlbumData",
       "name": "isManagedImagePath",
-      "line": 718,
+      "line": 723,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -401,7 +401,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "archiveAt",
-      "line": 493,
+      "line": 485,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -409,7 +409,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "deltaCells",
-      "line": 694,
+      "line": 686,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -417,7 +417,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "flowCells",
-      "line": 702,
+      "line": 694,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -425,7 +425,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "versionCells",
-      "line": 710,
+      "line": 702,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -433,7 +433,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "fieldCells",
-      "line": 715,
+      "line": 707,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -441,7 +441,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "stepCells",
-      "line": 723,
+      "line": 715,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -449,7 +449,7 @@
       "rel": "apps/diagdesk/diagdesk-app.js",
       "cls": "DiagdeskApp",
       "name": "typeUnknownCount",
-      "line": 747,
+      "line": 739,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1137,7 +1137,7 @@
       "rel": "apps/needsim/needsim-app.js",
       "cls": "NeedsimApp",
       "name": "levelLabelOf",
-      "line": 512,
+      "line": 532,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1145,7 +1145,7 @@
       "rel": "apps/needsim/needsim-app.js",
       "cls": "NeedsimApp",
       "name": "moodLabelOf",
-      "line": 513,
+      "line": 533,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1153,7 +1153,7 @@
       "rel": "apps/needsim/needsim-app.js",
       "cls": "NeedsimApp",
       "name": "actionLabelOf",
-      "line": 514,
+      "line": 534,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1161,7 +1161,7 @@
       "rel": "apps/needsim/needsim-app.js",
       "cls": "NeedsimApp",
       "name": "wishTextOf",
-      "line": 516,
+      "line": 536,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1169,7 +1169,7 @@
       "rel": "apps/needsim/needsim-app.js",
       "cls": "NeedsimApp",
       "name": "wishStateOf",
-      "line": 677,
+      "line": 697,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1177,7 +1177,7 @@
       "rel": "apps/needsim/needsim-app.js",
       "cls": "NeedsimApp",
       "name": "closeMemory",
-      "line": 801,
+      "line": 821,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1401,7 +1401,7 @@
       "rel": "apps/recall/recall-app.js",
       "cls": "RecallApp",
       "name": "stateLabelOf",
-      "line": 394,
+      "line": 402,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1409,7 +1409,7 @@
       "rel": "apps/recall/recall-app.js",
       "cls": "RecallApp",
       "name": "severityOf",
-      "line": 395,
+      "line": 403,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1417,7 +1417,7 @@
       "rel": "apps/recall/recall-app.js",
       "cls": "RecallApp",
       "name": "topNOf",
-      "line": 537,
+      "line": 545,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1425,7 +1425,7 @@
       "rel": "apps/recall/recall-app.js",
       "cls": "RecallApp",
       "name": "injectEnabledOf",
-      "line": 538,
+      "line": 546,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1433,7 +1433,7 @@
       "rel": "apps/recall/recall-app.js",
       "cls": "RecallApp",
       "name": "runRerank",
-      "line": 585,
+      "line": 593,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1441,7 +1441,7 @@
       "rel": "apps/recall/recall-app.js",
       "cls": "RecallApp",
       "name": "closeReceipt",
-      "line": 705,
+      "line": 713,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1969,7 +1969,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "recordWalletTransaction",
-      "line": 1978,
+      "line": 1983,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1977,7 +1977,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "resolveGroupSpeaker",
-      "line": 2486,
+      "line": 2491,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1985,7 +1985,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "resolveGroupSpeakerIdentity",
-      "line": 2504,
+      "line": 2509,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1993,7 +1993,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "planGroupSpeakers",
-      "line": 2551,
+      "line": 2556,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2001,7 +2001,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "buildGroupForceSpeakInstruction",
-      "line": 2569,
+      "line": 2574,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2009,7 +2009,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "buildGroupCritiquePrompt",
-      "line": 2575,
+      "line": 2580,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2017,7 +2017,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "parseGroupCritique",
-      "line": 2581,
+      "line": 2586,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2025,7 +2025,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "relationAlbumOf",
-      "line": 2654,
+      "line": 2659,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2033,7 +2033,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "syncAvatarByChat",
-      "line": 3713,
+      "line": 3718,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2041,7 +2041,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "isPossibleName",
-      "line": 4395,
+      "line": 4408,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2049,7 +2049,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "guessAvatar",
-      "line": 4622,
+      "line": 4635,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2057,7 +2057,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "addGroupMember",
-      "line": 5413,
+      "line": 5435,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2065,7 +2065,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "removeGroupMember",
-      "line": 5424,
+      "line": 5453,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2073,7 +2073,7 @@
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "postGroupCollaborationTask",
-      "line": 5437,
+      "line": 5468,
       "isStatic": false,
       "classInstantiated": true
     },

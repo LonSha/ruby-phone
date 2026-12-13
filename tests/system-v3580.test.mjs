@@ -181,11 +181,11 @@ const WIRED = [
     ['weibo-comment-replies', 'apps/weibo/weibo-view.js', 1],
     ['honey-host-summary', 'apps/honey/honey-data.js', 1],
     ['calendar-schedule', 'apps/calendar/calendar-app.js', 1],
-    ['wechat-image-prompt-failed', 'apps/wechat/chat-view.js', 1],
-    ['wechat-image-prompt', 'apps/wechat/chat-view.js', 1],
-    ['wechat-image-video', 'apps/wechat/chat-view.js', 1],
-    ['wechat-image', 'apps/wechat/chat-view.js', 1],
-    ['wechat-image-failed', 'apps/wechat/chat-view.js', 1],
+    ['wechat-image-prompt-failed', 'apps/wechat/chat-media-core.js', 1],
+    ['wechat-image-prompt', 'apps/wechat/chat-media-core.js', 1],
+    ['wechat-image-video', 'apps/wechat/chat-media-core.js', 1],
+    ['wechat-image', 'apps/wechat/chat-media-core.js', 1],
+    ['wechat-image-failed', 'apps/wechat/chat-media-core.js', 1],
     ['wechat-moment-image', 'apps/wechat/moments-view.js', 1],
     ['wechat-moment-image-failed', 'apps/wechat/moments-view.js', 1],
 ];
@@ -622,7 +622,7 @@ const D = [
         "if (!guardSessionWrite(this.storage, sessionToken, 'weibo-recommend')) return parsed;",
         'void 0;', 'wiring'],
     /* D8：某个写回口只设栅栏不记令牌（栅栏恒真 = 没建） */
-    ['R3 微信生图只设栅栏不记令牌', 'apps/wechat/chat-view.js',
+    ['R3 微信生图只设栅栏不记令牌', 'apps/wechat/chat-media-core.js',
         'const sessionToken = captureSessionToken(storage);',
         'const sessionToken = readClockStamp(storage);', 'wiring'],
     /* D9：重绑表摘掉搜索 App（换会话后旧扫描仍算当前代际） */

@@ -342,10 +342,27 @@ ok('H3 App 真的调内核那六个函数（不是同名自实现）', () => {
     }
 });
 ok('H4 视图有真调用点：粘贴按钮叫门控，门控不通过就一个字不塞', () => {
-    const src = read(VIEW_REL);
-    assert.equal(src.indexOf('clip-paste-btn') >= 0, true);
-    assert.equal(src.indexOf('r22ClipPasteGate(') >= 0, true);
-    assert.equal(src.indexOf('gate.ok !== true') >= 0, true);
+    /* [R29-WX1] 本段在 R29-WX1 被从 bindEvents 体内切进 apps/wechat/chat-input-bind.js
+     *   —— 它带 3 个嵌套 return，是 R23-O2 探针会认成 READY 候选的形态，候选就得切薄层。
+     *   判据口径不变（视图层必须真有调用点、真叫门控、真按 gate.ok 决定塞不塞），
+     *   只是搜索面从「chat-view.js 单文件」改成「视图层 + 它切出的薄层」，并补一条
+     *   「薄层确实被视图层调用」——否则调用点搬出去就变成没人调的孤儿，那比红更糟。 */
+    const view = read(VIEW_REL);
+    const slice = read('apps/wechat/chat-input-bind.js');
+    const stages = [view, slice];
+    const at = (needle) => stages.some((s) => s.indexOf(needle) >= 0);
+    assert.equal(at('clip-paste-btn'), true);
+    assert.equal(at('r22ClipPasteGate('), true);
+    assert.equal(at('gate.ok !== true'), true);
+    /* 门控不过就一个字都不塞：那段 return 必须在同一处、且出现在写 input.value 之前 */
+    const src = stages.find((s) => s.indexOf('gate.ok !== true') >= 0);
+    assert.equal(
+        src.indexOf('gate.ok !== true') < src.indexOf("input.value = cur.slice(0, at)"),
+        true,
+        '门控没通过却先塞了字'
+    );
+    /* 薄层必须真挂在 bindEvents 里：搬出去不等于可以没人调 */
+    assert.equal(view.indexOf('bindClipboardAndQuickReplyToggle.call(this, query)') >= 0, true);
 });
 ok('H5 视图不 import 门控内核（判必须留在 App/内核，不在视图里再判一次）', () => {
     const src = read(VIEW_REL);

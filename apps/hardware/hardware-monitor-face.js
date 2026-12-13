@@ -52,7 +52,7 @@ export const HISTORY_CAP = 60;
 export const DEGRADE_MIN = Object.freeze({ battery: 5, temperature: 3, signal: 1, storage: 5 });
 const LEVEL_SEVERITY = Object.freeze({ pass: 0, warn: 1, fail: 2, unknown: -1 });
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function isKind(v) { return SENSOR_KINDS.indexOf(str(v)) >= 0; }
 function round1(v) { return Math.round(v * 10) / 10; }
 

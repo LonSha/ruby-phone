@@ -14,6 +14,7 @@
  *   · 不判：这里不出现「够不够」「有没有缺口」这类词，判定全在面上。
  * ======================================================== */
 'use strict';
+import { numOrNull as gate } from '../config/num-gate.js';
 
 /** 原生可控元素：这些标签自动进 Tab 序列（没有 tabindex 也算可达）。 */
 export const NATIVE_CONTROLS = Object.freeze(['button', 'a', 'input', 'select', 'textarea', 'summary']);
@@ -22,9 +23,9 @@ export const NODE_CAP = 400;
 
 function txt(v) { return v === null || v === undefined ? '' : String(v); }
 function numOrNull(v) {
-    if (v === null || v === undefined || v === '') return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
+    /* [R29 收口] 纯转发到全仓唯一实现（本处原写的弱口径会把 [] 读成 0、true 读成 1）。
+     * 保留本地名不算第二份实现：体内只有转发。 */
+    return gate(v);
 }
 
 /** 一个元素的可点判定：原生可控 / role=button / 带 data-action / 带 tabindex。 */

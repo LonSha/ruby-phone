@@ -1,10 +1,10 @@
 {
   "schema": "wechat-chat-split@1",
   "plan": "R27-O16",
-  "note": "微信 chat-view.js 拆第二大批的账（承接 R22-O1/O2/R25-O1）。两块：媒体/表情渲染内核 chat-media-core.js（getTwemojiUrl.._readPersistentStickerCache 前，85 方法）+ 互动面板内核 chat-panel-core.js（handleMoreAction..末尾，73 方法）。等价性三层机器可验：body_sha256 逐字节 + 单份实现 + 运行时原型；可裸搬的实测依据=方法体不引用 chat-view.js 模块作用域局部名（仅 6 常量）+ 不引用 ChatView 类名。行数是机器读数。 B18 长列表稳定性把 DOM 取数/位置还原整族拆进 apps/wechat/chat-longlist-anchor.js（125 行）后 chat-view.js 净 -1 行，view_lines_max 随真读数从 11192 下调到 11191（只降不涨，不是放宽判据）。",
+  "note": "微信 chat-view.js 拆第二大批的账（承接 R22-O1/O2/R25-O1）。两块：媒体/表情渲染内核 chat-media-core.js（getTwemojiUrl.._readPersistentStickerCache 前，85 方法）+ 互动面板内核 chat-panel-core.js（handleMoreAction..末尾，73 方法）。等价性三层机器可验：body_sha256 逐字节 + 单份实现 + 运行时原型；可裸搬的实测依据=方法体不引用 chat-view.js 模块作用域局部名（仅 6 常量）+ 不引用 ChatView 类名。行数是机器读数。 B18 长列表稳定性把 DOM 取数/位置还原整族拆进 apps/wechat/chat-longlist-anchor.js（125 行）后 chat-view.js 净 -1 行，view_lines_max 随真读数从 11192 下调到 11191（只降不涨，不是放宽判据）。 R29-WX1：群受众判定族（_getGroupChatParticipants / _collectGroupParticipantsForFilter / _normalizeGroupParticipantName / _resolveAllowedGroupSpeaker / _filterGroupMessagesByParticipants / _collectSingleChatAliasesForFilter）整段搬进 apps/wechat/group-audience.js（211 行，原型混入），chat-view 净 -191 行；同批把 bindEvents 体内的「剪贴板门控粘贴 + 快捷回复开关」44 行切进 chat-input-bind.js（-43 行）；四处原型装饰器集中成一次 installWechatWires 调用（+4 行）。view_lines_max 随真读数从 11229 下调到 10997（只降不涨，不是放宽判据）。",
   "source": "apps/wechat/chat-view.js",
   "lines_before_split": 18456,
-  "view_lines_max": 11191,
+  "view_lines_max": 10997,
   "module_const_blocklist": [
     "LOBBY_LINK_CHARACTER_IDS_KEY",
     "LOBBY_LINK_GROUP_IDS_KEY",

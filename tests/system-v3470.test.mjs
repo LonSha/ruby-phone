@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { collectImportClosure } from './_import_closure.mjs';
 import { spawnSync } from 'node:child_process';
 import * as DAT from '../apps/diagdesk/diagdesk-data.js';
 import * as APP from '../apps/diagdesk/diagdesk-app.js';
@@ -885,38 +886,34 @@ const DAMAGE = {
         '    { id: "diagdesk", module: "./apps/diagdesk/diagdesk-app.js", key: "diagdeskApp", cls: "DiagdeskApp", errTitle: "诊断案头App" },',
         '    { id: "diagdesk", module: "./apps/diagdesk/diagdesk-app.js", key: "diagdeskAppX", cls: "DiagdeskApp", errTitle: "诊断案头App" },'],
 };
-/** 造一棵**真目录结构**的暂存树（破坏副本按真相对路径落盘，相对 import 才解得了）。 */
-function stageTree() {
+/** 造一棵**真目录结构**的暂存树（下游未破坏时必须能真 import、且不得因缺件而红）。
+ *  [收口 R29] 这里原本是一串 fs.copyFileSync 手写清单，每隔几个版本就少一件，每次都要加一条并在注释里遭一遍同样的话。
+ *  本轮真红：I8 — I15 八条负控制全部报 config/data-health-face.js 缺件 —— 判据根本没跑到，
+ *  红的是「因缺文件而红」而不是「因破坏而红」。所以改成按 import 真算（tests/_import_closure.mjs）：
+ *  它不可能因为下游多了一个 import 而过期。 */
+ function stageTree() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp_v3470_'));
     temps.push(dir);
-    fs.mkdirSync(path.join(dir, 'config'), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, 'config', 'storage.js'), path.join(dir, 'config', 'storage.js'));
-    fs.copyFileSync(path.join(ROOT, 'config', 'local-calendar.js'), path.join(dir, 'config', 'local-calendar.js'));
-    fs.copyFileSync(path.join(ROOT, 'config', 'write-receipt.js'), path.join(dir, 'config', 'write-receipt.js'));
-    /* [v3.58.0 · 计划 O5] diagdesk 已把写回执接进唯一实现，副本树必须带上它。 */
-    fs.copyFileSync(path.join(ROOT, 'config', 'write-receipt.js'), path.join(dir, 'config', 'write-receipt.js'));
-    /* [v4.109.0 · R13-O6] diagdesk 的空态分形把 view 接到 empty-face 上，副本树必须跟上。 */
-    fs.copyFileSync(path.join(ROOT, 'config', 'empty-face.js'), path.join(dir, 'config', 'empty-face.js'));
-    /* [v4.194.0 · 第四批] 本目录 app 的本地 toStr 复制件已转调 config/text-face.js，
-     *   副本树必须带上它 —— 否则负控制报 MODULE_NOT_FOUND 假红（判据根本没跑到）。 */
-    fs.copyFileSync(path.join(ROOT, 'config', 'text-face.js'), path.join(dir, 'config', 'text-face.js'));
-    /* [精简 B3] 各 data 层的 listOf / isPlain 已转调 config/array-face.js（唯一实现），副本树必须跟上。 */
-    fs.copyFileSync(path.join(ROOT, 'config', 'array-face.js'), path.join(dir, 'config', 'array-face.js'));
-    /* [P4-15] 诊断案头的本机数据体检接进 config/storage-checkup.js（纯判据），
-     *   它 import storage.js 与 num-gate.js —— 副本树必须带上，否则负控制报 MODULE_NOT_FOUND 假红。 */
-    fs.copyFileSync(path.join(ROOT, 'config', 'storage-checkup.js'), path.join(dir, 'config', 'storage-checkup.js'));
-    fs.copyFileSync(path.join(ROOT, 'config', 'num-gate.js'), path.join(dir, 'config', 'num-gate.js'));
-    /* [P4-17] 诊断案头的离线演示段接进 config/offline-demo-report.js，它又 import host-adapter.js
-     *   （取 DEMO_SEED 一份真源）与 num-gate.js —— 副本树缺一个就报 MODULE_NOT_FOUND 假红。 */
-    fs.copyFileSync(path.join(ROOT, 'config', 'offline-demo-report.js'), path.join(dir, 'config', 'offline-demo-report.js'));
-    fs.copyFileSync(path.join(ROOT, 'config', 'host-adapter.js'), path.join(dir, 'config', 'host-adapter.js'));
-    const ad = path.join(dir, 'apps', 'diagdesk');
-    fs.mkdirSync(ad, { recursive: true });
-    for (const f of ['diagdesk-data.js', 'diagdesk-app.js', 'diagdesk-view.js']) {
-        fs.copyFileSync(path.join(ROOT, 'apps', 'diagdesk', f), path.join(ad, f));
+    const clo = collectImportClosure(ROOT, CLOSURE_ROOTS);
+    assert.deepEqual(clo.missing, [], '闭包里有读不到的文件（遍历器算错或仓库缺件）：' + JSON.stringify(clo.missing));
+    assert.ok(clo.files.length >= 15, '闭包应至少 15 个文件（实得 ' + clo.files.length + '）；太少说明遍历器坏了，负控制会假绿');
+    for (const rel of clo.files) {
+        const dst = path.join(dir, rel);
+        fs.mkdirSync(path.dirname(dst), { recursive: true });
+        fs.copyFileSync(path.join(ROOT, rel), dst);
     }
     return dir;
-}
+ }
+ /** 副本树的入口：diagdesk 三件都要（data / app / view 各有自己的闭包分支）。 */
+ const CLOSURE_ROOTS = [DD_DATA, DD_APP, DD_VIEW];
+ /** 正向自证：未破坏的副本树必须能真 import。否则下面所有 I 组都是假绿。 */
+ test('I0 副本树自证：未破坏时三份模块都真能 import（否则 I 组是假绿）', async () => {
+     const dir = stageTree();
+     for (const rel of CLOSURE_ROOTS) {
+         const mod = await import(pathToFileURL(path.join(dir, rel)).href);
+         assert.ok(mod && typeof mod === 'object', rel + ' 必须能真 import');
+     }
+ });
 /** NEG：破坏键 / 类别 / 判据 / 期望报出的问题前缀。
  *  ★ 类别四样：data（数据层模块副本）/ appmod（App 模块副本）/ src（源码文本判据）/ wire（接线真文件）。 */
 const NEG = [

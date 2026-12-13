@@ -27,7 +27,7 @@ export const SPEED_TIERS = Object.freeze({ good: 30, fair: 5 });
 /** 历史上限：超出只留最近 N 条，并在读数里说明。 */
 export const HISTORY_CAP = 20;
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
 function normalizeKnown(raw) {
     const o = (raw && typeof raw === 'object') ? raw : null;

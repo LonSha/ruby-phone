@@ -201,8 +201,8 @@
   "rows": [
     {
       "dir": "accessdesk",
-      "js_files": 4,
-      "js_lines": 548,
+      "js_files": 5,
+      "js_lines": 1182,
       "core_files": [
         "accessdesk-core.js"
       ],
@@ -213,8 +213,8 @@
     },
     {
       "dir": "accounting",
-      "js_files": 5,
-      "js_lines": 1285,
+      "js_files": 6,
+      "js_lines": 1926,
       "core_files": [
         "accounting-data.js"
       ],
@@ -260,8 +260,8 @@
     },
     {
       "dir": "album",
-      "js_files": 8,
-      "js_lines": 3383,
+      "js_files": 9,
+      "js_lines": 4241,
       "core_files": [
         "album-data.js"
       ],
@@ -290,7 +290,7 @@
     {
       "dir": "archive",
       "js_files": 8,
-      "js_lines": 2815,
+      "js_lines": 3104,
       "core_files": [
         "archive-data.js"
       ],
@@ -301,8 +301,8 @@
     },
     {
       "dir": "asset",
-      "js_files": 16,
-      "js_lines": 9430,
+      "js_files": 17,
+      "js_lines": 9881,
       "core_files": [
         "asset-data.js"
       ],
@@ -313,8 +313,8 @@
     },
     {
       "dir": "audio",
-      "js_files": 8,
-      "js_lines": 578,
+      "js_files": 9,
+      "js_lines": 1049,
       "core_files": [
         "audio-core.js"
       ],
@@ -337,8 +337,8 @@
     },
     {
       "dir": "backupdesk",
-      "js_files": 4,
-      "js_lines": 1267,
+      "js_files": 5,
+      "js_lines": 2208,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -404,8 +404,8 @@
     },
     {
       "dir": "caphealth",
-      "js_files": 4,
-      "js_lines": 514,
+      "js_files": 5,
+      "js_lines": 1072,
       "core_files": [
         "caphealth-core.js"
       ],
@@ -430,7 +430,7 @@
     {
       "dir": "chars",
       "js_files": 4,
-      "js_lines": 1307,
+      "js_lines": 1380,
       "core_files": [
         "chars-data.js"
       ],
@@ -509,8 +509,8 @@
     },
     {
       "dir": "darknet",
-      "js_files": 4,
-      "js_lines": 396,
+      "js_files": 5,
+      "js_lines": 719,
       "core_files": [
         "darknet-core.js"
       ],
@@ -522,7 +522,7 @@
     {
       "dir": "date",
       "js_files": 3,
-      "js_lines": 2004,
+      "js_lines": 2053,
       "core_files": [
         "date-data.js"
       ],
@@ -533,8 +533,8 @@
     },
     {
       "dir": "diagdesk",
-      "js_files": 3,
-      "js_lines": 1892,
+      "js_files": 6,
+      "js_lines": 4521,
       "core_files": [
         "diagdesk-data.js"
       ],
@@ -546,7 +546,7 @@
     {
       "dir": "diagnose",
       "js_files": 10,
-      "js_lines": 6365,
+      "js_lines": 6739,
       "core_files": [
         "diagnose-data.js",
         "diagnose-reason-core.js"
@@ -624,8 +624,8 @@
     },
     {
       "dir": "freehome",
-      "js_files": 4,
-      "js_lines": 603,
+      "js_files": 6,
+      "js_lines": 1585,
       "core_files": [
         "freehome-data.js"
       ],
@@ -665,8 +665,8 @@
     },
     {
       "dir": "hardware",
-      "js_files": 9,
-      "js_lines": 1216,
+      "js_files": 10,
+      "js_lines": 1783,
       "core_files": [
         "hardware-core.js"
       ],
@@ -728,8 +728,8 @@
     },
     {
       "dir": "investigation",
-      "js_files": 5,
-      "js_lines": 321,
+      "js_files": 6,
+      "js_lines": 610,
       "core_files": [
         "investigation-core.js"
       ],
@@ -764,8 +764,8 @@
     },
     {
       "dir": "keyboard",
-      "js_files": 5,
-      "js_lines": 562,
+      "js_files": 6,
+      "js_lines": 1065,
       "core_files": [
         "keyboard-data.js"
       ],
@@ -788,8 +788,8 @@
     },
     {
       "dir": "lexiscore",
-      "js_files": 4,
-      "js_lines": 449,
+      "js_files": 5,
+      "js_lines": 1111,
       "core_files": [
         "lexiscore-data.js"
       ],
@@ -858,8 +858,8 @@
     },
     {
       "dir": "memory",
-      "js_files": 16,
-      "js_lines": 10041,
+      "js_files": 17,
+      "js_lines": 10629,
       "core_files": [
         "memory-data.js"
       ],
@@ -907,8 +907,8 @@
     },
     {
       "dir": "moments",
-      "js_files": 4,
-      "js_lines": 305,
+      "js_files": 5,
+      "js_lines": 565,
       "core_files": [
         "moments-core.js"
       ],
@@ -961,8 +961,8 @@
     },
     {
       "dir": "needsim",
-      "js_files": 3,
-      "js_lines": 2168,
+      "js_files": 4,
+      "js_lines": 2398,
       "core_files": [
         "needsim-data.js"
       ],
@@ -978,8 +978,8 @@
     },
     {
       "dir": "network",
-      "js_files": 8,
-      "js_lines": 590,
+      "js_files": 9,
+      "js_lines": 1071,
       "core_files": [
         "network-core.js"
       ],
@@ -990,8 +990,8 @@
     },
     {
       "dir": "notifications",
-      "js_files": 6,
-      "js_lines": 1266,
+      "js_files": 7,
+      "js_lines": 1739,
       "core_files": [
         "notifications-core.js"
       ],
@@ -1182,7 +1182,7 @@
     {
       "dir": "recall",
       "js_files": 3,
-      "js_lines": 1795,
+      "js_lines": 1835,
       "core_files": [
         "recall-data.js"
       ],
@@ -1209,8 +1209,8 @@
     },
     {
       "dir": "search",
-      "js_files": 4,
-      "js_lines": 1486,
+      "js_files": 5,
+      "js_lines": 1912,
       "core_files": [
         "search-core.js"
       ],
@@ -1221,8 +1221,8 @@
     },
     {
       "dir": "security",
-      "js_files": 12,
-      "js_lines": 804,
+      "js_files": 13,
+      "js_lines": 1304,
       "core_files": [
         "security-core.js"
       ],
@@ -1233,8 +1233,8 @@
     },
     {
       "dir": "settings",
-      "js_files": 22,
-      "js_lines": 16375,
+      "js_files": 26,
+      "js_lines": 18740,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1331,8 +1331,8 @@
     },
     {
       "dir": "sullydesk",
-      "js_files": 4,
-      "js_lines": 568,
+      "js_files": 5,
+      "js_lines": 1152,
       "core_files": [
         "sullydesk-data.js"
       ],
@@ -1371,8 +1371,8 @@
     },
     {
       "dir": "tarot",
-      "js_files": 5,
-      "js_lines": 725,
+      "js_files": 6,
+      "js_lines": 1240,
       "core_files": [
         "tarot-data.js"
       ],
@@ -1508,8 +1508,8 @@
     },
     {
       "dir": "wechat",
-      "js_files": 28,
-      "js_lines": 42641,
+      "js_files": 35,
+      "js_lines": 44237,
       "core_files": [
         "chat-call-core.js",
         "chat-media-core.js",
@@ -1570,8 +1570,8 @@
     },
     {
       "dir": "widget",
-      "js_files": 3,
-      "js_lines": 1308,
+      "js_files": 4,
+      "js_lines": 1817,
       "core_files": [
         "widget-data.js"
       ],

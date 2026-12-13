@@ -2,11 +2,12 @@
   "schema": "chat-render-split@1",
   "plan": "R22-O1",
   "note": "大文件拆分的账：拆了什么 / 拆前多长 / 拆后多长 / 凭什么说是等价。行数是机器读数，不是估计；等价性由 chat_render_snapshot.json 的 12 个 sha256 逐键钉住。",
+  "core_lines_note": "core_lines 是**快照不留余量**口径（r22_o1 的「台账：拆前/天花板/核心行数与实际读数自洽」逐字比对）：389 → 415 是 R29-WX1 在 chat-render-core.js 里给群投票卡加了「选项类别徽标 + 三态图例」两段真排版（26 行），不是拆分本身多搬了东西。同日还消掉一处自己引入的**纯空白漂移**：legendHtml 原本独占一行，值为空串时仍留下空白，导致 groupVoteCard 两个快照 hash 变化 —— 已改成与 bodyHtml 同行，12 个快照重新 12/12 相同。",
   "source": "apps/wechat/chat-view.js",
   "lines_before_split": 19981,
   "view_lines_max": 18532,
   "core_module": "apps/wechat/chat-render-core.js",
-  "core_lines": 389,
+  "core_lines": 415,
   "mixin": "Object.assign(ChatView.prototype, chatRenderCore)",
   "batch1": {
     "what": "渲染族里**零业务判定**的连续 7 个方法（源 L4639–L4996，逐字节搬，未改一行）",

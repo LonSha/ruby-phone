@@ -685,13 +685,26 @@ export function bindDomainEngines(handle, host = {}) {
         try { bump('momentsNet'); return engine.momentsNetwork?.createState?.() || null; }
         catch (e) { fail('momentsNetwork', e); return null; }
     };
+    /* [R29-WX5] 修前这里调 `inst?.predict?.(ctx) || inst?.generate?.(ctx)`，
+     *   而 `WeChatIntuitionReplyChips` **只有静态** `generateIntuitionChips`，
+     *   既没有 predict 也没有 generate ⇒ 这条链恒返回 null，静态方法零真实消费
+     *   （「看起来接了、实际恒 null」的假绿形态）。现在按真实形状调：静态方法 + 传对端原话。
+     *   ctx 允许两种传法：字符串（就是对方那句话）或 { incomingMessage }。 */
     handle.intuitionChips = (ctx) => {
         try {
-            const inst = typeof engine.intuitionChips === 'function' ? new engine.intuitionChips() : engine.intuitionChips;
-            const r = inst?.predict?.(ctx) || inst?.generate?.(ctx) || null;
+            const C = engine.intuitionChips;
+            if (!C || typeof C.generateIntuitionChips !== 'function') {
+                fail('intuitionChips', new Error('engine-missing-static-generateIntuitionChips'));
+                return [];
+            }
+            const incoming = typeof ctx === 'string'
+                ? ctx
+                : String((ctx && (ctx.incomingMessage || ctx.message || ctx.text)) || '');
+            const chips = C.generateIntuitionChips(incoming) || [];
             bump('intuitionChips');
-            return r;
-        } catch (e) { fail('intuitionChips', e); return null; }
+            read.lastIntuitionChips = Array.isArray(chips) ? chips.map(c => c.text).slice(0, 3) : [];
+            return Array.isArray(chips) ? chips : [];
+        } catch (e) { fail('intuitionChips', e); return []; }
     };
     for (const k of ['pinyinSearch', 'notifTimeline', 'slangPredict', 'imeDraftSave', 'sessionStore', 'phoneMirror', 'statusFns', 'firstChunk', 'assetSpec', 'ambientWallpaper', 'smartReplyChips', 'momentsNetwork', 'intuitionChips']) markHosted(k);
 

@@ -15132,6 +15132,13 @@ input:checked + .toggle-slider:before {
 
 .shp-toggle, .shp-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 12px; color: #cbd5e1; }
 .shp-field input[type="number"] { width: 68px; padding: 4px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: #e5e7eb; font-size: 12px; }
+.shp-bazaar, .shp-bazaar-list { display: grid; gap: 10px; min-width: 0; }
+.shp-bazaar-banner { padding: 10px; border-inline-start: 3px solid currentColor; }
+.shp-input-dial { max-width: 100%; box-sizing: border-box; font: inherit; }
+.shp-bazaar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 8px; border-bottom: 1px solid currentColor; }
+.shp-bazaar-main { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.shp-bazaar-name, .shp-bazaar-price { font-weight: 600; }
+.shp-bazaar-meta, .shp-bazaar-verdict { font-size: 0.875em; overflow-wrap: anywhere; }
 /* ---------- [v3.27.0] 拉黑 App（.blk-*） ---------- */
 .blk-root { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .blk-header h2 { font-size: 18px; margin: 0; color: #f0f0f0; }
@@ -15243,6 +15250,11 @@ input:checked + .toggle-slider:before {
 .wth-hint strong { color: #94a3b8; }
 .wth-toggle, .wth-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 12px; color: #cbd5e1; }
 .wth-field input[type="number"] { width: 68px; padding: 4px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: #e5e7eb; font-size: 12px; }
+.wth-agenda, .wth-agenda-group { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.wth-agenda-head, .wth-agenda-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.wth-agenda-weather, .wth-agenda-group-title, .wth-agenda-title { font-weight: 600; }
+.wth-agenda-line, .wth-agenda-why { line-height: 1.5; }
+.wth-agenda-count, .wth-agenda-label, .wth-agenda-more { font-size: 0.875em; }
 /* ---------- [v3.28.0] 自定义组件 App（.wgt-*） ---------- */
 .wgt-root { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .wgt-header h2 { font-size: 18px; margin: 0; color: #f0f0f0; }
@@ -15315,6 +15327,7 @@ input:checked + .toggle-slider:before {
 .wgt-hint strong { color: #94a3b8; }
 .wgt-row .wgt-hint { margin-top: 0; flex: 1; min-width: 120px; }
 .wgt-var-row .wgt-var-val, .wgt-inst-var .wgt-var-val { flex: 1; width: auto; margin-bottom: 0; }
+.wgt-hw-tile { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
 
 /* ---------- [v3.29.0] 桃宝 App（.tbo-*） ---------- */
 /* ---------- 外壳 / 顶部栏 / 页签栏 / 吐司 ---------- */

@@ -188,6 +188,20 @@ function unhandledKind(line) {
   for (const a of UNHANDLED_ALLOWLIST) if (a.re.test(line)) return null;  // 白名单准入
   return 'UNHANDLED';
 }
+/* v4.297.0 · E9 精度修正：`export:` 是**对象属性名**，不是 export 语句。
+ *   反例（真仓唯一一处）：config/second-pass-kit.js 里
+ *     return { …, export: exportCap, history: hist, … };
+ *   这一行以 `export` 起首、缩进正常，被 E9 的 `/^\s*export\b/` 数成一条 export 语句，
+ *   于是既不在三条抽取路径、也不在白名单 → fail-closed 拒判 exit 2，连带把五个
+ *   system-v2xx 快照判红。**这不是「白名单少一条」，是判据把属性名当成了语句。**
+ *   这里不往 UNHANDLED_ALLOWLIST 加条目：白名单的语义是「确无具名成员可对账的导出」，
+ *   而 `export: exportCap` 根本不是导出，塞进白名单等于给一个不存在的情形背书，
+ *   还会让 E10 的「存活自证」永远为它记一笔假命中。
+ *   判据只认一条：该行 `export` 后紧跟冒号（`export:` 或 `export :`）。
+ *   这一条单独就足够排他，不需要再看上下文：JS 里 `export` 后面只允许
+ *   default / * / { / var / let / const / function / class / async，
+ *   `export:` 不可能是任何合法 export 语句的开头，只可能是对象字面量的属性名。 */
+const OBJECT_KEY_EXPORT_RE = /^\s*export\s*:/;
 function exportsOf(src) {
   const out = [];
   const lines = src.split('\n');
@@ -474,6 +488,8 @@ if (!FIXTURE_MODE) {
     const ls = code.split('\n');
     for (let i = 0; i < ls.length; i++) {
       if (!/^\s*export\b/.test(ls[i])) continue;
+      /* `export:` 是对象属性名，不是 export 语句 —— 不计入语句总数，也不进「未识别」。 */
+      if (OBJECT_KEY_EXPORT_RE.test(ls[i])) { handled.objectKey = (handled.objectKey || 0) + 1; continue; }
       handled.total += 1;
       const hit = HANDLED_LINE_PATHS.find(p => p.re.test(ls[i]));
       if (hit) { handled[hit.kind] += 1; continue; }
@@ -831,7 +847,8 @@ if (!FIXTURE_MODE) {
   // E9：枚举面完整性自证（识别分布 + 未识别数）。未识别数恒为 0，否则上面已 exit 2。
   console.log(`[dead-export] 枚举面完整性：${handled.total} 条 export 语句全部被识别` +
     `（声明 ${handled.decl} · 成块 ${handled.block} · 解构 ${handled.destruct} · ` +
-    `无具名成员 ${handled.allowed}）· 未识别 ${unhandled.length}`);
+    `无具名成员 ${handled.allowed}）· 未识别 ${unhandled.length}` +
+    ` · 排除属性名同名 ${handled.objectKey || 0} 处`);
 }
 // E11（v2.73.0）：default 面的消费通道对账（补白名单边界外的漏面）
 //   读数里区分「本仓模块 / 非本仓扫描面」：测试用例里出现的合成夹具路径（如 apps/x/m.js）

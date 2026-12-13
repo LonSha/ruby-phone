@@ -45,7 +45,7 @@ export const HISTORY_DEFAULT = 8;
 /** 名字长度上限（过长名字按截断处理，不拒收 —— 拒收会把真人也挡在外面）。 */
 export const NAME_MAX = 24;
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function isStatus(v) { return STATUSES.indexOf(str(v)) >= 0; }
 function statusOf(v) { const s = str(v); return isStatus(s) ? s : 'denied'; }
 /** 名字归一：去掉首尾空白并按上限截断；空名回空串（调用方判 name-required）。 */

@@ -208,6 +208,10 @@ export class RecallView {
         parts.push('</div>');
         parts.push('<div class="rcl-fuse-btns">');
         parts.push('<button type="button" data-act="run-fusion">跑一次融合</button>');
+        /* [R29-CO13] 重排：候选池要先有（没候选就如实报「没跑」，不许当成「重排后为空」）。
+         *   修前 runRerank 写好了零消费 —— 于是「融合之后还能再排一次」这件事
+         *   在界面上根本不存在。 */
+        parts.push('<button type="button" data-act="run-rerank">再排一次（重排）</button>');
         parts.push('<button type="button" data-act="run-decide">出注入裁决</button>');
         parts.push('<button type="button" data-act="clear-snaps">清空全部候选</button>');
         parts.push('</div>');
@@ -285,6 +289,14 @@ export class RecallView {
         }
         if (!rows.length) parts.push('<div class="rcl-led-none">还没有任何回执</div>');
         parts.push('</div>');
+        /* [R29-CO13] 「收起详情」的**唯一入口**：修前 open-receipt 只有开没有关
+         *   （`closeReceipt` 写了零消费），于是点开一张回执之后当前条永远留着，
+         *   用户没有别的办法取消 —— 换页签回来还停在那一条上。 */
+        if (app.currentKey() !== '') {
+            parts.push('<div class="rcl-led-btns">');
+            parts.push('<button type="button" data-act="close-rec">收起这张回执</button>');
+            parts.push('</div>');
+        }
     }
     /* ---------- 面板 ④：策略 ---------- */
     _policyPanel() {
@@ -379,6 +391,22 @@ export class RecallView {
         } else if (act === 'run-decide') {
             const v = app.decide(null, {});
             this._flash = v.inject ? ('可以注入 ' + v.count + ' 条') : ('不注入：' + app.skipLabelOf(v.reason));
+        } else if (act === 'run-rerank') {
+            /* [R29-CO13] 重排的真消费点。三种结局分开说：
+             *   ① 补进来的那批是空的 ⇒ 报「没跑」，**不许**报成「重排后为空」；
+             *   ② 跑了但一条新都没补进来 ⇒ 报跑了、added 0；
+             *   ③ 跑了并补进若干 ⇒ 报补进几条与序长。缺 renrk 的产出口径不在这里抄第二份。 */
+            const r = app.runRerank(null, {});
+            const order = (r && Array.isArray(r.order)) ? r.order : [];
+            if (!r || r.ran !== true) {
+                this._flash = '重排没跑：' + (r && r.reason === 'empty_pool'
+                    ? '补进来的那一批是空的（先去四路填候选）'
+                    : String((r && r.reason) || '读不出原因'));
+            } else if (r.added === 0) {
+                this._flash = '重排跑完了，但一条新的都没补进来（不是没跑）';
+            } else {
+                this._flash = '重排补进 ' + r.added + ' 条，序里现有 ' + order.length + ' 条';
+            }
         } else if (act === 'nar-run') {
             /* [v4.111.0 · R13-X8] 问一句：先取输入框现值（用户可能打完直接点、没触发 change），
              * 再交给内核。**纯读**：本 App 不为它写任何键。 */
@@ -446,6 +474,10 @@ export class RecallView {
             } else {
                 this._flash = '这张回执找不到了';
             }
+        } else if (act === 'close-rec') {
+            /* [R29-CO13] 收起当前回执（closeReceipt 的真消费点）。 */
+            app.closeReceipt();
+            this._flash = '收起回执了（页签回到四路）';
         } else if (act === 'set-room') {
             const room = el ? (el.getAttribute('data-room') || '') : '';
             const r = app.setRoom(room);

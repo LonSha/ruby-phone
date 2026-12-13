@@ -316,7 +316,8 @@ test('B7 六处收口位置在源码里确实都走同一个降级出口（不�
         /* [R25-O1 第一刀后订正] 14 处里 2 处随 _parseIncomingCallMarker / _parseManualTimeAdvanceCommand
          *   搬进 apps/wechat/chat-text-core.js，所以 view 是 12、core 是 2，两者相加仍是 14。
          *   这不是放宽：per-file 数字被钉死，多一处少一处都红；只是把「同一个出口」按文件分别记账。 */
-        'apps/wechat/chat-view.js': 12,
+        'apps/wechat/chat-view.js': 9,
+        'apps/wechat/chat-panel-core.js': 3,
         'apps/wechat/chat-text-core.js': 2,
     };
     for (const [rel, want] of Object.entries(expect)) {

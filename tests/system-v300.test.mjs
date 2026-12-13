@@ -22,6 +22,8 @@
  *   D 版本与读数面：五源同源（3.0.0）+ 弹窗逐字同源 + 死导出读数如实（白名单认领数的量级与完整性）
  *   E 负控制：**真源码破坏 → 浅镜像副本 → 在副本上重跑同款真判据必须转红且指向真因**
  *   F 镜像自证：未破坏的镜像树上五条判据全为真（否则 E 组是假绿）
+ *       F0 事后自证「这次破坏没被缺文件搅成假绿」；F0b 静态自证「镜像面装得下被测模块的
+ *       import 闭包」—— 后者是 v300 自己红过一次之后补的（见 E/F 段头注释）。
  *
  * 【负控制为什么用「判据函数集中定义 + 传入模块」的形态】
  *   本仓历史负控制踩过三种假绿（①对原文件断言；②破坏写死成模拟常量；③破坏把判据自己删了）。
@@ -35,6 +37,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyTreeSafe } from './_mirror_tree.mjs';
+import { collectImportClosure } from './_import_closure.mjs';
 import { execFileSync } from 'node:child_process';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -517,13 +520,28 @@ test('v300 D4. 死导出读数如实：新增 export default 必须被白名单�
 /* ============================================================
  * E/F. 负控制与镜像自证
  *
- * 为什么用**浅镜像**（config/ + apps/）而不是全量镜像：
- *   本套件的破坏面只涉及这两个目录，两处都**自足**（projection-contract.js 只 import
- *   config/world-bridge.js，diagnose-data.js 只 import config/* 与 apps/diagnose/*）。
+ * 为什么用**浅镜像**而不是全量镜像：
+ *   本套件的破坏面只涉及 config/ 与 apps/，镜像只带这两个目录能省掉 58M 的其余部分。
  *   自足性不是推理出来的：F0 在**未破坏**的镜像上把五条判据全跑一遍，缺文件会当场红
  *   （本仓历史上两次假绿正是因为副本树缺文件而「没找到文件」被当成通过）。
+ *
+ * 【镜像面为什么曾经是错的，以及这条判据自己是怎么抓到的】
+ *   原面写作 `['config', 'apps']`，注释里写着「两处都自足：diagnose-data.js 只 import
+ *   config/* 与 apps/diagnose/*」。这句话在写下时是真的 —— 但 **R28-EO17（无障碍契约）
+ *   给 diagnose-data.js 加了 `import '../../phone/a11y-contract-probe.js'`**，自足性当场
+ *   不成立，而镜像面没人跟着改。于是 F0/E5 两条一直红在
+ *       ERR_MODULE_NOT_FOUND: .../phone/a11y-contract-probe.js
+ *   注意这两条红**不是判据坏了**：F0 的职责就是「未破坏的镜像上五条判据必须全真」，
+ *   它抓到的正是「镜像树不再装得下被测模块」这个真问题。按仓内纪律，不能让 E 组
+ *   自己去「跳过加载失败」（那就是把缺文件又当成通过，等于把两次历史假绿重演一遍），
+ *   只能补面。
+ *
+ *   补面口径：**按 import 闭包算，不按目录名字顺眼算**。实测闭包（从 PC / DG_DATA /
+ *   DG_REASON 三个入口出发）需要 apps + config + phone 三层、共 99 个文件；
+ *   `phone/` 正是闭包里第三层。为防这条注释再次腐坏，F0 里额外加了一条断言：
+ *   镜像树上被 load 的三份模块，加载后必须真能吐出五条判据的读数（不是靠 catch 吞掉）。
  * ============================================================ */
-const MIRROR_DIRS = ['config', 'apps'];
+const MIRROR_DIRS = ['config', 'apps', 'phone'];
 function mirror(mut) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v300-mir-'));
     for (const d of MIRROR_DIRS) {
@@ -560,6 +578,27 @@ test('v300 F0. 镜像树自证：未破坏时五条判据全为真（否则 E �
         ];
         for (const [name, r] of rs) assert.equal(r.ok, true, name + ' 在未破坏的镜像上就红了（假绿警戒）：' + r.why);
     });
+});
+
+/* 【F0b：把「镜像面装得下被测模块」变成判据，而不是靠注释里那句自我说明】
+ *   F0 只能发现「**当前**这次破坏用到的模块装不下」，而且它是**事后**才发现：只要哪天
+ *   镜像面又漏一层，红的会是 F0/E5，报错却是 ERR_MODULE_NOT_FOUND —— 一眼看去像
+ *   「判据坏了」而不是「镜像面缺目录」。本仓已在 v300 上真踩过一次（见上文注释）。
+ *   本条把这件事提前成**静态判据**：从三份被测模块出发按相对 import 闭包遍历，
+ *   任何文件的首段目录不在 MIRROR_DIRS 里 ⇒ 当场红，并指名是哪份文件跨到了哪一层。
+ *   口径：「装得下」= 闭包里每个文件的**首段目录**都在 MIRROR_DIRS 内。
+ *   不做的事：不解析 package 依赖、不看非相对 import（那不是镜像面的事）。 */
+test('v300 F0b. 镜像面必须装下被测模块的 import 闭包（缺一层就当场红，不等 E 组报 ENOENT）', () => {
+    /* 遍历器在 tests/_import_closure.mjs —— 同一支笔也写过 v281/v3170/v3600/v3760/v3470，
+     * 各错各的（有的漏 ?v=、有的把目录 import 数成文件）。口径只留一份。 */
+    const c = collectImportClosure(ROOT, [PC, DG_DATA, DG_REASON]);
+    assert.deepEqual(c.missing, [], '闭包里有读不到的文件（遍历器算错或仓库缺件）：' + JSON.stringify(c.missing));
+    assert.ok(c.files.length > 50, '闭包遍历至少要看得见几十份文件（否则是本条自己坏了）：实得 ' + c.files.length);
+    const out = c.files.filter((rel) => !MIRROR_DIRS.includes(rel.split('/')[0]));
+    assert.deepEqual(out, [],
+        '这些文件在 import 闭包里，但首段目录不在 MIRROR_DIRS=' + JSON.stringify(MIRROR_DIRS)
+        + ' —— 镜像树上会 ERR_MODULE_NOT_FOUND（补 MIRROR_DIRS，不要让 E 组吞掉加载失败）：'+ '\n' +' '+ '\n'
+        + out.join('\n' + '  '));
 });
 
 test('v300 E1. 负控制：withheld 分面被拆掉 ⇒ J1 在副本上转红', async () => {

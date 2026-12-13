@@ -104,3 +104,54 @@ export function bindQuickReplyButtons(query) {
         });
         quickReplyCancelBtn?.addEventListener('click', runQuickReplyCancel);
 }
+
+/* [v4.158.0 · R29-WX1] bindEvents 体内切片 D：剪贴板门控粘贴 + 快捷回复开关（源 L7406-L7449）
+ *  与上面两段同一纪律：原样搬语句序列，this / query 由调用点传进来，函数体一字不改。
+ *  为什么这一段非切不可：它带 3 个嵌套 return（门控不过就一个字都不塞进输入框），
+ *  R23-O2 的探针会把它认成 READY 候选，候选就得切成薄层，不许放宽判据。 */
+export function bindClipboardAndQuickReplyToggle(query) {
+        /* [R28-EO8] 真跨 App 粘贴：**判**在 config/cross-app-clipboard.js（真比「这条从哪个入口来」
+         *   与「要粘到哪个入口」，敏感内容默认不放行），**写**在 wechat-app（键只有一把）。
+         *   本层只做最后一格：门控说不行就一个字都不往输入框里塞，并把内核那句原话显示出来。 */
+        query('#clip-paste-btn')?.addEventListener('click', () => {
+            const app = this.app;
+            if (!app || typeof app.r22ClipPasteGate !== 'function') {
+                this.app?.phoneShell?.showNotification?.('不能粘贴', '剪贴板门控没接上（这一层不自己判）');
+                return;
+            }
+            const gate = app.r22ClipPasteGate('wechat-chat-input');
+            if (!gate || gate.ok !== true) {
+                this.app?.phoneShell?.showNotification?.('不能粘贴', (gate && (gate.line || gate.why)) || '剪贴板是空的');
+                return;
+            }
+            const text = String(gate.text == null ? '' : gate.text);
+            const input = document.getElementById('chat-input');
+            if (!text || !input) {
+                this.app?.phoneShell?.showNotification?.('不能粘贴', '这一条读出来是空的');
+                return;
+            }
+            const cur = String(input.value || '');
+            const at = (typeof input.selectionStart === 'number') ? input.selectionStart : cur.length;
+            const end = (typeof input.selectionEnd === 'number') ? input.selectionEnd : at;
+            input.value = cur.slice(0, at) + text + cur.slice(end);
+            const caret = at + text.length;
+            try { input.setSelectionRange(caret, caret); } catch (e) {}
+            try { input.focus(); } catch (e) {}
+            this.inputText = input.value;
+            this.app?.phoneShell?.showNotification?.('已粘贴', gate.line || '');
+        });
+        // 快捷回复按钮
+        query('#quick-reply-btn')?.addEventListener('click', () => {
+            this.showQuickReplies = !this.showQuickReplies;
+            if (this.showQuickReplies && !this.activeQuickReplyKey) {
+                this.activeQuickReplyKey = 'image';
+            } else if (!this.showQuickReplies) {
+                this.activeQuickReplyKey = '';
+                this.quickReplyTimeText = '';
+            }
+            if (this.showEmoji) this._setCustomEmojiSelectionMode(false);
+            this.showEmoji = false;
+            this.showMore = false;
+            this.app.render();
+        });
+}

@@ -1,3 +1,4 @@
+import { numOrNull as gate } from '../../config/num-gate.js';
 /**
  * apps/settings/startup-face.js — R28-EO12 启动性能面（纯函数，不碰 storage、不碰 DOM）
  *
@@ -72,10 +73,10 @@ function str(v) {
 }
 function numOr(v) {
     /* 纪律：**没读数就是没读数**。`Number(null)` 是 0、`Number('')` 也是 0，
-     * 谁把这两个漏过去，就会把「没拿到」当成「很快」——本面不许这样。 */
-    if (v === null || v === undefined || v === '') return null;
-    const n = typeof v === 'number' ? v : Number(v);
-    return Number.isFinite(n) ? n : null;
+     * 谁把这两个漏过去，就会把「没拿到」当成「很快」——本面不许这样。
+     * [R29 收口] 光挡 null / undefined / 空串还不够：这个写法会把 [] 读成 0、把 true 读成 1。
+     * 口径不在本地重写，直接转发到全仓唯一实现。 */
+    return gate(v);
 }
 function listOf(v) {
     return Array.isArray(v) ? v : [];

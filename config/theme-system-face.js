@@ -1,3 +1,4 @@
+import { numOrNull } from './num-gate.js';
 /**
  * config/theme-system-face.js — R28-EO16 主题体系面：
  *   令牌 / 明暗 / 高对比 / 预览 / 持久化 / 迁移
@@ -51,7 +52,10 @@ export const THEME_STATE_VERSION = 4;
 export const HIGH_CONTRAST_BORDER = 2;
 
 function str(v) { return typeof v === 'string' ? v : (v === undefined || v === null ? '' : String(v)); }
-function numOf(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
+function numOf(v) {
+    /* [R29 收口] 纯转发到全仓唯一实现（原写法把 [] 读成 0、true 读成 1）。 */
+    return numOrNull(v);
+}
 function isPlain(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 function hexToRgb(hex) {
     const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(str(hex).trim());

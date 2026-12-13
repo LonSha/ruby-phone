@@ -207,6 +207,11 @@ export class DateView {
         parts.push('<input class="dat-input" id="dat-new-name" value="' + this._esc(this._draft.sceneName) + '" placeholder="名字（比如「江边的旧书店」）">');
         parts.push('<input class="dat-input dat-input-num" id="dat-new-cost" value="' + this._esc(this._draft.sceneCost) + '" placeholder="花费（整数金币，可以填 0）">');
         parts.push('<input class="dat-input" id="dat-new-url" value="' + this._esc(this._draft.sceneUrl) + '" placeholder="图片地址（可空：留空就按名字编一段纯风景提示词）">');
+        /* [R29-CO16] 地址净化「预演」：修前 cleanUrl 写了零消费 —— 于是用户在框里粘一条
+         *   带 `)` 或引号的地址时，看不到本件会把它清成什么，只能存下去之后再回头看。
+         *   两个出口各自的真消费点：cleanUrl（裸地址归一）+ checkScene（场景名归一）。 */
+        parts.push('<div class="dat-hint" id="dat-url-preview">地址会被清成：' + this._esc(app.cleanUrl(this._draft.sceneUrl)) + '</div>');
+        parts.push('<div class="dat-hint" id="dat-name-preview">名字会被存成：' + this._esc(app.checkScene(this._draft.sceneName)) + '</div>');
         parts.push('<div class="dat-actions"><button class="dat-btn dat-btn-primary" id="dat-new-save">收进场景册</button></div>');
         parts.push('<div class="dat-hint">★ 名字里带引号或括号会被清掉再存 —— 源把用户填的地址**裸插进 `style="background-image: url(...)"`**，'
             + '一个 `)` 就能截断那条样式。另外源在有图时仍把提示词写成「User-provided image」（那不是提示词），本件给了图就不再编。</div>');
@@ -384,8 +389,13 @@ export class DateView {
         parts.push('<div class="dat-borrow">');
         parts.push('<input class="dat-input" id="dat-borrow-name" placeholder="找谁借（比如「阿岚」）">');
         parts.push('<input class="dat-input dat-input-num" id="dat-borrow-amount" placeholder="借多少">');
+        /* [R29-CO16] 借钱「先算账再落账」：修前 planBorrow 写了零消费 —— 于是用户点「借一笔」
+         *   之前看不到「这笔会不会被上限挡下、挡在哪儿」。这里把纯函数的口读出来当预告，
+         *   **不落任何东西**（落账仍走 borrow 那一条路）。 */
+        parts.push('<button class="dat-mini" id="dat-borrow-plan" data-uid="' + this._esc(r.uid) + '">先算这笔能不能借</button>');
         parts.push('<button class="dat-mini" id="dat-borrow-add" data-uid="' + this._esc(r.uid) + '">借一笔</button>');
         parts.push('</div>');
+        parts.push('<div class="dat-hint" id="dat-borrow-plan-note"></div>');
         parts.push('<div class="dat-hint">源的借钱是**真动余额**的（借到钱就打进你的余额）。本件只登记一条事实：欠谁多少。'
             + '候选人是除约会对象外的人（源的门规；想找 Ta 本人在设置里开）。</div>');
 
@@ -462,8 +472,32 @@ export class DateView {
         parts.push('<div class="dat-hint">源还有一个**立绘库**（滑块调 x / y / 大小把图叠在背景上）与一个 **BGM 面板**'
             + '（读「一起听」的曲库、音量写的是全局存储键）—— 两块都不缝：立绘编辑器是另一件事（本仓也没有立绘权威），'
             + 'BGM 的曲库本仓另有权威、音量写全局键会跨会话串味。</div>');
+        /* [R29-CO16] 「今天从几点算起」与「每场距今多久」的**唯一出处**：
+         *   修前 dayStart / spanSince 两条写好了零消费 —— 于是视图自己在 agoText 里
+         *   重新摸了一次 Date.now()，而「今天」这个口径在界面上从来没有出处。
+         *   现在两行都从 App 出（同一份钟），视图不再自带第二套算法。 */
+        parts.push('<div class="dat-hint" id="dat-clock-line">' + this._esc(this._clockLine()) + '</div>');
         parts.push('</div>');
         return parts.join('\n');
+    }
+    /** 「今天起点 + 最近一场距今」两读数（都走 App 的出口，视图不自算）。 */
+    _clockLine() {
+        const app = this.app;
+        let today = '';
+        try {
+            const t = app.dayStart();
+            today = Number.isFinite(t) ? new Date(t).toLocaleDateString() : '读不出';
+        } catch (_e) { today = '读不出'; }
+        const runs = (typeof app.runList === 'function') ? app.runList() : [];
+        const last = runs.length ? runs[runs.length - 1] : null;
+        let span = '还没约过';
+        if (last) {
+            const ms = last.endedAt || last.startedAt || last.plannedAt;
+            let s = '';
+            try { s = app.spanSince(ms); } catch (_e) { s = ''; }
+            span = s || '这一刻读不出来';
+        }
+        return '今天从 ' + today + ' 算起 · 最近一场距今 ' + span;
     }
 
     /* ---------- 事件 ---------- */
@@ -618,6 +652,21 @@ export class DateView {
             this.refresh();
         });
         const borrowAdd = q('#dat-borrow-add');
+        /* [R29-CO16] 「先算这笔能不能借」：planBorrow 的真消费点（**零落账**）。
+         *   四种结局分开说：读不出金额 / 判不了 / 借不了（附上限）/ 可以借。 */
+        const borrowPlanBtn = q('#dat-borrow-plan');
+        if (borrowPlanBtn) borrowPlanBtn.addEventListener('click', () => {
+            const am = q('#dat-borrow-amount') ? q('#dat-borrow-amount').value : '';
+            const nm = q('#dat-borrow-name') ? String(q('#dat-borrow-name').value || '').trim() : '';
+            /* 借款人**只能来自输入框**（本层不编人名）：没填就如实报「没有别人可以借」。 */
+            const p = app.planBorrow(am, { others: nm ? [{ name: nm }] : [] });
+            const note = q('#dat-borrow-plan-note');
+            let text = '';
+            if (p.ok === false) text = '借不了：' + String(p.error || '读不出原因');
+            else text = '可以借：这一笔 ' + String(p.amount) + '（找 ' + String(p.lenderName)
+                + '），借完累计欠 ' + String(p.outstandingAfter) + '（还没落账）';
+            if (note) note.textContent = text;
+        });
         if (borrowAdd) borrowAdd.addEventListener('click', () => {
             const nm = q('#dat-borrow-name') ? q('#dat-borrow-name').value : '';
             const am = q('#dat-borrow-amount') ? q('#dat-borrow-amount').value : '';

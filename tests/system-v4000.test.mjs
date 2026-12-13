@@ -8,7 +8,7 @@
  * 【本仓的落法（不新建入口 App、不重建运行器）】
  *   · 新内核 config/media-task-registry.js：六面状态机 + 取消白名单 + 在飞拦截 + 聚合；
  *   · index.js 装配 mediaTasks 注册板（会话内存，迁移守卫 + 取消 + 聚合 + 自检）；
- *   · apps/wechat/chat-view.js 生图全链接线（signal / 四态 upsert / 取消按钮 / 取消不写 failed）；
+ *   · apps/wechat/chat-media-core.js 生图全链接线（signal / 四态 upsert / 取消按钮 / 取消不写 failed）；
  *   · apps/taskentry 跨 App 聚合面（app 读数 + 视图段 + CSS）。
  *
  * 【五面判据】A 结构 · B 行为 · C 接线 · D 负控制 · E 版本锚
@@ -118,7 +118,7 @@ test('C1 index.js 装配注册板：四个动作 + 迁移守卫 + 自检出口',
 });
 
 test('C2 微信生图全链接线：signal / 四态 upsert / 取消入口 都在', () => {
-    const src = rd('apps/wechat/chat-view.js');
+    const src = rd('apps/wechat/chat-media-core.js');
     assert.ok(src.includes('signal: mediaAbort ? mediaAbort.signal : undefined'), 'generate 必须传 signal');
     assert.equal((src.match(/mediaBoard\.upsert\(/g) || []).length, 5, '应为五处 upsert（waiting/running/video-playable/image-playable/failed）');
     assert.ok(src.includes('cancelImageGeneration(messageId)'), '取消方法必须存在');
@@ -127,7 +127,7 @@ test('C2 微信生图全链接线：signal / 四态 upsert / 取消入口 都在
 });
 
 test('C3 取消不是失败：两段 catch 都守 abort，且守在写 failed 之前', () => {
-    const src = rd('apps/wechat/chat-view.js');
+    const src = rd('apps/wechat/chat-media-core.js');
     const marks = [...src.matchAll(/if \(mediaAbort && mediaAbort\.signal\.aborted\)/g)].map((m) => m.index);
     assert.equal(marks.length, 2, 'TAG 段与生图段各一道（tar 阶段取消也算取消）');
     const failIdx = [...src.matchAll(/imageGenStatus: 'failed'/g)].map((m) => m.index);

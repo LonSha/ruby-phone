@@ -95,7 +95,9 @@ import { chatCallCore } from './chat-call-core.js?v=4.157.0&r=20261116-r22';
 import { chatTextCore } from './chat-text-core.js?v=4.157.0&r=20261118-r25';
 import { chatMediaCore } from './chat-media-core.js';
 import { chatPanelCore } from './chat-panel-core.js';
-import { bindVoiceInputButton, bindQuickReplyButtons } from './chat-input-bind.js?v=4.158.0&r=20261117-r23';
+import { groupAudience } from './group-audience.js';
+import { installWechatWires } from './install-wechat-wires.js';
+import { bindVoiceInputButton, bindQuickReplyButtons, bindClipboardAndQuickReplyToggle } from './chat-input-bind.js?v=4.158.0&r=20261117-r23';
 import { getMemory as getContactMemory, updateMemory as updateContactMemory } from '../../config/phone-chat-memory.js';
 // [v3.14.0 · 计划 #65] 实例级资源域：通话计时器（视频/语音）不再靠「挂断按钮那一处 clearInterval」
 import { childRuntime } from '../../config/runtime-lifecycle.js';
@@ -1675,31 +1677,6 @@ export class ChatView {
         return String(text || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    _getGroupChatParticipants(chat = null) {
-        const targetChat = chat || this.app.currentChat;
-        if (!targetChat || targetChat.type !== 'group') return [];
-
-        const names = [];
-        const seen = new Set();
-        const pushName = (rawName) => {
-            const name = String(rawName || '').trim();
-            if (!name || name === 'me' || name === 'system' || seen.has(name)) return;
-            seen.add(name);
-            names.push(name);
-        };
-
-        (targetChat.members || []).forEach(pushName);
-
-        try {
-            const messages = this.app.wechatData.getMessages(targetChat.id) || [];
-            messages.forEach(msg => pushName(msg?.from));
-        } catch (e) {
-            // ignore
-        }
-
-        return names;
-    }
-
     _getWechatSupplementalSetting(contact = {}) {
         return String(contact?.wechatSupplementalSetting || '').trim();
     }
@@ -1913,181 +1890,6 @@ export class ChatView {
         this.app?.wechatData?.releaseLoadedMessages?.({
             keepChatIds: [this.app?.currentChat?.id].filter(Boolean)
         });
-    }
-
-    _collectGroupParticipantsForFilter(chat = null, context = null) {
-        const targetChat = chat || this.app.currentChat;
-        if (!targetChat || targetChat.type !== 'group') return [];
-
-        const names = [];
-        const seen = new Set();
-        const normalizeKey = (value) => this._normalizeLookupName(value);
-        const pushName = (rawName) => {
-            const raw = String(rawName || '').trim();
-            if (!raw || raw === 'me' || raw === 'system') return;
-
-            const contactById = this.app.wechatData?.getContact?.(raw);
-            const contactByName = this.app.wechatData?.findContactByNameLoose?.(raw, { includeChats: false });
-            const candidates = [
-                contactById?.name,
-                contactByName?.name,
-                raw
-            ];
-
-            candidates.forEach((candidate) => {
-                const name = String(candidate || '').trim();
-                const key = normalizeKey(name);
-                if (!name || !key || key === 'me' || key === 'system' || seen.has(key)) return;
-                seen.add(key);
-                names.push(name);
-            });
-        };
-
-        (Array.isArray(targetChat.members) ? targetChat.members : []).forEach(pushName);
-        this._getGroupChatParticipants(targetChat).forEach(pushName);
-
-        const lobbySelection = this._buildLobbySelection(context || this._safeGetContext());
-        if (lobbySelection?.isLobby) {
-            const groupKey = normalizeKey(targetChat.name);
-            const existingMemberKeys = new Set(names.map(item => normalizeKey(item)).filter(Boolean));
-
-            (lobbySelection.groups || []).forEach((group) => {
-                const groupNameKey = normalizeKey(group?.name);
-                const groupMembers = Array.isArray(group?.members) ? group.members : [];
-                const memberKeys = groupMembers.map(item => normalizeKey(item)).filter(Boolean);
-                const isCurrentGroup = groupKey && groupNameKey && groupNameKey === groupKey;
-                const overlapsSavedMembers = memberKeys.some(key => existingMemberKeys.has(key));
-                const onlySelectedPersonaGroup = String(group?.id || '').startsWith('group_persona:');
-
-                if (isCurrentGroup || overlapsSavedMembers || onlySelectedPersonaGroup) {
-                    groupMembers.forEach(pushName);
-                }
-            });
-
-            (lobbySelection.characters || []).forEach(character => pushName(character?.name));
-            this._resolveLobbySelectedUsers(lobbySelection).forEach(pushName);
-        }
-
-        return names;
-    }
-
-    _normalizeGroupParticipantName(name, participants = []) {
-        const rawName = String(name || '').trim();
-        if (!rawName) return '';
-        if (participants.includes(rawName)) return rawName;
-
-        const contact = this.app.wechatData?.findContactByNameLoose?.(rawName, { includeChats: true });
-        const contactName = String(contact?.name || '').trim();
-        if (contactName && participants.includes(contactName)) return contactName;
-
-        const normalize = (value) => String(value || '')
-            .trim()
-            .replace(/\s+/g, '')
-            .replace(/[（(][^（）()]*[）)]/g, '')
-            .toLowerCase();
-
-        const rawKey = normalize(rawName);
-        if (!rawKey) return rawName;
-
-        const fuzzy = participants.find(item => {
-            const itemKey = normalize(item);
-            return itemKey && (itemKey === rawKey || itemKey.includes(rawKey) || rawKey.includes(itemKey));
-        });
-
-        return fuzzy || rawName;
-    }
-
-    _resolveAllowedGroupSpeaker(name, participants = []) {
-        const rawName = String(name || '').trim();
-        if (!rawName) return '';
-        if (this._isCurrentWechatUserName(rawName)) return rawName;
-        const allowed = Array.isArray(participants)
-            ? participants.map(item => String(item || '').trim()).filter(Boolean)
-            : [];
-        if (allowed.length === 0) return rawName;
-        const normalized = this._normalizeGroupParticipantName(rawName, allowed);
-        return allowed.includes(normalized) ? normalized : '';
-    }
-
-    _filterGroupMessagesByParticipants(messages = [], participants = [], contextLabel = '群聊', options = {}) {
-        const list = Array.isArray(messages) ? messages : [];
-        const allowed = Array.isArray(participants)
-            ? participants.map(item => String(item || '').trim()).filter(Boolean)
-            : [];
-        if (allowed.length === 0) return list;
-
-        const dropped = [];
-        const filtered = list
-            .map((msg) => {
-                const sender = this._resolveAllowedGroupSpeaker(msg?.sender, allowed);
-                if (!sender) {
-                    dropped.push(msg?.sender);
-                    return null;
-                }
-                return { ...msg, sender };
-            })
-            .filter(Boolean);
-
-        if (dropped.length > 0) {
-            const logData = {
-                group: contextLabel,
-                senders: Array.from(new Set(dropped.map(item => String(item || '').trim()).filter(Boolean))),
-                allowed
-            };
-            if (options.keepAllWhenAllDropped && filtered.length === 0 && list.length > 0) {
-                console.warn('⚠️ [微信大厅] 群成员过滤名单不兼容，已保留本轮AI群聊回复:', logData);
-                return list;
-            }
-            console.warn('⚠️ [微信] 已丢弃非群成员发言:', logData);
-        }
-
-        return filtered;
-    }
-
-    _collectSingleChatAliasesForFilter(chat = null, context = null) {
-        const targetChat = chat || this.app.currentChat;
-        if (!targetChat || targetChat.type === 'group') return [];
-
-        const aliases = [];
-        const seen = new Set();
-        const pushAlias = (rawName) => {
-            const name = String(rawName || '').trim();
-            const key = this._normalizeLookupName(name);
-            if (!name || !key || seen.has(key)) return;
-            seen.add(key);
-            aliases.push(name);
-        };
-
-        pushAlias(targetChat.name);
-        pushAlias(targetChat.contactId);
-
-        const contactById = targetChat.contactId ? this.app.wechatData?.getContact?.(targetChat.contactId) : null;
-        const contactByName = this.app.wechatData?.findContactByNameLoose?.(targetChat.name, { includeChats: false });
-        pushAlias(contactById?.name);
-        pushAlias(contactByName?.name);
-        pushAlias(contactById?.remark);
-        pushAlias(contactByName?.remark);
-
-        const lobbySelection = this._buildLobbySelection(context || this._safeGetContext());
-        if (lobbySelection?.isLobby) {
-            const chatKey = this._normalizeLookupName(targetChat.name);
-            const matchedCharacters = (lobbySelection.characters || []).filter((character) => {
-                const charKey = this._normalizeLookupName(character?.name);
-                return chatKey && charKey && (chatKey === charKey || chatKey.includes(charKey) || charKey.includes(chatKey));
-            });
-            matchedCharacters.forEach(character => pushAlias(character?.name));
-
-            (lobbySelection.groups || []).forEach((group) => {
-                const members = Array.isArray(group?.members) ? group.members : [];
-                const hasTargetMember = members.some(member => {
-                    const memberKey = this._normalizeLookupName(member);
-                    return chatKey && memberKey && (memberKey === chatKey || memberKey.includes(chatKey) || chatKey.includes(memberKey));
-                });
-                if (hasTargetMember) members.forEach(pushAlias);
-            });
-        }
-
-        return aliases;
     }
 
     _buildSingleChatMomentsContext(chat = null, userName = '用户') {
@@ -7600,50 +7402,7 @@ renderChatRoom(chat) {
             this.app.render();
         });
 
-        /* [R28-EO8] 真跨 App 粘贴：**判**在 config/cross-app-clipboard.js（真比「这条从哪个入口来」
-         *   与「要粘到哪个入口」，敏感内容默认不放行），**写**在 wechat-app（键只有一把）。
-         *   本层只做最后一格：门控说不行就一个字都不往输入框里塞，并把内核那句原话显示出来。 */
-        query('#clip-paste-btn')?.addEventListener('click', () => {
-            const app = this.app;
-            if (!app || typeof app.r22ClipPasteGate !== 'function') {
-                this.app?.phoneShell?.showNotification?.('不能粘贴', '剪贴板门控没接上（这一层不自己判）');
-                return;
-            }
-            const gate = app.r22ClipPasteGate('wechat-chat-input');
-            if (!gate || gate.ok !== true) {
-                this.app?.phoneShell?.showNotification?.('不能粘贴', (gate && (gate.line || gate.why)) || '剪贴板是空的');
-                return;
-            }
-            const text = String(gate.text == null ? '' : gate.text);
-            const input = document.getElementById('chat-input');
-            if (!text || !input) {
-                this.app?.phoneShell?.showNotification?.('不能粘贴', '这一条读出来是空的');
-                return;
-            }
-            const cur = String(input.value || '');
-            const at = (typeof input.selectionStart === 'number') ? input.selectionStart : cur.length;
-            const end = (typeof input.selectionEnd === 'number') ? input.selectionEnd : at;
-            input.value = cur.slice(0, at) + text + cur.slice(end);
-            const caret = at + text.length;
-            try { input.setSelectionRange(caret, caret); } catch (e) {}
-            try { input.focus(); } catch (e) {}
-            this.inputText = input.value;
-            this.app?.phoneShell?.showNotification?.('已粘贴', gate.line || '');
-        });
-        // 快捷回复按钮
-        query('#quick-reply-btn')?.addEventListener('click', () => {
-            this.showQuickReplies = !this.showQuickReplies;
-            if (this.showQuickReplies && !this.activeQuickReplyKey) {
-                this.activeQuickReplyKey = 'image';
-            } else if (!this.showQuickReplies) {
-                this.activeQuickReplyKey = '';
-                this.quickReplyTimeText = '';
-            }
-            if (this.showEmoji) this._setCustomEmojiSelectionMode(false);
-            this.showEmoji = false;
-            this.showMore = false;
-            this.app.render();
-        });
+        bindClipboardAndQuickReplyToggle.call(this, query);
 
         // 🔥 表情按钮
         query('#emoji-btn')?.addEventListener('click', () => {
@@ -11227,3 +10986,12 @@ Object.assign(ChatView.prototype, chatTextCore);
 Object.assign(ChatView.prototype, chatMediaCore);
 /* [R27-O16] 互动面板内核原型混入（实现见 ./chat-panel-core.js） */
 Object.assign(ChatView.prototype, chatPanelCore);
+/* [R29-WX1] 群受众判定内核原型混入（实现见 ./group-audience.js） */
+Object.assign(ChatView.prototype, groupAudience);
+
+/* [R29-WX2 / R29-WX5] 本批四处接线全部装在原型上（群管理面板、撤回落盘、群管理进上下文、
+ * 快捷回复草稿对比）。集中调用而不是在文件尾逐条展开：
+ *   chat-view.js 顶着 R23-O1「只降不涨」的行数棘轮，尾部长一行就要还一行 ——
+ *   实测展开写要 16 行，收成一次调用后只剩 4 行（含注释）。
+ * 每一处为什么必须装饰而不是改方法体，写在 install-wechat-wires.js 的注释里。 */
+installWechatWires(ChatView);

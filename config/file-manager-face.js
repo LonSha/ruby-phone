@@ -1,3 +1,4 @@
+import { numOrNull } from './num-gate.js';
 /**
  * config/file-manager-face.js — [R28-EO9] 文件管理器的六个判据面
  *   沙盒（谁能读 / 写 / 删这一份）· 配额（用了多少、还能装多少）· 投递（跨 App 分享与回执）·
@@ -45,8 +46,10 @@ export const FM_SHARED_DIRS = Object.freeze(['/Downloads', '/Pictures']);
 
 /* ---------- 小工具 ---------- */
 function numOf(v) {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : 0;
+    /* [R29 收口] 原写的是弱口径（Number(null)/Number('')/Number([]) 全是 0）；此处语义确实要 0 兑底（汇总字节数），
+     *   但「没给」不能当成「给了 0」来参与加法。改成：先过唯一实现判「有没有用的数」，再落到 0。 */
+    const n = numOrNull(v);
+    return n === null ? 0 : n;
 }
 function strOf(v) {
     return String(v == null ? '' : v);

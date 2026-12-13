@@ -152,6 +152,37 @@ export function mountEvolutionRuntime(opts = {}) {
     });
   };
 
+  /**
+   * 业务入口④：一条消息被撤回 ⇒ 记进「秒速抹除」档案并广播同一条悬念。
+   * [R29-WX4] 修前 `TypingHesitationRecallAnxiety.executeEmergencyRecall` 只在测试里被调过：
+   *   撤回真发生的地方（`chat-panel-core.recallMessage`）自己拼了一句 `"X"撤回了一条消息`
+   *   就完事 —— 引擎里那份「撤回档案 + 悬念残留」写完了没人要。
+   *   现在撤回唯一入口走这里：档案由引擎记，广播仍走同一条事件名。
+   * @returns 引擎给的撤回档案（含 chatNotice / anxietyResidue）；引擎缺席或抛错时返回 null
+   *   —— 调用方据此如实回落成自己那句文案，**不假装档案已经记过**。
+   */
+  const onRecall = (messageId, senderName, rawContent) => {
+    const ta = eng.typingAnxiety && typeof eng.typingAnxiety !== 'function'
+      ? eng.typingAnxiety
+      : ensure('typingAnxiety', 'TypingHesitationRecallAnxiety');
+    if (!ta) return null;
+    let rec = null;
+    try {
+      rec = typeof ta.executeEmergencyRecall === 'function'
+        ? ta.executeEmergencyRecall(messageId, senderName, rawContent)
+        : null;
+    } catch (e) { read.error = 'typingAnxiety.recall:' + String((e && e.message) || e); return null; }
+    if (!rec) return null;
+    emit('typing_anxiety_recall', {
+      partner: senderName || '对方',
+      hesitationMs: 0,
+      recalled: true,
+      draftPreview: '',
+      sentPreview: String(snippetOf(rawContent)).slice(0, 40)
+    });
+    return rec;
+  };
+
   const snippetOf = (v) => (v == null ? '' : String(v));
 
   read.ok = true;
@@ -163,6 +194,7 @@ export function mountEvolutionRuntime(opts = {}) {
     onChatSnippet,
     onBiometricSample,
     onTypingHesitation,
+    onRecall,
     /** 供诊断面板/测试读取的只读快照 */
     getRead: () => Object.assign({}, read),
     /** 测试注入：替换引擎实例（不重建总线订阅） */

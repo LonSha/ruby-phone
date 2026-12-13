@@ -1684,8 +1684,13 @@ export class WechatData {
                     this._messagesDirty[chatId] = false;
                 }
             }
+            return true;
         } catch (e) {
             console.error('❌ 保存微信数据失败:', e);
+            /* [R29-WX4] 失败必须**如实返回 false**：撤回 / 群设置这些调用方要据此决定
+             *   回滚，原来这里恒返回 undefined，于是「保存失败」和「保存成功」在调用侧
+             *   长得一模一样 —— 谁也判不出该不该回滚。 */
+            return false;
         }
     }
 
@@ -3714,6 +3719,7 @@ getWeekday(date) {
         const safeAvatar = String(avatar || '').trim();
         if (!chat || !safeAvatar) return false;
         let foundContact = false;
+        const isGroup = chat.type === 'group';
 
         // 1. 更新聊天本身
         chat.avatar = safeAvatar;
@@ -3727,11 +3733,18 @@ getWeekday(date) {
             }
         }
 
-        // 3. 通过名字更新联系人
-        const contactByName = this.findContactByAlias(chat.name);
-        if (contactByName) {
-            contactByName.avatar = safeAvatar;
-            foundContact = true;
+        /* [R29-WX3] 群聊**不许**按名字同步联系人。
+         *   修前第 3 步（按 chat.name 找联系人）对群也照样跑：群名与某个好友同名时，
+         *   换个群头像会把那个好友的头像一起改掉 —— 跨人串改，且界面上完全看不出来。
+         *   群的名字不是一个「人的名字」，按名字回指本来就不成立。
+         *   私聊这条保持原样（会话名就是那个人），一个字不动。 */
+        if (!isGroup) {
+            // 3. 通过名字更新联系人
+            const contactByName = this.findContactByAlias(chat.name);
+            if (contactByName) {
+                contactByName.avatar = safeAvatar;
+                foundContact = true;
+            }
         }
 
         this.saveData();
@@ -5410,24 +5423,42 @@ parseAIResponse(text) {
     }
     
     // 添加群成员
+    /**
+     * 加一个群成员。
+     * [R29-WX2] 返回值改成**如实三态**（此前恒返回 undefined，调用方无法区分
+     *   「加进去了」「本来就在」「根本不是群」——于是只能在外面再写一遍判定，
+     *   也就是第二份派生规则）。现在：
+     *   · true  —— 真的加进去了（新成员，已落盘）
+     *   · false —— 本来就在（**没有重复加**，也没有落盘）
+     *   · null  —— 这个 id 不是群聊（**不是「加失败了」**，是根本没有这个群）
+     */
     addGroupMember(chatId, memberId) {
         const chat = this.getChat(chatId);
-        if (chat && chat.type === 'group') {
-            if (!chat.members.includes(memberId)) {
-                chat.members.push(memberId);
-                this.saveData();
-            }
-        }
+        if (!chat || chat.type !== 'group') return null;
+        if (!Array.isArray(chat.members)) chat.members = [];
+        if (chat.members.includes(memberId)) return false;
+        chat.members.push(memberId);
+        this.saveData();
+        return true;
     }
-    
+
     // 移除群成员
+    /**
+     * 移出一个群成员。
+     * [R29-WX2] 返回值同样如实三态（理由同 addGroupMember）：
+     *   · true  —— 真的移出了（名单里原来有 ta）
+     *   · false —— 名单里本来就没有 ta（**没有改动，也没有落盘**）
+     *   · null  —— 不是群聊
+     */
     removeGroupMember(chatId, memberId) {
         const chat = this.getChat(chatId);
-        if (chat && chat.type === 'group') {
-            chat.members = chat.members.filter(id => id !== memberId);
-            this.saveData();
-        }
-    }    
+        if (!chat || chat.type !== 'group') return null;
+        if (!Array.isArray(chat.members)) chat.members = [];
+        if (chat.members.indexOf(memberId) < 0) return false;
+        chat.members = chat.members.filter(id => id !== memberId);
+        this.saveData();
+        return true;
+    }
 
     /**
      * [v4.128.0 · R15-X2] 群聊实时协同工作台：发布协同任务/投票清单

@@ -423,9 +423,9 @@
       "views": [
         "apps/asset/asset-view.js"
       ],
-      "emptyTexts": 0,
-      "reason": "no-empty-face",
-      "note": "本件没有空态文案（渲染面不产生空列表），无需分形"
+      "emptyTexts": 1,
+      "reason": "view-pending",
+      "note": "资产条目列表已有空态提示，待接入分形。"
     },
     {
       "app": "caphealth",

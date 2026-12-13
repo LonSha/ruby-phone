@@ -34,7 +34,7 @@ const STATE_LABEL = Object.freeze({
     ended: '已播完'
 });
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
 function intOr(v, fallback) {
     const n = numOrNull(v);

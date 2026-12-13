@@ -19,6 +19,7 @@ import { capOf, evictionOf, refetchOf, statisticsOf, alertOf, degradationOf, REF
 import { mediaCacheFace } from '../../config/media-cache-hooks.js';
 /* 墙钟只走这一个口（本轮新增代码一律 wallNow，绝不裸 Date.now）。 */
 import { wallNow } from '../../config/time-source.js';
+import { numOrNull } from '../../config/num-gate.js';
 /* [v3.24.0 · L0-3] 分享面板：25 个平台图标（L0 素材第 2 类）。
  *   URL 解析只在取数口一处（`shareIconUrl`），本文件只把 key 列表画成按钮。 */
 import { L0_ASSETS, shareIconUrl } from '../../config/l0-assets.js';
@@ -767,7 +768,8 @@ export class AlbumView {
      * 【为什么降级不删缓存】降级只改「接下来怎么取」；删用户东西不叫降级，叫丢数据。
      */
     mediaMemoryView(nowMs) {
-        const at = Number.isFinite(Number(nowMs)) ? Number(nowMs) : wallNow();
+        /* [R29 收口] 取值走全仓唯一实现（弱口径会把 null/''/[] 塌成 0，而 0 在这里是一个真读数）。 */
+        const at = numOrNull(nowMs) === null ? wallNow() : numOrNull(nowMs);
         let face = null;
         try { face = mediaCacheFace(typeof window === 'undefined' ? null : window); } catch (_e) { face = null; }
         const stats = (face && face.kind === 'ok') ? face.stats : null;

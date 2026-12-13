@@ -161,8 +161,17 @@ export class NeedsimApp {
             if (!this.storage || typeof this.storage.set !== 'function') return false;
             /* [v3.58.0 · 计划 O5] 写回执走唯一实现：此前这里无条件 return true，
              *   写调用失败（真 PhoneStorage 内部吞错）也照报成功。 */
-            return writeReceipt(this.storage, key, JSON.stringify(v)).saved === true;
-        } catch (_e) { return false; }
+            const r = writeReceipt(this.storage, key, JSON.stringify(v)).saved === true;
+            /* [R29-CO12] 把「最近一次写到底落没落」留在实例上：第二遍的
+             *   `receipt` 那一格要读它（此前这个布尔就地丢掉，于是界面上
+             *   「这次动作算不算写下去」永远读不到 —— 只能靠刷新后再看有没有）。
+             *   ★ 只留**一格**，不留历史：回执是读数不是台账（台账另有 receipts）。 */
+            this._lastWriteSaved = r;
+            return r;
+        } catch (_e) {
+            this._lastWriteSaved = false;
+            return false;
+        }
     }
     /* ---------- 装载 ---------- */
     /**
@@ -358,7 +367,11 @@ export class NeedsimApp {
         const ro = needsReadout(src);
         return ro.rows.map((r) => ({
             key: r.key, label: r.label, value: r.value, ok: r.ok,
-            level: r.level, levelLabel: r.levelLabel, why: r.why,
+            /* [R29-CO12] 档位文案**只从 levelLabelOf 出**：此前这里直接抄
+             *   `r.levelLabel`（数据层另写一份），于是同一个档位有两个出处 ——
+             *   数据层改词、App 侧不会跟。读不出来时也走同一个出口（它认不得的键
+             *   返回 SIMS_NEED_UNREADABLE），不在这里另写一个兜底字面量。 */
+            level: r.level, levelLabel: this.levelLabelOf(r.level), why: r.why,
             unreadableText: SIMS_NEED_UNREADABLE,
             icon: SIMS_ICON_OF[SIMS_CARE_OF[r.key]] || '',
             careLabel: (SIMS_ACTION_META[SIMS_CARE_OF[r.key]] || {}).label || ''
@@ -370,7 +383,9 @@ export class NeedsimApp {
         for (const k of SIMS_NEED_KEYS) if (this.needs[k] !== undefined) src[k] = this.needs[k];
         const m = moodOf(src);
         return {
-            ok: m.ok, mood: m.mood, label: m.label, avg: m.avg, why: m.why,
+            /* [R29-CO12] 心情文案**只从 moodLabelOf 出**（读不出来时它给
+             *   SIMS_MOOD_UNKNOWN），不在这一层另抄一份 m.label。 */
+            ok: m.ok, mood: m.mood, label: this.moodLabelOf(m.mood), avg: m.avg, why: m.why,
             unknownText: SIMS_MOOD_UNKNOWN,
             given: Object.keys(src).length
         };
@@ -386,7 +401,9 @@ export class NeedsimApp {
             const lines = this.pool.actions[a] || [];
             return {
                 key: a,
-                label: meta.label,
+                /* [R29-CO12] 行动名只从 actionLabelOf 出（认不得的 id 原样回字面量，
+                 *   不在这一层 `|| a` 兜底 —— 那样「有名字」与「名字不认识」同形）。 */
+                label: this.actionLabelOf(a),
                 icon: SIMS_ICON_OF[a] || '',
                 need: meta.need,
                 needLabel: SIMS_NEED_META[meta.need].label,
@@ -412,12 +429,15 @@ export class NeedsimApp {
     eventsStateOf() { return this.pool.eventsState; }
     /** 今日愿望一行（四态各自带话）。 */
     wishRow() {
-        const st = this._wishState;
+        /* [R29-CO12] 状态**只从 wishStateOf 出**（此前直接读 this._wishState，
+         *   于是「这一层怎么算态」与「对外报什么态」是两条路径）；文案只从
+         *   wishTextOf 出。两者都认不得时给字面量，不回落成「今天没有」。 */
+        const st = this.wishStateOf();
         const w = this.wish;
         const stale = this._wishStale;
         return {
             state: st,
-            stateText: SIMS_WISH_STATE_TEXT[st] || '',
+            stateText: this.wishTextOf(st),
             has: !!w,
             title: w ? w.title : (stale ? stale.title : ''),
             desc: w ? w.desc : (stale ? stale.desc : ''),

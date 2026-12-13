@@ -22,7 +22,7 @@ export const ORDER_STATUS = Object.freeze(['pending', 'picked', 'cancelled']);
 /** 信誉门槛：低于它不许下单（与「风险拦截」分开：一个是信誉，一个是外部风控）。 */
 export const REPUTATION_FLOOR = 40;
 export const REPUTATION_MAX = 100;
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
 /** 一件货归一：没 id / 没名字 / 没价的不算货；库存与价格读不到就是 null（不补 0）。 */
 function normalizeItem(raw) {

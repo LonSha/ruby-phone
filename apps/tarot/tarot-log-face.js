@@ -38,7 +38,7 @@ export const QUESTION_MAX = 60;
 /** 分享文本里最多列几张牌（凯尔特十字 10 张全列，再多说明牌阵异常）。 */
 const SHARE_CARD_MAX = 12;
 
-function str(v) { return String(v == null ? '' : v).trim(); }
+import { str } from '../../config/loose-str-face.js';
 function hashOf(text) {
     let h = 0x811c9dc5;
     const s = String(text);

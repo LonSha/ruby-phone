@@ -328,10 +328,16 @@ export function checkMixin2(viewText) {
   /* [R27-O16] 第四、第五个内核：媒体/表情渲染内核 chat-media-core、
    *   互动面板内核 chat-panel-core。同 R25-O1 加第三个内核的规矩 ——
    *   不只把数字从 3 改成 5，而是同时要求「import 在盘 + assign 在 class 之后」，
-   *   否则等于给新内核开后门（只加 assign 数字、import 缺失也放行）。 */
+   *   否则等于给新内核开后门（只加 assign 数字、import 缺失也放行）。
+   * [R29] 第六个内核 groupAudience（群成员判定族，R28 从视图搬出）。
+   *   注意它与前五个**形态不同**：它不是 `chat*Core` 命名，而是
+   *   `export const groupAudience = { … }` 对象字面量 —— 混入方式一样（assign 到原型），
+   *   所以这里一并用同一套「import 在盘 + assign 在 class 之后」去验，
+   *   只是不许把「对象字面量混入」当成可以跳过检查的例外。 */
   const extraCores = [
     ['chatMediaCore', 'chat-media-core', '媒体/表情'],
     ['chatPanelCore', 'chat-panel-core', '互动面板'],
+    ['groupAudience', 'group-audience', '群成员判定'],
   ];
   for (const [constName, modName, label] of extraCores) {
     const imp = "import { " + constName + " } from './" + modName + ".js";
@@ -346,8 +352,11 @@ export function checkMixin2(viewText) {
       problems.push(label + '内核混入语句出现在 class 声明之前');
     }
   }
-  if (assigns !== 5) {
-    problems.push('ChatView.prototype 的 Object.assign 语句有 ' + assigns + ' 处（应为 5：渲染 + 通话 + 文本解析 + 媒体/表情 + 互动面板）');
+  /* 六处 assign 之外，每个内核的 import 都必须真的在盘且落在 class 之后
+   *   （见上面 extraCores 的循环）。这里只守住「条数」，防的是有人**偷偷多挂一路**
+   *   —— 多挂一路而上面清单没跟 ⇒ 条数对不上，当场红。 */
+  if (assigns !== 6) {
+    problems.push('ChatView.prototype 的 Object.assign 语句有 ' + assigns + ' 处（应为 6：渲染 + 通话 + 文本解析 + 媒体/表情 + 互动面板 + 群成员判定）');
   }
   const pointers = viewText.split('已抽到 ./chat-call-core.js').length - 1;
   if (pointers !== 2) {

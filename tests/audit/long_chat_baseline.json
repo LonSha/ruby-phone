@@ -79,23 +79,23 @@
   "update_gap_ms_n2000": 0.05
  },
  "scan": {
-  "files": 931,
+  "files": 1047,
   "full_materialize": 9,
   "bounded_slice": 5,
   "indexed_loop": 15,
-  "length_read": 56
+  "length_read": 58
  },
  "sites": {
   "full_materialize": [
    "apps/honey/honey-data.js:3915",
    "apps/memory/global-search-engine.js:702",
    "apps/mofo/mofo-sync.js:138",
-   "apps/wechat/chat-view.js:11220",
-   "apps/wechat/wechat-data.js:4300",
-   "apps/weibo/weibo-data.js:2393",
+   "apps/wechat/chat-view.js:8671",
+   "apps/wechat/wechat-data.js:4313",
+   "apps/weibo/weibo-data.js:2392",
    "config/api-manager.js:464",
    "config/worldbook-dryrun.js:155",
-   "index.js:12900"
+   "index.js:13225"
   ],
   "bounded_slice": [
    "apps/games/werewolf/werewolf-view.js:643",
@@ -105,15 +105,15 @@
    "config/phone-chat-memory.js:78"
   ],
   "length_read_sample": [
-   "apps/diary/diary-data.js:1439",
-   "apps/diary/diary-data.js:1909",
-   "apps/diary/diary-data.js:1986",
-   "apps/diary/diary-data.js:1989",
+   "apps/diary/diary-data.js:1460",
+   "apps/diary/diary-data.js:1930",
+   "apps/diary/diary-data.js:2007",
+   "apps/diary/diary-data.js:2010",
    "apps/games/common/games-ai-context.js:71",
    "apps/games/werewolf/werewolf-view.js:643",
    "apps/memory/hud-bridge-parser.js:350",
    "apps/memory/hud-bridge-parser.js:354",
-   "apps/memory/memory-app.js:1722",
+   "apps/memory/memory-app.js:1783",
    "apps/mofo/mofo-sync.js:94",
    "apps/mofo/mofo-sync.js:101",
    "apps/mofo/mofo-sync.js:132"
@@ -142,7 +142,7 @@
    "id": "L5",
    "desc": "静态扫描器未失效：四类站点计数都 > 0 且枚举面 > 150",
    "pass": true,
-   "got_text": "files=931，全表物化=9，slice(-n)=5，下标直取=15，长度读=56"
+   "got_text": "files=1047，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"
   }
  ],
  "timing_criteria": [

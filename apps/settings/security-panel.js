@@ -1,3 +1,4 @@
+import { wallNow } from '../../config/time-source.js';
 /* ============================================================
  * apps/settings/security-panel.js — R27-X7 安全体检面（读数 / 去修 / 按天历史）
  * ------------------------------------------------------------
@@ -52,7 +53,7 @@ export function readSecuritySnapshot(storage, recordHistory = false) {
     if (recordHistory && score.state === 'scored') {
         try {
             const prev = storage && typeof storage.get === 'function' ? storage.get(SECURITY_HISTORY_KEY, []) : [];
-            const next = recordSecurityCheck(prev, { score: score.score, tier: score.tier }, Date.now());
+            const next = recordSecurityCheck(prev, { score: score.score, tier: score.tier }, wallNow());
             if (storage && typeof storage.set === 'function') storage.set(SECURITY_HISTORY_KEY, next, true);
         } catch (_e) { /* 历史写失败不影响读数面 */ }
     }

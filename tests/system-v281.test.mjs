@@ -17,6 +17,7 @@ import {
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { collectImportClosure } from './_import_closure.mjs';
 
 test('search view marks original text after Unicode case expansion', async () => {
     const { SearchView } = await import('../apps/search/search-view.js');
@@ -129,60 +130,52 @@ async function probeStaleResult(dir) {
 
 // ============ 破坏副本基建 ============
 const TMP_ROOT = mkdtempSync(path.join(os.tmpdir(), 'rp-v281-'));
-// 依赖闭包（只含搜索链路真正会 import 的文件；cheat/dirtytalk 是 buildDefaultSources 的纯数据依赖）
-const CLOSURE = [
-    ENGINE_REL, APP_REL, VIEW_REL, 'apps/search/search-core.js',
-    // [v2.97.0] 搜索内核改走单一真源读桥（readPushProbe），破坏副本必须带上该依赖，
-    //   否则副本 import 直接 ERR_MODULE_NOT_FOUND，负控制变成「因缺文件而红」而不是「因破坏而红」。
-    'config/world-bridge.js',
-    // [v3.66.0 · X2] 搜索内核新增跨 App 靶心协议件与数值门依赖：
-    //   闭包不带它们，副本 import 就是 ERR_MODULE_NOT_FOUND，
-    //   负控制会变成「因缺文件而红」而不是「因破坏而红」（同一支笔的教训复现）。
-    'config/open-ref.js', 'config/num-gate.js',
-    // [v3.87.0 交棒改写] search-view 新增来源链行面读数依赖（config/provenance-graph.js 及其闭包）：
-    //   闭包不带它们，副本 import 就是 ERR_MODULE_NOT_FOUND，
-    //   负控制会变成「因缺文件而红」而不是「因破坏而红」（同一支笔的教训反复出现）。
-    'config/provenance-graph.js', 'config/context-compose.js', 'config/knowledge-contract.js', 'config/social-knowledge-bridge.js', 'config/story-clock.js',
-    // [v3.66.0 · X2] search-view 现在还 import 详情荷载装配件（buildOpenDetail），
-    //   kind 表挂在它上面；副本缺了照样是「因缺文件而红」。
-    'config/app-open-detail.js',
-    'apps/cheat/cheat-data.js',
-    'apps/dirtytalk/dt-data.js',
-    'data/cheats.js', 'data/cheat-index.js',
-    'data/dirtytalk.js', 'data/dirtytalk-corpus.js', 'data/dirtytalk-index.js',
-    // [v4.05.0] v3.97.0 起 search-app 多 import 了 config/search-facets.js(检索分面):
-    //   闭包不带它,副本 import 就是 ERR_MODULE_NOT_FOUND,
-    //   负控制会变成「因缺文件而红」而不是「因破坏而红」(同一支笔的教训反复出现)。
-    'config/search-facets.js',
-    /* [v4.20.0] v4.15.0 起 search-app 多 import 了 config/view-state.js(页面状态恢复):
-     *   闭包不带它,副本 import 就是 ERR_MODULE_NOT_FOUND,
-     *   负控制会变成「因缺文件而红」而不是「因破坏而红」(同一支笔的教训反复出现)。 */
-    'config/view-state.js',
-    /* [v4.99.7] v4.99.5 落地的 config/spotlight-face-bridge.js（全局检索面纯映射层）
-     *   被 apps/search/search-app.js 静态导入 —— 闭包不带它，负数副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。
-     *   ★ 这一条是本版真红过的形态：不是本版引入，但由本版补上、并写进日志。 */
-    'config/spotlight-face-bridge.js',
-    /* [v4.99.7] v4.99.5 的全局检索面把 search-app 的静态依赖面撑大三件：
-     *   spotlight-universal-search（内核本体）、apps.js（应用注册表，SETTINGS 域的灌入源）、
-     *   app-library.js（注册表读出件）。CLOSURE 不补齐 ⇒ 副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。 */
-    'config/spotlight-universal-search.js',
-    'config/apps.js',
-    'config/app-library.js',
-    /* [v4.110.0 · R13-X2] 模糊回忆内核三件（vague-recall / -terms / -batch）被
-     *   apps/search/search-app.js 静态导入 —— CLOSURE 不补齐 ⇒ 副本 import 就是
-     *   ERR_MODULE_NOT_FOUND，负控制会变成「因缺文件而红」而不是「因破坏而红」。
-     *   本版实测真红：v281 D1/D2、v3170 E5/E6、v3760 E2 六项全部因缺件转红。
-     *   教训与 v4.99.7 同一条：**新增 config 依赖 ⇒ 同步补全部负控制的闭包**。 */
-    'config/vague-recall.js',
-    'config/vague-recall-terms.js',
-    'config/vague-recall-batch.js',
-    /* [v4.118.0 · R14-O9] search-view 新增 empty-face 依赖（空态分形）——
-     *   CLOSURE 不补齐 ⇒ 副本 import 就是 ERR_MODULE_NOT_FOUND，负控制会变成
-     *   「因缺文件而红」而不是「因破坏而红」（同一支笔的教训再次出现）。 */
-    'config/empty-face.js',
-];
+
+/* 【R29 根治：闭包从「手工清单」改成「按 import 真算」】
+ * ------------------------------------------------------------
+ * 这里原本是一张手写数组，每次 search 链路多一个 import 就得有人记得补一条。
+ * 结果是**同一个缺陷反复出现 5 次**，注释里留了五次「同一支笔的教训」：
+ *   v2.97(v4.99.7 追加) / v3.66 / v3.87 / v4.05 / v4.20 / v4.99.7 / v4.110 / v4.118 …
+ * 而 2026-12 实测又出现了第 6 次，形态一模一样：
+ *   漏的是 `apps/search/search-scope-face.js`（R28 一轮把检索范围判定抽成新面，被
+ *   search-app.js 静态导入），于是 D1/D2 两条负控制红在
+ *       ERR_MODULE_NOT_FOUND: .../no-sync/apps/search/search-scope-face.js
+ * —— **因缺文件而红**，而不是**因破坏而红**。判据失去意义，却长得像「判据坏了」。
+ *
+ * 为什么不再手工补一条：
+ *   补一条只解决这一次。只要还靠人记，第 7 次是必然的（上面已经六次了）。
+ *   所以把「闭包」这件事交给机器：从三个根出发，按相对 import / export-from /
+ *   动态 import() 递归，**自动**收集全部同仓依赖。
+ *
+ * 口径（可被机器复核）：
+ *   · 只跟**相对**路径（`./` `../`）；包名依赖不进副本（本仓零运行时依赖）。
+ *   · 去掉 `?v=` 缓存后缀（本仓大量 import 带版本串）。
+ *   · 越过仓库根的路径跳过（那不是本仓的文件）。
+ *   · 读不到的文件**不静默跳过**：收集成 `closureMissing`，由下面 A/M 组判据断言为空
+ *     （否则「闭包算漏了」又会伪装成「因缺文件而红」）。
+ *   · 闭包规模自证：至少 15 个文件（否则说明遍历器本身坏了，不能当成「闭包很小」）。
+ */
+/* 实现已上移到 tests/_import_closure.mjs（同一支笔在 v281/v300/v3170/v3600/v3760/v3470 各写过一遍，
+ * 各错各的。口径只有一份：相对路径 / 去 ?v= 后缀 / 越界跳过 / 读不到进 missing。 */
+/** 自动推导出的依赖闭包（含搜索链路真正会 import 的每一个文件）。 */
+const _closure = collectImportClosure(ROOT, [ENGINE_REL, APP_REL, VIEW_REL]);
+const CLOSURE = _closure.files;
+const CLOSURE_MISSING = _closure.missing;
+
+test('v281 M. 依赖闭包自证：遍历器真的看见了整条链路，且没有算漏的文件', () => {
+    assert.deepEqual(CLOSURE_MISSING, [], '闭包里有读不到的文件（遍历器算错或仓库缺件）：' + JSON.stringify(CLOSURE_MISSING));
+    assert.ok(CLOSURE.length >= 15, '闭包应至少 15 个文件（实得 ' + CLOSURE.length + '）；太少说明遍历器坏了，不能当成「闭包很小」');
+    // 三个根必须在场，且关键依赖抽样必须在场（否则自动闭包可能悄悄漏掉一整层）
+    for (const r of [ENGINE_REL, APP_REL, VIEW_REL]) assert.ok(CLOSURE.includes(r), '闭包缺根 ' + r);
+    for (const r of ['config/world-bridge.js', 'apps/search/search-core.js']) {
+        assert.ok(CLOSURE.includes(r), '闭包缺关键依赖 ' + r + '（自动遍历漏层了）');
+    }
+    /* ★ 这一条是本轮真红的那个文件：它必须永远在闭包里。
+     *   钉住它不是为了让清单好看 —— 是为了让「又有人把新依赖漏出闭包」这件事
+     *   在**静态判据**上先红，而不是等到 D1/D2 报 ERR_MODULE_NOT_FOUND。 */
+    assert.ok(CLOSURE.includes('apps/search/search-scope-face.js'),
+        '闭包缺 apps/search/search-scope-face.js（D1/D2 会因缺文件而红，负控制失去意义）');
+});
 
 function makeCopy(tag) {
     const dir = path.join(TMP_ROOT, tag);

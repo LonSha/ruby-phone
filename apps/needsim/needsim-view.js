@@ -25,6 +25,10 @@ import { SIMS_FACES } from './needsim-data.js';
 import { confirmDestroy } from '../../config/destructive-confirm.js';
 /* [v4.118.0 · R14-O9] 空态分形：真没有 / 读不到 分开说（同 album 的纪律）。 */
 import { faceOf, FACE_ATTR } from '../../config/empty-face.js';
+/* [v4.219.0 · R29-CO12] 第二遍：台账 / 趋势 / 历史 / 回执 / 自检 走同一份驱动，
+ *   不在视图里另拼一套统计（同一件事两份口径 = 本仓反复治过的病）。 */
+import { needsimSecondPass } from './needsim-second-pass.js';
+import { secondPassCard } from '../../config/second-pass-kit.js';
 
 /** 转义要 replace 的三个字符 —— 用**拼装形**，不写实体字面量。 */
 const DQUOTE = String.fromCharCode(34);
@@ -256,6 +260,12 @@ export class NeedsimView {
             + '源在满了的时候会把整本一次清空，而且不报错不提示。</p>');
         parts.push('<div class="nsm-led-btns">');
         parts.push('<button type="button" data-act="clear-mem">清空记忆流</button>');
+        /* [R29-CO12] 「收起这一条」的**唯一入口**：此前 openMemory 只有开没有关
+         *   （`closeMemory` 写了、零消费），于是点开一条记忆之后高亮永远留在
+         *   那一行 —— 换页签回来还亮着，用户没有别的办法取消。 */
+        if (cur !== '') {
+            parts.push('<button type="button" data-act="mem-close">收起「' + this._esc((rows[Number(cur)] || {}).title || '') + '」</button>');
+        }
         parts.push('<span class="nsm-led-cap">已存 ' + p.memoryCount + ' / ' + p.maxMemories + ' 条</span>');
         parts.push('</div>');
         parts.push('<div class="nsm-mems">');
@@ -342,9 +352,27 @@ export class NeedsimView {
         parts.push('</div>');
         parts.push('<p class="nsm-hint">本件**零网络、零密钥**：源自己从浏览器本地存储读模型地址与密钥、'
             + '自己发请求、自己从回复里抠 JSON；本件只产「可复制的要求文本」与「回信收拾」。</p>');
+        /* [R29-CO12] 第二遍卡片：台账 / 趋势 / 历史 / 回执 / 自检 五项的**同一份读数**。
+         *   时间从宿主的今天取（本层不自己摸墙钟 —— 沙盘的 todayOf 是唯一出处）。 */
+        parts.push(this._secondPassHTML());
         parts.push('</div>');
         parts.push(this._tabsHTML());
         return parts.join('');
+    }
+    /** 第二遍卡（六格 + 结论行）。读不出来就说读不出来，不许画成「都齐了」。
+     *  ★ 不传 `at`：本层不摸墙钟。台账行自己的 `at` 已经带着时刻，读不出的那几行
+     *    在卡上就是「读不出时间」，不拿渲染时刻去替它们（那会把坏账画成新账）。 */
+    _secondPassHTML() {
+        let r = null;
+        try {
+            r = needsimSecondPass(this.app, {});
+        } catch (_e) {
+            r = null;
+        }
+        if (!r) {
+            return '<div class="nsm-none" ' + FACE_ATTR + '="read-failed" data-face="error">第二遍读数取不出来</div>';
+        }
+        return secondPassCard(r, FACE_ATTR);
     }
 
     /* ---------- 事件 ---------- */
@@ -386,6 +414,10 @@ export class NeedsimView {
             })) return;
             const r = app.clearMemories();
             this._flash = '记忆流清空了（清掉 ' + r.cleared + ' 条；需求与池子没动）';
+        } else if (act === 'mem-close') {
+            /* [R29-CO12] 收起当前打开的那一条（closeMemory 的真消费点）。 */
+            const r = app.closeMemory();
+            this._flash = r.ok ? '已收起' : '当前没有打开的记忆';
         } else if (act === 'clear-ledger') {
             if (!confirmDestroy({
                 appId: 'needsim',

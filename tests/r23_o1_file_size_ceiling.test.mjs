@@ -129,12 +129,20 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
   /* [R28-BO18] 11192 → 11191：长列表稳定性把 DOM 取数与位置还原整族拆进
    *   apps/wechat/chat-longlist-anchor.js（净 -1 行），台账已 --write 重压到真读数。
    *   钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
-  /* [R28-EO8] 11191 → 11229：剪贴板这一包在 chat-view 里只加了两处 ——
-   *   ① 输入行多一个 `#clip-paste-btn` 按钮（8 行模板）；
-   *   ② 点它时问 `r22ClipPasteGate` 并按结论决定塞不塞字（30 行）。
-   *   判据与写入都不在这一层（在 config/cross-app-clipboard.js 与 wechat-app），故没拆第三个文件。
-   *   台账已 `--write` 重压到真读数；钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
-  assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 11229);
+   /* [R28-EO8] 11191 → 11229：剪贴板这一包在 chat-view 里只加了两处 ——
+    *   ① 输入行多一个 `#clip-paste-btn` 按钮（8 行模板）；
+    *   ② 点它时问 `r22ClipPasteGate` 并按结论决定塞不塞字（30 行）。
+    *   判据与写入都不在这一层（在 config/cross-app-clipboard.js 与 wechat-app），故没拆第三个文件。
+    *   台账已 `--write` 重压到真读数；钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
+   /* [R29-WX1] 11229 → 11001：本批三件事各自净减，都是「搬已有语句，不新增判定」：
+    *   ① 群受众判定族（群成员名单 / 别名归一 / 发言者过滤，6 个方法）整段搬进
+    *      apps/wechat/group-audience.js（−197 行），本文件尾部只留两行原型混入与一个挂载调用；
+    *      搬的理由不是「行数好看」：群管理面板要接的正是这一族判定，不搬就没地方接。
+    *   ② bindEvents 体内的「剪贴板门控粘贴 + 快捷回复开关」44 行切进 chat-input-bind.js（−43）。
+    *      它带 3 个嵌套 return，正是探针会认成 READY 候选的形态；候选就得切薄层，不许放宽判据。
+    *   ③ 群管理面板 / 撤回落盘两处原型装饰器只加挂载调用（+12）。
+    *   台账已 `--write` 重压到真读数（11001）。钉死旧字面会让这条恒红，与恒绿同样是坏判据。 */
+   assert.equal(ledger.files['apps/wechat/chat-view.js'].lines_max, 10997);
   // [R25-O5] settings-app.js 12798 → 12802：只付 1 行 import + 1 行 mount + 2 行注释；逻辑全在新文件里。
   /* [v4.162.0] 12802 → 12809：本项快照之后的提交在 settings-app.js 里长了 7 行（存量，非本版引入；
    *   干净快照 `git archive HEAD` 上现读就是 12809）。判据钉的是「台账是快照」，故跟着真读数走。 */

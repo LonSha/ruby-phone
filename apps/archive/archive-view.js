@@ -598,7 +598,12 @@ export class ArchiveView {
             { k: '结局面', v: gate.readable ? '可读' : '读不出' },
             { k: '冲突位', v: String(c.clashes || 0) },
             { k: '待选', v: String(c.blocked || 0) },
-            { k: '当前选位', v: p.slot ? p.slot : '（还没选）' }
+            /* [R29-CO11] 当前选位**只从 canonSlot() 出**：修前这里读的是
+             *   p.slot（pack 里的一份副本），而 App 的同名读口 canonSlot() 写了零消费
+             *   —— 于是「用户选了哪一位」有两条读法：一条读现场、一条读上一次的快照。
+             *   清空选位之后两者会短暂不一致（快照还是旧的），界面上显示「已选这一位」
+             *   而实际已经清空。改读现场。 */
+            { k: '当前选位', v: app.canonSlot() ? app.canonSlot() : '（还没选）' }
         ]));
         if (!gate.readable) {
             parts.push('<div class="arc-empty">' + this._esc(gate.hint || '读不出') + '</div>');

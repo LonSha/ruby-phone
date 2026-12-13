@@ -44,8 +44,9 @@
  * ======================================================== */
 'use strict';
 /* [R28-EO15] 数据体检面：六件事（重复 / 损坏 / 孤儿 / 修复 / 回执 / 历史）的唯一实现。
- *   为什么接在这里：`config/data-health.js` 的 inspect / planFix / applyFix 全仓只有自检在引，
+ *   为什么接在这里：config/data-health.js 的 inspect / planFix / applyFix 全仓只有自检在引，
  *   而 applyFix 只返回一个数、一个键都没动 —— 那不是一个能用的「修」。本件把它换成真修。 */
+import { readDiagnosticSnapshots } from './raw-snapshots.js';
 import {
     scanOf as dhScanOf, repairOf as dhRepairOf, receiptOf as dhReceiptOf,
     historyOf as dhHistoryOf, RECEIPT_CAP, HISTORY_CAP
@@ -99,7 +100,7 @@ export const DD_Q_RECEIPTS_MAX = 200;
 /* [R28-EO11] 可补发的目标键白名单：**只限本 App 自己的键**。
  *   写别人的键要先有权限（EO10 那套判据表），本包不越权；
  *   名单之外一律拒收，并且人读那行要说清为什么拒。 */
-export const DD_Q_TARGETS = Object.freeze(['diagdesk_draft']);
+export const DD_Q_TARGETS = Object.freeze([DD_DRAFT_KEY]);
 /* [R28-EO10] 声明登记表：本仓按源码逐条核过的跨 App 读取点。
  *   这不是 App 自己声明的（全仓没有一个 App 声明过 permissions，config/apps.js 里
  *   102 个 App 的 permissions 字段出现 0 次），而是本包沿 storage 键的读点查出来的事实。
@@ -353,16 +354,7 @@ export class DiagdeskApp {
         };
     }
     dhRawSnapshots(keys) {
-        /* 原始串只从 localStorage 拿：storage.get 给的是**解析后**的值，坏 JSON 在那一层就炸了，
-         * 拿它判「损坏」等于永远判不出来。这一层没有 localStorage 就如实说读不到（不许画成「都不坏」）。 */
-        const out = {};
-        let ls = null;
-        try { ls = (typeof localStorage !== 'undefined') ? localStorage : null; } catch (_e) { ls = null; }
-        if (!ls) return { readable: false, why: '这一层没有 localStorage（Node 或宿主未就绪）', raws: out };
-        for (let i = 0; i < keys.length; i += 1) {
-            try { out[keys[i]] = ls.getItem(keys[i]); } catch (_e) { out[keys[i]] = null; }
-        }
-        return { readable: true, why: '', raws: out };
+        return readDiagnosticSnapshots(keys);
     }
     dhLoad() {
         this._dhReceipts = [];

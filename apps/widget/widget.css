@@ -70,3 +70,4 @@
 .wgt-hint strong { color: #94a3b8; }
 .wgt-row .wgt-hint { margin-top: 0; flex: 1; min-width: 120px; }
 .wgt-var-row .wgt-var-val, .wgt-inst-var .wgt-var-val { flex: 1; width: auto; margin-bottom: 0; }
+.wgt-hw-tile { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
