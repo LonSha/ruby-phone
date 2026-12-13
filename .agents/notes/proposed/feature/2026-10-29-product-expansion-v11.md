@@ -1,7 +1,8 @@
 # Agent Note: RubyPhone 第十一期拓展与独有机制计划
+
 Status: proposed
 
-> 与 [第十一期优化提升计划](../../architecture/2026-10-29-product-optimization-v11.md) 同一期号口径
+> 与 [第十一期优化提升计划](../architecture/2026-10-29-product-optimization-v11.md) 同一期号口径
 > （R9 = 第九期、R10 已被 v4.85.0 占用、本份为**第十一期**，文件名 v11）。
 >
 > **分工**：优化侧（R11-O*）治「已建的东西没人用」的**判定与清账**；本份（R11-X*）治

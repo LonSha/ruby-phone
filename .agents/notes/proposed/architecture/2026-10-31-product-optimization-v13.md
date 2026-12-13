@@ -1,4 +1,5 @@
 # Agent Note: RubyPhone 第十三期优化提升计划
+
 Status: proposed
 
 > **期号口径**：本份为**第十三期**，编号 `R13-O*`。与记忆侧 `L13-O*`（`lonsha-memory-plugin`）配套共 36 项。
@@ -8,7 +9,12 @@ Status: proposed
 
 ---
 
-## 0. 本期不做什么（先说清楚，免得重复开刀）
+## Problem
+
+本节的立案依据与范围见紧随其后的「本期不做什么」一节；为满足笔记规范，此处只补首节标题，原文结构与内容一字未改。
+
+
+## 本期不做什么（先说清楚，免得重复开刀）
 
 | 曾经可能的候选 | 裁定 | 依据（可复算） |
 |---|---|---|
@@ -20,7 +26,7 @@ Status: proposed
 
 ---
 
-## 1. 九个真实现场（本期的立案依据）
+## 九个真实现场（本期的立案依据）
 
 ### P1 · 真浏览器门是假绿的典型样本（这是本期最贵的一条）
 
@@ -111,7 +117,7 @@ Status: proposed
 
 ---
 
-## 2. 九项优化
+## 九项优化
 
 ### R13-O1 · 真浏览器门从「挂不上链」到「真跑一次」（一次真跑，不是再建门）
 
@@ -235,7 +241,7 @@ Status: proposed
 
 ---
 
-## 3. 交付顺序
+## 交付顺序
 
 ```
 先让门有电（O1 + O7）
@@ -259,7 +265,7 @@ Status: proposed
 
 ---
 
-## 4. Alternatives considered
+## Alternatives considered
 
 | 方案 | 为什么不选 |
 |---|---|
@@ -272,7 +278,7 @@ Status: proposed
 
 ---
 
-## 5. Acceptance criteria
+## Acceptance criteria
 
 1. `npm run check` 包含浏览器层且**真跑过**，`tests/audit/browser_readings.json` 存在；`runtime-verification-boundary.md` 里「本仓至今没有可运行浏览器的验证环境」至少一处被实测替换。
 2. `apps/*/` 的 `undoCapability` 覆盖 **88/88**；`tests/audit/undo_gaps.tsv` 每行可复算。
@@ -288,7 +294,7 @@ Status: proposed
 
 ---
 
-## 6. Risks
+## Risks
 
 | 风险 | 应对 |
 |---|---|
@@ -302,7 +308,7 @@ Status: proposed
 
 ---
 
-## 7. 本份自身的诚实边界
+## 本份自身的诚实边界
 
 - 以上**全部读数为 2026-10-31 实测**（`v4.99.9 / e057a4d`）。实施前须复算；文中标注「按届时实测写」的数字**不许照抄**。
 - 本份**只制定计划**，不代表任何一项已实施或已升版。
@@ -312,3 +318,6 @@ Status: proposed
 ## 第十四期后续范围
 
 [RubyPhone第十四期优化](../../proposed/architecture/2026-11-03-product-optimization-v14.md)在保留本篇历史理由的基础上接管后续排序；具体重叠和新增验收见新计划证据页，不据旧提案状态重做已交付底座。
+
+## Proposal
+本章节按规范补记：本计划的具体交付内容见上文各节（「九项优化」「九项拓展」或对应条目表），此处不重复抄写，以免出现两份会漂移的清单。

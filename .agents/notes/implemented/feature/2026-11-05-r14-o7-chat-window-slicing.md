@@ -1,5 +1,7 @@
 # Agent Note: R14-O7 聊天长会话消息窗口切片
+
 Status: implemented
+
 ## Problem
 计划书原文（`.agents/notes/proposed/architecture/2026-11-03-product-optimization-v14.md`）：
 > **本期交付**：基于真实记录修虚拟列表、滚动锚点、后台动画及资源释放；优先核心流畅度。
@@ -31,7 +33,7 @@ Status: implemented
 `showEarlierMessages()` 修前**全仓零调用方**。窗口一旦切成 200 条，用户永远看不到
 更早的，界面上也没有「更早的还在，点这里看」的提示 —— 正是本仓反复治理的
 「能力写好了、产品端零消费」。
-## Solution
+## Decision
 全部改动在 `apps/wechat/chat-view.js`（+109/-8）：
 
 1. **首屏走尾部窗口**：`renderChatRoom` 里 `tailWindowOf(messages, { loaded:
@@ -66,7 +68,7 @@ Status: implemented
   「锚定用户刚才看到的位置」这档留给相册/通知入口统一做。
 - **p95 帧时 / DOM 节点量化记录**（验收旅程原文）需 Chromium 环境，本环境
   `SKIP_BROWSER=1` —— 未执行，不计通过。
-## Verification
+## Testing
 ```
 node --test tests/system-v4160.test.mjs    # 20/20
 node --test tests/r14_o6_bin_restore_integrity.test.mjs   # 18/18
@@ -80,3 +82,12 @@ grep -rln 'chat-view' tests/*.test.mjs | xargs node --test   # 553/553，0 fail
 `scripts/doc-path-claim-baseline.json` 对应 fixtures_or_placeholders 条目已一并
 移除（保持台账零陈旧）。`browser` 门按 `SKIP_BROWSER=1` 显式跳过（无 Chromium
 环境）—— 这是**未执行**，不计通过。
+
+## Consequences
+代价：窗口切片后，`chat-view` 里「整表」与「切片」两种读法必须严格区分，`slice(-n)` 与下标直取不能混用；已知边界里如实留着未覆盖的部分。
+
+收益：长会话不再整表物化，读窗口的代价与会话长度解耦；切片实现与 v4160 判据两处对齐，防「一处改了另一处没改」。
+
+## Alternatives considered
+- **继续整表物化**：会话越长读一次越贵，长会话首屏直接卡住。否掉，改用窗口切片。
+- **只改一处读法，另一处留整表**：两处读法并存时，判据只能验一处，另一处会长期静默偏离。否掉，两处对齐实现。

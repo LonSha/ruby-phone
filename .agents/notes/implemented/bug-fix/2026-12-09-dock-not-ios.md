@@ -46,7 +46,7 @@ dock 从「离屏底 65 + 高 70」变成「离屏底 11 + 高 81」以后，`rp
 - `rp-home-fix.css`：`padding-bottom: calc(146px + 2vh)` → `calc(108px + 2vh)`（= dock 占用 92 + 呼吸 16）。
 - `tests/system-v4217.test.mjs` CSS-3：不再钉死数字，改钉**咬合**——净空底数必须 ≥ `dock.bottom + dock.height` 且 ≤ 它 +40px。理由：钉死数字只防「改小」，防不住「dock 改了高度、净空没跟着改」，而后者才是本仓反复出现的「两处真源走岔」。
 
-## Verification
+## Testing
 
 - `node tests/browser/run-scenario.mjs`：home-render（8 读数）、o5-settings-ia（390/360/320 三档，16 读数）、o1-app-enumeration（18）、o1-app-data-states（12）、home-wallpaper-visible（5）全绿。
 - 修后同视口读数：`dock rect=55,659,280,73`、左右内缩 **10/10**、离屏底 **10**、圆角 31、`bg=rgba(255,255,255,.26)`、图标 47（= 52 CSS × 0.9 外壳缩放）、可视区净空 80。
@@ -131,3 +131,14 @@ dock 从「离屏底 65 + 高 70」变成「离屏底 11 + 高 81」以后，`rp
 
 `home-render` 五档视口（390/360/320/768/1280）全绿 9 条；`o5-settings-ia`、`o1-app-enumeration`、`o1-app-data-states`、`home-wallpaper-visible` 五档 390+320 全绿；`syntax / css-brace-check / dead-exports / method-consuming / registry / lifecycle` 全绿；单测 `system-v4200-layer / v4217 / v3560 / v4990 / v3990 / v3930 / r27_o17 / r14_o1 / apps-freehome-grid-face` 共 126 条通过。
 唯一非绿：`system-v4200-layer` B1（`legacy-phone.css` 与生成器不同源）—— **存量**，本轮改动没有碰 `phone.css`（`legacy-phone.css` 是 `phone.css` 的生成物），且该门在上一轮的全量 `npm test` 里同样红。
+
+## Alternatives considered
+- **用 `translateX` 居中**：上一版就是靠 `translateX` 的巧合实现「看起来居中」，实测左右内缩 39 / 10 并不对称。否掉，改用盒模型 `left/right: 11px` 对称。
+- **用百分比写内缩与高度**：手机壳整体是 `transform: scale`，`%` 会分别按 home 的宽与高解析，两处不同源。否掉，一律用 px 随外壳等比。
+- **沿用深色墨 9% 材质**：那是上一轮里最刺眼的一项（iOS 是白玻璃）。否掉，改用现有 token `--rp3-dock-bg` / `--rp3-dock-blur`。
+- **dock 图标保持 47px**：与桌格 52px 不同栅格，视觉上会显得 dock 图标偏小。否掉，统一 52px。
+
+## Consequences
+代价：dock 几何被写成一条完整声明并占据 CSS 层叠链最后一位，后续任何改动都必须在这条声明上改，否则会被它覆盖；设计 token v3（440×956）与真机 390×844 之间靠等比换算，换稿需要重算。
+
+收益：左右内缩、离屏底、圆角同心、图标栅格四项从「靠换算与巧合」变成「盒模型直接给出」；桌面与 iOS 的观感差异从主观描述变成可对照的读数表。

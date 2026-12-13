@@ -1,5 +1,7 @@
 # Agent Note: R14-O8 朋友圈发布前后同一份可见规则
+
 Status: implemented
+
 ## Problem
 计划书原文（`.agents/notes/proposed/architecture/2026-11-03-product-optimization-v14.md`）：
 > **本期交付**：先核对并收敛实际发送与读取规则，再补已发内容的逐人结果；不让预览和
@@ -20,7 +22,7 @@ Status: implemented
 ### 缺口三：预览与实际的口径靠「逐字对齐」维持，没有判据守着
 两套实现（audience-projection 纯函数 vs wechat-data 方法）是**两份代码**，
 谁改了一边就会分叉，且没有任何测试盯着它们结论一致。
-## Solution
+## Decision
 
 1. **数据层写口**（`apps/wechat/wechat-data.js`）：新增
    `updateMomentVisibility(momentId, visibility)` —— id 定位、归一复用
@@ -52,7 +54,7 @@ Status: implemented
 - **详情弹层无分页/搜索**：名册很大时逐人列表全量铺出。投影面板（发布预览）
   同样如此，属既有交互形态，本期不动。
 - **弹层样式复用 class 前缀 `moment-audience-*`**，样式表若后续清理需同步。
-## Verification
+## Testing
 ```
 node --test tests/r14_o8_audience_consistency.test.mjs   # 6/6
 grep -rln 'moments-view|wechat-data' tests/*.test.mjs | xargs node --test   # 293/293，0 fail
@@ -61,3 +63,12 @@ grep -rln 'moments-view|wechat-data' tests/*.test.mjs | xargs node --test   # 29
 keys · registry · hardlink-safety · lifecycle · source-derivation ·
 bridge-contract · screen-host · doc-path-claim（4135 处，0 落空）· upstream-face ·
 bind-consuming · method-consuming · session-writeback —— 全部退出码 0。
+
+## Consequences
+代价：可见规则必须在发布前与发布后走同一份判定，不能各写一套；已知边界里列出的未覆盖场景仍留账。
+
+收益：发布前后可见性一致，「发出去了才发现在某些人那里看不见」这类缺陷在结构上不再可能。
+
+## Alternatives considered
+- **发布前判一次可见性即可**：发布后受众可能变化（好友关系、分组），只判一次会让「发出去之后看不见」。否掉，发布前后同一份规则。
+- **在两处各写一套判定**：两份实现必然漂移。否掉，单一实现。

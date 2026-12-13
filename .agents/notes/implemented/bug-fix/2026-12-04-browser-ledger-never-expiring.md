@@ -44,4 +44,4 @@ const expired = !!KB.expires_at && !!curVer && curVer === KB.expires_at && fails
 
 ## Related notes
 
-与[浏览器冻结证据与本次观测分别对账](2026-11-03-browser-evidence-identity.md)互补：彼篇讲「冻结事实的时间身份」，本篇讲「冻结期限到了却没被执行」——两者都属「账本口径与门口径脱钩」。
+与[浏览器冻结证据与本次观测分别对账](../testing/2026-11-03-browser-evidence-identity.md)互补：彼篇讲「冻结事实的时间身份」，本篇讲「冻结期限到了却没被执行」——两者都属「账本口径与门口径脱钩」。

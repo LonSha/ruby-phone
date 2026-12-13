@@ -1,6 +1,7 @@
 # Agent Note: ruby-phone v4.139.0 合并前收口 —— 21 条红归因与判据改写
 
 Status: implemented
+
 Date: 2026-11-10
 Author: Operit
 
@@ -85,7 +86,7 @@ Author: Operit
   按 `FIELD_CLOCKS` 口径应改走 `storyNow(win)`。本轮没改（要动引擎的 win 注入面），
   故在白名单理由里**明确写成欠债**，而不是伪装成墙钟混过去。
 
-## Alternatives
+## Alternatives considered
 
 1. **带红合并，把 21 条当 main 的已知问题。** 否决：其中 9 条是「用户会读到的版本说明
    缺边界声明」，合并即把「门禁全绿」说成「实机已验」——正是本仓反复登记的第二类失败。

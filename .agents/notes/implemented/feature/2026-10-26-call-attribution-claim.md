@@ -1,5 +1,7 @@
 # Agent Note: 通话同名人工认领(R3-O1 消费侧闭环)
+
 Status: implemented
+
 ## Problem
 计划原文要的是「接待、群发言、@、短信/通话统计用稳定角色与联系人 ID;别名仅用于候选查找,歧义提示选择并保留绑定;历史记录无 ID 时不猜」。修前实测三处缺口(不是推演):
 1 **内核侧**:contact-insight.js 读通话时只读 call.name 与 call.contactName,而 PhoneCallView._addCallRecord 写入的真实字段是 **caller** —— 每一条生产通话都被静默跳过,界面读数恒为「这个人从没打过电话」:不报错、不崩溃、只错读数,且既有判据全部用 name 字段的合成输入,所以长期全绿。

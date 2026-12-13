@@ -1,6 +1,8 @@
 # Agent Note: 跨页面输入缓冲的未确认回执
 
-Status: implemented (real-host acceptance deferred)
+Status: implemented
+
+接受度：real-host acceptance deferred。
 
 ## Problem
 聊天、朋友圈、日记和日程的未提交输入原本多依赖页面或实例状态。数据 owner 的返回值多数只表示内存条目已修改，PhoneStorage 的异步写入也可能吞掉错误，因此不能把条目 ID、布尔值或 Promise 完成直接当作持久化成功。

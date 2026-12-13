@@ -1,6 +1,6 @@
 # Agent Note: ruby-phone 第三期产品主线·优化提升（九项）
 
-Status: implemented
+Status: proposed
 
 本文件九项已于 **v4.12.0(v3.96.0 ~ v4.12.0 区间)全部交付**;逐项交付版本见各条标题后的「**已完成**,vX」。
 本文件保留在 `proposed/` 而不移入 `implemented/`:它是**一份含九项的路线图**,逐项交付记录已落在 `ITERATION_LOG.md` 九个迭代节与 `update-log.json` 当版条目里;拆成九份 implemented 笔记会造成同一事实两处各说一遍。

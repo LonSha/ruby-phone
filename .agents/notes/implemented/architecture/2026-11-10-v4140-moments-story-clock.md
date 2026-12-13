@@ -1,4 +1,6 @@
-# v4.140.0 批次 3 时间轴收口：朋友圈两引擎改走剧情钟
+# Agent Note: v4.140.0 批次 3 时间轴收口：朋友圈两引擎改走剧情钟
+
+Status: implemented
 
 日期：2026-11-10
 范围：`apps/moments/moments-living-social-ecosystem.js`、`apps/moments/npc-social-graph-dynamic-moments.js`、`phone/domain-engines-mount.js`、`index.js`
@@ -70,7 +72,7 @@ E4 写完后立刻抓到：`handle.onMomentReactions` 里写了 `deps.win`，但
 这个 bug 在本版之前**不可能被发现**：`onMomentReactions` 有单测（`r22_domain_engines_wiring`），
 但它测的是「不抛错、返回数组」，空数组也算通过。是「从装配层入口测 + 断言内容」才暴露的。
 
-## Alternatives
+## Alternatives considered
 
 **否决 A：把 `timestamp` 改成允许 `null`。**
 改的是数据结构契约，波及 `getFeed` 排序、UI 相对时间、以及任何 `new Date(timestamp)` 的调用点。

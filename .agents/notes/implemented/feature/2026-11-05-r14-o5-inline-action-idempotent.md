@@ -83,7 +83,7 @@ Status: implemented
 
 `apps/calendar/calendar-app.js::openRef` 的 `Number.isFinite(Number(parts.year))` 被 `weak-coercion` 门判红（把 null / '' / [] 全读成 0 ⇒ 一条日期坏掉的备忘会把日历翻到 1970 年 0 月，且一个字都不报）。改为走全仓唯一口径 `numOrNull`（`config/num-gate.js`），`day` 缺省取 1 而不是 `Number(undefined)=NaN`。
 
-## Verification
+## Testing
 
 ### 定向测试：`node tests/r14_o5_inline_action_idempotent.test.mjs` —— **33/33 通过**
 
@@ -122,3 +122,14 @@ Status: implemented
 - `drifted` 时旧条目**不自动删**（回执明确说「它还在日历里」）：本项不替用户删数据；清理由用户手删或后续回收站项负责。
 - 台账只记「写进日历」的档（`schedule` / `memo`）。`reply` 档不写盘，故不进台账；它的重复保护靠「重放短路发生在 kind 分派之前」这一条（C1 守）。
 - `_done` 仍是内存态、仍有 `msgId|kind` 维度的界面语义：刷新后按钮会变回「加入日程」，此时靠台账拦住重复（这是**有意的**——界面态本该跟界面一起消失，持久的是「办过」这件事而不是按钮长相）。
+
+## Alternatives considered
+- **把判定塞进 `inline-action-commit.js`**：写盘与判定会耦合，四种形态（双击 / 刷新 / 漂 / 撤后重办）在 DOM 里跑不动，判据只能间接验。否掉，独立出零 import 的 `config/inline-action-ledger.js`。
+- **把标题算进身份**：源句一改就变成另一件事，而「源句被改过」正是本项要能看见的 `drifted` 形态，不能让它在身份层就悄悄变成新记录。否掉，身份只用 `sourceMsgId|kind`。
+- **台账读坏了就抛错**：会让「加入日程」整个不可用，代价（可能多写一条重复）反而更轻。否掉，读坏了当空台账且不抛。
+- **撤销时静默删掉被人工改过的条目**：那是用户的东西。否掉，改为 `modified-since` 并如实报。
+
+## Consequences
+代价：多出一件 267 行的纯函数台账与一个持久化键 `ia_ledger_v1`（上限 200 条）；被取代的旧记录以 `identity#superseded@at` 留在台账里占位，只为保住「上一条已作废」这句话的依据。
+
+收益：双击、刷新重进、源句漂移、撤后重办四种形态从「代码里长得一模一样」变成五个可单测的判定态；撤销侧从「按钮显示但什么都不发生」变成三条有名字的拒绝理由（`nothing-to-undo` / `entry-missing` / `modified-since`），不再静默删掉用户改过的日程。

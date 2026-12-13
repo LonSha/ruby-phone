@@ -1,5 +1,7 @@
 # Agent Note: R14-O3 聚合页点回原条目（日记 / 日历备忘跨 App 靶心）
+
 Status: implemented
+
 ## Problem
 第十四期计划书 R14-O3 原文：「核对 today、recap、search、通知、档案五条路径，补精确定位与失效说明，**不把打开 App 当定位成功**」。
 
@@ -25,7 +27,7 @@ Status: implemented
    - `config/notification-hub-bridge.js` 把派发器的 `metadata.ref` 带到行上；**明确不把 `deepLink` 当靶心反推**（`deepLink` 是 `{targetApp, view, params}`，不含条目身份，硬猜 ⇒ 永远 not_found）。
    - `apps/notifications/notification-center-view.js` 给 `.nc-item` 写 `data-ref`，点击时解析并走 `buildOpenDetail(appId, null, ref)`；解析失败不静默吞（退为只开 App 并出声）。
 
-## Verification
+## Testing
 - 定向测试：`node tests/r14_o3_aggregate_jumpback.test.mjs`（**25/25 通过**）
   - A 协议面 2 条、B 源侧 3 条、C 消费侧 4 条、D 行归一 2 条、E 视图 3 条、F 装配器 1 条、**G 负控制 4 条**（真源码破坏：撤登记 / 去源侧靶心 / 文案写死 / 定位乱指，判据均转红）、H 通知中心 4 条、V 结构自证 2 条。
   - 负控制副本树必须带 `data/`：引擎静态 import `data/cheat-index.js`，副本树缺它会在 ESM 解析处 MODULE_NOT_FOUND，那是判据基建坏了、会被误读成「破坏没反应」。
@@ -39,3 +41,14 @@ Status: implemented
 - `wechat` / `album` 两源**仍没有 `openRef`**，按钮照旧只写「打开 X」—— 文案已经按靶心在不在自动决定，补口时无需再改视图。
 - `recap`（复述）走的是 `config/source-locator.js` 的 `normalizeSource` + 宿主 `locateChatFloor`，与 `OPEN_REF_KINDS` 是**两套不同契约**（一个定位剧情楼层、一个定位 App 条目），本项未强行合并 —— 合并会把「楼层」硬塞进 kind 语义，两边都失真。
 - `archive`（档案）当前无 `openRef`、无跨 App 派发点，本项未纳入。
+
+## Alternatives considered
+- **用 `deepLink` 反推条目身份**：`deepLink` 是 `{targetApp, view, params}`，不含条目身份，硬猜只会永远 `not_found`。否掉，改为显式 `meta.ref`。
+- **按下标定位**：搜索结果的顺序会随索引重建变化，按下标点回会指错条目。否掉，改为按 `id` 现找。
+- **未登记的 kind 先接线再补登记**：登记面不动时消费侧怎么接线都是空话（`ref-kind-unknown`）。否掉，先登记再接线。
+- **文案按源名写死「打开日记 / 打开日历」**：补了口之后仍显示旧文案，或先承诺后补口，两类都是只在使用时暴露的静默缺陷。否掉，文案由靶心在不在决定。
+
+## Consequences
+代价：`diary` / `calendar` 两个 kind 进入 `OPEN_REF_KINDS` 后，消费侧必须各自实现 `openRef`，未实现者会退成 `not_found`；通知链路里 `meta` 从固定六字段改为保留 `ref`，需要三处（`push` / 合并分支 / `_normalize`）同时改，漏一处就等于写不存。
+
+收益：「找到了」与「点得回去」之间有了桥，且投靶心失败会 `console.warn` —— 用户看到的「停在首屏」与「这条没了」不再长得一样。

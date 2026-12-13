@@ -99,7 +99,7 @@ SETTINGS，别的域名它一辈子不碰），也治不了 `searchHistory`（�
    于是「历史没清」与「历史被我这句判据自己写了」在读数上长得一样。
    改成「读一次、存下来」。
 
-## Verification
+## Testing
 
 - `tests/r14_o2_search_session_isolation.test.mjs` **18/18**：
   A 内核索引账 4（按域替换 / 跨域不牵连 / 无空桶 / reset 整份清）+ B 视图记账 1 +
@@ -145,3 +145,13 @@ SETTINGS，别的域名它一辈子不碰），也治不了 `searchHistory`（�
 4. **四域清单若将来变化**，`_domainIds` 的账会自动跟上（按实际灌入的域名记），
    但「清单里删掉一域后它的旧条目」需要一次 `reset()` 或显式 `clearDomain` ——
    本项保证换会话这条路径已经覆盖，其它路径（比如运行时改清单）不在本项范围。
+
+## Consequences
+代价：索引必须维护 `_domainIds` 反向账，`clearDomain` 要在清 `items` 的同时清 `index`，并且空 token 要连键一起删 —— 多一份账本就多一处必须与主表同步的不变量。
+
+收益：切换会话后旧结果不再残留在索引里，「这个词在不在」不再因为留着一个空 Set 而永远答「在」，`index.size` 也重新能量出真实规模。
+
+## Alternatives considered
+- **让调用点记得先清索引**：入口契约依赖调用者自觉，漏一处就残留旧结果。否掉，改为 `indexEntities` 第一件事就 `clearDomain`。
+- **`clearDomain` 只清 `items` 不清 `index`**：反查会命中已删条目。否掉，两者同清，且空 token 连键一起删。
+- **全表扫 token 的 Set 来找域内条目**：反查代价与词表同阶。否掉，维护 `_domainIds` 反向账。
