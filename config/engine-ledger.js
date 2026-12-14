@@ -211,10 +211,10 @@ export const ENGINE_LEDGER = {
   },
   "calendar": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 2647,
-      "exports": 2
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 2936,
+      "exports": 13
     },
     "kernel": {
       "files": 2,

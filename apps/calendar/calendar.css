@@ -1357,3 +1357,11 @@
 .yzp-calendar-lifeclock .yzp-lifeclock-line{font-weight:600;}
 .yzp-calendar-lifeclock .yzp-lifeclock-why{opacity:.8;}
 .yzp-calendar-lifeclock .yzp-lifeclock-src{opacity:.72;}
+
+/* [R29-CD1] calendar recurrence second-pass card */
+.yzp-recpass-receipt { font-size: 12px; color: var(--yzp-text-2, var(--lt-text-2)); }
+.yzp-recpass-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 4px; }
+.yzp-recpass-miss { opacity: 0.7; }
+.yzp-recpass-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.yzp-recpass-input { min-width: 0; flex: 1 1 90px; }
+.yzp-recpass-export { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 11px; }

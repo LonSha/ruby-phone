@@ -32,6 +32,11 @@ import {
   commonSlotLine, recurrenceSelfCheck
 } from '../../config/recurrence-contract.js';
 import { numOrNull } from '../../config/num-gate.js';
+/* [R29-CD1] 日历·周期/交接/空档/承诺（纯面）。两份契约自检 + 多条读数今天真被读一遍。 */
+import {
+  CR_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportRecPassOf, selfCheck as recPassSurfaceCheck
+} from './rec-face.js';
 /* [v4.44.0 · R5-O2] 群投票 → 日历事项的**交接凭据**（纯契约：只做归一与读数）。
  *   修前：微信侧派发 `phone:groupVoteConfirm` 后弹「已转交日历确认」，而日历侧
  *   连监听器都没有（全仓接收者实测 0 个），那句提示是谎报。本件补的是
@@ -1054,4 +1059,90 @@ export class CalendarApp {
             ? SillyTavern.getContext()
             : null;
     }
+    /* ========== [R29-CD1] 日历 · 周期 / 交接 / 空档 / 承诺（第二遍） ==========
+     * 曾零调用的方法今天真读：recurrenceContractSelfCheck / voteHandoffSelfCheck /
+     * voteHandoffStateIds / voteHandoffStateLabel / isWeeklyMonthly / commonSlots /
+     * commitmentSummary / commitmentPlaybook（写入类 togglePinned / advanceCommitmentStep 走按钮）。
+     * 诚实边界：只读当下数据与契约自检，不替任何一条日程编内容。 */
+    recPassProbes() {
+        const p = { recurrence: null, handoff: null, slots: null, commitments: null };
+        try { p.recurrence = this.recurrenceContractSelfCheck(); } catch (_e) { p.recurrence = null; }
+        try {
+            const h = this.voteHandoffSelfCheck();
+            const ids = this.voteHandoffStateIds();
+            const list = Array.isArray(ids) ? ids : [];
+            let badLabels = 0;
+            for (const id of list) {
+                const label = this.voteHandoffStateLabel(id);
+                if (!label) badLabels++;
+            }
+            if (Array.isArray(h.problems) && badLabels > 0) h.problems.push('有 ' + badLabels + ' 个交接态读不出中文标签');
+            h.calendarStates = list.length;
+            p.handoff = h;
+        } catch (_e) { p.handoff = null; }
+        try {
+            const memos = this.calendarData.getMemos() || [];
+            let weekly = 0;
+            for (const m of memos) { if (this.isWeeklyMonthly(m)) weekly++; }
+            const slots = this.commonSlots([], {});
+            const problems = [];
+            if (!slots || typeof slots !== 'object') problems.push('共同空档没返回对象');
+            p.slots = { problems: problems, checked: memos.length, weekly: weekly };
+        } catch (_e) { p.slots = null; }
+        try {
+            const sum = this.commitmentSummary();
+            const problems = [];
+            let items = [];
+            try { items = (this.loadCommitments() || {}).items || []; } catch (_e2) { items = []; }
+            if (!sum || typeof sum !== 'object') problems.push('承诺汇总没返回对象');
+            if (items.length) {
+                const first = items[0];
+                const pb = this.commitmentPlaybook(String(first && first.id ? first.id : ''));
+                if (!pb || typeof pb !== 'object') problems.push('承诺流程读数没返回对象');
+            }
+            p.commitments = { problems: problems, checked: items.length + 1 };
+        } catch (_e) { p.commitments = null; }
+        return p;
+    }
+    recPassReadings(raw) {
+        const collected = collectOf(this.recPassProbes());
+        const merged = Object.assign({}, CR_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            memos: this.recPassMemos()
+        };
+    }
+    recPassMemos() {
+        try {
+            return (this.calendarData.getMemos() || []).map((m) => String((m && m.id) != null ? m.id : '')).filter(Boolean);
+        } catch (_e) { return []; }
+    }
+    exportRecPass(raw) {
+        try { return exportRecPassOf(collectOf(this.recPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    recPassStanding() {
+        try {
+            const r = recPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    recPassTogglePin(memoId) {
+        try {
+            const ok = this.calendarData.togglePinned(memoId);
+            return { ok: ok === true };
+        } catch (_e) { return { ok: false }; }
+    }
+    recPassAdvanceStep(commitmentId, stepKey) {
+        try {
+            const r = this.advanceCommitmentStep(commitmentId, stepKey, {});
+            return { ok: r && r.ok === true, step: stepKey, reason: r && r.reason ? String(r.reason) : '' };
+        } catch (_e) { return { ok: false }; }
+    }
+
 }

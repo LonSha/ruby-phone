@@ -474,6 +474,7 @@ export class CalendarView {
                             <span>${this.app.isGeneratingSchedule ? '规划中...' : '自动规划'}</span>
                         </button>
                     </section>
+                    ${this._recPassHtml()}
                 </main>
             </div>
         `;
@@ -717,6 +718,7 @@ export class CalendarView {
         const root = document.querySelector('.phone-view-current .yzp-calendar-app');
         if (!root) return;
         this.bindPromptFoldToggles(root);
+        this._bindRecPassEvents(root);
 
         root.querySelector('#yzp-calendar-theme-toggle')?.addEventListener('click', () => {
             const current = this.app.calendarData.getTheme();
@@ -1585,4 +1587,134 @@ export class CalendarView {
     escapeAttr(text) {
         return this.escapeHtml(text).replace(/`/g, '&#96;');
     }
+    /* ========== [R29-CD1] 日历 · 周期 / 交接 / 空档 / 承诺（第二遍卡） ==========
+     * 面在 apps/calendar/rec-face.js；本页只摆出来 + 把按钮接到 app 出口与 shiftMonth。
+     * 诚实边界：本页不替任何一条日程编内容。 */
+    _recPassState() {
+        if (!this._recPassStateObj || typeof this._recPassStateObj !== 'object') {
+            this._recPassStateObj = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._recPassStateObj;
+    }
+    _recPassHtml() {
+        const st = this._recPassState();
+        let r = null;
+        try { r = this.app.recPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const esc = (v) => this.escapeHtml(String(v == null ? '' : v));
+        const parts = [];
+        parts.push('<section class="yzp-calendar-settings-section yzp-recpass">');
+        parts.push('<div class="yzp-calendar-settings-label">周期 · 交接 · 空档 · 承诺（第二遍）</div>');
+        parts.push('<div class="yzp-recpass-receipt yzp-recpass-' + esc(r.receipt.state) + '">' + esc(r.receipt.line) + '</div>');
+        parts.push('<div class="yzp-recpass-sources">');
+        for (const s of r.collected.sources) {
+            const v = s.present ? ('检查 ' + s.checked + ' · 问题 ' + s.problemCount) : '没取到读数';
+            parts.push('<div class="yzp-recpass-src' + (s.present ? '' : ' yzp-recpass-miss') + '"><b>' + esc(s.label) + '</b><span>' + esc(v) + '</span></div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="yzp-recpass-row">');
+        parts.push('<input class="yzp-recpass-input" id="yzp-recpass-kw" placeholder="按关键词筛问题" value="' + esc(st.keyword) + '" />');
+        parts.push('<button type="button" class="yzp-calendar-submit-btn" id="yzp-recpass-apply">筛</button>');
+        parts.push('<button type="button" class="yzp-calendar-cancel-btn" id="yzp-recpass-clear">清条件</button>');
+        parts.push('<button type="button" class="yzp-calendar-submit-btn" id="yzp-recpass-export">导出</button>');
+        parts.push('</div>');
+        if (r.page.total > 0) {
+            parts.push('<div class="yzp-recpass-list">');
+            for (const it of r.page.items) {
+                parts.push('<div class="yzp-recpass-item"><span>' + esc(it.sourceLabel) + ' #' + esc(it.index) + '</span>' + esc(it.text) + '</div>');
+            }
+            parts.push('</div>');
+        } else {
+            parts.push('<div class="yzp-calendar-settings-desc">这一页没有待修条目（共 ' + esc(r.page.total) + ' 条）。</div>');
+        }
+        parts.push('<div class="yzp-recpass-row">');
+        parts.push('<button type="button" class="yzp-calendar-cancel-btn" id="yzp-recpass-prev">上一页</button>');
+        parts.push('<span>第 ' + esc(r.page.page) + '/' + esc(r.page.pages) + ' 页 · 共 ' + esc(r.page.total) + ' 条</span>');
+        parts.push('<button type="button" class="yzp-calendar-cancel-btn" id="yzp-recpass-next">下一页</button>');
+        parts.push('</div>');
+        parts.push('<div class="yzp-recpass-row">');
+        parts.push('<button type="button" class="yzp-calendar-cancel-btn" id="yzp-recpass-month-prev">上个月</button>');
+        parts.push('<button type="button" class="yzp-calendar-cancel-btn" id="yzp-recpass-month-next">下个月</button>');
+        parts.push('</div>');
+        parts.push('<div class="yzp-recpass-row">');
+        parts.push('<select class="yzp-recpass-input" id="yzp-recpass-memo">');
+        for (const id of r.memos) parts.push('<option value="' + esc(id) + '">' + esc(id) + '</option>');
+        parts.push('</select>');
+        parts.push('<button type="button" class="yzp-calendar-submit-btn" id="yzp-recpass-pin">钉住/取消钉住</button>');
+        parts.push('</div>');
+        parts.push('<div class="yzp-recpass-row">');
+        parts.push('<select class="yzp-recpass-input" id="yzp-recpass-commit">');
+        let commits = [];
+        try { commits = ((this.app.loadCommitments() || {}).items || []); } catch (_e2) { commits = []; }
+        for (const c of commits) {
+            const cid = String((c && c.id != null) ? c.id : '');
+            const cname = String((c && (c.title || c.name)) || cid);
+            parts.push('<option value="' + esc(cid) + '">' + esc(cname || cid) + '</option>');
+        }
+        parts.push('</select>');
+        parts.push('<select class="yzp-recpass-input" id="yzp-recpass-step">');
+        for (const stp of [['prepare', '准备'], ['depart', '出发'], ['arrive', '到场'], ['interact', '互动'], ['wrapUp', '结束']]) {
+            parts.push('<option value="' + stp[0] + '">' + esc(stp[1]) + '</option>');
+        }
+        parts.push('</select>');
+        parts.push('<button type="button" class="yzp-calendar-submit-btn" id="yzp-recpass-step-go">推进承诺步骤</button>');
+        parts.push('</div>');
+        if (this._recPassStepNote) {
+            parts.push('<div class="yzp-calendar-settings-desc">' + esc(this._recPassStepNote) + '</div>');
+        }
+        if (this._recPassExport && this._recPassExport.ok) {
+            parts.push('<pre class="yzp-recpass-export">' + esc(this._recPassExport.text) + '</pre>');
+        }
+        try {
+            const stg = this.app.recPassStanding();
+            parts.push('<div class="yzp-calendar-settings-desc">面自检：' + (stg.ok ? '通过（' + esc(stg.checks) + ' 条）' : '未通过（' + esc((stg.problems || []).join('；')) + '）') + '</div>');
+        } catch (_e) { }
+        parts.push('</section>');
+        return parts.join('');
+    }
+    _bindRecPassEvents(root) {
+        const st = this._recPassState();
+        const q = (sel) => root.querySelector(sel);
+        const apply = q('#yzp-recpass-apply');
+        const input = q('#yzp-recpass-kw');
+        if (apply) apply.addEventListener('click', () => {
+            st.keyword = input ? String(input.value || '') : '';
+            st.page = 1;
+            this._recPassExport = null;
+            this.render();
+        });
+        const clear = q('#yzp-recpass-clear');
+        if (clear) clear.addEventListener('click', () => {
+            st.keyword = ''; st.source = ''; st.page = 1; this._recPassExport = null; this.render();
+        });
+        const exp = q('#yzp-recpass-export');
+        if (exp) exp.addEventListener('click', () => {
+            this._recPassExport = this.app.exportRecPass(st);
+            this.render();
+        });
+        const prev = q('#yzp-recpass-prev');
+        if (prev) prev.addEventListener('click', () => { st.page = Math.max(1, st.page - 1); this.render(); });
+        const next = q('#yzp-recpass-next');
+        if (next) next.addEventListener('click', () => { st.page = st.page + 1; this.render(); });
+        const mp = q('#yzp-recpass-month-prev');
+        if (mp) mp.addEventListener('click', () => { this.shiftMonth(-1); this.render(); });
+        const mn = q('#yzp-recpass-month-next');
+        if (mn) mn.addEventListener('click', () => { this.shiftMonth(1); this.render(); });
+        const pin = q('#yzp-recpass-pin');
+        if (pin) pin.addEventListener('click', () => {
+            const sel = q('#yzp-recpass-memo');
+            this.app.recPassTogglePin(sel ? String(sel.value || '') : '');
+            this.render();
+        });
+        const stepGo = q('#yzp-recpass-step-go');
+        if (stepGo) stepGo.addEventListener('click', () => {
+            const cs = q('#yzp-recpass-commit');
+            const ss = q('#yzp-recpass-step');
+            const res = this.app.recPassAdvanceStep(cs ? String(cs.value || '') : '', ss ? String(ss.value || '') : '');
+            const why = String((res && res.reason) || '');
+            this._recPassStepNote = (res && res.ok) ? ('已推进一步：' + String(res.step || '')) : ('没推进（' + (why || '准入未通过') + '）');
+            this.render();
+        });
+    }
+
 }
