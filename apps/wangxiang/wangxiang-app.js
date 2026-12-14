@@ -16,6 +16,10 @@ import { PointsLedger } from './points.js';
 import { storyNowWallFallback } from '../../config/time-source.js';
 import { onceFlag, globalRuntime } from '../../config/runtime-lifecycle.js';
 import { numOrNull } from '../../config/num-gate.js';
+import {
+  WN_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportWnPassOf, selfCheck as wnPassSurfaceCheck
+} from './wn-face.js';
 
 const WANGXIANG_TASK_VISUALS = [
     { accent: 'green', icon: 'fa-list-check' },
@@ -1971,5 +1975,122 @@ export class WangxiangApp {
         if (this.wangxiangView.handleBack()) return;
 
         window.dispatchEvent(new CustomEvent('phone:goHome'));
+    }
+    /* ========== [R29-WN1] 万象 · 第二遍面（五源） ==========
+     * 曾零调用的 6 条公开方法今天真读：PointsLedger.failTask / redeem / getLedger /
+     *   getDaily / getAchievementDefs 与 WangxiangApp.acceptTask（故意抛错的拒绝体）。
+     * 探针只跑**用完即弃的临时账本**（stub storage），真积分账本一字不动；
+     *   真写盘全在卡片按钮上（兑换 / 记一次未完成 / 直接领取）。 */
+    wnPassProbes() {
+        const p = { ledger: null, daily: null, achieve: null, penalty: null, accept: null };
+        try {
+            const problems = [];
+            const list = this.points.getLedger();
+            if (!Array.isArray(list)) problems.push('积分账本没返回数组');
+            p.ledger = {
+                problems,
+                checked: 1,
+                entries: Array.isArray(list) ? list.length : 0,
+                balance: Number(this.points.getBalance()) || 0
+            };
+        } catch (_e) { p.ledger = null; }
+        try {
+            const problems = [];
+            const d = this.points.getDaily();
+            if (!d || typeof d !== 'object') problems.push('今日/连击读数没返回对象');
+            const streak = Number(d && d.streak);
+            if (!Number.isFinite(streak) || streak < 0) problems.push('连击数字读不出来');
+            p.daily = { problems, checked: 2, streak: Number.isFinite(streak) ? streak : 0 };
+        } catch (_e) { p.daily = null; }
+        try {
+            const problems = [];
+            const defs = this.points.getAchievementDefs();
+            if (!Array.isArray(defs) || !defs.length) problems.push('成就定义表读出来是空的');
+            p.achieve = { problems, checked: 1, defs: Array.isArray(defs) ? defs.length : 0 };
+        } catch (_e) { p.achieve = null; }
+        try {
+            const problems = [];
+            const stub = { get: () => null, set: () => {} };
+            const tmp = new PointsLedger(stub);
+            const penalty = Number(tmp.failTask({ id: '__wn_probe__', title: '第二遍探针', difficulty: 'easy', type: 'daily' }));
+            if (!Number.isFinite(penalty) || penalty < 0) problems.push('扣罚读数不是非负数字');
+            if (penalty > 0) problems.push('零余额账本居然扣了 ' + penalty + ' 分（扣罚应受余额约束）');
+            const over = tmp.redeem({ id: '__wn_over__', name: '探针奖励', cost: 999999 });
+            if (!over || over.ok !== false) problems.push('余额不够的兑换居然放行了');
+            if (over && String(over.reason || '') !== '积分不足') problems.push('拒兑理由不是「积分不足」');
+            const zero = tmp.redeem({ id: '__wn_zero__', name: '零分奖励', cost: 0 });
+            if (!zero || zero.ok !== true) problems.push('零分兑换被拒了');
+            p.penalty = { problems, checked: 3, penalty: Number.isFinite(penalty) ? penalty : 0 };
+        } catch (_e) { p.penalty = null; }
+        try {
+            const problems = [];
+            const ret = this.acceptTask('__wn_probe__');
+            const isPromise = Boolean(ret && typeof ret.then === 'function');
+            if (isPromise) ret.catch(function () {});
+            if (!isPromise) problems.push('直接领取任务竟然同步成功了（本该被拒）');
+            p.accept = { problems, checked: 1 };
+        } catch (_e) { p.accept = null; }
+        return p;
+    }
+    wnPassReadings(raw) {
+        const collected = collectOf(this.wnPassProbes());
+        const merged = Object.assign({}, WN_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            balance: Number(this.points.getBalance()) || 0,
+            recent: this.wnPassRecent()
+        };
+    }
+    /** 最近几笔账（只读，给卡片列一行「最近流水」）。 */
+    wnPassRecent() {
+        try {
+            const list = this.points.getLedger();
+            return (Array.isArray(list) ? list : []).slice(-5).reverse().map(entry => ({
+                type: String((entry && entry.type) || ''),
+                amount: Number(entry && entry.amount) || 0,
+                reason: String((entry && entry.reason) || '')
+            }));
+        } catch (_e) { return []; }
+    }
+    exportWnPass(raw) {
+        try { return exportWnPassOf(collectOf(this.wnPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    wnPassStanding() {
+        try {
+            const r = wnPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    /* --- 写口：三个按钮，失败如实回报 --- */
+    wnPassRedeem(name, cost) {
+        try {
+            const n = numOrNull(cost);
+            const res = this.points.redeem({ id: 'ui_redeem_' + Date.now(), name: String(name || '').trim() || '奖励', cost: (n === null ? 0 : Math.max(0, n)) });
+            return {
+                ok: Boolean(res && res.ok === true),
+                why: String((res && res.reason) || ''),
+                balance: Number(res && res.balance !== undefined ? res.balance : this.points.getBalance()) || 0
+            };
+        } catch (_e) { return { ok: false, why: 'thrown', balance: 0 }; }
+    }
+    wnPassFail(title) {
+        try {
+            const actual = this.points.failTask({ id: 'ui_fail_' + Date.now(), title: String(title || '').trim() || '未完成的任务', difficulty: 'easy', type: 'daily' });
+            return { ok: true, penalty: Number(actual) || 0, balance: Number(this.points.getBalance()) || 0 };
+        } catch (_e) { return { ok: false, penalty: 0, balance: 0 }; }
+    }
+    async wnPassAccept(taskId) {
+        try {
+            await this.acceptTask(String(taskId || ''));
+            return { ok: true, why: '' };
+        } catch (_e) {
+            return { ok: false, why: String((_e && _e.message) || _e || '') };
+        }
     }
 }

@@ -3511,3 +3511,95 @@
     color: #e6edf3 !important;
     text-shadow: 0 1px 2px rgba(5, 13, 19, 0.85);
 }
+
+/* ========== [R29-WN1] 万象 · 积分账本第二遍面（五源） ========== */
+.wangxiang-wn-receipt {
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(92, 200, 255, 0.12);
+    color: #e6edf3;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.wangxiang-wn-receipt.is-clean { color: #7fd39a; }
+.wangxiang-wn-receipt.is-problems { color: #f0b46a; }
+.wangxiang-wn-receipt.is-unreadable { color: #f07a7a; }
+.wangxiang-wn-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 8px;
+}
+.wangxiang-wn-src {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 92px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: rgba(8, 24, 38, 0.72);
+    color: #cfe9ff;
+    font-size: 11px;
+}
+.wangxiang-wn-src.is-miss { opacity: 0.6; }
+.wangxiang-wn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+}
+.wangxiang-wn-input {
+    flex: 1 1 110px;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid rgba(92, 200, 255, 0.32);
+    border-radius: 6px;
+    background: rgba(5, 13, 19, 0.82);
+    color: #e6edf3;
+    font-size: 12px;
+}
+.wangxiang-wn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 8px;
+}
+.wangxiang-wn-item {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(8, 24, 38, 0.6);
+    color: #dceaf5;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.wangxiang-wn-item span { opacity: 0.7; margin-right: 6px; }
+.wangxiang-wn-note {
+    margin: 0 0 6px;
+    color: #9fbccb;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.wangxiang-wn-pager {
+    color: #9fbccb;
+    font-size: 11px;
+}
+.wangxiang-wn-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(92, 200, 255, 0.14);
+    color: #cfe9ff;
+    font-size: 11px;
+}
+.wangxiang-wn-export {
+    max-height: 160px;
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    overflow: auto;
+    border-radius: 6px;
+    background: rgba(5, 13, 19, 0.82);
+    color: #dceaf5;
+    font-size: 11px;
+    white-space: pre-wrap;
+}

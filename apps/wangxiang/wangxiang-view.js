@@ -203,6 +203,7 @@ export class WangxiangView {
                 ${this._renderInfoDetailDialog()}
                 ${this._renderAddressDialog()}
                 ${this._renderPaymentDialog()}
+                ${this._wnPassHtml()}
             </div>
         `, 'wangxiang-home');
         /* [v4.182.0] 只让最后一次 render 排的回调去挂监听。
@@ -247,6 +248,9 @@ export class WangxiangView {
                             <h1 class="wangxiang-task-title" id="wangxiang-task-panel-title">任务大厅</h1>
                             <button class="wangxiang-task-settings-open" type="button" aria-label="任务大厅设置" title="任务大厅设置">
                                 <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                            </button>
+                            <button class="wangxiang-task-settings-open" id="wn-pass-open" type="button" aria-label="积分账本" title="积分账本">
+                                <i class="fa-solid fa-coins" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -1019,6 +1023,7 @@ export class WangxiangView {
         this._bindMarketplaceOrderActions(root);
         this._bindInfoDetailActions(root);
         this._bindTaskActions(root);
+        this._bindWnPassEvents(root);
     }
 
     _switchSection(root, section) {
@@ -1086,6 +1091,12 @@ export class WangxiangView {
 
     handleBack() {
         const root = document.querySelector('.phone-view-current .wangxiang-app');
+        const wnPassPanel = root?.querySelector('[data-wangxiang-panel="wn-pass"]');
+        if (wnPassPanel && !wnPassPanel.classList.contains('is-hidden')) {
+            this._wnPassState().open = false;
+            this._renderContent();
+            return true;
+        }
         const paymentDialog = root?.querySelector('[data-wangxiang-payment-dialog]');
         if (paymentDialog && !paymentDialog.classList.contains('is-hidden')) {
             this._closeMarketplacePaymentDialog(root);
@@ -2130,5 +2141,177 @@ export class WangxiangView {
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+    }
+    /* ========== [R29-WN1] 万象 · 积分账本第二遍面（五源） ==========
+     * 常驻入口在任务大厅标题栏那粒「积分」（#wn-pass-open），点开才显示本面板；
+     * 面板内三个写口都是真账：兑换 / 记一次未完成 / 直接领取（领取必定被拒并如实回报）*/    
+    _wnPassState() {
+        if (!this._wnPassStateObj || typeof this._wnPassStateObj !== 'object') {
+            this._wnPassStateObj = { source: '', keyword: '', page: 1, size: 6, open: false };
+        }
+        return this._wnPassStateObj;
+    }
+    _wnPassHtml() {
+        const st = this._wnPassState();
+        let r = null;
+        try { r = this.app.wnPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const esc = v => this._escapeHtml(v);
+        const parts = [];
+        parts.push(`<section class="wangxiang-content-panel wangxiang-wn-pass-panel${st.open ? '' : ' is-hidden'}" data-wangxiang-panel="wn-pass" aria-hidden="${st.open ? 'false' : 'true'}" aria-label="万象积分账本">`);
+        parts.push(`<header class="wangxiang-task-header"><div class="wangxiang-task-heading-row"><div class="wangxiang-task-title-group"><h1 class="wangxiang-task-title">积分账本（第二遍读数）</h1></div><button class="wangxiang-task-action" id="wn-pass-close" type="button" aria-label="返回任务大厅">返回</button></div></header>`);
+        parts.push(`<div class="wangxiang-task-scroll wangxiang-content-scroll">`);
+        parts.push(`<div class="wangxiang-wn-receipt is-${esc(r.receipt.state)}">${esc(r.receipt.line)}</div>`);
+        parts.push(`<div class="wangxiang-wn-sources">`);
+        for (const s of r.collected.sources) {
+            const line = s.present ? `检查 ${s.checked} · 问题 ${s.problemCount}` : '没取到读数';
+            parts.push(`<div class="wangxiang-wn-src${s.present ? '' : ' is-miss'}"><b>${esc(s.label)}</b><span>${esc(line)}</span></div>`);
+        }
+        parts.push(`</div>`);
+        parts.push(`<div class="wangxiang-wn-row">`);
+        parts.push(`<input class="wangxiang-wn-input" id="wn-pass-kw" placeholder="按关键词筛问题" value="${esc(st.keyword)}" />`);
+        parts.push(`<select class="wangxiang-wn-input" id="wn-pass-source"><option value="">全部来源</option>`);
+        for (const s of r.collected.sources) {
+            parts.push(`<option value="${esc(s.id)}"${st.source === s.id ? ' selected' : ''}>${esc(s.label)}</option>`);
+        }
+        parts.push(`</select>`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-apply" type="button">筛</button>`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-clear" type="button">清条件</button>`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-export" type="button">导出</button>`);
+        parts.push(`</div>`);
+        if (r.page.total > 0) {
+            parts.push(`<div class="wangxiang-wn-list">`);
+            for (const it of r.page.items) {
+                parts.push(`<div class="wangxiang-wn-item"><span>${esc(it.sourceLabel)} #${esc(it.index)}</span>${esc(it.text)}</div>`);
+            }
+            parts.push(`</div>`);
+        } else {
+            parts.push(`<div class="wangxiang-wn-note">这一页没有待修条目（共 ${esc(r.page.total)} 条）。</div>`);
+        }
+        parts.push(`<div class="wangxiang-wn-row">`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-prev" type="button">上一页</button>`);
+        parts.push(`<span class="wangxiang-wn-pager">第 ${esc(r.page.page)}/${esc(r.page.pages)} 页 · 共 ${esc(r.page.total)} 条</span>`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-next" type="button">下一页</button>`);
+        parts.push(`</div>`);
+        parts.push(`<div class="wangxiang-wn-row">`);
+        for (const g of r.groups.bySource) {
+            parts.push(`<span class="wangxiang-wn-chip">${esc(g.label)} ${esc(g.count)}</span>`);
+        }
+        parts.push(`</div>`);
+        parts.push(`<div class="wangxiang-wn-note">现持积分：${esc(r.balance)}</div>`);
+        if (r.recent.length) {
+            parts.push(`<div class="wangxiang-wn-list">`);
+            for (const e of r.recent) {
+                parts.push(`<div class="wangxiang-wn-item"><span>${esc(e.type)}</span>${esc(e.amount)} · ${esc(e.reason)}</div>`);
+            }
+            parts.push(`</div>`);
+        }
+        parts.push(`<div class="wangxiang-wn-row">`);
+        parts.push(`<input class="wangxiang-wn-input" id="wn-pass-redeem-name" placeholder="奖励名" value="" />`);
+        parts.push(`<input class="wangxiang-wn-input" id="wn-pass-redeem-cost" placeholder="花费积分" value="" />`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-redeem" type="button">兑换</button>`);
+        parts.push(`</div>`);
+        parts.push(`<div class="wangxiang-wn-row">`);
+        parts.push(`<input class="wangxiang-wn-input" id="wn-pass-fail-title" placeholder="未完成的任务名" value="" />`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-fail" type="button">记一次未完成</button>`);
+        parts.push(`</div>`);
+        parts.push(`<div class="wangxiang-wn-row">`);
+        parts.push(`<input class="wangxiang-wn-input" id="wn-pass-accept-id" placeholder="任务 id" value="" />`);
+        parts.push(`<button class="wangxiang-task-action" id="wn-pass-accept" type="button">直接领取</button>`);
+        parts.push(`</div>`);
+        if (this._wnPassNote) {
+            parts.push(`<div class="wangxiang-wn-note">${esc(this._wnPassNote)}</div>`);
+        }
+        if (this._wnPassExport && this._wnPassExport.ok) {
+            parts.push(`<pre class="wangxiang-wn-export">${esc(this._wnPassExport.text)}</pre>`);
+        }
+        try {
+            const stg = this.app.wnPassStanding();
+            parts.push(`<div class="wangxiang-wn-note">面自检：${stg.ok ? `通过（${esc(stg.checks)} 条）` : `未通过（${esc((stg.problems || []).join('；'))}）`}</div>`);
+        } catch (_e2) { }
+        parts.push(`</div>`);
+        parts.push(`</section>`);
+        return parts.join('');
+    }
+    _bindWnPassEvents(root) {
+        const st = this._wnPassState();
+        const panel = root.querySelector('[data-wangxiang-panel="wn-pass"]');
+        const openBtn = root.querySelector('#wn-pass-open');
+        if (openBtn) openBtn.addEventListener('click', () => {
+            st.open = true;
+            this._renderContent();
+        });
+        if (panel && st.open) {
+            root.querySelectorAll('.wangxiang-content-panel').forEach(other => {
+                if (other === panel) return;
+                other.classList.add('is-hidden');
+                other.setAttribute('aria-hidden', 'true');
+            });
+        }
+        const close = root.querySelector('#wn-pass-close');
+        if (close) close.addEventListener('click', () => {
+            st.open = false;
+            this._renderContent();
+        });
+        const apply = root.querySelector('#wn-pass-apply');
+        if (apply) apply.addEventListener('click', () => {
+            const kw = root.querySelector('#wn-pass-kw');
+            const src = root.querySelector('#wn-pass-source');
+            st.keyword = kw ? String(kw.value || '') : '';
+            st.source = src ? String(src.value || '') : '';
+            st.page = 1;
+            this._wnPassExport = null;
+            this._wnPassNote = '';
+            this._renderContent();
+        });
+        const clear = root.querySelector('#wn-pass-clear');
+        if (clear) clear.addEventListener('click', () => {
+            st.keyword = ''; st.source = ''; st.page = 1;
+            this._wnPassExport = null; this._wnPassNote = '';
+            this._renderContent();
+        });
+        const exp = root.querySelector('#wn-pass-export');
+        if (exp) exp.addEventListener('click', () => {
+            this._wnPassExport = this.app.exportWnPass(st);
+            this._renderContent();
+        });
+        const prev = root.querySelector('#wn-pass-prev');
+        if (prev) prev.addEventListener('click', () => {
+            st.page = Math.max(1, Number(st.page) - 1);
+            this._renderContent();
+        });
+        const next = root.querySelector('#wn-pass-next');
+        if (next) next.addEventListener('click', () => {
+            st.page = Number(st.page) + 1;
+            this._renderContent();
+        });
+        const redeem = root.querySelector('#wn-pass-redeem');
+        if (redeem) redeem.addEventListener('click', () => {
+            const nm = root.querySelector('#wn-pass-redeem-name');
+            const cs = root.querySelector('#wn-pass-redeem-cost');
+            const res = this.app.wnPassRedeem(nm ? String(nm.value || '') : '', cs ? String(cs.value || '') : '');
+            this._wnPassNote = res && res.ok
+                ? `已兑换，现持 ${res.balance} 分`
+                : `没兑成${res && res.why ? `（${res.why}）` : ''}，现持 ${res && res.balance !== undefined ? res.balance : '?'} 分`;
+            this._renderContent();
+        });
+        const fail = root.querySelector('#wn-pass-fail');
+        if (fail) fail.addEventListener('click', () => {
+            const tt = root.querySelector('#wn-pass-fail-title');
+            const res = this.app.wnPassFail(tt ? String(tt.value || '') : '');
+            this._wnPassNote = res && res.ok
+                ? `已记一次未完成，扣 ${res.penalty} 分，现持 ${res.balance} 分`
+                : '这一笔录没记上';
+            this._renderContent();
+        });
+        const accept = root.querySelector('#wn-pass-accept');
+        if (accept) accept.addEventListener('click', async () => {
+            const id = root.querySelector('#wn-pass-accept-id');
+            const res = await this.app.wnPassAccept(id ? String(id.value || '') : '');
+            this._wnPassNote = res && res.ok
+                ? '任务已领取'
+                : `没领成${res && res.why ? `（${res.why}）` : ''}`;
+            this._renderContent();
+        });
     }
 }
