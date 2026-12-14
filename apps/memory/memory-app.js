@@ -117,6 +117,12 @@ import {
 import {
   SORT_MODES, BROWSE_DEFAULTS, facetOf, pageOf, exportOf, browseSelfCheck
 } from './browse-face.js';
+/* [R29-MEM1] 记忆第二遍·契约自检待修清单（纯面：不算时间、不碰 DOM）。
+ *   本层只答一件事：三份契约件自检的读数从哪里来（三个真方法；空实现不会冒充“没问题”，而是 present=false）。 */
+import {
+  SP_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportSecondPassOf, selfCheck as secondPassSurfaceCheck
+} from './second-pass-face.js';
 export class MemoryApp {
   constructor(phoneShell, storage) {
     this.phoneShell = phoneShell;
@@ -1939,6 +1945,61 @@ export class MemoryApp {
   browseStanding() {
     try { return this._browseSurface || browseSelfCheck(); }
     catch (_e) { return { ok: false, problems: ['thrown'], line: '浏览面自检不可用' }; }
+  }
+  /* ========== [R29-MEM1] 记忆第二遍 · 契约自检待修清单 ========== */
+  /**
+   * 三份契约件自检的真调用点。
+   *   —— 三个 selfCheck 此前在全仓除声明行外零出现（死方法）；今天这里真调它们，界面才有「问题会被人看见」的可能。
+   *   自检本身不写盘不碰 DOM；本方法也不写。
+   */
+  secondPassProbes() {
+    return {
+      custody: this.itemCustodySelfCheck(),
+      settingRewrite: this.settingRewriteSelfCheck(),
+      loreImport: this.loreImportSelfCheck(),
+    };
+  }
+  /**
+   * 第二遍取数（唯一出口）：待修清单 + 筛选 + 分页 + 统计 + 回执。
+   *   另附四个「上游在位」读数（不参与判定，只显示）：设定改写出口 / 资料导入派发相 /
+   *   可改类选项数 / 导入台账。
+   */
+  secondPassReadings(raw) {
+    const probes = this.secondPassProbes();
+    const collected = collectOf(probes);
+    const merged = Object.assign({}, SP_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+    const filtered = filterOf(rowsOf(collected), merged);
+    const page = sliceOf(filtered.rows, merged.page, merged.size);
+    let facts;
+    try {
+      facts = {
+        settingImpactUpstream: this.settingImpactHasUpstream(),
+        loreOutlet: this.planLoreImportOutlet(),
+        loreClasses: (this.loreClasses() || []).length,
+        loreLedger: this.loreLedger(),
+      };
+    } catch (_e) { facts = null; }
+    return {
+      collected, filtered, page,
+      query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+      groups: groupOf(filtered.rows),
+      receipt: receiptOf(collected),
+      facts,
+    };
+  }
+  /** 导出第二遍报告（坏档由面如实给 ok:false）。 */
+  exportSecondPass(raw) {
+    try {
+      const collected = collectOf(this.secondPassProbes());
+      return exportSecondPassOf(collected, raw || {});
+    } catch (_e) { return { ok: false, text: '', json: null }; }
+  }
+  /** 二两面自检（页面脚注）。 */
+  secondPassStanding() {
+    try {
+      const r = secondPassSurfaceCheck();
+      return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+    } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
   }
   _maybeShowOnboarding() {
     try {

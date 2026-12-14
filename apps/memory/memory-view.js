@@ -64,6 +64,9 @@ export class MemoryView {
     this._browseRaw = {};
     this._browseExport = '';
     this._browseHost = null;
+    /* [R29-MEM1] 契约自检（第二遍）现场态：只活在这一屏，不落盘。 */
+    this._spRaw = {};
+    this._spExport = '';
   }
 
   /** [R27-O18] 账目页：`config/engine-ledger.js` 的消费点（引擎账目，只读）。 */
@@ -524,7 +527,94 @@ export class MemoryView {
         (p.byMissing ? '<span class="mem-sup-missing">顶掉它的条目已不在池中（旧条目下次巩固会自动复活）</span>' : this._esc(p.byText)) +
         '</div></div>').join(''));
     }
+    parts.push(this._secondPassHtml());
     return parts.join('\n');
+  }
+
+  /* ================= [R29-MEM1] 契约自检（第二遍） ================= */
+  /**
+   * 第二遍卡：三份契约自检的待修清单。
+   *   · 回执行先给（三态各说各话）——「没读起来」不许说成「没有问题」。
+   *   · 三源读数各一行：检查项多少 / 问题多少（缺席的源写「没取到读数」）。
+   *   · 下方是问题清单（可筛 / 可翻页）+ 导出。
+   * 全部读数走 app.secondPassReadings()（唯一出口），本视图只排版、不重判。
+   */
+  _secondPassHtml() {
+    let d = null;
+    try { d = this.app.secondPassReadings(this._spRaw || {}); } catch (_e) { d = null; }
+    if (d === null || typeof d !== 'object') {
+      return '  <div class="mem-section">' +
+        '    <div class="mem-section-title"><i class="fa-solid fa-clipboard-check"></i> 契约自检（第二遍）</div>' +
+        '    <div class="mem-none">契约自检读数失败（已降级）：这一屏不代表没有问题。</div>' +
+        '  </div>';
+    }
+    const rec = d.receipt || {};
+    const col = (rec.state === 'clean' ? '#10b981' : (rec.state === 'problems' ? '#f59e0b' : '#9ca3af'));
+    const page = d.page || { items: [], total: 0, page: 1, pages: 1, from: 0, to: 0, hasPrev: false, hasNext: false };
+    const srcRows = (d.collected && d.collected.sources ? d.collected.sources : []).map((sx) => {
+      const t = sx.present ? ('检查项 ' + sx.checked + ' · 问题 ' + sx.problemCount) : '没取到读数（这份自检没跑起来）';
+      return '<div class="mem-sp-src"><b>' + this._esc(sx.label) + '</b><span>' + this._esc(t) + '</span></div>';
+    }).join('');
+    const listHtml = page.items.length
+      ? page.items.map((r) => '<div class="mem-sp-row">[' + this._esc(r.sourceLabel) + ' #' + r.index + '] ' + this._esc(r.text) + '</div>').join('')
+      : '<div class="mem-none">' + (d.collected && d.collected.problemCount > 0
+        ? '当前条件下 0 条（共 ' + d.collected.problemCount + ' 条问题，被筛选条件排除了）'
+        : '没有发现问题') + '</div>';
+    const rej = (d.rejected && d.rejected.length)
+      ? '<div class="mem-hint">认不出的条件：' + d.rejected.map((r) => this._esc(r.field + '（' + r.why + '）')).join(' / ') + '</div>'
+      : '';
+    const exHtml = this._spExport ? '<pre class="mem-sp-export">' + this._esc(this._spExport) + '</pre>' : '';
+    const facts = d.facts
+      ? '<div class="mem-hint">上游在位：设定改写出口 ' + (d.facts.settingImpactUpstream ? '有' : '无') +
+        ' · 资料导入派发相 ' + this._esc(String(d.facts.loreOutlet)) +
+        ' · 可改类 ' + d.facts.loreClasses + ' 个</div>'
+      : '';
+    const parts = [];
+    let spStanding = null;
+    try { spStanding = this.app.secondPassStanding(); } catch (_e) { spStanding = null; }
+    parts.push('  <div class="mem-section">');
+    parts.push('    <div class="mem-section-title"><i class="fa-solid fa-clipboard-check"></i> 契约自检（第二遍）</div>');
+    parts.push('    <div class="mem-sp-receipt" style="--sp:' + col + '">' + this._esc(rec.line || '') + '</div>');
+    parts.push('    <div class="mem-sp-sources">' + srcRows + '</div>');
+    if (facts) parts.push('    ' + facts);
+    parts.push('    <div class="mem-search-row"><input id="mem-sp-key" placeholder="筛问题关键词" /><button id="mem-sp-filter">筛</button><button id="mem-sp-clear">清条件</button></div>');
+    if (rej) parts.push('    ' + rej);
+    parts.push('    <div class="mem-sp-list">' + listHtml + '</div>');
+    parts.push('    <div class="mem-hint">第 ' + page.page + '/' + page.pages + ' 页 · 共 ' + page.total + ' 条' + (page.total ? '（' + page.from + '~' + page.to + '）' : '') + '</div>');
+    parts.push('    <div class="mem-browse-actions"><button id="mem-sp-prev"' + (page.hasPrev ? '' : ' disabled') + '>上一页</button><button id="mem-sp-next"' + (page.hasNext ? '' : ' disabled') + '>下一页</button><button id="mem-sp-export">导出报告</button></div>');
+    if (exHtml) parts.push('    ' + exHtml);
+    if (spStanding && spStanding.ok === false) parts.push('    <div class="mem-hint">第二遍面自检未通过：' + this._esc((spStanding.problems || []).join(' / ')) + '</div>');
+    parts.push('  </div>');
+    return parts.join('\n');
+  }
+  /** 第二遍卡上的五产动作：只改现场（筛 / 翻页 / 导出），不写盘。 */
+  _secondPassAction(id) {
+    const cur = Object.assign({}, this._spRaw || {});
+    if (id === 'mem-sp-clear') { this._spRaw = {}; this._spExport = ''; this._draw(); return; }
+    if (id === 'mem-sp-export') {
+      let ex = null;
+      try { ex = this.app.exportSecondPass(this._spRaw || {}); } catch (_e) { ex = null; }
+      this._spExport = (ex && ex.ok) ? ex.text : '导出失败：这一屏还没有可导出的读数（不是「没有问题」，是取数没成）。';
+      this._draw();
+      return;
+    }
+    let d = null;
+    try { d = this.app.secondPassReadings(this._spRaw || {}); } catch (_e) { d = null; }
+    const pg = (d && d.page) ? d.page : { page: 1 };
+    if (id === 'mem-sp-filter') {
+      const el = this.container.querySelector('#mem-sp-key');
+      cur.keyword = el ? String(el.value == null ? '' : el.value) : '';
+      cur.page = 1;
+    } else if (id === 'mem-sp-prev') {
+      cur.page = Math.max(1, (pg.page || 1) - 1);
+    } else if (id === 'mem-sp-next') {
+      cur.page = (pg.page || 1) + 1;
+    } else {
+      return;
+    }
+    this._spRaw = cur;
+    this._spExport = '';
+    this._draw();
   }
 
   /* ================= 覆盖度页 ================= */
@@ -1630,6 +1720,12 @@ export class MemoryView {
         const bBtn = e.target.closest('#mem-browse-find, #mem-browse-prev, #mem-browse-next, #mem-browse-clear, #mem-browse-export');
         if (bBtn && this.container.contains(bBtn)) {
           this._browseAction(bBtn.id);
+          return;
+        }
+        /* [R29-MEM1] 契约自检卡按钮（容器级委托）：筛 / 上一页 / 下一页 / 清条件 / 导出。 */
+        const spBtn = e.target.closest('#mem-sp-filter, #mem-sp-clear, #mem-sp-prev, #mem-sp-next, #mem-sp-export');
+        if (spBtn && this.container.contains(spBtn)) {
+          this._secondPassAction(spBtn.id);
           return;
         }
         // 收藏

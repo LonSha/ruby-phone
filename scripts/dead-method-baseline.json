@@ -1,7 +1,7 @@
 {
   "note": "类方法面冻结账本（R11-O2）。判据：公开方法名在**全仓除声明行外零出现**即记死。新增未登记即红；条目被真接线后应清理。口径见 scripts/lib/dead-surface.mjs 头注释。 【v4.95.0 · R11-O3】SubsystemOrchestrator.manageUsageParadigm 已人工摘除：产品端真接线（phone/home-screen.js 调 resolveAppOrder、apps/usage/usage-app.js 读范式键），门的复活告警点名了它。摘除方式为手工删条，非 --update。 【v4.96.0 · R11-O3 批次2】已人工摘除（非 --update）：方法面 SubsystemOrchestrator.manageRecoverySnapshot / theatreRule 两条为假驱动，已在 orchestrator 内退役（调用签名全错、返回形状对但内容空）；模块面 config/recovery-hub.js 与 config/portable-recovery-hub.js 已真接进 apps/backupdesk（拍点/差异/还原/包体体检），config/rule-theatre.js 已真接进 apps/theater（规则面板，独立于小剧场生成流）。 【v4.99.8 · R11-X4】本版新增的两条死方法当场被抓并修掉，故条数未增（315 → 315）：`BackupdeskApp.previewShare` 与 `BackupdeskApp.markShareRead` 此前只有判据在调、产品面零调用 —— 前者因为 `_shareVm` 里另写了一份 `sharePreviewOf`（同一件事两份口径），后者因为界面没有「记已读」入口。修法是**真接线**，不是写进账本：判据绿而对用户不存在，是本面最贵的一种假绿。 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，逐条手删，条数 315 → 311）：① `SmartGalleryVault.unlockVault` / `lockVault` / `queryPhotos` 三条 —— X9 把保险箱接进了相册的「回看」页：解锁走 `AlbumView.unlockVaultFromUI()` 真调 `unlockVault(pin)`（连错 3 次锁 30 秒的判据留在内核里，视图只转述它的话），「重新上锁」与离开回看页走 `lockVault()`，分区读数由 `replay-face-bridge.vaultPartitionOf()` 取代 `queryPhotos`；② `SubsystemOrchestrator.replayLifeExperience` —— 修前是纸面假驱动（`recordLifeProgram` / `getActPerspective` / `playbackProgramSummary` / `createReplayableProgram` 四处全传错参，每次调用都成功返回、每一项都是空的），本版按内核真实签名重写为 `(state, programSpec, actIndex, characterId)`，由回看面真调用。摘除前实测：`method-consumption-audit` 报「3 条基线方法已被重新消费」并逐条点名。 【v4.99.9 · R11-X9 行号校正】本版改动了 apps/album/album-data.js 与 apps/memory/memory-app.js，方法声明行号随之平移（E1 判据逐条对真源码，偏移即红）。此处**只按真源码重算 line 字段**，不改条目集合、不改 generated_at（非 --update：整本重写会把时间戳一起洗掉）。",
   "schema": "dead-method-baseline@1",
-  "generated_at": "2026-12-11T05:22:00.847Z",
+  "generated_at": "2026-12-14T13:35:54.315Z",
   "generated_version_hint": "auto",
   "rule": "只判增量。存量冻结是为了「不一次性清零牵连整批 App」（计划明令）。每条带 classInstantiated 以便分档处置。",
   "entries": [
@@ -10,14 +10,6 @@
       "cls": "AlbumData",
       "name": "isManagedImagePath",
       "line": 723,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/archive/archive-app.js",
-      "cls": "ArchiveApp",
-      "name": "canonSlot",
-      "line": 673,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -190,46 +182,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/chars/chars-app.js",
-      "cls": "CharsApp",
-      "name": "perspectivePack",
-      "line": 183,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/chars/chars-app.js",
-      "cls": "CharsApp",
-      "name": "perspectiveContrastLine",
-      "line": 185,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/chars/chars-app.js",
-      "cls": "CharsApp",
-      "name": "perspectiveTestimonyLine",
-      "line": 187,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/chars/chars-app.js",
-      "cls": "CharsApp",
-      "name": "resetPerspectiveScene",
-      "line": 193,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/chars/chars-app.js",
-      "cls": "CharsApp",
-      "name": "perspectiveRevoke",
-      "line": 211,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/comms/comms-app.js",
       "cls": "CommsApp",
       "name": "pointOf",
@@ -354,102 +306,6 @@
       "cls": "DarknetBizarreBazaarEngine",
       "name": "purchaseItem",
       "line": 63,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/date/date-app.js",
-      "cls": "DateApp",
-      "name": "cleanUrl",
-      "line": 248,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/date/date-app.js",
-      "cls": "DateApp",
-      "name": "checkScene",
-      "line": 249,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/date/date-app.js",
-      "cls": "DateApp",
-      "name": "planBorrow",
-      "line": 270,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/date/date-app.js",
-      "cls": "DateApp",
-      "name": "dayStart",
-      "line": 467,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/date/date-app.js",
-      "cls": "DateApp",
-      "name": "spanSince",
-      "line": 470,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "archiveAt",
-      "line": 485,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "deltaCells",
-      "line": 686,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "flowCells",
-      "line": 694,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "versionCells",
-      "line": 702,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "fieldCells",
-      "line": 707,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "stepCells",
-      "line": 715,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/diagdesk/diagdesk-app.js",
-      "cls": "DiagdeskApp",
-      "name": "typeUnknownCount",
-      "line": 739,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -889,63 +745,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "askCarryLine",
-      "line": 505,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "itemCustodySelfCheck",
-      "line": 557,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "settingImpactHasUpstream",
-      "line": 590,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "settingRewriteSelfCheck",
-      "line": 887,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "planLoreImportOutlet",
-      "line": 991,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "loreClasses",
-      "line": 994,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "loreLedger",
-      "line": 1360,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "loreImportSelfCheck",
-      "line": 1366,
+      "line": 511,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -953,7 +753,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "isAskingCanceled",
-      "line": 1610,
+      "line": 1616,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -961,7 +761,7 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "evidenceQuery",
-      "line": 1643,
+      "line": 1649,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -969,14 +769,6 @@
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
       "name": "phoneFactBatch",
-      "line": 1705,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "phoneFactPlanEdit",
       "line": 1711,
       "isStatic": false,
       "classInstantiated": true
@@ -984,8 +776,16 @@
     {
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
+      "name": "phoneFactPlanEdit",
+      "line": 1717,
+      "isStatic": false,
+      "classInstantiated": true
+    },
+    {
+      "rel": "apps/memory/memory-app.js",
+      "cls": "MemoryApp",
       "name": "needsUserAction",
-      "line": 1738,
+      "line": 1744,
       "isStatic": true,
       "classInstantiated": true
     },
@@ -1130,54 +930,6 @@
       "cls": "MusicdeskApp",
       "name": "queueKeepOf",
       "line": 785,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/needsim/needsim-app.js",
-      "cls": "NeedsimApp",
-      "name": "levelLabelOf",
-      "line": 532,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/needsim/needsim-app.js",
-      "cls": "NeedsimApp",
-      "name": "moodLabelOf",
-      "line": 533,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/needsim/needsim-app.js",
-      "cls": "NeedsimApp",
-      "name": "actionLabelOf",
-      "line": 534,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/needsim/needsim-app.js",
-      "cls": "NeedsimApp",
-      "name": "wishTextOf",
-      "line": 536,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/needsim/needsim-app.js",
-      "cls": "NeedsimApp",
-      "name": "wishStateOf",
-      "line": 697,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/needsim/needsim-app.js",
-      "cls": "NeedsimApp",
-      "name": "closeMemory",
-      "line": 821,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1394,54 +1146,6 @@
       "cls": "ReadingView",
       "name": "checkAnnualStale",
       "line": 766,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/recall/recall-app.js",
-      "cls": "RecallApp",
-      "name": "stateLabelOf",
-      "line": 402,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/recall/recall-app.js",
-      "cls": "RecallApp",
-      "name": "severityOf",
-      "line": 403,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/recall/recall-app.js",
-      "cls": "RecallApp",
-      "name": "topNOf",
-      "line": 545,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/recall/recall-app.js",
-      "cls": "RecallApp",
-      "name": "injectEnabledOf",
-      "line": 546,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/recall/recall-app.js",
-      "cls": "RecallApp",
-      "name": "runRerank",
-      "line": 593,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/recall/recall-app.js",
-      "cls": "RecallApp",
-      "name": "closeReceipt",
-      "line": 713,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1896,30 +1600,6 @@
     {
       "rel": "apps/wechat/group-vote.js",
       "cls": "GroupVote",
-      "name": "verdictIds",
-      "line": 356,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/group-vote.js",
-      "cls": "GroupVote",
-      "name": "optionKindIds",
-      "line": 360,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/group-vote.js",
-      "cls": "GroupVote",
-      "name": "optionKindLabel",
-      "line": 361,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/group-vote.js",
-      "cls": "GroupVote",
       "name": "messageKinds",
       "line": 372,
       "isStatic": false,
@@ -1950,14 +1630,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/wechat/typing-hesitation-recall-anxiety.js",
-      "cls": "TypingHesitationRecallAnxiety",
-      "name": "executeEmergencyRecall",
-      "line": 44,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
       "name": "getHoneyHistoryInjectionChats",
@@ -1984,14 +1656,6 @@
     {
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
-      "name": "resolveGroupSpeakerIdentity",
-      "line": 2509,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
       "name": "planGroupSpeakers",
       "line": 2556,
       "isStatic": false,
@@ -2000,40 +1664,8 @@
     {
       "rel": "apps/wechat/wechat-data.js",
       "cls": "WechatData",
-      "name": "buildGroupForceSpeakInstruction",
-      "line": 2574,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
-      "name": "buildGroupCritiquePrompt",
-      "line": 2580,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
-      "name": "parseGroupCritique",
-      "line": 2586,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
       "name": "relationAlbumOf",
       "line": 2659,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
-      "name": "syncAvatarByChat",
-      "line": 3718,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -2052,38 +1684,6 @@
       "line": 4635,
       "isStatic": false,
       "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
-      "name": "addGroupMember",
-      "line": 5435,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
-      "name": "removeGroupMember",
-      "line": 5453,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-data.js",
-      "cls": "WechatData",
-      "name": "postGroupCollaborationTask",
-      "line": 5468,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/wechat/wechat-intuition-reply-chips.js",
-      "cls": "WeChatIntuitionReplyChips",
-      "name": "generateIntuitionChips",
-      "line": 18,
-      "isStatic": true,
-      "classInstantiated": false
     },
     {
       "rel": "apps/weibo/weibo-data.js",
