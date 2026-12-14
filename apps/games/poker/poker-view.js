@@ -378,6 +378,7 @@ export class PokerView {
                             <div class="games-setting-desc">正在读取当前可用世界书...</div>
                         </div>
                     </section>
+                    ${this._gmPassHtml()}
                 </div>
             </div>
         `;
@@ -638,6 +639,7 @@ export class PokerView {
         });
         this._bindPokerSetupEvents();
         this._bindSettingsEvents();
+        this._bindGmPassEvents(document);
     }
 
     _bindPokerSetupEvents() {
@@ -1182,5 +1184,145 @@ export class PokerView {
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+    }
+    /* ========== [R29-GM1] 游戏大厅第二遍面卡片（六源读数 + 提示词/分配模式/扑克写口） ========== */
+    _gmPassState() {
+        if (!this._gmPassStateObj || typeof this._gmPassStateObj !== 'object') {
+            this._gmPassStateObj = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._gmPassStateObj;
+    }
+    _gmPassHtml() {
+        const st = this._gmPassState();
+        let r = null;
+        try { r = this.app.gmPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const esc = (v) => this._escape(String(v == null ? '' : v));
+        const parts = [];
+        parts.push('<section class="games-general-pass" aria-label="游戏第二遍读数">');
+        parts.push('<div class="games-prompt-title">第二遍读数（六个源）</div>');
+        parts.push('<div class="games-pass-receipt games-pass-' + esc(r.receipt.state) + '">' + esc(r.receipt.line) + '</div>');
+        parts.push('<div class="games-pass-sources">');
+        for (const s of r.collected.sources) {
+            const v = s.present ? ('检查 ' + s.checked + ' ·问题 ' + s.problemCount) : '没取到读数';
+            parts.push('<div class="games-pass-src' + (s.present ? '' : ' games-pass-miss') + '"><b>' + esc(s.label) + '</b><span>' + esc(v) + '</span></div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="games-pass-row">');
+        parts.push('<input class="games-pass-input" id="gm-pass-kw" placeholder="按关键词筛问题" value="' + esc(st.keyword) + '" />');
+        parts.push('<select class="games-pass-input" id="gm-pass-source">');
+        parts.push('<option value="">全部来源</option>');
+        for (const s of r.collected.sources) {
+            const sel = st.source === s.id ? ' selected' : '';
+            parts.push('<option value="' + esc(s.id) + '"' + sel + '>' + esc(s.label) + '</option>');
+        }
+        parts.push('</select>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-apply">筛</button>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-clear">清条件</button>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-export">导出</button>');
+        parts.push('</div>');
+        if (r.page.total > 0) {
+            parts.push('<div class="games-pass-list">');
+            for (const it of r.page.items) {
+                parts.push('<div class="games-pass-item"><span>' + esc(it.sourceLabel) + ' #' + esc(it.index) + '</span>' + esc(it.text) + '</div>');
+            }
+            parts.push('</div>');
+        } else {
+            parts.push('<div class="games-setting-desc">这一页没有待修条目（共 ' + esc(r.page.total) + ' 条）。</div>');
+        }
+        parts.push('<div class="games-pass-row">');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-prev">上一页</button>');
+        parts.push('<span>第 ' + esc(r.page.page) + '/' + esc(r.page.pages) + ' 页 · 共 ' + esc(r.page.total) + ' 条</span>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-next">下一页</button>');
+        parts.push('</div>');
+        let promptText = '';
+        try { promptText = String(this.app.getUndercoverPrompt() || ''); } catch (_e2) { promptText = ''; }
+        parts.push('<div class="games-pass-row games-pass-col">');
+        parts.push('<div class="games-prompt-title">卧底 AI 发言提示词</div>');
+        parts.push('<textarea class="games-pass-textarea" id="gm-pass-prompt" rows="4">' + esc(promptText) + '</textarea>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-prompt-save">保存提示词</button>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-prompt-reset">恢复默认</button>');
+        parts.push('</div>');
+        parts.push('<div class="games-pass-row">');
+        parts.push('<select class="games-pass-input" id="gm-pass-mode">');
+        const modes = Array.isArray(r.modes) ? r.modes : [];
+        for (const m of modes) {
+            parts.push('<option value="' + esc(m.value) + '">' + esc(m.label) + '</option>');
+        }
+        parts.push('</select>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-mode-apply">改分配模式</button>');
+        parts.push('<button type="button" class="games-pass-btn" id="gm-pass-open-poker">打开扑克牌桌</button>');
+        parts.push('</div>');
+        if (this._gmPassNote) {
+            parts.push('<div class="games-setting-desc">' + esc(this._gmPassNote) + '</div>');
+        }
+        if (this._gmPassExport && this._gmPassExport.ok) {
+            parts.push('<pre class="games-pass-export">' + esc(this._gmPassExport.text) + '</pre>');
+        }
+        try {
+            const stg = this.app.gmPassStanding();
+            parts.push('<div class="games-setting-desc">面自检：' + (stg.ok ? ('通过（' + esc(stg.checks) + ' 条）') : ('未通过（' + esc((stg.problems || []).join('；')) + '）')) + '</div>');
+        } catch (_e3) { }
+        parts.push('</section>');
+        return parts.join('');
+    }
+    _bindGmPassEvents(root) {
+        const sc = root || document;
+        const st = this._gmPassState();
+        const q = (sel) => sc.querySelector(sel);
+        const apply = q('#gm-pass-apply');
+        if (apply) apply.addEventListener('click', () => {
+            const kw = q('#gm-pass-kw');
+            const src = q('#gm-pass-source');
+            st.keyword = kw ? String(kw.value || '') : '';
+            st.source = src ? String(src.value || '') : '';
+            st.page = 1;
+            this._gmPassExport = null;
+            this._gmPassNote = '';
+            this.renderLobby();
+        });
+        const clear = q('#gm-pass-clear');
+        if (clear) clear.addEventListener('click', () => {
+            st.keyword = ''; st.source = ''; st.page = 1;
+            this._gmPassExport = null; this._gmPassNote = '';
+            this.renderLobby();
+        });
+        const exp = q('#gm-pass-export');
+        if (exp) exp.addEventListener('click', () => {
+            this._gmPassExport = this.app.exportGmPass(st);
+            this.renderLobby();
+        });
+        const prev = q('#gm-pass-prev');
+        if (prev) prev.addEventListener('click', () => { st.page = Math.max(1, st.page - 1); this.renderLobby(); });
+        const next = q('#gm-pass-next');
+        if (next) next.addEventListener('click', () => { st.page = st.page + 1; this.renderLobby(); });
+        const save = q('#gm-pass-prompt-save');
+        if (save) save.addEventListener('click', () => {
+            const ta = q('#gm-pass-prompt');
+            const res = this.app.gmPassSetPrompt(ta ? String(ta.value || '') : '');
+            this._gmPassNote = res && res.ok ? ('提示词已保存（' + String(res.chars || 0) + ' 字）') : '提示词没保存成';
+            this.renderLobby();
+        });
+        const reset = q('#gm-pass-prompt-reset');
+        if (reset) reset.addEventListener('click', () => {
+            const res = this.app.gmPassResetPrompt();
+            this._gmPassNote = res && res.ok ? ('已恢复默认提示词（' + String(res.chars || 0) + ' 字）') : '默认提示词没恢复成';
+            this.renderLobby();
+        });
+        const modeApply = q('#gm-pass-mode-apply');
+        if (modeApply) modeApply.addEventListener('click', () => {
+            const sel = q('#gm-pass-mode');
+            const res = this.app.gmPassAssignMode(sel ? String(sel.value || '') : '');
+            this._gmPassNote = res && res.ok ? ('剧本杀分配模式已改为：' + String(res.mode || '')) : '分配模式没改成';
+            this.renderLobby();
+        });
+        const openPoker = q('#gm-pass-open-poker');
+        if (openPoker) openPoker.addEventListener('click', () => {
+            const res = this.app.gmPassOpenPoker();
+            if (!res || !res.ok) {
+                this._gmPassNote = '扑克牌桌没打开成';
+                this.renderLobby();
+            }
+        });
     }
 }

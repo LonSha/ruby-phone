@@ -26,6 +26,13 @@ import { SeaTurtleView } from './seaturtle/seaturtle-view.js';
 import { GuessWhatData, isGuessHit, GUESS_MAX_ROUNDS } from './guesswhat/guesswhat-data.js';
 import { GuessWhatView } from './guesswhat/guesswhat-view.js';
 import { ScriptKillData, ownerDisplayOf } from './scriptkill/scriptkill-data.js';
+import { SK_ASSIGN_MODES } from './scriptkill/scriptkill-data.js';
+import { ShogiEngine } from './board/shogi-engine.js';
+/* [R29-GM1] 游戏大厅第二遍面（纯面）：六源读数归一 + 三态回执。 */
+import {
+    GM_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportGmPassOf, selfCheck as gmPassSurfaceCheck
+} from './gm-face.js';
 import { ScriptKillView } from './scriptkill/scriptkill-view.js';
 import { LudoData, rollLudoDice, isLudoEventCell, LUDO_AI_EVENTS, LUDO_QUESTION_TYPES, ludoModeLabel } from './ludo/ludo-data.js';
 import { LudoView } from './ludo/ludo-view.js';
@@ -3622,5 +3629,149 @@ export class GamesApp extends PokerApp {
             return;
         }
         super.handleSwipeBack();
+    }
+    /* ========== [R29-GM1] 游戏大厅 · 第二遍面（六源） ==========
+     * 曾零调用的 14 条公开方法今天真读：ShogiEngine.isUserPiece /
+     *   CatboxData.getCats · getBackgrounds · getInventorySummaryText · reloadForCurrentChat /
+     *   PokerData.safeAiAction · buildAiChatContextForPlayer /
+     *   ScriptKillData.requiredAiCount · uncollectedClues · setAssignMode /
+     *   SudokuData.newDaily / GamesApp.setUndercoverPrompt · resetUndercoverPrompt /
+     *   PokerApp.openPoker。
+     * 探针只走守卫与**用完即弃的临时实例**（stub storage），玩家真实进度一字不动；
+     *   真写盘全在卡片按钮上（提示词保存/恢复默认、分配模式、打开扑克设置）。 */
+    gmPassProbes() {
+        const p = { board: null, catbox: null, poker: null, scriptkill: null, sudoku: null, prompt: null };
+        try {
+            const eng = new ShogiEngine();
+            const problems = [];
+            if (eng.isUserPiece('P') !== true) problems.push('先手（大写）棋子没被判成自己的');
+            if (eng.isUserPiece('p') !== false) problems.push('后手（小写）棋子被判成了自己的');
+            p.board = { problems, checked: 2 };
+        } catch (_e) { p.board = null; }
+        try {
+            const problems = [];
+            const stub = { get: () => null, set: () => {}, remove: () => {} };
+            const box = new CatboxData(stub);
+            const cats = box.getCats();
+            const bgs = box.getBackgrounds();
+            const reloaded = box.reloadForCurrentChat();
+            const summary = this.catboxData.getInventorySummaryText();
+            if (!Array.isArray(cats) || !cats.length) problems.push('猫目录读出来是空的');
+            if (!Array.isArray(bgs) || !bgs.length) problems.push('背景目录读出来是空的');
+            if (!reloaded || typeof reloaded !== 'object') problems.push('重读当前会话没返回状态对象');
+            if (typeof summary !== 'string') problems.push('背包摘要没返回文本');
+            p.catbox = {
+                problems,
+                checked: 4,
+                cats: Array.isArray(cats) ? cats.length : 0,
+                backgrounds: Array.isArray(bgs) ? bgs.length : 0,
+            };
+        } catch (_e) { p.catbox = null; }
+        try {
+            const problems = [];
+            const st = this.gamesData.safeAiAction('__gm_pass_probe__');
+            const ctx = this.gamesData.buildAiChatContextForPlayer('__gm_pass_probe__', '第二遍面探针');
+            if (st === undefined) problems.push('AI 兕底动作没返回牌局状态');
+            if (ctx === undefined) problems.push('牌桌上下文既没返回对象也没说 null');
+            const phase = String((st && st.phase) || 'none');
+            p.poker = { problems, checked: 2, playing: phase === 'playing' ? 1 : 0 };
+        } catch (_e) { p.poker = null; }
+        try {
+            const problems = [];
+            const need = this.scriptKillData.requiredAiCount();
+            const left = this.scriptKillData.uncollectedClues();
+            const mode = String((this.scriptKillData.state || {}).assignMode || '');
+            if (typeof need !== 'number' || need < 0) problems.push('AI 人数读数不是非负数字');
+            if (!Array.isArray(left)) problems.push('未搜线索没返回数组');
+            if (!mode) problems.push('分配模式读出来是空的');
+            p.scriptkill = {
+                problems,
+                checked: 3,
+                uncollected: Array.isArray(left) ? left.length : 0,
+                modes: SK_ASSIGN_MODES.length,
+            };
+        } catch (_e) { p.scriptkill = null; }
+        try {
+            const problems = [];
+            const stub = { get: () => null, set: () => {} };
+            const tmp = new SudokuData(stub);
+            const a = tmp.newDaily('easy');
+            const b = tmp.newDaily('easy');
+            const same = JSON.stringify(a && a.board) === JSON.stringify(b && b.board);
+            if (!same) problems.push('同一天同一难度两次开局给了不同盘面');
+            p.sudoku = {
+                problems,
+                checked: 1,
+                cells: (a && Array.isArray(a.board)) ? a.board.length : 0,
+                holes: (a && a.puzzle) ? a.puzzle.flat().filter(v => !v).length : 0,
+            };
+        } catch (_e) { p.sudoku = null; }
+        try {
+            const problems = [];
+            const cur = String(this.getUndercoverPrompt() || '');
+            const def = String(this.getDefaultUndercoverPrompt() || '');
+            if (!cur) problems.push('当前卧底发言提示词是空的');
+            if (!def) problems.push('默认卧底发言提示词是空的');
+            p.prompt = { problems, checked: 2, chars: cur.length };
+        } catch (_e) { p.prompt = null; }
+        return p;
+    }
+    gmPassReadings(raw) {
+        const collected = collectOf(this.gmPassProbes());
+        const merged = Object.assign({}, GM_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            modes: this.gmPassModes()
+        };
+    }
+    /** 剧杀分配模式选项（直接取 SC_ASSIGN_MODES，不在视图里另写一份）。 */
+    gmPassModes() {
+        try {
+            return (SK_ASSIGN_MODES || []).map(item => ({
+                value: String(item.value),
+                label: String(item.label || item.value),
+            }));
+        } catch (_e) { return []; }
+    }
+    exportGmPass(raw) {
+        try { return exportGmPassOf(collectOf(this.gmPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    gmPassStanding() {
+        try {
+            const r = gmPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    /* --- 写口：三个按钮，失败如实回报 --- */
+    gmPassSetPrompt(text) {
+        try {
+            const saved = this.setUndercoverPrompt(text);
+            return { ok: true, chars: String(saved || '').length };
+        } catch (_e) { return { ok: false, chars: 0 }; }
+    }
+    gmPassResetPrompt() {
+        try {
+            const text = this.resetUndercoverPrompt();
+            return { ok: true, chars: String(text || '').length };
+        } catch (_e) { return { ok: false, chars: 0 }; }
+    }
+    gmPassAssignMode(mode) {
+        try {
+            this.scriptKillData.setAssignMode(String(mode == null ? '' : mode));
+            return { ok: true, mode: String((this.scriptKillData.state || {}).assignMode || '') };
+        } catch (_e) { return { ok: false, mode: '' }; }
+    }
+    gmPassOpenPoker() {
+        try {
+            if (this.gamesView) this.gamesView._settingsOpen = false;
+            this.openPoker();
+            return { ok: true };
+        } catch (_e) { return { ok: false }; }
     }
 }

@@ -2046,3 +2046,79 @@
         font-size: 13px;
     }
 }
+
+/* ========== [R29-GM1] 游戏大厅第二遍面卡片 ========== */
+.games-general-pass {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+}
+.games-pass-receipt {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+.games-pass-clean { color: #7fd39a; }
+.games-pass-problems { color: #f0b46a; }
+.games-pass-unreadable { color: #f07a7a; }
+.games-pass-sources {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+}
+.games-pass-src {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+}
+.games-pass-miss { opacity: 0.6; }
+.games-pass-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.games-pass-col { flex-direction: column; align-items: stretch; }
+.games-pass-input, .games-pass-textarea {
+    flex: 1 1 120px;
+    min-height: 30px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.2);
+    color: inherit;
+    font-size: 12px;
+}
+.games-pass-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.games-pass-list { display: flex; flex-direction: column; gap: 4px; }
+.games-pass-item {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+}
+.games-pass-item span { opacity: 0.7; margin-right: 6px; }
+.games-pass-export {
+    max-height: 180px;
+    overflow: auto;
+    font-size: 11px;
+    white-space: pre-wrap;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.25);
+}

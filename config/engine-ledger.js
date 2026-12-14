@@ -529,10 +529,10 @@ export const ENGINE_LEDGER = {
   },
   "games": {
     "face": {
-      "files": 17,
-      "viewFiles": 16,
-      "lines": 11255,
-      "exports": 22
+      "files": 18,
+      "viewFiles": 17,
+      "lines": 11612,
+      "exports": 33
     },
     "kernel": {
       "files": 26,
@@ -542,7 +542,6 @@ export const ENGINE_LEDGER = {
         "board/chess-engine.js",
         "board/gomoku-engine.js",
         "board/jungle-engine.js",
-        "board/shogi-engine.js",
         "board/xiangqi-engine.js",
         "common/games-ai-context.js",
         "games-protocol-app.js",
@@ -550,7 +549,7 @@ export const ENGINE_LEDGER = {
         "undercover/undercover-rules-app.js",
         "werewolf/werewolf-rules-app.js"
       ],
-      "unconsumedTotal": 10
+      "unconsumedTotal": 9
     }
   },
   "hardware": {
