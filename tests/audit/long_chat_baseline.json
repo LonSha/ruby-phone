@@ -79,7 +79,7 @@
   "update_gap_ms_n2000": 0.05
  },
  "scan": {
-  "files": 1057,
+  "files": 1058,
   "full_materialize": 9,
   "bounded_slice": 5,
   "indexed_loop": 15,
@@ -142,7 +142,7 @@
    "id": "L5",
    "desc": "静态扫描器未失效：四类站点计数都 > 0 且枚举面 > 150",
    "pass": true,
-   "got_text": "files=1057，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"
+   "got_text": "files=1058，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"
   }
  ],
  "timing_criteria": [
@@ -203,6 +203,7 @@
     "R29-GM1": {"what": "R29 边界线第 5 包 games lobby", "why": "枚举面 +1（apps/games/gm-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1055, "criteria.L5.got_text": "files=1055，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
     "R29-HP1": {"what": "R29 边界线第 6 包 health", "why": "枚举面 +1（apps/health/hp-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1056, "criteria.L5.got_text": "files=1056，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
     "R29-WN1": {"what": "R29 边界线 · 万象积分账本（WN1）", "why": "枚举面 +1（apps/wangxiang/wn-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1057, "criteria.L5.got_text": "files=1057，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
+    "R29-SD1": {"what": "R29 边界线 · 表情包册分类（SD1）", "why": "枚举面 +1（apps/stickerdesk/sd-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1058, "criteria.L5.got_text": "files=1058，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
   "R29-MEM1": {"what": "R29 边界线第 1 包 memory second pass", "why": "枚举面 +1（apps/memory/second-pass-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1048, "criteria.L5.got_text": "files=1050，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
   "v3.22.0": {
    "why": "枚举面 +6 文件；四类静态站点计数与全部活体读数不动。",

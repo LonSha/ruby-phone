@@ -9,6 +9,10 @@ import {
     renameCategory, dissolveCategory, moveStickers, readingsOf, listOf, toStr, isPlain
 } from './stickerdesk-data.js';
 import { StickerdeskView } from './stickerdesk-view.js';
+import {
+    SD_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportSdPassOf, selfCheck as sdPassSurfaceCheck
+} from './sd-face.js';
 import { writeReceipt } from '../../config/write-receipt.js';
 
 export const SD_STICKERS_KEY = 'sd_stickers';
@@ -133,5 +137,128 @@ export class StickerdeskApp {
     }
     _vm() {
         return { tab: this._tab, stickers: this._stickers, categories: this._categories, lastIntake: this._lastIntake, readings: this.readings(), ledger: this._ledger, dropped: this._dropped };
+    }
+    /* ========== [R29-SD1] 表情包册 · 第二遍面（分类收/改名/解散/移动） ==========
+     * 四条曾零调用的公开方法今天真读：intakeCategories / doRename / doDissolve / doMove。
+     * 探针全部跑在用完即弃的临时案头（stub storage）上，真册与真分类一字不动。 */
+    sdPassProbes() {
+        const p = { intake: null, rename: null, dissolve: null, move: null };
+        const mk = () => new StickerdeskApp(null, { get: () => null, set: () => true });
+        const twoCats = JSON.stringify([{ id: 'c1', name: '战斗' }, { id: 'c2', name: '日常' }]);
+        try {
+            const problems = [];
+            const t = mk();
+            const bad = t.intakeCategories('{oops');
+            if (bad.ok !== false || bad.why !== 'bad_json') problems.push('坏 JSON 没按 bad_json 拒');
+            const shape = t.intakeCategories('{"foo":1}');
+            if (shape.ok !== false || shape.why !== 'bad_shape') problems.push('形状不对没按 bad_shape 拒');
+            const good = t.intakeCategories(twoCats);
+            if (good.ok !== true) problems.push('两条分类没收下');
+            if (Number(good.categories) !== 2) problems.push('分类计数不是 2');
+            if (good.saved !== true) problems.push('收分类的回执没写下去');
+            p.intake = { problems, checked: 4, categories: Number(good.categories) || 0, saved: good.saved === true ? 1 : 0 };
+        } catch (_e) { p.intake = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            t.intakeCategories(twoCats);
+            const r1 = t.doRename('c1', '战斗改');
+            if (r1.ok !== true) problems.push('在册分类改名被拒了');
+            const dup = t.doRename('c1', '日常');
+            if (dup.ok !== false || dup.why !== 'category_exists') problems.push('重名改名字没按 category_exists 拒');
+            const unk = t.doRename('nope', '随便');
+            if (unk.ok !== false || unk.why !== 'unknown_category') problems.push('不在册分类改名字没按 unknown_category 拒');
+            const nameless = t.doRename('c1', '   ');
+            if (nameless.ok !== false || nameless.why !== 'bad_name') problems.push('空名没按 bad_name 拒');
+            p.rename = { problems, checked: 4, renamed: r1.ok === true ? 1 : 0 };
+        } catch (_e) { p.rename = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            t.intakeCategories(twoCats);
+            const st = normalizeSticker({ id: 's1', name: '猫', url: 'https://example.com/a.png', categoryId: 'c2' }, 0).sticker;
+            t._stickers = st ? [st] : [];
+            const hold = t.doDissolve('c2');
+            if (hold.ok !== false || hold.why !== 'category_not_empty') problems.push('分类里还压着表情居然让解散');
+            const good = t.doDissolve('c1');
+            if (good.ok !== true) problems.push('空分类没散成');
+            const unk = t.doDissolve('nope');
+            if (unk.ok !== false || unk.why !== 'unknown_category') problems.push('不在册分类没按 unknown_category 拒');
+            p.dissolve = { problems, checked: 3, dissolved: good.ok === true ? 1 : 0, holding: Number(hold.holding) || 0 };
+        } catch (_e) { p.dissolve = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            t.intakeCategories(twoCats);
+            const st = normalizeSticker({ id: 's1', name: '猫', url: 'https://example.com/a.png', categoryId: '' }, 0).sticker;
+            if (!st) problems.push('夹具表情没造出来');
+            t._stickers = st ? [st] : [];
+            const good = t.doMove(['s1'], 'c2');
+            if (good.ok !== true) problems.push('移动被拒了');
+            if (Number(good.moved) !== 1) problems.push('移动条数不是 1');
+            const unk = t.doMove(['s1'], 'nope');
+            if (unk.ok !== false || unk.why !== 'unknown_category') problems.push('移进不在册分类没被拒');
+            p.move = { problems, checked: 3, moved: Number(good.moved) || 0 };
+        } catch (_e) { p.move = null; }
+        return p;
+    }
+    sdPassReadings(raw) {
+        const collected = collectOf(this.sdPassProbes());
+        const merged = Object.assign({}, SD_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            readings: this.readings(),
+            recent: this.sdPassRecent()
+        };
+    }
+    /** 最近几笔台账（只读，给卡片列一行「最近动作」）。 */
+    sdPassRecent() {
+        try {
+            return (Array.isArray(this._ledger) ? this._ledger : []).slice(-5).reverse().map(entry => ({
+                action: String((entry && entry.action) || ''),
+                detail: String((entry && entry.detail) || '')
+            }));
+        } catch (_e) { return []; }
+    }
+    exportSdPass(raw) {
+        try { return exportSdPassOf(collectOf(this.sdPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    sdPassStanding() {
+        try {
+            const r = sdPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    /* --- 写口：四个按钮，失败如实回报 --- */
+    sdPassIntakeCategories(text) {
+        try {
+            const res = this.intakeCategories(String(text || ''));
+            return { ok: Boolean(res && res.ok === true), why: String((res && res.why) || ''), categories: Number(res && res.categories) || 0 };
+        } catch (_e) { return { ok: false, why: 'thrown', categories: 0 }; }
+    }
+    sdPassRename(categoryId, newName) {
+        try {
+            const res = this.doRename(String(categoryId || ''), String(newName || ''));
+            return { ok: Boolean(res && res.ok === true), why: String((res && res.why) || '') };
+        } catch (_e) { return { ok: false, why: 'thrown' }; }
+    }
+    sdPassDissolve(categoryId) {
+        try {
+            const res = this.doDissolve(String(categoryId || ''));
+            return { ok: Boolean(res && res.ok === true), why: String((res && res.why) || ''), holding: Number(res && res.holding) || 0 };
+        } catch (_e) { return { ok: false, why: 'thrown', holding: 0 }; }
+    }
+    sdPassMove(idsText, targetCategoryId) {
+        try {
+            const ids = String(idsText || '').split(/[\s,，]+/).map(s => s.trim()).filter(Boolean);
+            const res = this.doMove(ids, String(targetCategoryId || ''));
+            return { ok: Boolean(res && res.ok === true), why: String((res && res.why) || ''), moved: Number(res && res.moved) || 0 };
+        } catch (_e) { return { ok: false, why: 'thrown', moved: 0 }; }
     }
 }

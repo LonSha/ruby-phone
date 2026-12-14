@@ -1349,10 +1349,10 @@ export const ENGINE_LEDGER = {
   },
   "stickerdesk": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 219,
-      "exports": 5
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 546,
+      "exports": 16
     },
     "kernel": {
       "files": 1,
