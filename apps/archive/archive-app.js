@@ -67,6 +67,14 @@ import { rwProjectsFromPack } from '../../config/resume-workbench.js';
  *   三处各写一份必然漂移，而漂移那天没人会响。 */
 import { ArchiveCanon } from './archive-canon.js';
 import { toStr } from '../../config/text-face.js';
+import { AtomicFilesystemSnapshotVault } from './atomic-filesystem-snapshot-vault.js';
+import { OfflineAirdropDigitalLegacy } from './offline-airdrop-digital-legacy.js';
+import { VirtualFilesystemCloudVault } from './virtual-filesystem-cloud-vault.js';
+/* [R29-AR1] 归档台·整机快照/隔空快传/数字遗物/云保险箱提示（纯面）。五条曾零调用的子系统方法今天真读真写。 */
+import {
+    AB_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportArcBinOf, selfCheck as arcBinSurfaceCheck
+} from './bin-face.js';
 export const AR_PACK_KEY = 'archive_pack';
 export const AR_FACE_KEY = 'archive_face';
 export const AR_DRAFT_KEY = 'archive_draft';
@@ -904,4 +912,119 @@ export class ArchiveApp {
         if (this._view) this._view.refresh();
         return res;
     }
+    /* ========== [R29-AR1] 归档台 · 整机快照 / 隔空快传 / 数字遗物 / 云保险箱提示 ==========
+     * 五条曾经全仓零调用的子系统方法（exportFullSystemDump / importFullSystemDump /
+     * dispatchAirdropFile / armDigitalLegacy / formatFilesystemPrompt），今天被归档台真读真写。
+     * 诚实边界：三个子系统都是内存态（不跨会话持久化）；本件不写盘、不假装落盘。 */
+    arcBinDevices() {
+        if (!this._arcBin) {
+            const snapshot = new AtomicFilesystemSnapshotVault();
+            snapshot.beginTransaction();
+            snapshot.stageWrite('/sdcard/notes/seed.txt', { text: 'rubyphone' });
+            snapshot.commitTransaction();
+            this._arcBin = {
+                snapshot: snapshot,
+                airdrop: new OfflineAirdropDigitalLegacy(),
+                cloudVault: new VirtualFilesystemCloudVault(),
+                lastDump: null
+            };
+        }
+        return this._arcBin;
+    }
+    arcBinProbes() {
+        const b = this.arcBinDevices();
+        const p = {
+            snapshot: { problems: [], checked: 0 },
+            airdrop: { problems: [], checked: 0 },
+            legacy: { problems: [], checked: 0 },
+            cloudPrompt: { problems: [], checked: 0 }
+        };
+        try {
+            const dump = b.snapshot.exportFullSystemDump();
+            p.snapshot.checked++;
+            if (!dump || typeof dump !== 'object') {
+                p.snapshot.problems.push('整机快照导出没有返回对象');
+            } else {
+                if (numOrNull(dump.totalFiles) === null) p.snapshot.problems.push('快照缺 totalFiles 读数');
+                if (!dump.diskState || typeof dump.diskState !== 'object') p.snapshot.problems.push('快照缺 diskState');
+                b.lastDump = dump;
+            }
+        } catch (_e) { p.snapshot.problems.push('整机快照导出抛了'); }
+        p.airdrop.checked++;
+        if (!Array.isArray(b.airdrop.airdropTransfers)) p.airdrop.problems.push('隔空快传记录表读不出数组');
+        p.legacy.checked++;
+        const will = b.airdrop.digitalWill;
+        if (will !== null && (typeof will !== 'object' || typeof will.recipient !== 'string')) {
+            p.legacy.problems.push('数字遗物封缄形态不对');
+        }
+        try {
+            const text = b.cloudVault.formatFilesystemPrompt();
+            p.cloudPrompt.checked++;
+            if (typeof text !== 'string' || !text) p.cloudPrompt.problems.push('云保险箱提示行是空的');
+            else if (b.cloudVault.isVaultUnlocked !== true && text.indexOf('日记本_绝密') >= 0) {
+                p.cloudPrompt.problems.push('锁定状态下提示行里漏出了私密文件名');
+            }
+        } catch (_e) { p.cloudPrompt.problems.push('云保险箱提示行抛了'); }
+        return p;
+    }
+    arcBinReadings(raw) {
+        const collected = collectOf(this.arcBinProbes());
+        const merged = Object.assign({}, AB_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        const b = this.arcBinDevices();
+        let promptLine = null;
+        try { promptLine = b.cloudVault.formatFilesystemPrompt(); } catch (_e) { promptLine = null; }
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            airdropCount: b.airdrop.airdropTransfers.length,
+            hasWill: b.airdrop.digitalWill !== null,
+            promptLine: promptLine
+        };
+    }
+    exportArcBin(raw) {
+        try { return exportArcBinOf(collectOf(this.arcBinProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    arcBinStanding() {
+        try {
+            const r = arcBinSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    arcBinExportDump() {
+        try {
+            const b = this.arcBinDevices();
+            const dump = b.snapshot.exportFullSystemDump();
+            b.lastDump = dump;
+            return { ok: true, totalFiles: dump.totalFiles, totalSizeBytes: dump.totalSizeBytes };
+        } catch (_e) { return { ok: false }; }
+    }
+    arcBinRestoreLastDump() {
+        try {
+            const b = this.arcBinDevices();
+            const done = b.snapshot.importFullSystemDump(b.lastDump);
+            return { ok: done === true };
+        } catch (_e) { return { ok: false }; }
+    }
+    arcBinAirdrop(name, bytes) {
+        try {
+            const b = this.arcBinDevices();
+            const n = numOrNull(bytes);
+            const size = (n === null || n <= 0) ? 1024 : Math.floor(n);
+            const rec = b.airdrop.dispatchAirdropFile(String(name || 'note.txt'), '附近设备', size);
+            return { ok: true, notice: rec && rec.notice ? rec.notice : '' };
+        } catch (_e) { return { ok: false }; }
+    }
+    arcBinArmLegacy(recipient, message) {
+        try {
+            const b = this.arcBinDevices();
+            const w = b.airdrop.armDigitalLegacy(String(recipient || '联系人'), String(message || '封缄'), 'inactive_30_days');
+            return { ok: true, condition: w.triggerCondition };
+        } catch (_e) { return { ok: false }; }
+    }
+
 }

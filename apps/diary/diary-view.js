@@ -1156,6 +1156,7 @@ export class DiaryView {
                                 </div>
                             </div>
                         </div>
+                        ${this._diaryBookHtml()}
 
                     </div>
                 </div>
@@ -1166,8 +1167,131 @@ export class DiaryView {
         this._bindSettingsEvents();
     }
 
+    /* ========== [R29-DT1] 日记书 · 逐篇样式 / 离线隐藏 / 配图补齐（第二遍卡） ==========
+     * 面在 apps/diary/book-face.js；本页只摆出来 + 把按钮接到 app 的四个写口。
+     * 诚实边界：本页不替任何一篇编内容；缺条目时如实给空列表。 */
+    _diaryBookState() {
+        if (!this._dbState || typeof this._dbState !== 'object') {
+            this._dbState = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._dbState;
+    }
+    _diaryBookHtml() {
+        const st = this._diaryBookState();
+        let r;
+        try { r = this.app.diaryBookReadings(st); }
+        catch (_e) { return ''; }
+        const esc = (v) => this._escapeHtml(String(v == null ? '' : v));
+        const parts = [];
+        parts.push('<div class="diary-s-section diary-db">');
+        parts.push('<div class="diary-s-section-title">逐篇样式 · 离线隐藏 · 配图补齐（第二遍）</div>');
+        parts.push('<div class="diary-db-receipt diary-db-' + esc(r.receipt.state) + '">' + esc(r.receipt.line) + '</div>');
+        parts.push('<div class="diary-db-sources">');
+        for (const s of r.collected.sources) {
+            const v = s.present ? ('检查 ' + s.checked + ' · 问题 ' + s.problemCount) : '没取到读数';
+            parts.push('<div class="diary-db-src' + (s.present ? '' : ' diary-db-src-miss') + '">');
+            parts.push('<b>' + esc(s.label) + '</b><span>' + esc(v) + '</span>');
+            parts.push('<div class="diary-db-hint">' + esc(s.hint) + '</div>');
+            parts.push('</div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="diary-db-row">');
+        parts.push('<input id="diary-db-kw" class="diary-db-input" placeholder="按关键词筛问题" value="' + esc(st.keyword) + '" />');
+        parts.push('<button id="diary-db-apply" class="diary-s-btn">筛</button>');
+        parts.push('<button id="diary-db-clear" class="diary-s-btn">清条件</button>');
+        parts.push('<button id="diary-db-export" class="diary-s-btn">导出</button>');
+        parts.push('</div>');
+        if (r.rejected && r.rejected.length) {
+            for (const rj of r.rejected) {
+                parts.push('<div class="diary-db-reject">被拒的条件：' + esc(rj.field) + '=' + esc(rj.value) + '（' + esc(rj.why) + '）</div>');
+            }
+        }
+        parts.push('<div class="diary-db-list">');
+        if (!r.page.items.length) {
+            parts.push('<div class="diary-db-empty">这一页没有待修条目（共 ' + esc(r.page.total) + ' 条）。</div>');
+        } else {
+            for (const it of r.page.items) {
+                parts.push('<div class="diary-db-item"><span class="diary-db-tag">' + esc(it.sourceLabel) + ' #' + esc(it.index) + '</span>' + esc(it.text) + '</div>');
+            }
+        }
+        parts.push('</div>');
+        parts.push('<div class="diary-db-row">');
+        parts.push('<button id="diary-db-prev" class="diary-s-btn"' + (r.page.hasPrev ? '' : ' disabled') + '>上一页</button>');
+        parts.push('<span class="diary-db-count">第 ' + esc(r.page.page) + '/' + esc(r.page.pages) + ' 页 · 共 ' + esc(r.page.total) + ' 条</span>');
+        parts.push('<button id="diary-db-next" class="diary-s-btn"' + (r.page.hasNext ? '' : ' disabled') + '>下一页</button>');
+        parts.push('</div>');
+        parts.push('<div class="diary-db-row">');
+        parts.push('<select id="diary-db-entry" class="diary-db-input">');
+        for (const id of r.entries) parts.push('<option value="' + esc(id) + '">' + esc(id) + '</option>');
+        parts.push('</select>');
+        parts.push('<input id="diary-db-lh" class="diary-db-input diary-db-num" type="number" step="0.1" min="1.2" max="3" value="2" />');
+        parts.push('<button id="diary-db-lh-apply" class="diary-s-btn">设这一篇行距</button>');
+        parts.push('<button id="diary-db-hide-on" class="diary-s-btn">离线隐藏</button>');
+        parts.push('<button id="diary-db-hide-off" class="diary-s-btn">恢复显示</button>');
+        parts.push('<button id="diary-db-photos" class="diary-s-btn">补齐配图</button>');
+        parts.push('<button id="diary-db-bg-clear" class="diary-s-btn">清这一篇页底图</button>');
+        parts.push('</div>');
+        if (this._dbExport && this._dbExport.ok) {
+            parts.push('<pre class="diary-db-export">' + esc(this._dbExport.text) + '</pre>');
+        }
+        try {
+            const stg = this.app.diaryBookStanding();
+            parts.push('<div class="diary-db-foot">面自检：' + (stg.ok ? '通过（' + esc(stg.checks) + ' 条）' : '未通过（' + esc((stg.problems || []).join('；')) + '）') + '</div>');
+        } catch (_e) { /* 脚注缺席不挡主面 */ }
+        parts.push('</div>');
+        return parts.join('');
+    }
+    _bindDiaryBookEvents() {
+        const st = this._diaryBookState();
+        const kw = document.getElementById('diary-db-kw');
+        const apply = document.getElementById('diary-db-apply');
+        const clear = document.getElementById('diary-db-clear');
+        const exp = document.getElementById('diary-db-export');
+        const prev = document.getElementById('diary-db-prev');
+        const next = document.getElementById('diary-db-next');
+        if (apply) apply.onclick = () => {
+            st.keyword = kw ? String(kw.value || '') : '';
+            st.page = 1;
+            this._dbExport = null;
+            this.render();
+        };
+        if (clear) clear.onclick = () => {
+            st.keyword = ''; st.source = ''; st.page = 1; this._dbExport = null; this.render();
+        };
+        if (exp) exp.onclick = () => {
+            this._dbExport = this.app.exportDiaryBook(st);
+            this.render();
+        };
+        if (prev) prev.onclick = () => {
+            st.page = Math.max(1, st.page - 1);
+            this.render();
+        };
+        if (next) next.onclick = () => {
+            st.page = st.page + 1;
+            this.render();
+        };
+        const pick = () => {
+            const sel = document.getElementById('diary-db-entry');
+            return String((sel && sel.value) || '').trim();
+        };
+        const lhBtn = document.getElementById('diary-db-lh-apply');
+        if (lhBtn) lhBtn.onclick = () => {
+            const box = document.getElementById('diary-db-lh');
+            this.app.diaryBookSetLineHeight(pick(), box ? box.value : '');
+            this.render();
+        };
+        const hideOn = document.getElementById('diary-db-hide-on');
+        if (hideOn) hideOn.onclick = () => { this.app.diaryBookSetOfflineHidden(pick(), true); this.render(); };
+        const hideOff = document.getElementById('diary-db-hide-off');
+        if (hideOff) hideOff.onclick = () => { this.app.diaryBookSetOfflineHidden(pick(), false); this.render(); };
+        const photos = document.getElementById('diary-db-photos');
+        if (photos) photos.onclick = () => { Promise.resolve(this.app.diaryBookFillPhotos(pick())).then(() => this.render()); };
+        const bgClear = document.getElementById('diary-db-bg-clear');
+        if (bgClear) bgClear.onclick = () => { Promise.resolve(this.app.diaryBookClearPageBg(pick())).then(() => this.render()); };
+    }
     _bindSettingsEvents() {
         this._bindPromptFoldToggles(document.querySelector('.phone-view-current .diary-settings-view') || document);
+        this._bindDiaryBookEvents();
         this._syncDiaryGenerationStatusUI();
         this.renderDiaryWorldbookList();
 

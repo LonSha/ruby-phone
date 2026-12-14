@@ -245,3 +245,11 @@
 .arc-pick .arc-list-k { min-width: 120px; color: var(--arc-ink); }
 .arc-pick.on { border-left: 3px solid var(--arc-ok); padding-left: 5px; }
 .arc-pick .arc-btn { flex: 0 0 auto; }
+
+/* [R29-AR1] archive bin second-pass card */
+.arc-ab-receipt { font-size: 12px; color: var(--arc-ink-2); }
+.arc-ab-problems { font-weight: 600; }
+.arc-ab-unreadable { font-style: italic; }
+.arc-ab-input { min-width: 0; flex: 1 1 100px; }
+.arc-ab-count { font-size: 11px; color: var(--arc-ink-3); }
+.arc-ab-pre { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 11px; }

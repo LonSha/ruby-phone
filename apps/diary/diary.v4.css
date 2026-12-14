@@ -15,3 +15,17 @@
 #phone-panel[data-rp-refresh="4"] .diary-app .diary-toc-item-info { min-width: 0; }
 #phone-panel[data-rp-refresh="4"] .diary-app .diary-toc-item-title { color: var(--lt-text-1); overflow-wrap: anywhere; }
 #phone-panel[data-rp-refresh="4"] .diary-app .diary-toc-item-preview { color: var(--lt-text-2); }
+
+/* [R29-DT1] diary book second-pass card */
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db { display: flex; flex-direction: column; gap: 6px; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-receipt { font-size: 12px; color: var(--lt-text-2); }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-clean { color: var(--lt-text-1); }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-problems { color: var(--lt-text-1); font-weight: 600; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-unreadable { color: var(--lt-text-2); font-style: italic; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 4px; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-src { border: 1px solid var(--lt-line); border-radius: 8px; padding: 4px 6px; min-width: 0; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-src-miss { opacity: 0.7; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-input { min-width: 0; flex: 1 1 90px; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-list { display: flex; flex-direction: column; gap: 3px; }
+#phone-panel[data-rp-refresh="4"] .diary-app .diary-db-export { max-height: 160px; overflow: auto; white-space: pre-wrap; font-size: 11px; }

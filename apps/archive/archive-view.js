@@ -454,6 +454,7 @@ export class ArchiveView {
         parts.push(this._auditBlock());
         parts.push(this._diffBlock());
         parts.push(this._textBlock());
+        parts.push(this._arcBinBlock());
         return parts.join('');
     }
     _tableRowsBlock() {
@@ -896,6 +897,100 @@ export class ArchiveView {
         parts.push('</div>');
         return parts.join('');
     }
+    /* ========== [R29-AR1] 归档台 · 整机快照 / 隔空快传 / 数字遗物（第二遍） ==========
+     * 面在 apps/archive/bin-face.js；本页只摆出来 + 把按钮接到 app 的五个动作口。
+     * 诚实边界：三条子系统是内存态；本页不假装落盘。 */
+    _arcBinState() {
+        if (!this._arcBinStateObj || typeof this._arcBinStateObj !== 'object') {
+            this._arcBinStateObj = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._arcBinStateObj;
+    }
+    _arcBinBlock() {
+        const st = this._arcBinState();
+        let r = null;
+        try { r = this.app.arcBinReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const esc = (v) => this._esc(v);
+        const parts = [];
+        parts.push(this._sec('整机快照 · 隔空快传 · 数字遗物（第二遍）', '三条曾经全仓零调用的子系统：今天真读真写'));
+        parts.push('<div class="arc-ab-receipt arc-ab-' + esc(r.receipt.state) + '">' + esc(r.receipt.line) + '</div>');
+        parts.push('<div class="arc-list">');
+        for (let i = 0; i < r.collected.sources.length; i++) {
+            const s = r.collected.sources[i];
+            const v = s.present ? ('检查 ' + s.checked + ' · 问题 ' + s.problemCount) : '没取到读数';
+            parts.push('<div class="arc-list-row"><span class="arc-list-k">' + esc(s.label) + '</span><span class="arc-list-v">' + esc(v) + '　' + esc(s.hint) + '</span></div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="arc-btns">');
+        parts.push('<input class="arc-ab-input" data-in="arcbinkw" value="' + esc(st.keyword) + '" placeholder="按关键词筛问题" />');
+        parts.push('<button class="arc-btn" data-act="arcbin_filter">筛</button>');
+        parts.push('<button class="arc-btn" data-act="arcbin_clear">清条件</button>');
+        parts.push('<button class="arc-btn" data-act="arcbin_export">导出</button>');
+        parts.push('</div>');
+        if (r.page.total > 0) {
+            parts.push('<div class="arc-list">');
+            for (let i = 0; i < r.page.items.length; i++) {
+                const it = r.page.items[i];
+                parts.push('<div class="arc-list-row"><span class="arc-list-k">' + esc(it.sourceLabel) + ' #' + esc(it.index) + '</span><span class="arc-list-v">' + esc(it.text) + '</span></div>');
+            }
+            parts.push('</div>');
+        } else {
+            parts.push('<div class="arc-empty">这一页没有待修条目（共 ' + esc(r.page.total) + ' 条；快传 ' + esc(r.airdropCount) + ' 条记录；遗物' + (r.hasWill ? '已封缄' : '未封缄') + '）。</div>');
+        }
+        parts.push('<div class="arc-btns">');
+        parts.push('<button class="arc-btn" data-act="arcbin_prev">上一页</button>');
+        parts.push('<span class="arc-ab-count">第 ' + esc(r.page.page) + '/' + esc(r.page.pages) + ' 页 · 共 ' + esc(r.page.total) + ' 条</span>');
+        parts.push('<button class="arc-btn" data-act="arcbin_next">下一页</button>');
+        parts.push('</div>');
+        parts.push('<div class="arc-btns">');
+        parts.push('<button class="arc-btn" data-act="arcbin_dump">导出整机快照</button>');
+        parts.push('<button class="arc-btn" data-act="arcbin_restore">回灌上一份快照</button>');
+        parts.push('<button class="arc-btn" data-act="arcbin_airdrop">发一封隔空快传</button>');
+        parts.push('<button class="arc-btn" data-act="arcbin_legacy">封缄数字遗物</button>');
+        parts.push('</div>');
+        if (r.promptLine) parts.push('<pre class="arc-ab-pre">' + esc(r.promptLine) + '</pre>');
+        if (this._arcBinExport && this._arcBinExport.ok) parts.push('<pre class="arc-ab-pre">' + esc(this._arcBinExport.text) + '</pre>');
+        try {
+            const stg = this.app.arcBinStanding();
+            parts.push('<div class="arc-sec-note">面自检：' + (stg.ok ? '通过（' + esc(stg.checks) + ' 条）' : '未通过（' + esc((stg.problems || []).join('；')) + '）') + '</div>');
+        } catch (_e) { }
+        parts.push('</div>');
+        return parts.join('');
+    }
+    _onArcBinAction(a) {
+        const st = this._arcBinState();
+        const app = this.app;
+        if (a === 'arcbin_filter') { st.page = 1; this._arcBinExport = null; app.render(); return; }
+        if (a === 'arcbin_clear') { st.keyword = ''; st.source = ''; st.page = 1; this._arcBinExport = null; app.render(); return; }
+        if (a === 'arcbin_export') { this._arcBinExport = app.exportArcBin(st); app.render(); return; }
+        if (a === 'arcbin_prev') { st.page = Math.max(1, st.page - 1); app.render(); return; }
+        if (a === 'arcbin_next') { st.page = st.page + 1; app.render(); return; }
+        if (a === 'arcbin_dump') {
+            const r = app.arcBinExportDump();
+            this._flash = r.ok ? ('整机快照已导出：文件 ' + String(r.totalFiles) + ' 个') : '整机快照导出失败';
+            app.render();
+            return;
+        }
+        if (a === 'arcbin_restore') {
+            const r = app.arcBinRestoreLastDump();
+            this._flash = r.ok ? '上一份快照已回灌' : '没有可回灌的快照（先导出一份）';
+            app.render();
+            return;
+        }
+        if (a === 'arcbin_airdrop') {
+            const r = app.arcBinAirdrop('memo.txt', 1024);
+            this._flash = r.ok ? (r.notice || '隔空快传已记录') : '隔空快传失败';
+            app.render();
+            return;
+        }
+        if (a === 'arcbin_legacy') {
+            const r = app.arcBinArmLegacy('重要的人', '封缄的话');
+            this._flash = r.ok ? ('数字遗物已封缄（条件 ' + String(r.condition) + '）') : '数字遗物封缄失败';
+            app.render();
+            return;
+        }
+    }
     _bindEvents() {
         const root = this._root;
         if (!root) return;
@@ -921,6 +1016,7 @@ export class ArchiveView {
         const v = (typeof value === 'string') ? value : '';
         /* [R28-EO9] 文件页的搜索框：只记词、**不自动搜**（空查询会被内核如实拒掉，那反而像故障）。 */
         if (kind === 'fmq') { this._fmQuery = v; this.app.setFmQuery(v); return; }
+        if (kind === 'arcbinkw') { this._arcBinState().keyword = v; return; }
         if (kind === 'pack') this._packInput = v;
         else if (kind === 'target') this._targetInput = v;
         else if (kind === 'mode') this._modeInput = v;
@@ -936,6 +1032,7 @@ export class ArchiveView {
         if (ev && ev.preventDefault) ev.preventDefault();
         const app = this.app;
         const a = (typeof act === 'string') ? act : '';
+        if (a.indexOf('arcbin_') === 0) { this._onArcBinAction(a); return; }
         /* ---------- [R28-EO9] 文件页的七个动作：每个都**先落账再播报** ----------
          *  顺序纪律：app 的动作口内部已经 refresh 过一次（画的是落账之后的样子），
          *  这里再把内核那句原话写进 _flash 并整页重画一次 —— 于是「说了什么」与「盘上什么样」同一帧。 */

@@ -102,21 +102,17 @@ export const ENGINE_LEDGER = {
   },
   "archive": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 2091,
-      "exports": 7
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 2376,
+      "exports": 18
     },
     "kernel": {
       "files": 5,
       "lines": 1013,
       "exports": 53,
-      "unconsumed": [
-        "atomic-filesystem-snapshot-vault.js",
-        "offline-airdrop-digital-legacy.js",
-        "virtual-filesystem-cloud-vault.js"
-      ],
-      "unconsumedTotal": 3
+      "unconsumed": [],
+      "unconsumedTotal": 0
     }
   },
   "asset": {
@@ -443,10 +439,10 @@ export const ENGINE_LEDGER = {
   },
   "diary": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 2238,
-      "exports": 2
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 2531,
+      "exports": 13
     },
     "kernel": {
       "files": 1,
@@ -795,7 +791,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 4983,
+      "lines": 4988,
       "exports": 23
     },
     "kernel": {

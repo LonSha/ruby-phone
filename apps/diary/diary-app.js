@@ -13,6 +13,12 @@
 
 import { DiaryData } from './diary-data.js';
 import { DiaryView } from './diary-view.js';
+import { numOrNull } from '../../config/num-gate.js';
+/* [R29-DT1] 日记书·逐篇样式/离线隐藏/配图补齐（纯面）。五条曾逐篇能力全仓零调用，今天被真读真写。 */
+import {
+    DB_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportDiaryBookOf, selfCheck as diaryBookSurfaceCheck
+} from './book-face.js';
 import { onceFlag, globalRuntime } from '../../config/runtime-lifecycle.js';
 
 export class DiaryApp {
@@ -124,6 +130,102 @@ export class DiaryApp {
         }
     }
     
+    /* ========== [R29-DT1] 日记书 · 逐篇样式 / 离线隐藏 / 配图补齐 ==========
+     * 五条曾经全仓零调用的逐篇能力（getPageLineHeight / setPageLineHeight /
+     * getPageBg / setPageBg / setEntryOfflineHidden / generateEntryPhotos），
+     * 今天被这一屏真读一遍、再由按钮真写一遍。
+     * 诚实边界：只报「读不出 / 写坏了 / 卡在生成中」，不替任何一篇编内容。 */
+    diaryBookProbes() {
+        const d = this.diaryData;
+        let entries = null;
+        try { entries = d.getEntries() || []; } catch (_e) { entries = null; }
+        if (!Array.isArray(entries)) return { pageLine: null, pageBg: null, offlineHide: null, entryPhotos: null };
+        const p = {
+            pageLine: { problems: [], checked: 0 },
+            pageBg: { problems: [], checked: 0 },
+            offlineHide: { problems: [], checked: 0 },
+            entryPhotos: { problems: [], checked: 0 },
+        };
+        for (const e of entries) {
+            const id = String((e && e.id) != null ? e.id : '');
+            if (!id) continue;
+            try {
+                const lh = d.getPageLineHeight(id);
+                p.pageLine.checked++;
+                if (numOrNull(lh) === null) p.pageLine.problems.push('第 ' + id + ' 篇：行距读不出数值');
+            } catch (_e) { p.pageLine.problems.push('第 ' + id + ' 篇：行距读取抛了'); }
+            try {
+                const bg = d.getPageBg(id);
+                p.pageBg.checked++;
+                if (bg !== null && typeof bg !== 'string') p.pageBg.problems.push('第 ' + id + ' 篇：页底图不是链接');
+            } catch (_e) { p.pageBg.problems.push('第 ' + id + ' 篇：页底图读取抛了'); }
+            p.offlineHide.checked++;
+            if (e && e.offlineHidden !== undefined && typeof e.offlineHidden !== 'boolean') {
+                p.offlineHide.problems.push('第 ' + id + ' 篇：离线隐藏标记不是布尔');
+            }
+            p.entryPhotos.checked++;
+            let photos = [];
+            try { photos = d.normalizeEntryPhotos(e) || []; } catch (_e) { photos = []; }
+            if (photos.some((ph) => ph && ph.status === 'loading')) {
+                p.entryPhotos.problems.push('第 ' + id + ' 篇：有配图卡在生成中');
+            }
+        }
+        return p;
+    }
+    /** 第二遍取数（唯一出口）：四条来源读数 + 筛 / 分页 / 统计 / 回执 + 可选条目表。 */
+    diaryBookReadings(raw) {
+        const collected = collectOf(this.diaryBookProbes());
+        const merged = Object.assign({}, DB_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        let entries = [];
+        try {
+            entries = (this.diaryData.getEntries() || []).map((e) => String((e && e.id) != null ? e.id : '')).filter(Boolean);
+        } catch (_e) { entries = []; }
+        return {
+            collected, filtered, page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            entries,
+        };
+    }
+    exportDiaryBook(raw) {
+        try { return exportDiaryBookOf(collectOf(this.diaryBookProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    diaryBookStanding() {
+        try {
+            const r = diaryBookSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    diaryBookSetLineHeight(entryId, value) {
+        const v = numOrNull(value);
+        if (v === null || v <= 0) return { ok: false, reason: 'bad_value' };
+        try {
+            this.diaryData.setPageLineHeight(entryId, v);
+            return { ok: true, value: this.diaryData.getPageLineHeight(entryId) };
+        } catch (_e) { return { ok: false, reason: 'thrown' }; }
+    }
+    diaryBookSetOfflineHidden(entryId, hidden) {
+        try {
+            const done = this.diaryData.setEntryOfflineHidden(entryId, !!hidden);
+            return { ok: done === true };
+        } catch (_e) { return { ok: false, reason: 'thrown' }; }
+    }
+    async diaryBookFillPhotos(entryId) {
+        try {
+            const list = await this.diaryData.generateEntryPhotos(entryId, {});
+            return { ok: true, count: Array.isArray(list) ? list.length : 0 };
+        } catch (_e) { return { ok: false, reason: 'thrown' }; }
+    }
+    async diaryBookClearPageBg(entryId) {
+        try {
+            await this.diaryData.setPageBg(entryId, '');
+            return { ok: true, bg: this.diaryData.getPageBg(entryId) };
+        } catch (_e) { return { ok: false, reason: 'thrown' }; }
+    }
     // 清空缓存（切换聊天时调用）
     clearCache() {
         this.diaryData.clearCache();
