@@ -261,6 +261,7 @@ export class TraveldeskView {
             + this._headHtml(vm)
             + page
             + this._navHtml()
+            + this._tdPassHtml()
             + '</div>';
     }
 
@@ -359,6 +360,8 @@ export class TraveldeskView {
         const b = this._hit((ev && ev.target) || null);
         const act = this._attr(b, 'data-act');
         if (!act) return;
+        /* [R29-TD1] 网约车行程第二遍面的八个按钮:交给 _tdPassAct,不占其它分支 */
+        if (act.indexOf('td-pass-') === 0) { this._tdPassAct(act); return; }
         const d = this._draft;
         const json = (text) => { try { return JSON.parse(text); } catch (_e) { return null; } };
 
@@ -459,6 +462,139 @@ export class TraveldeskView {
         try { if (typeof page.scrollIntoView === 'function') page.scrollIntoView({ block: 'start' }); }
         catch (_e) { /* 宿主不认参数就作罢，不抛 */ }
     }
+    /* ========== [R29-TD1] 旅行 · 网约车行程第二遍面（创建/推进/偏航/提示词） ========== */
+    _tdPassState() {
+        if (!this._tdPassObj || typeof this._tdPassObj !== 'object') {
+            this._tdPassObj = { source: '', keyword: '', page: 1, size: 6, exported: null, note: '' };
+        }
+        return this._tdPassObj;
+    }
+    _tdPassHtml() {
+        const st = this._tdPassState();
+        let r = null;
+        try { r = this.app.tdPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        let h = '<section class="tv-pass">';
+        h += '<h3 class="tv-pass-title">第二遍读数（网约车行程四源）</h3>';
+        h += '<div class="tv-pass-receipt is-' + esc(r.receipt.state) + '">' + esc(r.receipt.line) + '</div>';
+        h += '<div class="tv-pass-sources">';
+        for (const s of r.collected.sources) {
+            const line = s.present ? ('检查 ' + String(s.checked) + ' · 问题 ' + String(s.problemCount)) : '没取到读数';
+            h += '<div class="tv-pass-src' + (s.present ? '' : ' is-miss') + '"><b>' + esc(s.label) + '</b><span>' + esc(line) + '</span></div>';
+        }
+        h += '</div>';
+        h += '<div class="tv-pass-row">';
+        h += '<input class="tv-pass-input" data-tdpass-in="kw" placeholder="按关键词筛问题" value="' + esc(st.keyword) + '" />';
+        h += '<select class="tv-pass-input" data-tdpass-in="source"><option value="">全部来源</option>';
+        for (const s of r.collected.sources) {
+            h += '<option value="' + esc(s.id) + '"' + (st.source === s.id ? ' selected' : '') + '>' + esc(s.label) + '</option>';
+        }
+        h += '</select>';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-apply">筛</button>';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-clear">清条件</button>';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-export">导出</button>';
+        h += '</div>';
+        if (r.page.total > 0) {
+            h += '<div class="tv-pass-list">';
+            for (const it of r.page.items) {
+                h += '<div class="tv-pass-item"><span>' + esc(it.sourceLabel) + ' #' + esc(it.index) + '</span>' + esc(it.text) + '</div>';
+            }
+            h += '</div>';
+        } else {
+            h += '<div class="tv-pass-note">这一页没有待修条目（共 ' + esc(r.page.total) + ' 条）。</div>';
+        }
+        h += '<div class="tv-pass-row">';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-prev">上一页</button>';
+        h += '<span class="tv-pass-note">第 ' + esc(r.page.page) + '/' + esc(r.page.pages) + ' 页 · 共 ' + esc(r.page.total) + ' 条</span>';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-next">下一页</button>';
+        h += '</div>';
+        h += '<div class="tv-pass-row">';
+        for (const g of r.groups.bySource) {
+            h += '<span class="tv-pass-chip">' + esc(g.label) + ' ' + esc(g.count) + '</span>';
+        }
+        h += '</div>';
+        if (r.trip) {
+            h += '<div class="tv-pass-note">当前行程：' + esc(r.trip.status) + ' · ' + esc(r.trip.pickup) + ' → ' + esc(r.trip.dropoff)
+                + ' · ' + esc(r.trip.plate) + ' · 剩 ' + esc(r.trip.distance) + 'm · 约 ' + esc(r.trip.eta) + ' 分钟'
+                + (r.trip.deviated ? ' · 已偏航告警' : '') + '</div>';
+        } else {
+            h += '<div class="tv-pass-note">本轮还没有行程（点下面创建一个）。</div>';
+        }
+        h += '<div class="tv-pass-row">';
+        h += '<input class="tv-pass-input" data-tdpass-in="pickup" placeholder="起点" value="" />';
+        h += '<input class="tv-pass-input" data-tdpass-in="dropoff" placeholder="终点" value="" />';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-create">叫车</button>';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-advance">推进一步</button>';
+        h += '<button type="button" class="tv-pass-btn" data-act="td-pass-deviate">偏航告警</button>';
+        h += '</div>';
+        if (r.promptText) {
+            h += '<pre class="tv-pass-export">' + esc(r.promptText) + '</pre>';
+        }
+        if (st.note) h += '<div class="tv-pass-note">' + esc(st.note) + '</div>';
+        if (st.exported && st.exported.ok) h += '<pre class="tv-pass-export">' + esc(st.exported.text) + '</pre>';
+        try {
+            const stg = this.app.tdPassStanding();
+            h += '<div class="tv-pass-note">面自检：' + (stg.ok ? ('通过（' + esc(stg.checks) + ' 条）') : ('未通过（' + esc((stg.problems || []).join('；')) + '）')) + '</div>';
+        } catch (_e2) { }
+        h += '</section>';
+        return h;
+    }
+    _tdPassAct(act) {
+        const st = this._tdPassState();
+        const val = (name) => {
+            const node = this.q('[data-tdpass-in="' + name + '"]');
+            return node ? String(node.value || '') : '';
+        };
+        if (act === 'td-pass-apply') {
+            st.keyword = val('kw');
+            st.source = val('source');
+            st.page = 1;
+            st.exported = null;
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-clear') {
+            st.keyword = '';
+            st.source = '';
+            st.page = 1;
+            st.exported = null;
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-export') {
+            st.exported = this.app.exportTdPass(st);
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-prev') {
+            st.page = Math.max(1, Number(st.page) - 1);
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-next') {
+            st.page = Number(st.page) + 1;
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-create') {
+            const res = this.app.tdPassCreate(val('pickup'), val('dropoff'));
+            st.note = res && res.ok ? ('已叫车：' + String(res.plate) + '，约 ' + String(res.eta) + ' 分钟到') : '没叫上车';
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-advance') {
+            const res = this.app.tdPassAdvance();
+            st.note = res && res.ok ? ('行程推进到 ' + String(res.status) + '，剩 ' + String(res.distance) + 'm') : '没行程可推（行程结束或还没叫车）';
+            this.app.render();
+            return;
+        }
+        if (act === 'td-pass-deviate') {
+            const res = this.app.tdPassDeviate();
+            st.note = res && res.ok ? '已触发偏航告警（安全录音）' : '没行程可告警';
+            this.app.render();
+        }
+    }
+
 }
 
 export default TraveldeskView;

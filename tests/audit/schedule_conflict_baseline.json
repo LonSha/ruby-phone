@@ -18,7 +18,7 @@
     ]
   },
   "readings": {
-    "files_scanned": 1058,
+    "files_scanned": 1059,
     "consume_points": 24,
     "consume_files": 6,
     "local_engine_hits": 0
@@ -108,6 +108,7 @@
     "R29-WN1": {"why": "枚举面 +1（apps/wangxiang/wn-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1056}},
     "R29-SD1": {"why": "枚举面 +1（apps/stickerdesk/sd-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1057}},
     "R29-SB1": {"why": "枚举面 +1（apps/sourcebook/sb-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1058}},
+    "R29-TD1": {"why": "枚举面 +1（apps/traveldesk/td-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1059}},
     "R29-MEM1": {"why": "枚举面 +1（apps/memory/second-pass-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1047}},
     "v3.22.0": {
       "why": "探针 token 口径收紧（词边界 + 块注释剥离）⇒ 读数变小；同时枚举面随新版 +6 个文件。",

@@ -66,3 +66,22 @@
 #phone-panel[data-rp-refresh="4"] .tv-root :is(h1, h2, .tv-title) {
   color: var(--lt-text-1, #0f172a);
 }
+/* ========== [R29-TD1] 旅行记账 · 网约车行程第二遍面（叫车/推进/偏航/提示词） ========== */
+.tv-pass { background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, #e8e2d8); border-radius: 8px; padding: 8px; margin-top: 8px; }
+.tv-pass-title { font-size: 12px; margin: 0 0 6px; color: var(--lt-text-1, #0f172a); }
+.tv-pass-receipt { padding: 4px 6px; border-radius: 6px; font-size: 12px; margin-bottom: 6px; color: var(--lt-text-1, #0f172a); }
+.tv-pass-receipt.is-clean { color: var(--lt-success-text, #1a7f37); }
+.tv-pass-receipt.is-problems { color: var(--lt-warn-text, #8a5a00); }
+.tv-pass-receipt.is-unreadable { color: var(--lt-danger-text, #b42318); }
+.tv-pass-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.tv-pass-src { display: flex; flex-direction: column; gap: 2px; min-width: 88px; padding: 4px 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; }
+.tv-pass-src.is-miss { opacity: 0.6; }
+.tv-pass-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.tv-pass-input { flex: 1 1 110px; min-width: 0; padding: 4px 6px; border: 1px solid var(--lt-line, #d8d2c8); border-radius: 6px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; }
+.tv-pass-btn { padding: 4px 10px; border: 1px solid var(--lt-line, #d8d2c8); border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer; }
+.tv-pass-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.tv-pass-item { padding: 4px 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 12px; }
+.tv-pass-item span { opacity: 0.7; margin-right: 6px; }
+.tv-pass-note { font-size: 11px; color: var(--lt-text-2, #475569); margin-bottom: 6px; }
+.tv-pass-chip { padding: 2px 8px; border-radius: 999px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; }
+.tv-pass-export { max-height: 150px; overflow: auto; margin-bottom: 6px; padding: 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; white-space: pre-wrap; }

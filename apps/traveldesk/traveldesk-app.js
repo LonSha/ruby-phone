@@ -12,6 +12,11 @@ import { captureSessionToken, guardSessionWrite } from '../../config/session-gat
 import { travelCalendarPreview, commitTravelCalendar } from './traveldesk-calendar.js';
 import { progressAction } from './traveldesk-progress.js';
 import { TraveldeskView } from './traveldesk-view.js';
+import { DiDiMobilityRideHailingSystem } from './didi-mobility-ride-hailing-system.js';
+import {
+    TD_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportTdPassOf, selfCheck as tdPassSurfaceCheck
+} from './td-face.js';
 import { writeReceipt } from '../../config/write-receipt.js';
 /* [v4.03.0 · R3-X6] 协作行程板内核:归一 / 参加者判定 / 读数(预计与实际分列) /
  *   生成支出(幂等) / 建议。**全部纯函数**,本件只负责落盘与把动作派给内核。 */
@@ -340,4 +345,112 @@ export class TraveldeskApp {
             party: this._party, partyAdvice: this._party ? partyAdvice(this._party, this._expenses) : [],
             partyReadings: this._party ? partyReadings(this._party, this._expenses) : null,
             partyRejected: this._partyRejected, partyDropped: this._partyDropped }; }
+    /* ========== [R29-TD1] 旅行 · 网约车行程第二遍面（创建/推进/偏航/提示词） ==========
+     * 四条曾零调用的公开方法今天真读：createTrip / advanceTripStep / triggerDeviationAlert / formatTripPrompt。
+     * 探针跑在临时行程实例上；真写口只改本轮内存里的这一条行程（本仓无行程键，不落盘）。 */
+    _tripSys() {
+        if (!this._tripSystem) this._tripSystem = new DiDiMobilityRideHailingSystem();
+        return this._tripSystem;
+    }
+    tdPassProbes() {
+        const p = { create: null, advance: null, deviate: null, prompt: null };
+        const mk = () => new DiDiMobilityRideHailingSystem();
+        try {
+            const problems = [];
+            const t = mk();
+            const trip = t.createTrip('家', '机场');
+            if (!trip || typeof trip !== 'object') problems.push('创建行程没返回行程对象');
+            if (!trip || trip.status !== 'driver_en_route') problems.push('新行程状态不是接驾中');
+            if (!trip || Number(trip.distanceRemainingM) !== 1200) problems.push('新行程剩余距离不是 1200m');
+            if (!trip || Number(trip.etaMinutes) !== 4) problems.push('新行程 ETA 不是 4 分钟');
+            if (!trip || trip.isSafetyRecordingOn !== true) problems.push('新行程没开安全录音');
+            if (!trip || trip.isDeviatedRoute !== false) problems.push('新行程竟然一开始就偏航');
+            p.create = { problems, checked: 4, trips: trip ? 1 : 0 };
+        } catch (_e) { p.create = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            if (t.advanceTripStep() !== null) problems.push('没行程时推进一步竟然返回了东西');
+            t.createTrip('家', '机场');
+            const s1 = t.advanceTripStep();
+            if (!s1 || s1.status !== 'passenger_onboard') problems.push('推一步没进上车态');
+            if (!s1 || Number(s1.distanceRemainingM) !== 5400) problems.push('上车后剩余距离不是 5400m');
+            t.advanceTripStep();
+            const s3 = t.advanceTripStep();
+            if (!s3 || s3.status !== 'completed') problems.push('再推一步没到完成态');
+            if (!s3 || Number(s3.distanceRemainingM) !== 0) problems.push('完成后剩余距离不是 0');
+            if (t.advanceTripStep() !== null) problems.push('完成后还能再推（应当返回空）');
+            p.advance = { problems, checked: 4, steps: 3 };
+        } catch (_e) { p.advance = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            t.triggerDeviationAlert();
+            if (t.activeTrip !== null) problems.push('没行程时偏航告警竟然造出了行程');
+            t.createTrip('家', '机场');
+            t.triggerDeviationAlert();
+            if (!t.activeTrip || t.activeTrip.isDeviatedRoute !== true) problems.push('偏航告警没打上标记');
+            p.deviate = { problems, checked: 2, alerts: t.activeTrip && t.activeTrip.isDeviatedRoute ? 1 : 0 };
+        } catch (_e) { p.deviate = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            if (t.formatTripPrompt() !== '') problems.push('没行程时提示词不是空串');
+            t.createTrip('家', '机场');
+            const txt = String(t.formatTripPrompt() || '');
+            if (txt.indexOf('滴滴出行') < 0) problems.push('提示词里没有标题行');
+            if (txt.indexOf('家') < 0 || txt.indexOf('机场') < 0) problems.push('提示词里没写起点或终点');
+            if (txt.indexOf('偏航') >= 0) problems.push('没偏航却写了偏航告警');
+            t.triggerDeviationAlert();
+            if (String(t.formatTripPrompt() || '').indexOf('偏航') < 0) problems.push('偏航后提示词里没有告警行');
+            p.prompt = { problems, checked: 3, chars: txt.length };
+        } catch (_e) { p.prompt = null; }
+        return p;
+    }
+    tdPassReadings(raw) {
+        const collected = collectOf(this.tdPassProbes());
+        const merged = Object.assign({}, TD_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        const trip = this._tripSys().activeTrip;
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            trip: trip ? { status: String(trip.status), pickup: String(trip.pickupLoc), dropoff: String(trip.dropoffLoc), plate: String(trip.plate), distance: Number(trip.distanceRemainingM) || 0, eta: Number(trip.etaMinutes) || 0, deviated: trip.isDeviatedRoute === true } : null,
+            promptText: (trip ? String(this._tripSys().formatTripPrompt() || '') : '')
+        };
+    }
+    exportTdPass(raw) {
+        try { return exportTdPassOf(collectOf(this.tdPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    tdPassStanding() {
+        try {
+            const r = tdPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    /* --- 写口：四个按钮，只改本轮内存里的这一条行程 --- */
+    tdPassCreate(pickup, dropoff) {
+        try {
+            const trip = this._tripSys().createTrip(String(pickup || '').trim() || '当前位置', String(dropoff || '').trim() || '目的地', '');
+            return { ok: Boolean(trip), status: String((trip && trip.status) || ''), plate: String((trip && trip.plate) || ''), eta: Number((trip && trip.etaMinutes) || 0) };
+        } catch (_e) { return { ok: false, status: '', plate: '', eta: 0 }; }
+    }
+    tdPassAdvance() {
+        try {
+            const trip = this._tripSys().advanceTripStep();
+            return { ok: Boolean(trip), status: String((trip && trip.status) || ''), distance: Number((trip && trip.distanceRemainingM) || 0), eta: Number((trip && trip.etaMinutes) || 0) };
+        } catch (_e) { return { ok: false, status: '', distance: 0, eta: 0 }; }
+    }
+    tdPassDeviate() {
+        try {
+            const sys = this._tripSys();
+            if (!sys.activeTrip) return { ok: false, why: 'no_trip' };
+            sys.triggerDeviationAlert();
+            return { ok: sys.activeTrip.isDeviatedRoute === true, why: '' };
+        } catch (_e) { return { ok: false, why: 'thrown' }; }
+    }
 }
