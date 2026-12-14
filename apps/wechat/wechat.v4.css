@@ -326,3 +326,10 @@
 }
 
 } /* @layer rp.skins.curated */
+
+/* [R29-WX1] wechat settings second-pass card */
+.wx-pass-receipt { font-size: 12px; }
+.wx-pass-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 4px; }
+.wx-pass-miss { opacity: 0.7; }
+.wx-pass-btn { padding: 3px 8px; font-size: 12px; }
+.wx-pass-export { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 11px; }

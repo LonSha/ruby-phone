@@ -18,6 +18,14 @@ import { ImageCropper } from '../settings/image-cropper.js';
 /* [v4.29.0 · R4-X7] 群聊投票接线件（取数 / 持起点 / 落点形状）。
  *   判定词与标签表**只许内核一份**（config/group-vote-contract.js），本件只转发。 */
 import { GroupVote } from './group-vote.js';
+import { esc } from '../../config/esc-face.js';
+import { numOrNull } from '../../config/num-gate.js';
+/* [R29-WX1] 微信·输入法行为学/群投票/成员识别/数据（第二遍面）。 */
+import { KeystrokeBiometricsTypingHesitation } from './keystroke-biometrics-typing-hesitation.js';
+import {
+  WX_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportWxPassOf, selfCheck as wxPassSurfaceCheck
+} from './wx-face.js';
 import { installGroupSenderGate } from './group-admin-wire.js';
 import { GatheringWire, replyIdOfWord, GP_MESSAGE_KINDS } from './gathering-wire.js';
 /* 答复标签走**内核唯一映射**（视图不写第二份映射表）。 */
@@ -7432,6 +7440,7 @@ export class WechatApp {
         if (clearDataBtn) clearDataBtn.onclick = () => {
             this.showDataManagePopup();
         };
+        this._bindWxPassEvents();
         const avatarManagerBtn = document.getElementById('wechat-avatar-manager-btn');
         if (avatarManagerBtn) avatarManagerBtn.onclick = () => {
             this.showAvatarManager();
@@ -8450,5 +8459,189 @@ export class WechatApp {
     gatherApplyReply(msg) {
         try { return this.gathering.applyReplyFromMessage(msg); }
         catch (_e) { return { ok: false, why: 'wire-threw', gathering: null }; }
+    }
+    /* ========== [R29-WX1] 微信 · 输入法行为学 / 群投票 / 成员识别 / 数据（第二遍） ==========
+     * 曾零调用的 11 条今天真读：simulateTypingSession / simulateMiskeyAndRecall /
+     * formatUnsentDraftsForPrompt / GroupVote.messageKinds / getHoneyHistoryInjectionChats /
+     * resolveGroupSpeaker / planGroupSpeakers / relationAlbumOf / isPossibleName /
+     * guessAvatar（钱包写口 recordWalletTransaction 走卡片按钮）。
+     * 诚实边界：输入法探针跑在**用完即清**的探针实例上；没有群时如实报「没有成员」。 */
+    wxPassProbes() {
+        const p = { typing: null, vote: null, members: null, data: null };
+        try {
+            const problems = [];
+            if (!this._wxTypingProbe) this._wxTypingProbe = new KeystrokeBiometricsTypingHesitation({});
+            const bio = this._wxTypingProbe;
+            const s = bio.simulateTypingSession('__probe__', '我本来想说的', '嗯', 0.8);
+            const r = bio.simulateMiskeyAndRecall('__probe__', '错字', '正字');
+            const txt = bio.formatUnsentDraftsForPrompt('__probe__', 2);
+            if (!s || typeof s !== 'object') problems.push('打字会话没返回对象');
+            if (s && s.isSubstantiallyDeleted !== true) problems.push('删改过的草稿应进潜台词档（isSubstantiallyDeleted 应为 true）');
+            if (!r || typeof r !== 'object') problems.push('误发撤回没返回对象');
+            if (r && !String(r.statusTag || '').length) problems.push('撤回记录缺状态戳');
+            if (typeof txt !== 'string' || !txt.length) problems.push('潜台词档没格式化出文本');
+            /* 探针实例用完即清：不让每帧渲染都往存档里涨一条。 */
+            bio.draftArchive.length = 0;
+            bio.recallEvents.length = 0;
+            p.typing = { problems: problems, checked: 3, drafts: txt ? 1 : 0 };
+        } catch (_e) { p.typing = null; }
+        try {
+            const problems = [];
+            const kinds = (this.groupVote && typeof this.groupVote.messageKinds === 'function') ? this.groupVote.messageKinds() : null;
+            if (!Array.isArray(kinds)) problems.push('投票消息类别表不是数组');
+            else if (!kinds.length) problems.push('投票消息类别表空着');
+            p.vote = { problems: problems, checked: 1, kinds: Array.isArray(kinds) ? kinds.length : 0 };
+        } catch (_e) { p.vote = null; }
+        try {
+            const problems = [];
+            const d = this.wechatData;
+            const one = d ? d.resolveGroupSpeaker('', '甲') : null;
+            const plan = d ? d.planGroupSpeakers('', []) : null;
+            const album = d ? d.relationAlbumOf('', '') : null;
+            const yes = d ? d.isPossibleName('张三') : false;
+            const no = d ? d.isPossibleName('12345') : true;
+            const av = d ? d.guessAvatar('小明', '朋友') : '';
+            if (one === undefined) problems.push('群成员识别返回 undefined（应 null 或成员）');
+            if (!plan || typeof plan !== 'object') problems.push('群发言调度没返回对象');
+            if (!album || typeof album !== 'object') problems.push('关系册没返回对象');
+            if (yes !== true) problems.push('「张三」应被判为人名');
+            if (no !== false) problems.push('「12345」不应被判为人名');
+            if (typeof av !== 'string' || !av.length) problems.push('头像猜测没给出字形');
+            p.members = { problems: problems, checked: 5, planOk: plan && plan.ok === true ? 1 : 0 };
+        } catch (_e) { p.members = null; }
+        try {
+            const problems = [];
+            const list = this.wechatData ? this.wechatData.getHoneyHistoryInjectionChats() : null;
+            if (!Array.isArray(list)) problems.push('蜂蜜历史注入会话表不是数组');
+            p.data = { problems: problems, checked: 1, chats: Array.isArray(list) ? list.length : 0 };
+        } catch (_e) { p.data = null; }
+        return p;
+    }
+    wxPassReadings(raw) {
+        const collected = collectOf(this.wxPassProbes());
+        const merged = Object.assign({}, WX_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected)
+        };
+    }
+    exportWxPass(raw) {
+        try { return exportWxPassOf(collectOf(this.wxPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    wxPassStanding() {
+        try {
+            const r = wxPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    wxPassLedger(delta, note) {
+        try {
+            const n = numOrNull(delta);
+            if (n === null) return { ok: false, why: 'delta-not-number' };
+            const rec = this.wechatData.recordWalletTransaction(n, {
+                source: 'r29-wx1-manual', note: String(note == null ? '' : note), chatId: ''
+            });
+            this.render();
+            return { ok: !!rec, record: rec || null };
+        } catch (_e) { return { ok: false, why: 'thrown' }; }
+    }
+    /* ========== [R29-WX1] 微信 · 输入法行为学 / 群投票 / 成员识别 / 数据（第二遍卡） ========== */
+    wxPassState() {
+        if (!this._wxPassStateObj || typeof this._wxPassStateObj !== 'object') {
+            this._wxPassStateObj = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._wxPassStateObj;
+    }
+    wxPassSettingsHtml() {
+        const st = this.wxPassState();
+        let r = null;
+        try { r = this.wxPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const E = (v) => esc(String(v == null ? '' : v));
+        let h = '';
+        h += '<div class="wx-pass-card" style="margin:12px;padding:10px 12px;border:1px solid #e5e5e5;border-radius:8px;">';
+        h += '<div style="font-weight:600;margin-bottom:6px;">输入法行为学 · 群投票 · 成员识别 · 数据（第二遍）</div>';
+        h += '<div class="wx-pass-receipt" style="font-size:12px;margin-bottom:6px;">' + E(r.receipt.line) + '</div>';
+        h += '<div class="wx-pass-sources" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px;">';
+        for (const s of r.collected.sources) {
+            const v = s.present ? ('检查 ' + s.checked + ' · 问题 ' + s.problemCount) : '没取到读数';
+            h += '<div class="wx-pass-src' + (s.present ? '' : ' wx-pass-miss') + '"><b>' + E(s.label) + '</b><span>' + E(v) + '</span></div>';
+        }
+        h += '</div>';
+        h += '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">';
+        h += '<input id="wx-pass-kw" style="flex:1 1 90px;min-width:0;" placeholder="按关键词筛问题" value="' + E(st.keyword) + '" />';
+        h += '<button type="button" id="wx-pass-apply" class="wx-pass-btn">筛</button>';
+        h += '<button type="button" id="wx-pass-clear" class="wx-pass-btn">清条件</button>';
+        h += '<button type="button" id="wx-pass-export" class="wx-pass-btn">导出</button>';
+        h += '</div>';
+        if (r.page.total > 0) {
+            h += '<div class="wx-pass-list">';
+            for (const it of r.page.items) {
+                h += '<div class="wx-pass-item">' + E(it.sourceLabel) + ' #' + E(it.index) + ' · ' + E(it.text) + '</div>';
+            }
+            h += '</div>';
+        } else {
+            h += '<div style="font-size:12px;color:#999;">这一页没有待修条目（共 ' + E(r.page.total) + ' 条）。</div>';
+        }
+        h += '<div style="display:flex;gap:4px;align-items:center;margin-top:6px;">';
+        h += '<button type="button" id="wx-pass-prev" class="wx-pass-btn">上一页</button>';
+        h += '<span>第 ' + E(r.page.page) + '/' + E(r.page.pages) + ' 页 · 共 ' + E(r.page.total) + ' 条</span>';
+        h += '<button type="button" id="wx-pass-next" class="wx-pass-btn">下一页</button>';
+        h += '</div>';
+        h += '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:6px;">';
+        h += '<input id="wx-pass-delta" style="width:70px;" placeholder="金额" />';
+        h += '<input id="wx-pass-note" style="flex:1 1 90px;min-width:0;" placeholder="补记流水备注（不动余额）" />';
+        h += '<button type="button" id="wx-pass-ledger" class="wx-pass-btn">补记流水</button>';
+        h += '</div>';
+        if (this._wxPassNote) {
+            h += '<div style="font-size:12px;color:#666;margin-top:4px;">' + E(this._wxPassNote) + '</div>';
+        }
+        if (this._wxPassExport && this._wxPassExport.ok) {
+            h += '<pre class="wx-pass-export" style="max-height:140px;overflow:auto;white-space:pre-wrap;font-size:11px;">' + E(this._wxPassExport.text) + '</pre>';
+        }
+        try {
+            const stg = this.wxPassStanding();
+            h += '<div style="font-size:12px;color:#999;">面自检：' + (stg.ok ? ('通过（' + E(stg.checks) + ' 条）') : ('未通过（' + E((stg.problems || []).join('；')) + '）')) + '</div>';
+        } catch (_e) { }
+        h += '</div>';
+        return h;
+    }
+    _bindWxPassEvents() {
+        const st = this.wxPassState();
+        const q = (sel) => document.querySelector(sel);
+        const apply = q('#wx-pass-apply');
+        const input = q('#wx-pass-kw');
+        if (apply) apply.onclick = () => {
+            st.keyword = input ? String(input.value || '') : '';
+            st.page = 1;
+            this._wxPassExport = null;
+            this.showSettings();
+        };
+        const clear = q('#wx-pass-clear');
+        if (clear) clear.onclick = () => {
+            st.keyword = ''; st.source = ''; st.page = 1; this._wxPassExport = null; this.showSettings();
+        };
+        const exp = q('#wx-pass-export');
+        if (exp) exp.onclick = () => {
+            this._wxPassExport = this.exportWxPass(st);
+            this.showSettings();
+        };
+        const prev = q('#wx-pass-prev');
+        if (prev) prev.onclick = () => { st.page = Math.max(1, st.page - 1); this.showSettings(); };
+        const next = q('#wx-pass-next');
+        if (next) next.onclick = () => { st.page = st.page + 1; this.showSettings(); };
+        const ledger = q('#wx-pass-ledger');
+        if (ledger) ledger.onclick = () => {
+            const d = q('#wx-pass-delta');
+            const n = q('#wx-pass-note');
+            const res = this.wxPassLedger(d ? String(d.value || '') : '', n ? String(n.value || '') : '');
+            this._wxPassNote = res && res.ok ? '已补记一笔流水（不动余额）' : ('没记上：' + String((res && res.why) || '金额读不出'));
+            this.showSettings();
+        };
     }
 }

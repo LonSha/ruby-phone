@@ -538,6 +538,7 @@ export function renderWechatSettingsHtml(app) {
                     ">管理微信数据</button>
                 </div>
             </div>
+            ${typeof app.wxPassSettingsHtml === 'function' ? app.wxPassSettingsHtml() : ''}
         </div>
     `;
     return html;

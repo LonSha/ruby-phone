@@ -79,7 +79,7 @@
   "update_gap_ms_n2000": 0.05
  },
  "scan": {
-  "files": 1053,
+  "files": 1054,
   "full_materialize": 9,
   "bounded_slice": 5,
   "indexed_loop": 15,
@@ -142,7 +142,7 @@
    "id": "L5",
    "desc": "静态扫描器未失效：四类站点计数都 > 0 且枚举面 > 150",
    "pass": true,
-   "got_text": "files=1053，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"
+   "got_text": "files=1054，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"
   }
  ],
  "timing_criteria": [
@@ -199,6 +199,7 @@
     "R29-CD1": {"what": "R29 边界线第 5 包 calendar recurrence", "why": "枚举面 +1（apps/calendar/rec-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1051, "criteria.L5.got_text": "files=1051，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
     "R29-RD1": {"what": "R29 边界线第 9 包 reading shelf", "why": "枚举面 +1（apps/reading/shelf-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1052, "criteria.L5.got_text": "files=1052，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
     "R29-CW1": {"what": "R29 边界线第 10 包 creationdesk drafts", "why": "枚举面 +1（apps/creationdesk/cw-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1053, "criteria.L5.got_text": "files=1053，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
+    "R29-WX1": {"what": "R29 边界线第 3 包 wechat group admin", "why": "枚举面 +1（apps/wechat/wx-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1054, "criteria.L5.got_text": "files=1054，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
   "R29-MEM1": {"what": "R29 边界线第 1 包 memory second pass", "why": "枚举面 +1（apps/memory/second-pass-face.js）；四类静态站点计数（9/5/15/58）与全部活体读数一格未动", "how": "node tests/audit/long_chat_probe.cjs --json", "readings": {"scan.files": 1048, "criteria.L5.got_text": "files=1050，全表物化=9，slice(-n)=5，下标直取=15，长度读=58"}},
   "v3.22.0": {
    "why": "枚举面 +6 文件；四类静态站点计数与全部活体读数不动。",

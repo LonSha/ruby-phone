@@ -1565,10 +1565,10 @@ export const ENGINE_LEDGER = {
   },
   "wechat": {
     "face": {
-      "files": 6,
-      "viewFiles": 5,
-      "lines": 25453,
-      "exports": 12
+      "files": 7,
+      "viewFiles": 6,
+      "lines": 25706,
+      "exports": 23
     },
     "kernel": {
       "files": 29,
@@ -1578,14 +1578,13 @@ export const ENGINE_LEDGER = {
         "chat-read-cursor.js",
         "group-admin.js",
         "group-scheduler.js",
-        "keystroke-biometrics-typing-hesitation.js",
         "quick-reply-draft.js",
         "smart-reply-chips-engine.js",
         "smart-reply-predictive-chips.js",
         "typing-hesitation-recall-anxiety.js",
         "wechat-intuition-reply-chips.js"
       ],
-      "unconsumedTotal": 9
+      "unconsumedTotal": 8
     }
   },
   "weibo": {
