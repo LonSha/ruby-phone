@@ -427,7 +427,7 @@ export class ShopView {
                 + '" data-act="tab" data-tab="' + t.key + '" data-shp-face="' + t.key + '"' + (this.tab === t.key ? ' aria-current="page"' : '') + '>' + t.label + '</button>'))
             .concat(['</nav>'])
             .join('');
-        return head + page + tabs;
+        return head + page + this._shPassHtml() + tabs;
     }
 
     /* ---------- 5. 事件（根容器各挂一次） ---------- */
@@ -530,6 +530,8 @@ export class ShopView {
         const hit = this._hit(target);
         const act = this._attr(hit, 'data-act');
         if (!act) return;
+        /* [R29-SH1] 外卖履约第二遍面的按钮：交给 _shPassAct，不占其它分支 */
+        if (act.indexOf('shp-pass-') === 0) { this._shPassAct(act, hit); return; }
 
         if (act === 'tab') {
             const key = this._attr(hit, 'data-tab') || 'store';
@@ -640,6 +642,136 @@ export class ShopView {
             .replace(/>/g, '&gt;')
             .replace(/"/g, '\x26quot;');
     }
+    /* ========== [R29-SH1] 商城 · 外卖履约第二遍面（建单/推进/配送提示词/预设分类） ========== */
+    _shPassState() {
+        if (!this._shPassObj || typeof this._shPassObj !== 'object') {
+            this._shPassObj = { source: '', keyword: '', page: 1, size: 6, exported: null, note: '' };
+        }
+        return this._shPassObj;
+    }
+    _shPassHtml() {
+        const st = this._shPassState();
+        let r = null;
+        try { r = this.app.shPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        let h = '<section class="shp-pass">';
+        h += '<h3 class="shp-pass-title">第二遍读数（外卖履约四源）</h3>';
+        h += '<div class="shp-pass-receipt is-' + this._esc(r.receipt.state) + '">' + this._esc(r.receipt.line) + '</div>';
+        h += '<div class="shp-pass-sources">';
+        for (const s of r.collected.sources) {
+            const line = s.present ? ('检查 ' + String(s.checked) + ' · 问题 ' + String(s.problemCount)) : '没取到读数';
+            h += '<div class="shp-pass-src' + (s.present ? '' : ' is-miss') + '"><b>' + this._esc(s.label) + '</b><span>' + this._esc(line) + '</span></div>';
+        }
+        h += '</div>';
+        h += '<div class="shp-pass-row">';
+        h += '<input class="shp-pass-input" data-shp-in="kw" placeholder="按关键词筛问题" value="' + this._esc(st.keyword) + '" />';
+        h += '<select class="shp-pass-input" data-shp-in="source"><option value="">全部来源</option>';
+        for (const s of r.collected.sources) {
+            h += '<option value="' + this._esc(s.id) + '"' + (st.source === s.id ? ' selected' : '') + '>' + this._esc(s.label) + '</option>';
+        }
+        h += '</select>';
+        h += '<button type="button" class="shp-pass-btn" data-act="shp-pass-apply">筛</button>';
+        h += '<button type="button" class="shp-pass-btn" data-act="shp-pass-clear">清条件</button>';
+        h += '<button type="button" class="shp-pass-btn" data-act="shp-pass-export">导出</button>';
+        h += '</div>';
+        if (r.page.total > 0) {
+            h += '<div class="shp-pass-list">';
+            for (const it of r.page.items) {
+                h += '<div class="shp-pass-item"><span>' + this._esc(it.sourceLabel) + ' #' + this._esc(it.index) + '</span>' + this._esc(it.text) + '</div>';
+            }
+            h += '</div>';
+        } else {
+            h += '<div class="shp-pass-note">这一页没有待修条目（共 ' + this._esc(r.page.total) + ' 条）。</div>';
+        }
+        h += '<div class="shp-pass-row">';
+        h += '<button type="button" class="shp-pass-btn" data-act="shp-pass-prev">上一页</button>';
+        h += '<span class="shp-pass-note">第 ' + this._esc(r.page.page) + '/' + this._esc(r.page.pages) + ' 页 · 共 ' + this._esc(r.page.total) + ' 条</span>';
+        h += '<button type="button" class="shp-pass-btn" data-act="shp-pass-next">下一页</button>';
+        h += '</div>';
+        h += '<div class="shp-pass-row">';
+        for (const g of r.groups.bySource) {
+            h += '<span class="shp-pass-chip">' + this._esc(g.label) + ' ' + this._esc(g.count) + '</span>';
+        }
+        h += '</div>';
+        h += '<div class="shp-pass-note">预设分类：' + this._esc((r.presets || []).join(' / ')) + '</div>';
+        if (r.orders && r.orders.length) {
+            for (const o of r.orders) {
+                h += '<div class="shp-pass-order"><span>' + this._esc(o.store) + ' · ' + this._esc(o.items) + ' · ' + this._esc(o.status)
+                    + ' · 剩 ' + this._esc(o.eta) + ' 分</span>'
+                    + '<button type="button" class="shp-pass-btn" data-act="shp-pass-advance" data-id="' + this._esc(o.id) + '">推进一步</button></div>';
+            }
+        } else {
+            h += '<div class="shp-pass-note">本轮还没有外卖单（点下面叫一单）。</div>';
+        }
+        h += '<div class="shp-pass-row">';
+        h += '<input class="shp-pass-input" data-shp-in="store" placeholder="店名" value="" />';
+        h += '<input class="shp-pass-input" data-shp-in="items" placeholder="商品（用+或逗号分）" value="" />';
+        h += '<input class="shp-pass-input" data-shp-in="address" placeholder="送到哪" value="" />';
+        h += '<button type="button" class="shp-pass-btn" data-act="shp-pass-create">叫一单</button>';
+        h += '</div>';
+        if (r.promptText) {
+            h += '<pre class="shp-pass-export">' + this._esc(r.promptText) + '</pre>';
+        }
+        if (st.note) h += '<div class="shp-pass-note">' + this._esc(st.note) + '</div>';
+        if (st.exported && st.exported.ok) h += '<pre class="shp-pass-export">' + this._esc(st.exported.text) + '</pre>';
+        try {
+            const stg = this.app.shPassStanding();
+            h += '<div class="shp-pass-note">面自检：' + (stg.ok ? ('通过（' + this._esc(stg.checks) + ' 条）') : ('未通过（' + this._esc((stg.problems || []).join('；')) + '）')) + '</div>';
+        } catch (_e2) { }
+        h += '</section>';
+        return h;
+    }
+    _shPassAct(act, hit) {
+        const st = this._shPassState();
+        const val = (name) => {
+            const node = this.q('[data-shp-in="' + name + '"]');
+            return node ? String(node.value || '') : '';
+        };
+        if (act === 'shp-pass-apply') {
+            st.keyword = val('kw');
+            st.source = val('source');
+            st.page = 1;
+            st.exported = null;
+            this.refresh();
+            return;
+        }
+        if (act === 'shp-pass-clear') {
+            st.keyword = '';
+            st.source = '';
+            st.page = 1;
+            st.exported = null;
+            this.refresh();
+            return;
+        }
+        if (act === 'shp-pass-export') {
+            st.exported = this.app.exportShPass(st);
+            this.refresh();
+            return;
+        }
+        if (act === 'shp-pass-prev') {
+            st.page = Math.max(1, Number(st.page) - 1);
+            this.refresh();
+            return;
+        }
+        if (act === 'shp-pass-next') {
+            st.page = Number(st.page) + 1;
+            this.refresh();
+            return;
+        }
+        if (act === 'shp-pass-create') {
+            const res = this.app.shPassCreate(val('store'), val('items'), val('address'));
+            st.note = res && res.ok ? ((res.status === 'merchant_preparing' ? '已叫单：商家备餐中' : ('已叫单：' + String(res.status))) + '，约 ' + String(res.eta) + ' 分钟') : '没叫上单';
+            this.refresh();
+            return;
+        }
+        if (act === 'shp-pass-advance') {
+            const id = this._attr(hit, 'data-id') || '';
+            const res = this.app.shPassAdvance(id);
+            st.note = res && res.ok ? ('推进到 ' + String(res.status) + '，剩 ' + String(res.eta) + ' 分') : '这单推不动了（已送达或不存在）';
+            this.refresh();
+        }
+    }
+
 }
 
 export default ShopView;

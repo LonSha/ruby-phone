@@ -22,6 +22,12 @@ import {
 } from './shop-data.js';
 import { ShopView } from './shop-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
+import { OnDemandDeliveryTakeoutEcosystem } from './on-demand-delivery-takeout-ecosystem.js';
+import {
+    SH_SOURCES, SH_DEFAULTS, SH_LIMITS,
+    collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportShPassOf, selfCheck as shPassSurfaceCheck,
+} from './sh-face.js';
 
 /* 会话键：必须匹配 config/storage.js 的 CHAT_DATA_PATTERNS 中 `/^shop_/`，否则跨会话串味 */
 const SETTINGS_KEY = 'shop_settings';
@@ -342,6 +348,118 @@ export class ShopApp {
             this._view = new ShopView(this, this.shell, this.storage);
         }
         this._view.render();
+    }
+    /* ========== [R29-SH1] 商城 · 外卖履约第二遍面（建单/推进/配送提示词/预设分类） ==========
+     * 四条曾零调用的公开方法今天真读：createOrder / advanceDeliveryStep / formatDeliveryPrompt / presetCategories。
+     * 探针跑在用完即弃的临时履约器上；真写口只改本轮内存里的那几单（本仓无外卖订单键，不落盘）。 */
+    _deliverySys() {
+        if (!this._delivery) this._delivery = new OnDemandDeliveryTakeoutEcosystem();
+        return this._delivery;
+    }
+    shPassProbes() {
+        const p = { order: null, advance: null, prompt: null, preset: null };
+        const mk = () => new OnDemandDeliveryTakeoutEcosystem();
+        try {
+            const problems = [];
+            const t = mk();
+            const o = t.createOrder('楼下咖啡', ['美式'], '家');
+            if (!o || typeof o !== 'object') problems.push('建单没返回订单对象');
+            if (!o || o.status !== 'merchant_preparing') problems.push('新单状态不是商家备餐中');
+            if (!o || Number(o.etaMinutes) !== 28) problems.push('新单预计时间不是 28 分');
+            if (!o || o.address !== '家') problems.push('新单没记住送达地址');
+            p.order = { problems, checked: 4, orders: o ? 1 : 0 };
+        } catch (_e) { p.order = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            if (t.advanceDeliveryStep('没有这单') !== null) problems.push('不存在的单竟然也推进了');
+            const o = t.createOrder('夜宵铺', ['烤串'], '家');
+            const s1 = t.advanceDeliveryStep(o.id);
+            if (!s1 || s1.status !== 'rider_assigned') problems.push('推一步没到骑手接单');
+            if (!s1 || Number(s1.etaMinutes) !== 20) problems.push('骑手接单后预计时间不是 20 分');
+            t.advanceDeliveryStep(o.id);
+            const s3 = t.advanceDeliveryStep(o.id);
+            if (!s3 || s3.status !== 'delivered') problems.push('再推一步没到已送达');
+            if (!s3 || Number(s3.etaMinutes) !== 0) problems.push('送达后预计时间不是 0');
+            if (t.advanceDeliveryStep(o.id) !== null) problems.push('送达后还能再推（应当返回空）');
+            p.advance = { problems, checked: 4, steps: 3 };
+        } catch (_e) { p.advance = null; }
+        try {
+            const problems = [];
+            const t = mk();
+            if (t.formatDeliveryPrompt() !== '') problems.push('没单时提示词不是空串');
+            const o = t.createOrder('夜宵铺', ['烤串'], '家');
+            const txt = String(t.formatDeliveryPrompt() || '');
+            if (txt.indexOf('外卖配送状态') < 0) problems.push('提示词里没有标题行');
+            if (txt.indexOf('夜宵铺') < 0 || txt.indexOf('烤串') < 0) problems.push('提示词里没写店名或商品');
+            if (txt.indexOf('配送中') < 0) problems.push('未送达的单没标成配送中');
+            t.advanceDeliveryStep(o.id); t.advanceDeliveryStep(o.id); t.advanceDeliveryStep(o.id);
+            if (String(t.formatDeliveryPrompt() || '').indexOf('已送达') < 0) problems.push('送达后提示词里没标已送达');
+            p.prompt = { problems, checked: 4, chars: txt.length };
+        } catch (_e) { p.prompt = null; }
+        try {
+            const problems = [];
+            const cats = this.presetCategories();
+            if (!Array.isArray(cats)) problems.push('预设分类不是数组');
+            if (!Array.isArray(cats) || cats.length < 1) problems.push('预设分类是空的');
+            const ids = Array.isArray(cats) ? cats.map((c) => String((c && c.id) || '')) : [];
+            if (ids.some((x) => !x)) problems.push('预设分类里有读不出 id 的一档');
+            if (new Set(ids).size !== ids.length) problems.push('预设分类里有重名 id');
+            if (Array.isArray(cats)) {
+                const n = cats.length;
+                cats.push({ id: '_probe', name: '探针' });
+                if (this.presetCategories().length !== n) problems.push('改返回数组竟然污染了下一遍读数');
+            }
+            p.preset = { problems, checked: 4, cats: ids.length };
+        } catch (_e) { p.preset = null; }
+        return p;
+    }
+    shPassReadings(raw) {
+        const collected = collectOf(this.shPassProbes());
+        const merged = Object.assign({}, SH_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        const sys = this._deliverySys();
+        const orders = Array.from(sys.activeOrders.values()).map((o) => ({
+            id: String(o.id), store: String(o.storeName), items: Array.isArray(o.items) ? o.items.join('+') : String(o.items || ''),
+            status: String(o.status), eta: Number(o.etaMinutes) || 0, courier: String(o.courierName), address: String(o.address),
+        }));
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            orders: orders,
+            promptText: orders.length ? String(sys.formatDeliveryPrompt() || '') : '',
+            presets: this.presetCategories().map((c) => String((c && c.name) || '')),
+        };
+    }
+    exportShPass(raw) {
+        try { return exportShPassOf(collectOf(this.shPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    shPassStanding() {
+        try {
+            const r = shPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    /* --- 写口：只改本轮内存里的外卖单 --- */
+    shPassCreate(store, itemsText, address) {
+        try {
+            const items = String(itemsText || '').split(/[+,，、\s]+/).map((x) => x.trim()).filter(Boolean);
+            const sys = this._deliverySys();
+            const order = sys.createOrder(String(store || '').trim() || '楼下小店', items.length ? items : ['一份'], String(address || '').trim() || '幸福小区3号楼402');
+            return { ok: Boolean(order), id: String((order && order.id) || ''), status: String((order && order.status) || ''), eta: Number((order && order.etaMinutes) || 0), count: sys.activeOrders.size };
+        } catch (_e) { return { ok: false, id: '', status: '', eta: 0, count: 0 }; }
+    }
+    shPassAdvance(orderId) {
+        try {
+            const sys = this._deliverySys();
+            const id = String(orderId || '').trim();
+            const order = sys.advanceDeliveryStep(id);
+            return { ok: Boolean(order), status: String((order && order.status) || ''), eta: Number((order && order.etaMinutes) || 0) };
+        } catch (_e) { return { ok: false, status: '', eta: 0 }; }
     }
 }
 

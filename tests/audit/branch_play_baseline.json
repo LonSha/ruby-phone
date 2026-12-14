@@ -18,7 +18,7 @@
   ]
  },
  "readings": {
-  "files_scanned": 1059,
+  "files_scanned": 1060,
   "rollback_points": 41,
   "rollback_files": 4,
   "rollback_entry_defs": 12,
@@ -156,6 +156,7 @@
     "R29-SB1": {"why": "枚举面 +1（apps/sourcebook/sb-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1058}},
     "R29-TD1": {"why": "枚举面 +1（apps/traveldesk/td-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1059}},
     "R29-MEM1": {"why": "枚举面 +1（apps/memory/second-pass-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1047}},
+    "R29-SH1": {"why": "枚举面 +1（apps/shop/sh-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1060}},
   "v3.22.0": {
    "why": "新增两条会话隔离前缀（focus_ / accounting_）+ 枚举面 +6 文件；回滚面与上游面不动。",
    "readings": {

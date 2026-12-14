@@ -1270,19 +1270,17 @@ export const ENGINE_LEDGER = {
   },
   "shop": {
     "face": {
-      "files": 3,
-      "viewFiles": 2,
-      "lines": 1159,
-      "exports": 8
+      "files": 4,
+      "viewFiles": 3,
+      "lines": 1463,
+      "exports": 19
     },
     "kernel": {
       "files": 2,
       "lines": 464,
       "exports": 28,
-      "unconsumed": [
-        "on-demand-delivery-takeout-ecosystem.js"
-      ],
-      "unconsumedTotal": 1
+      "unconsumed": [],
+      "unconsumedTotal": 0
     }
   },
   "social": {
