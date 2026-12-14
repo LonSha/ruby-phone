@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verCmp, ledgerExpired, ledgerZeroHit } from '../scripts/browser-ledger.mjs';
+import { verCmp, ledgerExpired, ledgerZeroHit, nextExpiry } from '../scripts/browser-ledger.mjs';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dir, '..');
@@ -137,7 +137,11 @@ test('D3 当前真账本 × 当前版本：到期与零命中都能算出确定�
   /* ② 本期红点数未知（取决于真跑），但「到期」依赖它 —— 用「零红」与「有红」两种输入各判一次，
    *    确保两种输入下结论都**确定**（不是抛错、不是 undefined）。 */
   const zero = ledgerExpired({ curVer: pkgVer, expiresAt: kb.expires_at, failCount: 0 });
-  const some = ledgerExpired({ curVer: pkgVer, expiresAt: kb.expires_at, failCount: kb.total });
+  /* 【v4.218.0 清账后修】原来拿 `kb.total` 当「有红」输入，而清账后 total=0 ⇒
+   *  「有红」输入变成了 0（变回「零红」档），拿零红章去和 verCmp 对账必然对不上。
+   *  「有红」就得是真的有红：下限取 1。 */
+  const redCount = kb.total > 0 ? kb.total : 1;
+  const some = ledgerExpired({ curVer: pkgVer, expiresAt: kb.expires_at, failCount: redCount });
   assert.equal(zero, false, '零红时不得因「账本过期」假红');
   assert.equal(some, verCmp(pkgVer, kb.expires_at) >= 0,
     '有红时的到期结论必须与版本比较一致（当前 ' + pkgVer + ' vs 到期 ' + kb.expires_at + '）');
@@ -147,6 +151,19 @@ test('D3 当前真账本 × 当前版本：到期与零命中都能算出确定�
   }
 });
 
+test('D3b nextExpiry：清账后的到期版本必须晚于当前版本（不许再写死 4.110.0）', () => {
+  assert.equal(nextExpiry('4.218.0'), '4.219.0');
+  assert.equal(nextExpiry('4.218.7'), '4.219.0', '小版本不参与推进：清账续期按 minor 走');
+  assert.equal(nextExpiry(''), '', '版本不可解析 ⇒ 不凭空造期限');
+  assert.equal(nextExpiry('abc'), '');
+  for (const v of ['4.218.0', '4.100.0', '5.0.0']) {
+    assert.ok(verCmp(nextExpiry(v), v) > 0, `nextExpiry(${v}) 必须严格晚于当前版本`);
+  }
+  /* 真账本必须与生成器同一规则：到期版本不该是一个已经过去的常量。 */
+  const kb = rdJson('scripts/browser-known-failures.json');
+  assert.ok(verCmp(kb.expires_at, kb.version) > 0,
+    `账本到期版本 ${kb.expires_at} 必须晚于账本自己的版本 ${kb.version}`);
+});
 test('D4 纯函数不碰 IO（可被单测直接调，不需要 spawn 门）', () => {
   const src = rd('scripts/browser-ledger.mjs');
   assert.ok(!/^import\s/m.test(src), 'buster：纯函数模块不许有任何 import（含 node:fs）');

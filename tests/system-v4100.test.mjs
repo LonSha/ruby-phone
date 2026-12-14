@@ -211,6 +211,28 @@ test('C5: 台账口径必须与 gate.mjs 同源——排除 `_` 前缀探针', (
 /* ------------------------------------------------------------
  * D 组：存量债冻结
  * ------------------------------------------------------------ */
+/* 【零红清账态的判据】（v4.218.0 按 owner 签字用 --update-known 清掉 140 条存量之后补）
+ * 旧口径是「账本不得为空」（防「抹空账本假装零红点」），但存量真清完之后
+ * 账本空恰恰是如实状态 —— 硬要求非空会变成「修完了反而过不了」。
+ * 所以升级为：非空要逐条可核；空了必须与实测证据同源（同版本、实测零红、场景覆盖足够）。 */
+function judgeBlankLedger(d, readings) {
+  const problems = [];
+  const r = readings || {};
+  const fails = Array.isArray(r.failures) ? r.failures.length : -1;
+  const scenes = r.per_scene ? Object.keys(r.per_scene).length : 0;
+  if (Object.keys(d.scenes || {}).length !== 0) problems.push('judgeBlankLedger 只适用于空账本');
+  if (Number(d.total) !== 0 || Number(d.distinct) !== 0) {
+    problems.push(`空 scenes 却 total=${d.total}/distinct=${d.distinct} ⇒ 账本自相矛盾`);
+  }
+  if (String(d.version) !== String(r.version)) {
+    problems.push(`版本不同源：账本 ${d.version} vs 读数 ${r.version} ⇒ 凭空白卷`);
+  }
+  if (fails !== 0) problems.push(`最新实测仍有 ${fails} 条红（或读数缺失）⇒ 不许声称零红`);
+  if (scenes < 10) problems.push(`实测证据覆盖场景只有 ${scenes} 个（<10）⇒ 证据不足`);
+  if (!(typeof d.expires_at === 'string' && d.expires_at.length > 0)) problems.push('空账本也必须写到期待版本');
+  if (!(typeof d.updated_at === 'string' && d.updated_at.length > 0)) problems.push('空账本必须有 updated_at（谁在什么时候签的字）');
+  return problems;
+}
 test('D1: 冻结账本存在且逐条可核——每条都有场景/视口/读数名/状态', () => {
   const d = rdJson('scripts/browser-known-failures.json');
   assert.equal(d.schema, 'browser-known-failures@1');
@@ -229,7 +251,22 @@ test('D1: 冻结账本存在且逐条可核——每条都有场景/视口/读�
       }
     }
   }
-  assert.ok(n > 0, '账本不得为空（空账本等于声称零红点）');
+  if (n === 0) {
+    const readings = rdJson('tests/audit/browser_readings.json');
+    assert.deepEqual(judgeBlankLedger(d, readings), [], '空账本必须与最新实测读数同源零红');
+    /* 负控制①：实测还有红点却把账本抹空 ⇒ 必须拒 */
+    const red = structuredClone(readings);
+    red.failures = [{ scene: 'o1-shell-smoke.scen.js', viewport: '320x568', name: 'x' }];
+    assert.ok(judgeBlankLedger(d, red).length > 0, '实测仍有红点却抹空账本必须拒判');
+    /* 负控制②：账本记的是旧版本的零红（跨版本「凭空白卷」）⇒ 必须拒 */
+    const stale = structuredClone(d);
+    stale.version = '4.100.0';
+    assert.ok(judgeBlankLedger(stale, readings).length > 0, '空账本版本与实测读数不同版必须拒判');
+    /* 负控制③：scenes 已空却还挂着存量条数 ⇒ 必须拒 */
+    const lying = structuredClone(d);
+    lying.total = 3;
+    assert.ok(judgeBlankLedger(lying, readings).length > 0, '空 scenes 却仍报存量条数必须拒判');
+  }
 });
 
 function judgeFrozenCoverage(known, readings) {
@@ -440,10 +477,19 @@ test('D7b: flaky 声明必须可核——账本里每条 flaky 都要有 why，�
       }
     }
   }
-  /* 反向：说明里点名的读数必须在账本内真的被标了 flaky，否则说明本身就是幽灵 */
+  /* 反向：说明里点名的读数必须在账本内真的被标了 flaky，否则说明本身就是幽灵。
+   * 例外：`scenes` 为空的「零红清账态」下没有条目可标 —— flaky 说明是读数本身的属性，
+   * 重写账本不该把它删掉（删了等于把 flaky 档一夜之间取消）；但这一档必须与同版实测证据并存，
+   * 不是白放行（与 D1 的 judgeBlankLedger 同一口径）。 */
+  const blank = Object.keys(kb.scenes || {}).length === 0;
+  if (blank) {
+    assert.deepEqual(judgeBlankLedger(kb, rdJson('tests/audit/browser_readings.json')), [],
+      '零红清账态下 flaky_reads 必须与同版实测证据并存');
+  }
   for (const k of noted) {
     const [scene, name] = k.split('|');
     const list = (kb.scenes || {})[scene] || [];
+    if (blank) continue;
     assert.ok(list.some((x) => x.name === name && x.flaky), `flaky_reads 里的 ${k} 必须在账本内被标记`);
   }
   /* 反向二：flaky 不得成为“免罪牌”——标了 flaky 的条目仍然必须带 status */

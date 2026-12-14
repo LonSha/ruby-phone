@@ -41,6 +41,21 @@ export function verCmp(a, b) {
 }
 
 /**
+ * 清账/续期时应写入的到期版本：下一个 minor（4.218.0 → 4.219.0）。
+ * 为什么不再写死：旧生成器把 `expires_at` 固定成 `4.110.0`，而版本号单调上升，
+ * 写死的期限一出生就已经过期（同一类「写了但到不了」的判据，和本模块开头治的那个缺陷同源）。
+ * @param {string} curVer 当前版本串
+ * @returns {string} 形如 `4.219.0`；输入不可解析时返回空串（不凭空造期限）
+ */
+export function nextExpiry(curVer) {
+  const raw = String(curVer == null ? '' : curVer).trim();
+  if (!/^\d+\.\d+/.test(raw)) return '';
+  const maj = parseInt(raw.split('.')[0], 10) || 0;
+  const min = parseInt(raw.split('.')[1], 10) || 0;
+  return `${maj}.${min + 1}.0`;
+}
+
+/**
  * 账本是否「到期仍未清零」。
  * @param {{curVer?: string, expiresAt?: string, failCount?: number}} p
  * @returns {boolean} true ⇒ 门必须 exit 1 并点名

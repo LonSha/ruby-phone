@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 /* 账本的纯函数判据（verCmp / ledgerExpired / ledgerZeroHit）抽在 browser-ledger.mjs：
  *  本文件是 CLI，顶层就 spawn 与 exit，import 它等于跑一次门 —— 它的判据只能靠文本正则证，
  *  证不了「在什么输入下成立」。抽出去之后 tests/browser-ledger.test.mjs 能逐档真调。 */
-import { ledgerExpired, ledgerZeroHit } from './browser-ledger.mjs';
+import { ledgerExpired, ledgerZeroHit, nextExpiry } from './browser-ledger.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -120,25 +120,48 @@ child.on('close', (code) => {
 
   /* 人显式要求重写账本 */
   if (UPDATE_KNOWN) {
+    /* 【签字重写时必须带上的三样东西】（4.218.0 真跑逼出来的：首版重写把零红写成了空账本，
+     *  却顺手把判据也清掉了 —— tests/system-v4100 的 D1/D4/D7b 与 browser-ledger 的 D3 立刻转红）：
+     *   ① `distinct`：去重后的条目数（与 total=命中次数分开）—— 少了它 D4 的复算就无从对账；
+     *   ② `flaky_reads`：视口竞态读数的说明。它是**读数本身的属性**，不是「本期命中了什么」——
+     *      重写账本不该把这份知识删掉（删了等于把 flaky 档一夜之间取消）；
+     *   ③ `expires_at`：由 `nextExpiry(curVer)` 算出。原来写死 '4.110.0'，而版本号单调上升，
+     *      写死的期限一出生就过期（＝「写了但到不了」）。 */
+    const prev = readKnown();
+    const prevKB = prev.ok ? prev.data : {};
+    const flakyReads = Array.isArray(prevKB.flaky_reads) ? prevKB.flaky_reads : [];
+    const flakyDoc = new Set(flakyReads.map((x) => x.scene + '|' + x.name));
     const byScene = {};
     for (const f of fails) {
       byScene[f.scene] = byScene[f.scene] || [];
       const hit = byScene[f.scene].find((x) => x.viewport === f.viewport && x.name === f.name);
       if (hit) hit.hits += 1;
-      else byScene[f.scene].push({ viewport: f.viewport, name: f.name, hits: 1, status: 'open', excerpt: f.detail });
+      else {
+        const row = { viewport: f.viewport, name: f.name, hits: 1, status: 'open', excerpt: f.detail };
+        if (flakyDoc.has(f.scene + '|' + f.name)) row.flaky = true;
+        byScene[f.scene].push(row);
+      }
     }
+    const distinct = Object.values(byScene).reduce((n, list) => n + list.length, 0);
     const payload = {
       schema: 'browser-known-failures@1',
       note: '浏览器层存量红点冻结账本。门（scripts/browser-gate-run.mjs）只拦「本账本之外的新增 FAIL」；'
         + '修好一条请把它改成 status=fixed（保留作回归证据链），确不修的写 wontfix 并说明理由。'
-        + '到期版本未清空则本门 exit 1 点名。',
+        + '到期版本未清空则本门 exit 1 点名。`scenes` 为空且 total/distinct 为 0 ＝ 当期实测零红的清账态：'
+        + '此时 version 必须等于最新实测读数版本（tests/audit/browser_readings.json），否则视为「凭空白卷」。',
       version: curVer,
-      expires_at: '4.110.0',
+      expires_at: nextExpiry(curVer) || String(prevKB.expires_at || ''),
       updated_at: new Date().toISOString().slice(0, 10),
       total: fails.length,
+      distinct,
       scenes: byScene,
+      flaky_reads: flakyReads,
     };
     fs.writeFileSync(KNOWN_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    if (fails.length === 0) {
+      console.log(`[browser-gate-run] --update-known：当期实测零红 ⇒ 账本清成空账本（total=0 distinct=0，`
+        + `到期版本顺延到 ${payload.expires_at}，flaky_reads 说明 ${flakyReads.length} 条保留）`);
+    }
     console.log(`[browser-gate-run] --update-known：已把当期 ${fails.length} 条红点写进 ${path.relative(ROOT, KNOWN_PATH)}`);
     process.exit(0);
   }
