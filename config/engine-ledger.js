@@ -1334,10 +1334,10 @@ export const ENGINE_LEDGER = {
   },
   "sourcebook": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 1079,
-      "exports": 3
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 1319,
+      "exports": 14
     },
     "kernel": {
       "files": 1,

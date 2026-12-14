@@ -41,6 +41,10 @@ import {
     sourcebookReadings, ledgerFace
 } from './sourcebook-data.js';
 import { SourcebookView } from './sourcebook-view.js';
+import {
+    SB_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+    exportOf as exportSbPassOf, selfCheck as sbPassSurfaceCheck
+} from './sb-face.js';
 import { writeReceipt } from '../../config/write-receipt.js';
 import { numOrNull } from '../../config/num-gate.js';
 import { numOrSelf } from '../../config/num-face.js';
@@ -602,5 +606,87 @@ export class SourcebookApp {
         this.probe();
         if (!this._view) this._view = new SourcebookView(this, this.shell, this.storage);
         this._view.render();
+    }
+    /* ========== [R29-SB1] 时光胶囊 · 第二遍面（跨度/口吻/分因人话 + 封存计数） ==========
+     * 四条曾零调用的公开方法今天真读：spanLabelOf / toneLabelOf / guardLabelOf / capsuleCount。
+     * 四源全是只读：不写入、不删信、不碰存储。 */
+    sbPassProbes() {
+        const p = { span: null, tone: null, guard: null, capsule: null };
+        const cat = this.catalogs();
+        try {
+            const problems = [];
+            const list = Array.isArray(cat.spans) ? cat.spans : [];
+            const seen = {};
+            for (const k of list) {
+                const lb = toStr(this.spanLabelOf(k));
+                if (!lb) problems.push('跨度档 ' + String(k) + ' 读不出人话');
+                if (lb && seen[lb]) problems.push('两档跨度人话重名：' + lb);
+                seen[lb] = true;
+            }
+            if (!list.length) problems.push('跨度表是空的');
+            const fallback = toStr(this.spanLabelOf('__sb_nope__'));
+            if (!fallback) problems.push('认不出的跨度档没兜底人话');
+            p.span = { problems, checked: 1, rows: list.length, labels: Object.keys(seen).length };
+        } catch (_e) { p.span = null; }
+        try {
+            const problems = [];
+            const list = Array.isArray(cat.tones) ? cat.tones : [];
+            const seen = {};
+            for (const k of list) {
+                const lb = toStr(this.toneLabelOf(k));
+                if (!lb) problems.push('口吻族 ' + String(k) + ' 读不出人话');
+                if (lb && seen[lb]) problems.push('两族口吻人话重名：' + lb);
+                seen[lb] = true;
+            }
+            if (!list.length) problems.push('口吻表是空的');
+            const fallback = toStr(this.toneLabelOf('__sb_nope__'));
+            if (!fallback) problems.push('认不出的口吻族没兜底人话');
+            p.tone = { problems, checked: 1, rows: list.length, labels: Object.keys(seen).length };
+        } catch (_e) { p.tone = null; }
+        try {
+            const problems = [];
+            const keys = Array.isArray(cat.guardKeys) ? cat.guardKeys : [];
+            for (const k of keys) {
+                const lb = toStr(this.guardLabelOf(k));
+                if (!lb) problems.push('分因 ' + String(k) + ' 读不出人话');
+            }
+            if (!keys.length) problems.push('分因表是空的');
+            if (toStr(this.guardLabelOf('__sb_nope__'))) problems.push('认不出的分因竟然也有话（应当空串）');
+            p.guard = { problems, checked: 1, keys: keys.length, labelled: keys.length };
+        } catch (_e) { p.guard = null; }
+        try {
+            const problems = [];
+            const counted = Number(this.capsuleCount());
+            const real = Array.isArray(this.capsules) ? this.capsules.length : -1;
+            if (!Number.isFinite(counted) || counted < 0) problems.push('封存计数不是非负数字');
+            if (counted !== real) problems.push('封存计数 ' + String(counted) + ' 与架上实数 ' + String(real) + ' 对不上');
+            p.capsule = { problems, checked: 2, counted: Number.isFinite(counted) ? counted : 0 };
+        } catch (_e) { p.capsule = null; }
+        return p;
+    }
+    sbPassReadings(raw) {
+        const collected = collectOf(this.sbPassProbes());
+        const merged = Object.assign({}, SB_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            counted: Number(this.capsuleCount()) || 0,
+            spans: (this.catalogs().spans || []).map(k => toStr(this.spanLabelOf(k))),
+            tones: (this.catalogs().tones || []).map(k => toStr(this.toneLabelOf(k)))
+        };
+    }
+    exportSbPass(raw) {
+        try { return exportSbPassOf(collectOf(this.sbPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    sbPassStanding() {
+        try {
+            const r = sbPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
     }
 }

@@ -487,3 +487,102 @@
     font-size: 11px;
     color: var(--sbr-ink-2);
 }
+
+/* ========== [R29-SB1] 时光胶囊 · 第二遍面（跨度/口吻/分因人话 + 封存计数） ========== */
+.sbr-pass {
+    margin: 10px 0 0;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--lt-surface-1, #ffffff);
+    color: var(--lt-text-1, #0f172a);
+}
+.sbr-pass-title {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--lt-text-1, #0f172a);
+}
+.sbr-pass-receipt {
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+.sbr-pass-receipt.is-clean { color: var(--lt-success-text, #1a7f37); }
+.sbr-pass-receipt.is-problems { color: var(--lt-warn-text, #8a5a00); }
+.sbr-pass-receipt.is-unreadable { color: var(--lt-danger-text, #b42318); }
+.sbr-pass-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.sbr-pass-src {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 88px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--lt-surface-2, #f5f7fb);
+    font-size: 11px;
+}
+.sbr-pass-src.is-miss { opacity: 0.6; }
+.sbr-pass-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.sbr-pass-input {
+    flex: 1 1 110px;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid var(--lt-line, #d8d2c8);
+    border-radius: 6px;
+    background: var(--lt-surface-1, #ffffff);
+    color: var(--lt-text-1, #0f172a);
+    font-size: 12px;
+}
+.sbr-pass-btn {
+    padding: 4px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--lt-line, #d8d2c8);
+    background: var(--lt-surface-1, #ffffff);
+    color: var(--lt-text-1, #0f172a);
+    font-size: 12px;
+}
+.sbr-pass-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+.sbr-pass-item {
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--lt-surface-2, #f5f7fb);
+    font-size: 12px;
+}
+.sbr-pass-item span { opacity: 0.7; margin-right: 6px; }
+.sbr-pass-note {
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: var(--lt-text-2, #475569);
+}
+.sbr-pass-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--lt-surface-2, #f5f7fb);
+    font-size: 11px;
+}
+.sbr-pass-export {
+    max-height: 150px;
+    overflow: auto;
+    margin-bottom: 6px;
+    padding: 6px;
+    border-radius: 6px;
+    background: var(--lt-surface-2, #f5f7fb);
+    font-size: 11px;
+    white-space: pre-wrap;
+}

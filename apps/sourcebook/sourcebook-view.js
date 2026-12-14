@@ -126,6 +126,7 @@ export class SourcebookView {
         else if (cur === 'ledger') parts.push(this._ledgerPanel());
         else if (cur === 'policy') parts.push(this._policyPanel());
         else parts.push(this._shelfPanel());
+        parts.push(this._sbPassHtml());
         parts.push(this._tabsHTML());
         return parts.join('');
     }
@@ -438,6 +439,8 @@ export class SourcebookView {
                 this.refresh();
                 return;
             }
+            const sbpEl = climb(t, (n) => n.getAttribute('data-sbp'));
+            if (sbpEl) { this._sbPassAct(String(sbpEl.getAttribute('data-sbp'))); return; }
             const actEl = climb(t, (n) => n.getAttribute('data-act'));
             if (actEl) { this._act(actEl.getAttribute('data-act'), actEl); return; }
             const cardEl = climb(t, (n) => n.getAttribute('data-open') !== null);
@@ -467,5 +470,102 @@ export class SourcebookView {
                 this.refresh();
             }
         });
+    }
+    /* ========== [R29-SB1] 时光胶囊 · 第二遍面（跨度/口吻/分因人话 + 封存计数） ========== */
+    _sbPassState() {
+        if (!this._sbPassObj || typeof this._sbPassObj !== 'object') {
+            this._sbPassObj = { source: '', keyword: '', page: 1, size: 6, exported: null };
+        }
+        return this._sbPassObj;
+    }
+    _sbPassHtml() {
+        const st = this._sbPassState();
+        let r = null;
+        try { r = this.app.sbPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const parts = [];
+        parts.push('<section class="sbr-pass">');
+        parts.push('<h3 class="sbr-pass-title">第二遍读数（四个源 · 全只读）</h3>');
+        parts.push('<div class="sbr-pass-receipt is-' + r.receipt.state + '">' + this._esc(r.receipt.line) + '</div>');
+        parts.push('<div class="sbr-pass-sources">');
+        for (const s of r.collected.sources) {
+            const line = s.present ? ('检查 ' + String(s.checked) + ' · 问题 ' + String(s.problemCount)) : '没取到读数';
+            parts.push('<div class="sbr-pass-src' + (s.present ? '' : ' is-miss') + '"><b>' + this._esc(s.label) + '</b><span>' + this._esc(line) + '</span></div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="sbr-pass-row">');
+        parts.push('<input class="sbr-pass-input" data-sbp-in="kw" placeholder="按关键词筛问题" value="' + this._esc(st.keyword) + '" />');
+        parts.push('<select class="sbr-pass-input" data-sbp-in="source"><option value="">全部来源</option>');
+        for (const s of r.collected.sources) {
+            parts.push('<option value="' + this._esc(s.id) + '"' + (st.source === s.id ? ' selected' : '') + '>' + this._esc(s.label) + '</option>');
+        }
+        parts.push('</select>');
+        parts.push('<button type="button" class="sbr-pass-btn" data-sbp="apply">筛</button>');
+        parts.push('<button type="button" class="sbr-pass-btn" data-sbp="clear">清条件</button>');
+        parts.push('<button type="button" class="sbr-pass-btn" data-sbp="export">导出</button>');
+        parts.push('</div>');
+        if (r.page.total > 0) {
+            parts.push('<div class="sbr-pass-list">');
+            for (const it of r.page.items) {
+                parts.push('<div class="sbr-pass-item"><span>' + this._esc(it.sourceLabel) + ' #' + this._esc(it.index) + '</span>' + this._esc(it.text) + '</div>');
+            }
+            parts.push('</div>');
+        } else {
+            parts.push('<div class="sbr-pass-note">这一页没有待修条目（共 ' + this._esc(r.page.total) + ' 条）。</div>');
+        }
+        parts.push('<div class="sbr-pass-row">');
+        parts.push('<button type="button" class="sbr-pass-btn" data-sbp="prev">上一页</button>');
+        parts.push('<span class="sbr-pass-note">第 ' + this._esc(r.page.page) + '/' + this._esc(r.page.pages) + ' 页 · 共 ' + this._esc(r.page.total) + ' 条</span>');
+        parts.push('<button type="button" class="sbr-pass-btn" data-sbp="next">下一页</button>');
+        parts.push('</div>');
+        parts.push('<div class="sbr-pass-row">');
+        for (const g of r.groups.bySource) {
+            parts.push('<span class="sbr-pass-chip">' + this._esc(g.label) + ' ' + this._esc(g.count) + '</span>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="sbr-pass-note">架上封存 ' + this._esc(r.counted) + ' 封；跨度人话：' + this._esc((r.spans || []).join(' / ')) + '</div>');
+        parts.push('<div class="sbr-pass-note">口吻人话：' + this._esc((r.tones || []).join(' / ')) + '</div>');
+        if (st.exported && st.exported.ok) parts.push('<pre class="sbr-pass-export">' + this._esc(st.exported.text) + '</pre>');
+        try {
+            const stg = this.app.sbPassStanding();
+            parts.push('<div class="sbr-pass-note">面自检：' + (stg.ok ? ('通过（' + this._esc(stg.checks) + ' 条）') : ('未通过（' + this._esc((stg.problems || []).join('；')) + '）')) + '</div>');
+        } catch (_e2) { }
+        parts.push('</section>');
+        return parts.join('');
+    }
+    _sbPassAct(act) {
+        const st = this._sbPassState();
+        const kwEl = this.q('[data-sbp-in="kw"]');
+        const srcEl = this.q('[data-sbp-in="source"]');
+        if (act === 'apply') {
+            st.keyword = kwEl ? String(kwEl.value || '') : '';
+            st.source = srcEl ? String(srcEl.value || '') : '';
+            st.page = 1;
+            st.exported = null;
+            this.refresh();
+            return;
+        }
+        if (act === 'clear') {
+            st.keyword = '';
+            st.source = '';
+            st.page = 1;
+            st.exported = null;
+            this.refresh();
+            return;
+        }
+        if (act === 'export') {
+            st.exported = this.app.exportSbPass(st);
+            this.refresh();
+            return;
+        }
+        if (act === 'prev') {
+            st.page = Math.max(1, Number(st.page) - 1);
+            this.refresh();
+            return;
+        }
+        if (act === 'next') {
+            st.page = Number(st.page) + 1;
+            this.refresh();
+        }
     }
 }
