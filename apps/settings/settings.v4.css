@@ -493,3 +493,21 @@
 .yzp-se-pass-note { font-size: 11px; color: var(--lt-text-2, #475569); margin-bottom: 6px; }
 .yzp-se-pass-chip { padding: 2px 8px; border-radius: 999px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; }
 .yzp-se-pass-export { max-height: 150px; overflow: auto; margin-bottom: 6px; padding: 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; white-space: pre-wrap; }
+/* ========== [R29-PP1] 分身空间四源第二遍面（设置·安全面板，不新增 App） ========== */
+.yzp-pp-pass { margin-top: 8px; padding: 8px; border-radius: 8px; background: var(--lt-surface-1, #ffffff); border: 1px solid var(--lt-line, #e8e2d8); }
+.yzp-pp-pass-receipt { font-size: 12px; color: var(--lt-text-1, #0f172a); margin-bottom: 6px; }
+.yzp-pp-pass-receipt.is-clean { color: var(--lt-success-text, #1a7f37); }
+.yzp-pp-pass-receipt.is-problems { color: var(--lt-warn-text, #8a5a00); }
+.yzp-pp-pass-receipt.is-unreadable { color: var(--lt-danger-text, #b42318); }
+.yzp-pp-pass-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.yzp-pp-pass-src { display: flex; flex-direction: column; gap: 2px; min-width: 88px; padding: 4px 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; }
+.yzp-pp-pass-src.is-miss { opacity: 0.6; }
+.yzp-pp-pass-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.yzp-pp-pass-input { flex: 1 1 110px; min-width: 0; padding: 4px 6px; border: 1px solid var(--lt-line, #d8d2c8); border-radius: 6px; background: var(--lt-surface-1, #ffffff); color: var(--lt-text-1, #0f172a); font-size: 12px; }
+.yzp-pp-pass-btn { padding: 4px 10px; border: 1px solid var(--lt-line, #d8d2c8); border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 12px; cursor: pointer; }
+.yzp-pp-pass-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.yzp-pp-pass-item { padding: 4px 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 12px; }
+.yzp-pp-pass-item span { opacity: 0.7; margin-right: 6px; }
+.yzp-pp-pass-note { font-size: 11px; color: var(--lt-text-2, #475569); margin-bottom: 6px; }
+.yzp-pp-pass-chip { padding: 2px 8px; border-radius: 999px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; }
+.yzp-pp-pass-export { max-height: 150px; overflow: auto; margin-bottom: 6px; padding: 6px; border-radius: 6px; background: var(--lt-surface-2, #f5f7fb); color: var(--lt-text-1, #0f172a); font-size: 11px; white-space: pre-wrap; }

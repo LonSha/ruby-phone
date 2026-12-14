@@ -18,7 +18,7 @@
     ]
   },
   "readings": {
-    "files_scanned": 1062,
+    "files_scanned": 1064,
     "consume_points": 24,
     "consume_files": 6,
     "local_engine_hits": 0
@@ -112,6 +112,7 @@
     "R29-MEM1": {"why": "枚举面 +1（apps/memory/second-pass-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1047}},
     "R29-SH1": {"why": "枚举面 +1（apps/shop/sh-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1060}},
     "R29-SE1": {"why": "枚举面 +2（apps/security/se-face.js + apps/settings/security-pass.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1062}},
+    "R29-PP1": {"why": "枚举面 +2（config/pp-face.js + apps/settings/persona-pass.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1064}},
     "v3.22.0": {
       "why": "探针 token 口径收紧（词边界 + 块注释剥离）⇒ 读数变小；同时枚举面随新版 +6 个文件。",
       "readings": {

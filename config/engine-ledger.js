@@ -1238,17 +1238,18 @@ export const ENGINE_LEDGER = {
       "exports": 66
     },
     "kernel": {
-      "files": 13,
-      "lines": 3785,
-      "exports": 44,
+      "files": 14,
+      "lines": 3996,
+      "exports": 52,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
+        "persona-pass.js",
         "security-history.js",
         "security-pass.js",
         "session-isolation-full-phone-mirror.js",
         "virtual-device-contextual-orchestrator.js"
       ],
-      "unconsumedTotal": 5
+      "unconsumedTotal": 6
     }
   },
   "share": {

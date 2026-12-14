@@ -27,6 +27,8 @@ import {
 import { phoneConfirm, phonePrompt, phoneNotice } from '../../config/phone-feedback.js';
 /* [R29-SE1] 沙盒权限/密信/胁迫伪装的第二遍读数卡：挂在本面板下，不新增 App 。 */
 import { securityPassHtml, bindSecurityPassEvents } from './security-pass.js';
+/* [R29-PP1] 分身空间四源第二遍卡：同一宿主（设置·安全面板），仍不新增 App。 */
+import { personaPassHtml, bindPersonaPassEvents } from './persona-pass.js';
 const esc = (v) => String(v === null || v === undefined ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&#34;').replace(/'/g, '&#39;');
@@ -149,6 +151,7 @@ export function securityPanelHtml(storage, opts = {}) {
         + (face.summary ? (' · ' + esc(face.summary)) : '')
         + ' · 状态来源：' + esc(snap.source) + '</div>'
         + securityPassHtml()
+        + personaPassHtml()
         + '</div>';
 }
 /**
@@ -194,5 +197,6 @@ export function bindSecurityPanelEvents(root, app) {
         if (app && typeof app.render === 'function') app.render();
     });
     bindSecurityPassEvents(section, app);
+    bindPersonaPassEvents(section, app);
 }
 export default { readSecuritySnapshot, securityPanelHtml, bindSecurityPanelEvents };
