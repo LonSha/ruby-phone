@@ -394,12 +394,14 @@ export class CreationdeskView {
         h += this._board(vm);
         h += this._commissions(vm);
         h += this._hypo(vm);
+        h += this._cwPassHtml();
         h += this._plan(vm);
         h += '</div>';
         return h;
     }
     _bind(el) {
         const self = this;
+        this._bindCwPassEvents(el);
         el.querySelectorAll('[data-cw-pick]').forEach(function (b) {
             b.addEventListener('click', function () { self.app.setPick(b.getAttribute('data-cw-pick')); });
         });
@@ -544,6 +546,93 @@ export class CreationdeskView {
                 catch (_e) { /* 同上 */ }
                 self.app.render();
             });
+        });
+    }
+    /* ========== [R29-CW1] 创作工作台 · 取稿 / 编辑缓冲 / 试写 / 取材板（第二遍卡） ========== */
+    _cwPassState() {
+        if (!this._cwPassStateObj || typeof this._cwPassStateObj !== 'object') {
+            this._cwPassStateObj = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._cwPassStateObj;
+    }
+    _cwPassHtml() {
+        const st = this._cwPassState();
+        let r = null;
+        try { r = this.app.cwPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        let h = '';
+        h += '<div class="cwb-box cwb-cwpass">';
+        h += '<h3>取稿 · 编辑缓冲 · 试写 · 取材板（第二遍）</h3>';
+        h += '<div class="cwb-cwpass-receipt cwb-cwpass-' + esc(String(r.receipt.state)) + '">' + esc(String(r.receipt.line)) + '</div>';
+        h += '<div class="cwb-cwpass-sources">';
+        for (const s of r.collected.sources) {
+            const v = s.present ? ('检查 ' + s.checked + ' · 问题 ' + s.problemCount) : '没取到读数';
+            h += '<div class="cwb-cwpass-src' + (s.present ? '' : ' cwb-cwpass-miss') + '"><b>' + esc(String(s.label)) + '</b><span>' + esc(String(v)) + '</span></div>';
+        }
+        h += '</div>';
+        h += '<div class="cwb-cwpass-row">';
+        h += '<input class="cwb-cwpass-input" id="cwb-cwpass-kw" placeholder="按关键词筛问题" value="' + esc(st.keyword) + '" />';
+        h += '<button type="button" class="cwb-btn" id="cwb-cwpass-apply">筛</button>';
+        h += '<button type="button" class="cwb-btn" id="cwb-cwpass-clear">清条件</button>';
+        h += '<button type="button" class="cwb-btn" id="cwb-cwpass-export">导出</button>';
+        h += '</div>';
+        if (r.page.total > 0) {
+            h += '<div class="cwb-cwpass-list">';
+            for (const it of r.page.items) {
+                h += '<div class="cwb-cwpass-item"><span>' + esc(String(it.sourceLabel)) + ' #' + esc(String(it.index)) + '</span>' + esc(String(it.text)) + '</div>';
+            }
+            h += '</div>';
+        } else {
+            h += '<div class="cwb-reads">这一页没有待修条目（共 ' + esc(String(r.page.total)) + ' 条）。</div>';
+        }
+        h += '<div class="cwb-cwpass-row">';
+        h += '<button type="button" class="cwb-btn" id="cwb-cwpass-prev">上一页</button>';
+        h += '<span>第 ' + esc(String(r.page.page)) + '/' + esc(String(r.page.pages)) + ' 页 · 共 ' + esc(String(r.page.total)) + ' 条</span>';
+        h += '<button type="button" class="cwb-btn" id="cwb-cwpass-next">下一页</button>';
+        h += '</div>';
+        h += '<div class="cwb-cwpass-row">';
+        h += '<input class="cwb-cwpass-input" id="cwb-cwpass-note" placeholder="写一条备忘（只走 setNote）" value="' + esc(String(r.note || '')) + '" />';
+        h += '<button type="button" class="cwb-btn" id="cwb-cwpass-note-go">写备忘</button>';
+        h += '</div>';
+        if (this._cwPassExport && this._cwPassExport.ok) {
+            h += '<pre class="cwb-cwpass-export">' + esc(String(this._cwPassExport.text)) + '</pre>';
+        }
+        try {
+            const stg = this.app.cwPassStanding();
+            h += '<div class="cwb-reads">面自检：' + (stg.ok ? ('通过（' + esc(String(stg.checks)) + ' 条）') : ('未通过（' + esc((stg.problems || []).join('；')) + '）')) + '</div>';
+        } catch (_e) { }
+        h += '</div>';
+        return h;
+    }
+    _bindCwPassEvents(root) {
+        const self = this;
+        const st = this._cwPassState();
+        const q = (sel) => root.querySelector(sel);
+        const apply = q('#cwb-cwpass-apply');
+        const input = q('#cwb-cwpass-kw');
+        if (apply) apply.addEventListener('click', function () {
+            st.keyword = input ? String(input.value || '') : '';
+            st.page = 1;
+            self._cwPassExport = null;
+            self.app.render();
+        });
+        const clear = q('#cwb-cwpass-clear');
+        if (clear) clear.addEventListener('click', function () {
+            st.keyword = ''; st.source = ''; st.page = 1; self._cwPassExport = null; self.app.render();
+        });
+        const exp = q('#cwb-cwpass-export');
+        if (exp) exp.addEventListener('click', function () {
+            self._cwPassExport = self.app.exportCwPass(st);
+            self.app.render();
+        });
+        const prev = q('#cwb-cwpass-prev');
+        if (prev) prev.addEventListener('click', function () { st.page = Math.max(1, st.page - 1); self.app.render(); });
+        const next = q('#cwb-cwpass-next');
+        if (next) next.addEventListener('click', function () { st.page = st.page + 1; self.app.render(); });
+        const noteGo = q('#cwb-cwpass-note-go');
+        const noteIn = q('#cwb-cwpass-note');
+        if (noteGo) noteGo.addEventListener('click', function () {
+            self.app.cwPassSetNote(noteIn ? String(noteIn.value || '') : '');
         });
     }
 }

@@ -14,6 +14,11 @@
 'use strict';
 import { cwPlanLine, cwSelfCheck, CW_STEPS } from '../../config/creation-workbench.js';
 import { CreationdeskView } from './creationdesk-view.js';
+/* [R29-CW1] 创作工作台·取稿/编辑缓冲/试写/取材板（第二遍面）。 */
+import {
+  CW_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportCwPassOf, selfCheck as cwPassSurfaceCheck
+} from './cw-face.js';
 /* [v4.50.0 · R6-O5] 长篇创作工程契约（纯函数） */
 import * as CP from '../../config/creation-project.js';
 /* [v4.97.0 · R11-O3 第三批] 委托创作生命周期契约。本层只持台账与用户选择，
@@ -919,4 +924,90 @@ export class CreationdeskApp {
         return { ok: true, why: 'ready', line: '已登记 ' + ids.length + ' 笔委托', rows, count: ids.length };
     }
     destroy() { this._view = null; }
+    /* ========== [R29-CW1] 创作工作台 · 取稿 / 编辑缓冲 / 试写 / 取材板（第二遍） ==========
+     * 曾零调用的 11 条今天真读：annualDraftMaterial / saveEditBuffer / applyRecovery /
+     * settleSave / hyDecisionIds / boardHeldBucketIds / boardPickHeldIds / boardStateHint /
+     * boardLimits / CreationdeskBoard.facetIds（setNote 写口走卡片按钮）。
+     * 诚实边界：探针只走不写盘的守卫（空缓冲 / keep-editing / 回执读不出），不代写稿。 */
+    cwPassProbes() {
+        const p = { annual: null, buffer: null, hy: null, board: null };
+        try {
+            const problems = [];
+            const m = this.annualDraftMaterial({});
+            if (!m || typeof m !== 'object') problems.push('取稿素材没返回对象');
+            if (m && typeof m.line !== 'string') problems.push('取稿素材一行读数为空');
+            if (m && m.ok === true && (typeof m.text !== 'string' || !m.text.length)) problems.push('取稿说 ok=true 却没给文本');
+            p.annual = { problems: problems, checked: 1, hasText: m && m.text ? 1 : 0 };
+        } catch (_e) { p.annual = null; }
+        try {
+            const problems = [];
+            const w = this.saveEditBuffer('');
+            if (!w || typeof w !== 'object') problems.push('编辑缓冲写口没返回对象');
+            if (w && w.ok === true) problems.push('空缓冲居然报写成功（应走「空缓冲不写盘」守卫）');
+            const rec = this.applyRecovery('keep-editing');
+            if (!rec || typeof rec !== 'object') problems.push('恢复选择没返回对象');
+            if (rec && rec.ok !== true) problems.push('默认恢复选择（keep-editing）应 ok=true：' + String((rec && rec.reason) || ''));
+            const st = this.settleSave(null);
+            if (!st || typeof st !== 'object') problems.push('保存回执没返回对象');
+            if (st && st.state === 'saved') problems.push('回执读不出却报「已保存」（应留着文字）');
+            p.buffer = { problems: problems, checked: 3, state: st && st.state === 'saved' ? 1 : 0 };
+        } catch (_e) { p.buffer = null; }
+        try {
+            const problems = [];
+            const ids = this.hyDecisionIds();
+            if (!Array.isArray(ids)) problems.push('试写去向表不是数组');
+            else if (!ids.length) problems.push('试写去向表空着（界面会没有可选项）');
+            p.hy = { problems: problems, checked: 1, decisions: Array.isArray(ids) ? ids.length : 0 };
+        } catch (_e) { p.hy = null; }
+        try {
+            const problems = [];
+            const held = this.boardHeldBucketIds();
+            const pick = this.boardPickHeldIds();
+            const hint = this.boardStateHint('');
+            const lim = this.boardLimits();
+            const facet = (this._board && typeof this._board.facetIds === 'function') ? this._board.facetIds() : null;
+            if (!Array.isArray(held)) problems.push('被挡四格 id 表不是数组');
+            if (!Array.isArray(pick)) problems.push('选定两类 id 表不是数组');
+            if (typeof hint !== 'string') problems.push('状态说明不是字符串');
+            if (!lim || typeof lim !== 'object' || !Object.keys(lim).length) problems.push('取材板上限表空着');
+            if (!Array.isArray(facet)) problems.push('取材板分面 id 表不是数组');
+            p.board = {
+                problems: problems, checked: 5,
+                held: Array.isArray(held) ? held.length : 0,
+                pick: Array.isArray(pick) ? pick.length : 0,
+                facets: Array.isArray(facet) ? facet.length : 0
+            };
+        } catch (_e) { p.board = null; }
+        return p;
+    }
+    cwPassReadings(raw) {
+        const collected = collectOf(this.cwPassProbes());
+        const merged = Object.assign({}, CW_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            note: String(this._note || '')
+        };
+    }
+    exportCwPass(raw) {
+        try { return exportCwPassOf(collectOf(this.cwPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    cwPassStanding() {
+        try {
+            const r = cwPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    cwPassSetNote(text) {
+        try {
+            const v = this.setNote(String(text == null ? '' : text));
+            this.render();
+            return { ok: true, note: v };
+        } catch (_e) { return { ok: false, note: '' }; }
+    }
 }

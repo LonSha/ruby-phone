@@ -221,3 +221,11 @@
   background: var(--lt-bg, #f5f7fb);
   color: var(--lt-text-1, #0f172a);
 }
+
+/* [R29-CW1] creationdesk second-pass card */
+.cwb-cwpass-receipt { font-size: 12px; }
+.cwb-cwpass-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 4px; }
+.cwb-cwpass-miss { opacity: 0.7; }
+.cwb-cwpass-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cwb-cwpass-input { min-width: 0; flex: 1 1 90px; }
+.cwb-cwpass-export { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 11px; }
