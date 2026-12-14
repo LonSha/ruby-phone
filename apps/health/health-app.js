@@ -6,6 +6,13 @@ import { HealthData } from './health-data.js';
 import { HealthView } from './health-view.js';
 // [v2.70.0] 生理状态交接适配层：正文里的 <state_handoff> 事实回写本地状态机
 import { processReply, HandoffLedger } from './health-state-bridge.js';
+import { SmartWearableBiometricInterop } from './smart-wearable-biometric-interop.js';
+import { numOrNull } from '../../config/num-gate.js';
+/* [R29-HP1] 健康第二遍面（纯面）：四源读数归一 + 三态回执。 */
+import {
+  HP_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportHpPassOf, selfCheck as hpPassSurfaceCheck
+} from './hp-face.js';
 
 export class HealthApp {
   constructor(phoneShell, storage) {
@@ -120,6 +127,128 @@ export class HealthApp {
     this.sampleWearableIntoEvolution();
     this.view.render(this.phoneShell.layerHost?.('health-main') || this.phoneShell.screen);
   }
+    /* ========== [R29-HP1] 健康 · 第二遍面（四源） ==========
+     * 曾零调用的 7 条公开方法今天真读：HealthData.recordIntimacy / upsertSire /
+     *   deleteSire / getIntimacyPrompt，SmartWearableBiometricInterop.updateHeartRate /
+     *   recordSleepSession / formatWearablePrompt。
+     * 探针只跑**用完即弃的临时实例**（stub storage / 临时手环），玩家真实生理状态
+     *   与真手环告警队列一字不动；写盘全在卡片按钮上。 */
+    hpPassProbes() {
+        const p = { intimacy: null, sires: null, wearable: null, prompt: null };
+        const stub = { get: () => null, set: () => {}, remove: () => {} };
+        try {
+            const problems = [];
+            const tmp = new HealthData(stub);
+            tmp.recordIntimacy('第二遍探针', { spermValue: 0, minutesPassed: 0 });
+            tmp.recordIntimacy('第二遍探针', { spermValue: 1, quality: 1, minutesPassed: 5 });
+            const map = (tmp.intimacy && typeof tmp.intimacy === 'object') ? tmp.intimacy : {};
+            const partners = Object.keys(map).length;
+            if (partners < 1) problems.push('记了两次亲密，intimacy 里还是空的');
+            const rec = map['第二遍探针'];
+            if (!rec || !(Number(rec.count) >= 1)) problems.push('亲密记录没有计数（count）');
+            p.intimacy = { problems, checked: 2, partners };
+        } catch (_e) { p.intimacy = null; }
+        try {
+            const problems = [];
+            const tmp = new HealthData(stub);
+            tmp.upsertSire('第二遍探针父源', { spermQuality: 1.5, race: '人类' });
+            const has1 = Object.prototype.hasOwnProperty.call(tmp.sires || {}, '第二遍探针父源');
+            if (!has1) problems.push('登记父源后 sires 里找不到这一条');
+            const del = tmp.deleteSire('第二遍探针父源');
+            const has2 = Object.prototype.hasOwnProperty.call(tmp.sires || {}, '第二遍探针父源');
+            if (has2) problems.push('删父源后这一条还在');
+            if (!del || del.applied !== true) problems.push('删自己刚登记的父源报了失败');
+            p.sires = { problems, checked: 3, sires: Object.keys(tmp.sires || {}).length };
+        } catch (_e) { p.sires = null; }
+        try {
+            const problems = [];
+            const band = new SmartWearableBiometricInterop();
+            const alert = band.updateHeartRate(148);
+            if (!alert || alert.type !== 'high_heart_rate') problems.push('心率 148 没触发高心率告警');
+            band.recordSleepSession(7.5, 0.3, '良好');
+            const sleep = band.lastSleepSummary || {};
+            if (Number(sleep.durationHours) !== 7.5) problems.push('睡眠记录没写进 lastSleepSummary');
+            const line = String(band.formatWearablePrompt() || '');
+            if (line.indexOf('心率') < 0) problems.push('手环提示词里读不到心率行');
+            p.wearable = { problems, checked: 3, alerts: Array.isArray(band.recentAlerts) ? band.recentAlerts.length : 0 };
+        } catch (_e) { p.wearable = null; }
+        try {
+            const problems = [];
+            const line = String(this.data.getIntimacyPrompt() || '');
+            const partners = Object.keys((this.data.intimacy && typeof this.data.intimacy === 'object') ? this.data.intimacy : {}).length;
+            if (partners > 0 && !line) problems.push('已有 ' + partners + ' 条亲密记录，提示词却读不出来');
+            p.prompt = { problems, checked: 1, chars: line.length, partners };
+        } catch (_e) { p.prompt = null; }
+        return p;
+    }
+    hpPassReadings(raw) {
+        const collected = collectOf(this.hpPassProbes());
+        const merged = Object.assign({}, HP_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected),
+            promptLine: this.hpPassPromptLine()
+        };
+    }
+    /** 当下那句亲密提示词（读不出来就空字串，不编）。 */
+    hpPassPromptLine() {
+        try { return String(this.data.getIntimacyPrompt() || ''); } catch (_e) { return ''; }
+    }
+    exportHpPass(raw) {
+        try { return exportHpPassOf(collectOf(this.hpPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    hpPassStanding() {
+        try {
+            const r = hpPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    /* --- 写口：四个按钮，失败如实回报 --- */
+    hpPassIntimacy(partner, spermValue) {
+        try {
+            const name = String(partner == null ? '' : partner).trim() || '手填对象';
+            const n = numOrNull(spermValue);
+            this.data.recordIntimacy(name, { spermValue: (n === null ? 0 : Math.max(0, n)), quality: 1, minutesPassed: 0 });
+            return { ok: true, partner: name, partners: Object.keys(this.data.intimacy || {}).length };
+        } catch (_e) { return { ok: false, partner: '', partners: 0 }; }
+    }
+    hpPassUpsertSire(name, quality) {
+        try {
+            const key = String(name == null ? '' : name).trim();
+            if (!key) return { ok: false, name: '', why: '名字空着' };
+            const q = numOrNull(quality);
+            const res = this.data.upsertSire(key, { spermQuality: (q === null ? 1 : q), race: '人类' });
+            return { ok: Boolean(res && res.applied !== false), name: key, why: String((res && res.message) || '') };
+        } catch (_e) { return { ok: false, name: '', why: 'thrown' }; }
+    }
+    hpPassDeleteSire(name) {
+        try {
+            const key = String(name == null ? '' : name).trim();
+            const res = this.data.deleteSire(key);
+            return { ok: Boolean(res && res.applied === true), name: key, why: String((res && res.message) || '') };
+        } catch (_e) { return { ok: false, name: '', why: 'thrown' }; }
+    }
+    /** 手环心率演练：往本 App 的演练手环实例里推一帧，再读回它给模型的那段话。 */
+    hpPassBandHeartRate(bpm) {
+        try {
+            if (!this._hpBand) this._hpBand = new SmartWearableBiometricInterop();
+            const n = numOrNull(bpm);
+            const value = (n === null) ? 75 : Math.max(30, Math.min(220, n));
+            const alert = this._hpBand.updateHeartRate(value);
+            return {
+                ok: true,
+                bpm: value,
+                alert: Boolean(alert),
+                alerts: Array.isArray(this._hpBand.recentAlerts) ? this._hpBand.recentAlerts.length : 0,
+                line: String(this._hpBand.formatWearablePrompt() || '')
+            };
+        } catch (_e) { return { ok: false, bpm: 0, alert: false, alerts: 0, line: '' }; }
+    }
 }
 
 export default HealthApp;

@@ -312,7 +312,7 @@ export class HealthView {
       h("div", cls("hl-breed-foot"), "可选衍生类型 " + DERIVED_TYPE_RACES.length + " 类（流变模型 " + breedFluxCount + " / 代谢豁免 " + breedMetabolicExempt + "）：修炼 / 魔导 / 妖怪 / 神祇 / 不死 / 血族 / 星际 / 机械 / 器灵 / 变异 / 序列 / 兽化")
     );
     const body = tab === "needs" ? needBox : (tab === "family" ? familyBox : tab === "medical" ? (medicalBox + surgBox) : tab === "breeding" ? breedBox : cycleBody);
-    container.innerHTML = h("div", cls("hl-root"), header + tabs + h("main", cls("hl-body"), body));
+    container.innerHTML = h("div", cls("hl-root"), header + tabs + h("main", cls("hl-body"), body + this._hpPassHtml()));
     this._bindEvents();
   }
   /**
@@ -473,6 +473,149 @@ export class HealthView {
         this._surgOpen = (this._surgOpen === id) ? null : id;
         rerender();
       });
+    });
+    this._bindHpPassEvents(root);
+  }
+  /* ========== [R29-HP1] 健康第二遍面卡片（四源读数 + 四个写口） ========== */
+  _hpPassState() {
+    if (!this._hpPassStateObj || typeof this._hpPassStateObj !== "object") {
+      this._hpPassStateObj = { source: "", keyword: "", page: 1, size: 6 };
+    }
+    return this._hpPassStateObj;
+  }
+  _hpPassHtml() {
+    const st = this._hpPassState();
+    let r = null;
+    try { r = this.app.hpPassReadings(st); } catch (_e) { return ""; }
+    if (!r) return "";
+    const parts = [];
+    parts.push("<section class='hl-controls-section hl-hp-pass' aria-label='健康第二遍读数'>");
+    parts.push("<div class='hl-section-title'>第二遍读数（四个源）</div>");
+    parts.push("<div class='hl-hp-receipt hl-hp-" + esc(r.receipt.state) + "'>" + esc(r.receipt.line) + "</div>");
+    parts.push("<div class='hl-hp-sources'>");
+    for (const s of r.collected.sources) {
+      const v = s.present ? ("检查 " + s.checked + " · 问题 " + s.problemCount) : "没取到读数";
+      parts.push("<div class='hl-hp-src" + (s.present ? "" : " hl-hp-miss") + "'><b>" + esc(s.label) + "</b><span>" + esc(v) + "</span></div>");
+    }
+    parts.push("</div>");
+    parts.push("<div class='hl-hp-row'>");
+    parts.push("<input class='hl-hp-input' id='hl-hp-kw' placeholder='按关键词筛问题' value='" + esc(st.keyword) + "' />");
+    parts.push("<select class='hl-hp-input' id='hl-hp-source'><option value=''>全部来源</option>");
+    for (const s of r.collected.sources) {
+      const sel = st.source === s.id ? " selected" : "";
+      parts.push("<option value='" + esc(s.id) + "'" + sel + ">" + esc(s.label) + "</option>");
+    }
+    parts.push("</select>");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-apply'>筛</button>");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-clear'>清条件</button>");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-export'>导出</button>");
+    parts.push("</div>");
+    if (r.page.total > 0) {
+      parts.push("<div class='hl-hp-list'>");
+      for (const it of r.page.items) {
+        parts.push("<div class='hl-hp-item'><span>" + esc(it.sourceLabel) + " #" + esc(it.index) + "</span>" + esc(it.text) + "</div>");
+      }
+      parts.push("</div>");
+    } else {
+      parts.push("<div class='hl-card-desc'>这一页没有待修条目（共 " + esc(r.page.total) + " 条）。</div>");
+    }
+    parts.push("<div class='hl-hp-row'>");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-prev'>上一页</button>");
+    parts.push("<span>第 " + esc(r.page.page) + "/" + esc(r.page.pages) + " 页 · 共 " + esc(r.page.total) + " 条</span>");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-next'>下一页</button>");
+    parts.push("</div>");
+    parts.push("<div class='hl-hp-row'>");
+    parts.push("<input class='hl-hp-input' id='hl-hp-partner' placeholder='对象名' value='' />");
+    parts.push("<input class='hl-hp-input' id='hl-hp-sperm' placeholder='精液值(可空)' value='' />");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-intimacy'>记一次亲密</button>");
+    parts.push("</div>");
+    parts.push("<div class='hl-hp-row'>");
+    parts.push("<input class='hl-hp-input' id='hl-hp-sire-name' placeholder='父源名' value='' />");
+    parts.push("<input class='hl-hp-input' id='hl-hp-sire-q' placeholder='品质 0.25-4' value='' />");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-sire-up'>登记父源</button>");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-sire-del'>删父源</button>");
+    parts.push("</div>");
+    parts.push("<div class='hl-hp-row'>");
+    parts.push("<input class='hl-hp-input' id='hl-hp-bpm' placeholder='心率 bpm' value='' />");
+    parts.push("<button type='button' class='hl-mini' id='hl-hp-band-go'>手环推一帧</button>");
+    parts.push("</div>");
+    if (this._hpPassBandLine) {
+      parts.push("<pre class='hl-hp-bandline'>" + esc(this._hpPassBandLine) + "</pre>");
+    }
+    if (r.promptLine) {
+      parts.push("<div class='hl-card-desc'>当下亲密提示词：" + esc(r.promptLine) + "</div>");
+    }
+    if (this._hpPassNote) {
+      parts.push("<div class='hl-card-desc'>" + esc(this._hpPassNote) + "</div>");
+    }
+    if (this._hpPassExport && this._hpPassExport.ok) {
+      parts.push("<pre class='hl-hp-export'>" + esc(this._hpPassExport.text) + "</pre>");
+    }
+    try {
+      const stg = this.app.hpPassStanding();
+      parts.push("<div class='hl-card-desc'>面自检：" + (stg.ok ? ("通过（" + esc(stg.checks) + " 条）") : ("未通过（" + esc((stg.problems || []).join("；")) + "）")) + "</div>");
+    } catch (_e3) { }
+    parts.push("</section>");
+    return parts.join("");
+  }
+  _bindHpPassEvents(root) {
+    const st = this._hpPassState();
+    const apply = root.querySelector("#hl-hp-apply");
+    if (apply) apply.addEventListener("click", () => {
+      const kw = root.querySelector("#hl-hp-kw");
+      const src = root.querySelector("#hl-hp-source");
+      st.keyword = kw ? String(kw.value || "") : "";
+      st.source = src ? String(src.value || "") : "";
+      st.page = 1;
+      this._hpPassExport = null;
+      this._hpPassNote = "";
+      this.render(this.container);
+    });
+    const clear = root.querySelector("#hl-hp-clear");
+    if (clear) clear.addEventListener("click", () => {
+      st.keyword = ""; st.source = ""; st.page = 1;
+      this._hpPassExport = null; this._hpPassNote = "";
+      this.render(this.container);
+    });
+    const exp = root.querySelector("#hl-hp-export");
+    if (exp) exp.addEventListener("click", () => {
+      this._hpPassExport = this.app.exportHpPass(st);
+      this.render(this.container);
+    });
+    const prev = root.querySelector("#hl-hp-prev");
+    if (prev) prev.addEventListener("click", () => { st.page = Math.max(1, st.page - 1); this.render(this.container); });
+    const next = root.querySelector("#hl-hp-next");
+    if (next) next.addEventListener("click", () => { st.page = st.page + 1; this.render(this.container); });
+    const inti = root.querySelector("#hl-hp-intimacy");
+    if (inti) inti.addEventListener("click", () => {
+      const p = root.querySelector("#hl-hp-partner");
+      const sv = root.querySelector("#hl-hp-sperm");
+      const res = this.app.hpPassIntimacy(p ? String(p.value || "") : "", sv ? String(sv.value || "") : "");
+      this._hpPassNote = res && res.ok ? ("已记一次亲密：" + String(res.partner) + "（共 " + String(res.partners) + " 位）") : "这一次没记上";
+      this.render(this.container);
+    });
+    const up = root.querySelector("#hl-hp-sire-up");
+    if (up) up.addEventListener("click", () => {
+      const n = root.querySelector("#hl-hp-sire-name");
+      const q = root.querySelector("#hl-hp-sire-q");
+      const res = this.app.hpPassUpsertSire(n ? String(n.value || "") : "", q ? String(q.value || "") : "");
+      this._hpPassNote = res && res.ok ? ("已登记父源：" + String(res.name)) : ("父源没登记上" + (res && res.why ? "（" + String(res.why) + "）" : ""));
+      this.render(this.container);
+    });
+    const del = root.querySelector("#hl-hp-sire-del");
+    if (del) del.addEventListener("click", () => {
+      const n = root.querySelector("#hl-hp-sire-name");
+      const res = this.app.hpPassDeleteSire(n ? String(n.value || "") : "");
+      this._hpPassNote = res && res.ok ? ("已删除父源：" + String(res.name)) : ("父源没删掉" + (res && res.why ? "（" + String(res.why) + "）" : ""));
+      this.render(this.container);
+    });
+    const bandGo = root.querySelector("#hl-hp-band-go");
+    if (bandGo) bandGo.addEventListener("click", () => {
+      const b = root.querySelector("#hl-hp-bpm");
+      const res = this.app.hpPassBandHeartRate(b ? String(b.value || "") : "");
+      this._hpPassBandLine = res && res.line ? String(res.line) : "";
+      this._hpPassNote = res && res.ok ? ("手环已收到 " + String(res.bpm) + " bpm" + (res.alert ? "（触发高心率告警）" : "")) : "手环这一帧没推上";
+      this.render(this.container);
     });
   }
 }

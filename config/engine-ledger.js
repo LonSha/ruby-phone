@@ -579,10 +579,10 @@ export const ENGINE_LEDGER = {
   },
   "health": {
     "face": {
-      "files": 2,
-      "viewFiles": 1,
-      "lines": 608,
-      "exports": 4
+      "files": 3,
+      "viewFiles": 2,
+      "lines": 939,
+      "exports": 15
     },
     "kernel": {
       "files": 21,
@@ -602,10 +602,9 @@ export const ENGINE_LEDGER = {
         "sires-core.js",
         "skill-core.js",
         "smart-wearable-biometric-interop-v2.js",
-        "smart-wearable-biometric-interop.js",
         "surgery-library.js"
       ],
-      "unconsumedTotal": 15
+      "unconsumedTotal": 14
     }
   },
   "honey": {

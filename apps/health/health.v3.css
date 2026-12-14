@@ -133,3 +133,65 @@
     #phone-panel[data-rp-ios="3"] .hl-band-axis { display: flex; justify-content: space-between; color: var(--rp33-label-3); font: var(--lt-type-caption1); font-variant-numeric: tabular-nums; }
     #phone-panel[data-rp-ios="3"] :is(.hl-band-note, .hl-band-empty) { margin: var(--rp33-sp-1) 0 0; color: var(--rp33-label-2); font: var(--lt-type-footnote); }
 }
+
+/* ========== [R29-HP1] 健康第二遍面卡片 ========== */
+.hl-hp-pass {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hl-hp-receipt {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.hl-hp-clean { color: #7fd39a; }
+.hl-hp-problems { color: #f0b46a; }
+.hl-hp-unreadable { color: #f07a7a; }
+.hl-hp-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hl-hp-src {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.hl-hp-miss { opacity: 0.6; }
+.hl-hp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.hl-hp-input {
+  flex: 1 1 90px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.hl-hp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hl-hp-item {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.hl-hp-item span { opacity: 0.7; margin-right: 6px; }
+.hl-hp-export, .hl-hp-bandline {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 11px;
+  white-space: pre-wrap;
+  padding: 6px;
+  border-radius: 8px;
+}
