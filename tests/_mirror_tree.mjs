@@ -37,6 +37,7 @@
  * 第四个实现是「同一件事被写了四次、其中一次忘了」。故上收为本模块，全部镜像点引用它。
  * ============================================================ */
 import fs from 'node:fs';
+import path from 'node:path';
 
 /* 镜像树**默认排除**的目录（与 git 的交付面一致）。
  *   · `.git` / `node_modules`：不是交付物，且体量大；
@@ -74,4 +75,18 @@ export function copyTreeSafe(src, dest, opts = {}) {
         }
     }
     throw lastErr;
+}
+
+
+/** 复制「面引擎的支撑树」（phone/、data/）。
+ * 为什么必须单独一步：R29 起各 App 的 *-face.js 统一复用了 `phone/pass-face-kit.js`，
+ *   而本仓那批负控制测试的副本树只拷 `config/` + `apps/`（当年够用），
+ *   于是 `ERR_MODULE_NOT_FOUND: .../phone/pass-face-kit.js` —— 判据**根本没跑到**，
+ *   报出来却像「破坏没反应」。副本树必须跟上真依赖，这一件收在这里，
+ *   不再让 8 个测试各自手抄一遍（同一块代码只留一份）。 */
+export function copyFaceSupportTrees(root, dir) {
+    for (const seg of ['phone', 'data']) {
+        const src = path.join(root, seg);
+        if (fs.existsSync(src)) copyTreeSafe(src, path.join(dir, seg));
+    }
 }

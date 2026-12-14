@@ -39,7 +39,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -562,6 +562,7 @@ function makeMirror() {
     /* 只镜像判据真正碰到的两棵子树（apps/reading 与 config）。 */
     copyTreeSafe(path.join(ROOT, 'apps', 'reading'), path.join(dir, 'apps', 'reading'));
     copyTreeSafe(path.join(ROOT, 'config'), path.join(dir, 'config'));
+    copyFaceSupportTrees(ROOT, dir);
     return dir;
 }
 process.on('exit', () => {

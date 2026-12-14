@@ -884,7 +884,13 @@ test('E3 样式源与 phone.css 逐字同源，且视图产出的每个类名都
         const viewRel = 'apps/' + id + '/' + id + '-view.js';
         const view = read(viewRel);
         const js = view + read('apps/' + id + '/' + id + '-app.js');
-        const css = read('apps/' + id + '/' + id + '.css');
+        const cssBase = read('apps/' + id + '/' + id + '.css');
+        /* [R28-UI-1 交棒] 样式真源不止 `.css` 一份：v4 样式表（`<id>.v4.css`）自 R28-UI-1 起
+         *   由 config/style-v4-delivery.js 以运行时 <link> 投递、**真参与层叠**；
+         *   只读旧 `.css` 会把 v4 新加的类名判成「没有落点」（R29-SH1 的 shp-pass-* 就这么假红）。
+         *   落点判据的语义没变（视图产出的每个类名都得有规则或锚点），只是把判据面补齐到两份样式表。 */
+        const cssV4Rel = 'apps/' + id + '/' + id + '.v4.css';
+        const css = fs.existsSync(path.join(ROOT, cssV4Rel)) ? cssBase + '\n' + read(cssV4Rel) : cssBase;
         /* ★ 类名 token 是**不带点**的（`avf-root` / `shp-list`），而 FOUR 里的 prefix 是为了
          *   拼 phone.css 段头才带点的（`.avf-`）。这里必须换成裸前缀，否则 startsWith 恒不成立
          *   ⇒ produced 恒为空 ⇒ 以「类名异常少」假红（本轮踩到的坑，第一段已用裸前缀）。 */

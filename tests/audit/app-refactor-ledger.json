@@ -289,8 +289,8 @@
     },
     {
       "dir": "archive",
-      "js_files": 8,
-      "js_lines": 3104,
+      "js_files": 9,
+      "js_lines": 3389,
       "core_files": [
         "archive-data.js"
       ],
@@ -375,8 +375,8 @@
     },
     {
       "dir": "calendar",
-      "js_files": 4,
-      "js_lines": 3852,
+      "js_files": 5,
+      "js_lines": 4141,
       "core_files": [
         "calendar-data.js"
       ],
@@ -487,8 +487,8 @@
     },
     {
       "dir": "creationdesk",
-      "js_files": 4,
-      "js_lines": 1924,
+      "js_files": 5,
+      "js_lines": 2163,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -563,8 +563,8 @@
     },
     {
       "dir": "diary",
-      "js_files": 3,
-      "js_lines": 4535,
+      "js_files": 4,
+      "js_lines": 4828,
       "core_files": [
         "diary-data.js"
       ],
@@ -653,8 +653,8 @@
     },
     {
       "dir": "games",
-      "js_files": 43,
-      "js_lines": 22391,
+      "js_files": 44,
+      "js_lines": 22748,
       "core_files": [
         "games-protocol-core.js"
       ],
@@ -677,8 +677,8 @@
     },
     {
       "dir": "health",
-      "js_files": 23,
-      "js_lines": 8205,
+      "js_files": 24,
+      "js_lines": 8536,
       "core_files": [
         "descriptions-core.js",
         "family-core.js",
@@ -858,8 +858,8 @@
     },
     {
       "dir": "memory",
-      "js_files": 17,
-      "js_lines": 10629,
+      "js_files": 18,
+      "js_lines": 11124,
       "core_files": [
         "memory-data.js"
       ],
@@ -1164,8 +1164,8 @@
     },
     {
       "dir": "reading",
-      "js_files": 5,
-      "js_lines": 3734,
+      "js_files": 6,
+      "js_lines": 4002,
       "core_files": [
         "reading-data.js"
       ],
@@ -1221,8 +1221,8 @@
     },
     {
       "dir": "security",
-      "js_files": 13,
-      "js_lines": 1304,
+      "js_files": 14,
+      "js_lines": 1361,
       "core_files": [
         "security-core.js"
       ],
@@ -1233,8 +1233,8 @@
     },
     {
       "dir": "settings",
-      "js_files": 26,
-      "js_lines": 18740,
+      "js_files": 28,
+      "js_lines": 19167,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1255,8 +1255,8 @@
     },
     {
       "dir": "shop",
-      "js_files": 5,
-      "js_lines": 1623,
+      "js_files": 6,
+      "js_lines": 1927,
       "core_files": [
         "shop-data.js"
       ],
@@ -1307,8 +1307,8 @@
     },
     {
       "dir": "sourcebook",
-      "js_files": 3,
-      "js_lines": 1715,
+      "js_files": 4,
+      "js_lines": 1955,
       "core_files": [
         "sourcebook-data.js"
       ],
@@ -1319,8 +1319,8 @@
     },
     {
       "dir": "stickerdesk",
-      "js_files": 3,
-      "js_lines": 391,
+      "js_files": 4,
+      "js_lines": 718,
       "core_files": [
         "stickerdesk-data.js"
       ],
@@ -1434,8 +1434,8 @@
     },
     {
       "dir": "traveldesk",
-      "js_files": 7,
-      "js_lines": 1557,
+      "js_files": 8,
+      "js_lines": 1861,
       "core_files": [
         "traveldesk-data.js"
       ],
@@ -1482,8 +1482,8 @@
     },
     {
       "dir": "wangxiang",
-      "js_files": 4,
-      "js_lines": 4484,
+      "js_files": 5,
+      "js_lines": 4847,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1508,8 +1508,8 @@
     },
     {
       "dir": "wechat",
-      "js_files": 35,
-      "js_lines": 44237,
+      "js_files": 36,
+      "js_lines": 44490,
       "core_files": [
         "chat-call-core.js",
         "chat-media-core.js",

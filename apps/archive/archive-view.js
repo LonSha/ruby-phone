@@ -968,25 +968,25 @@ export class ArchiveView {
         if (a === 'arcbin_next') { st.page = st.page + 1; app.render(); return; }
         if (a === 'arcbin_dump') {
             const r = app.arcBinExportDump();
-            this._flash = r.ok ? ('整机快照已导出：文件 ' + String(r.totalFiles) + ' 个') : '整机快照导出失败';
+            this._flash = writeLanded(r) ? ('整机快照已导出：文件 ' + String(r.totalFiles) + ' 个') : '整机快照导出失败';
             app.render();
             return;
         }
         if (a === 'arcbin_restore') {
             const r = app.arcBinRestoreLastDump();
-            this._flash = r.ok ? '上一份快照已回灌' : '没有可回灌的快照（先导出一份）';
+            this._flash = writeLanded(r) ? '上一份快照已回灌' : '没有可回灌的快照（先导出一份）';
             app.render();
             return;
         }
         if (a === 'arcbin_airdrop') {
             const r = app.arcBinAirdrop('memo.txt', 1024);
-            this._flash = r.ok ? (r.notice || '隔空快传已记录') : '隔空快传失败';
+            this._flash = writeLanded(r) ? (r.notice || '隔空快传已记录') : '隔空快传失败';
             app.render();
             return;
         }
         if (a === 'arcbin_legacy') {
             const r = app.arcBinArmLegacy('重要的人', '封缄的话');
-            this._flash = r.ok ? ('数字遗物已封缄（条件 ' + String(r.condition) + '）') : '数字遗物封缄失败';
+            this._flash = writeLanded(r) ? ('数字遗物已封缄（条件 ' + String(r.condition) + '）') : '数字遗物封缄失败';
             app.render();
             return;
         }

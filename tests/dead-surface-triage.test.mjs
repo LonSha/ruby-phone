@@ -10,8 +10,12 @@ test('dead surface baseline has explicit, non-empty triage evidence', () => {
      *   又用工厂函数替换直接 new，死方法账本的条目数随之从 334 涨到 391 —— 那是**正当维护
      *   造成的水位变化**，不是契约破坏。等值锚会让每一轮真实接线都翻红，逼人改测试。
      *   改为：防塌陷下限 + 两档必须覆盖全表（真正的不变量是「分类是穷尽且互斥的」）。 */
-    assert.ok(method.entries.length >= 300,
-        `死方法账本条数塌陷（${method.entries.length} < 300）：账本被清空等于判据失效`);
+    /* [R29 连续清债后重压：334 → 213] 原来写的 300 是「防止账本被清空」的下限，
+     *   但 R29 一路把死方法真接线/真删（246 → 224 → 217 → 213），300 这个数就从
+     *   下限变成了「修得够多反而翻红」的等值锚（与上面交棒注释治的是同一类病）。
+     *   下限压到 150：仍能挡住「清空账本 / 整批消失」，又不把正当进展当违约。 */
+    assert.ok(method.entries.length >= 150,
+        `死方法账本条数塌陷（${method.entries.length} < 150）：账本被清空等于判据失效`);
     const inst = method.entries.filter((e) => e.classInstantiated === true).length;
     const notInst = method.entries.filter((e) => e.classInstantiated === false).length;
     assert.ok(inst + notInst === method.entries.length,

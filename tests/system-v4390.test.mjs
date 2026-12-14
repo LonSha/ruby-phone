@@ -46,7 +46,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -371,6 +371,7 @@ function makeMirror() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp_v4390_'));
     temps.push(dir);
     copyTreeSafe(path.join(ROOT, 'config'), path.join(dir, 'config'));
+    copyFaceSupportTrees(ROOT, dir);
     /* ★ 镜像必须跟上真依赖：`chat-view.js` → `../app-injection.js` → 各 App 的 data 模块
      *   （如 `place/place-data.js`）。缺任何一个 ⇒ 副本 import 就是 ERR_MODULE_NOT_FOUND，
      *   负控制会变成「因缺文件而红」而不是「因破坏而红」（本仓同一支笔的教训已出现多次）。

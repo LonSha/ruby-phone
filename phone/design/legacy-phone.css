@@ -16944,6 +16944,14 @@ input:checked + .toggle-slider:before {
 .arc-pick.on { border-left: 3px solid var(--arc-ok); padding-left: 5px; }
 .arc-pick .arc-btn { flex: 0 0 auto; }
 
+/* [R29-AR1] archive bin second-pass card */
+.arc-ab-receipt { font-size: 12px; color: var(--arc-ink-2); }
+.arc-ab-problems { font-weight: 600; }
+.arc-ab-unreadable { font-style: italic; }
+.arc-ab-input { min-width: 0; flex: 1 1 100px; }
+.arc-ab-count { font-size: 11px; color: var(--arc-ink-3); }
+.arc-ab-pre { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 11px; }
+
 /* ══════════════ [v3.38.0] 召回治理台（recall） ══════════════ */
 /* ========================================================
  * recall.css — [v3.38.0] 记忆宫殿 · 召回治理台 样式层

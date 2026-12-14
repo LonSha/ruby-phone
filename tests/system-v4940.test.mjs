@@ -210,7 +210,9 @@ test('D3: 无 import 的纯计算文件不得误抛（首版在这里误报）',
 test('E1: 方法面账本每条的 (rel, line, name) 必须逐条对得上真源码', () => {
   const b = JSON.parse(fs.readFileSync(M_BASE, 'utf8'));
   assert.equal(b.schema, 'dead-method-baseline@1');
-  assert.ok(b.entries.length >= 300, '账本条目数异常偏少：' + b.entries.length);
+  /* [R29 连续清债后重压：334 → 213] 同 dead-surface-triage：下限不是不变量，
+   *   真正的判据在下面「逐条 (rel, line, name) 对真源码」那一段 —— 那里才是「账本没陈旧」。 */
+  assert.ok(b.entries.length >= 150, '账本条目数异常偏少：' + b.entries.length);
   const cache = new Map();
   const linesOf = (r) => {
     if (!cache.has(r)) cache.set(r, read(r).split('\n'));

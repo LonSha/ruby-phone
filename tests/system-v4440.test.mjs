@@ -37,7 +37,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -534,6 +534,7 @@ function makeMirror() {
     copyTreeSafe(path.join(ROOT, 'apps', 'calendar'), path.join(dir, 'apps', 'calendar'));
     copyTreeSafe(path.join(ROOT, 'apps', 'wechat'), path.join(dir, 'apps', 'wechat'));
     copyTreeSafe(path.join(ROOT, 'config'), path.join(dir, 'config'));
+    copyFaceSupportTrees(ROOT, dir);
     return dir;
 }
 process.on('exit', () => {

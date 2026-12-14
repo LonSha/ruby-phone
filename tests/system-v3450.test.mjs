@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
 import * as DAT from '../apps/archive/archive-data.js';
 import * as APP from '../apps/archive/archive-app.js';
 import { LAZY_ROUTE_TABLE_REL, readRepoTable, routeSurface, withRouteSurface } from './_lazy_routes.mjs';
@@ -985,7 +985,12 @@ function stageTree() {
     const ad = path.join(dir, 'apps', 'archive');
     fs.mkdirSync(ad, { recursive: true });
     copyTreeSafe(path.join(ROOT, 'apps', 'investigation'), path.join(dir, 'apps', 'investigation'));
-    for (const f of ['archive-data.js', 'archive-view.js', 'archive-app.js', 'archive-canon.js', 'case-face.js']) {
+    copyFaceSupportTrees(ROOT, dir);
+    /* [R29 存档台第二遍面] archive-app 又引了四个同目录件（snapshot-vault / airdrop-legacy /
+     *   cloud-vault / bin-face）。少拷一件 ⇒ appmod 负控制全部 MODULE_NOT_FOUND 假红。 */
+    for (const f of ['archive-data.js', 'archive-view.js', 'archive-app.js', 'archive-canon.js', 'case-face.js',
+        'atomic-filesystem-snapshot-vault.js', 'offline-airdrop-digital-legacy.js',
+        'virtual-filesystem-cloud-vault.js', 'bin-face.js']) {
         fs.copyFileSync(path.join(ROOT, 'apps', 'archive', f), path.join(ad, f));
     }
     return dir;

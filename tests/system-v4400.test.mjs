@@ -43,7 +43,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -360,6 +360,7 @@ function makeMirror() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp_v4400_'));
     temps.push(dir);
     copyTreeSafe(path.join(ROOT, 'config'), path.join(dir, 'config'));
+    copyFaceSupportTrees(ROOT, dir);
     copyTreeSafe(path.join(ROOT, 'apps'), path.join(dir, 'apps'));
     return dir;
 }

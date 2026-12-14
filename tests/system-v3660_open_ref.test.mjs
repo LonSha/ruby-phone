@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const Q = String.fromCharCode(39);
@@ -67,6 +67,7 @@ function mkTemp(prefix) {
 function damage(rel, anchor, replacement) {
     const dir = mkTemp('rp_v3660_');
     copyTreeSafe(path.join(ROOT, 'config'), path.join(dir, 'config'));
+    copyFaceSupportTrees(ROOT, dir);
     if (rel.indexOf('apps/') === 0) {
         const seg = rel.split('/')[1];
         copyTreeSafe(path.join(ROOT, 'apps', seg), path.join(dir, 'apps', seg));
@@ -509,6 +510,7 @@ test('E4 ★★★ 破坏装配顺序（把投靶心挪到 render 之后）⇒ D
     assert.ok(k > i, '投靶心那行必须在场');
     const dir = mkTemp('rp_v3660_');
     copyTreeSafe(path.join(ROOT, 'config'), path.join(dir, 'config'));
+    copyFaceSupportTrees(ROOT, dir);
     /* 只把「投靶心那两行」搬到 render 调用之后（其余一字不动）。 */
     const moved = src.slice(0, i) + src.slice(k + two.length, j + R.length) + NL
         + src.slice(i, k + two.length) + src.slice(j + R.length);
