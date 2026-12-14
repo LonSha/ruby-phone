@@ -903,6 +903,7 @@ export class ReadingView {
                     <span style="font-size:11px;color:${tc.sub}">按卷章读 · 导出离线可读</span>
                 </div>
                 ${this._annualHtml(tc)}
+                ${this._shelfPassHtml()}
                 <div class="rd-shelf-head" style="margin-top:18px">
                     <h2>🗄 书库与备份</h2>
                     <span style="font-size:11px;color:${tc.sub}">四段一起走</span>
@@ -977,6 +978,7 @@ export class ReadingView {
     _bind() {
         const q = s => this.app.phoneShell.screen.querySelector(s);
         const root = this.app.phoneShell.screen;
+        this._bindShelfPassEvents(root);
 
         if (this.currentBook) {
             q('#rd-back')?.addEventListener('click', () => { this._saveProgress(); this.currentBook = null; this.render(); });
@@ -1319,6 +1321,115 @@ export class ReadingView {
                 this.anchorPara = (pa === null) ? null : pa;
             }
         } catch (e) { this.curChapter = 0; }
+    }
+    /* ========== [R29-RD1] 阅读 · 年度两版 / 任务 / 专题夹 / 自检（第二遍卡） ========== */
+    _shelfPassState() {
+        if (!this._shelfPassStateObj || typeof this._shelfPassStateObj !== 'object') {
+            this._shelfPassStateObj = { source: '', keyword: '', page: 1, size: 6 };
+        }
+        return this._shelfPassStateObj;
+    }
+    _shelfPassHtml() {
+        const st = this._shelfPassState();
+        let r = null;
+        try { r = this.app.shelfPassReadings(st); } catch (_e) { return ''; }
+        if (!r) return '';
+        const parts = [];
+        parts.push('<section class="rd-sp-card">');
+        parts.push('<div class="rd-sp-title">年度两版 · 任务 · 专题夹 · 自检（第二遍）</div>');
+        parts.push('<div class="rd-sp-receipt rd-sp-' + esc(r.receipt.state) + '">' + esc(r.receipt.line) + '</div>');
+        parts.push('<div class="rd-sp-sources">');
+        for (const s of r.collected.sources) {
+            const v = s.present ? ('检查 ' + s.checked + ' · 问题 ' + s.problemCount) : '没取到读数';
+            parts.push('<div class="rd-sp-src' + (s.present ? '' : ' rd-sp-miss') + '"><b>' + esc(s.label) + '</b><span>' + esc(v) + '</span></div>');
+        }
+        parts.push('</div>');
+        parts.push('<div class="rd-sp-row">');
+        parts.push('<input class="rd-sp-input" id="rd-sp-kw" placeholder="按关键词筛问题" value="' + esc(st.keyword) + '" />');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-apply">筛</button>');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-clear">清条件</button>');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-export">导出</button>');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-stale">过期核对</button>');
+        parts.push('</div>');
+        parts.push('<div class="rd-sp-row">');
+        parts.push('<input class="rd-sp-input" id="rd-sp-ref" placeholder="引用 id（勾选只用本机）" />');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-pin">勾选引用</button>');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-unpin">取消勾选</button>');
+        parts.push('</div>');
+        if (r.page.total > 0) {
+            parts.push('<div class="rd-sp-list">');
+            for (const it of r.page.items) {
+                parts.push('<div class="rd-sp-item"><span>' + esc(it.sourceLabel) + ' #' + esc(it.index) + '</span>' + esc(it.text) + '</div>');
+            }
+            parts.push('</div>');
+        } else {
+            parts.push('<div class="rd-excerpt-empty" style="padding:0 4px 8px">这一页没有待修条目（共 ' + esc(r.page.total) + ' 条）。</div>');
+        }
+        parts.push('<div class="rd-sp-row">');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-prev">上一页</button>');
+        parts.push('<span>第 ' + esc(r.page.page) + '/' + esc(r.page.pages) + ' 页 · 共 ' + esc(r.page.total) + ' 条</span>');
+        parts.push('<button type="button" class="rd-mini" id="rd-sp-next">下一页</button>');
+        parts.push('</div>');
+        if (this._shelfPassNote) {
+            parts.push('<div class="rd-excerpt-empty" style="padding:0 4px 8px">' + esc(this._shelfPassNote) + '</div>');
+        }
+        if (this._shelfPassExport && this._shelfPassExport.ok) {
+            parts.push('<pre class="rd-sp-export">' + esc(this._shelfPassExport.text) + '</pre>');
+        }
+        try {
+            const stg = this.app.shelfPassStanding();
+            parts.push('<div class="rd-excerpt-empty" style="padding:0 4px 8px">面自检：' + (stg.ok ? '通过（' + esc(stg.checks) + ' 条）' : '未通过（' + esc((stg.problems || []).join('；')) + '）') + '</div>');
+        } catch (_e) { }
+        parts.push('</section>');
+        return parts.join('');
+    }
+    _bindShelfPassEvents(root) {
+        const st = this._shelfPassState();
+        const q = (sel) => root.querySelector(sel);
+        const apply = q('#rd-sp-apply');
+        const input = q('#rd-sp-kw');
+        if (apply) apply.addEventListener('click', () => {
+            st.keyword = input ? String(input.value || '') : '';
+            st.page = 1;
+            this._shelfPassExport = null;
+            this.render();
+        });
+        const clear = q('#rd-sp-clear');
+        if (clear) clear.addEventListener('click', () => {
+            st.keyword = ''; st.source = ''; st.page = 1; this._shelfPassExport = null; this.render();
+        });
+        const exp = q('#rd-sp-export');
+        if (exp) exp.addEventListener('click', () => {
+            this._shelfPassExport = this.app.exportShelfPass(st);
+            this.render();
+        });
+        const prev = q('#rd-sp-prev');
+        if (prev) prev.addEventListener('click', () => { st.page = Math.max(1, st.page - 1); this.render(); });
+        const next = q('#rd-sp-next');
+        if (next) next.addEventListener('click', () => { st.page = st.page + 1; this.render(); });
+        /* 过期核对：不给新载荷 ⇒ 上游会如实报「判不了」，不是「全都新鲜」。 */
+        const pin = q('#rd-sp-pin');
+        const unpin = q('#rd-sp-unpin');
+        const refIn = q('#rd-sp-ref');
+        const toggle = (on) => {
+            const refId = refIn ? String(refIn.value || '') : '';
+            const res = this.app.shelfPassToggle(refId, on);
+            this._shelfPassNote = (res && res.ok)
+                ? ((on ? '已勾上：' : '已取消：') + refId + '（共 ' + String(res.selected) + ' 条）')
+                : ('没勾上：' + String((res && res.note) || 'id 空着'));
+            this.render();
+        };
+        if (pin) pin.addEventListener('click', () => toggle(true));
+        if (unpin) unpin.addEventListener('click', () => toggle(false));
+        const stale = q('#rd-sp-stale');
+        if (stale) stale.addEventListener('click', () => {
+            const r = this.checkAnnualStale(null);
+            const judged = r && r.judged === true;
+            this._shelfPassNote = judged
+                ? (r.needRebuild ? ('有 ' + String(r.stale) + ' 段变了 · ' + String(r.missingChapters) + ' 章不在了') : '没有段过期（原稿未变）')
+                : '过期判定读不了：' + String((r && r.faceReason) || 'no-judgement') + '（不是「全都新鲜」）';
+            this.render();
+        });
     }
 }
 

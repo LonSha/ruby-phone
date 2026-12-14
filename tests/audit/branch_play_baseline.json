@@ -18,7 +18,7 @@
   ]
  },
  "readings": {
-  "files_scanned": 1050,
+  "files_scanned": 1051,
   "rollback_points": 41,
   "rollback_files": 4,
   "rollback_entry_defs": 12,
@@ -146,6 +146,7 @@
  "rebuilds": {
     "R29-DT1+AR1": {"why": "枚举面 +2（apps/diary/book-face.js、apps/archive/bin-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1049}},
     "R29-CD1": {"why": "枚举面 +1（apps/calendar/rec-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1050}},
+    "R29-RD1": {"why": "枚举面 +1（apps/reading/shelf-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1051}},
     "R29-MEM1": {"why": "枚举面 +1（apps/memory/second-pass-face.js）；其余读数与判据与上一版逐项相同", "how": "探针 --json 现场重读", "readings": {"files_scanned": 1047}},
   "v3.22.0": {
    "why": "新增两条会话隔离前缀（focus_ / accounting_）+ 枚举面 +6 文件；回滚面与上游面不动。",

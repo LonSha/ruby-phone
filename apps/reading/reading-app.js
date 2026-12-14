@@ -5,6 +5,12 @@
 'use strict';
 import { ReadingData, decodeTxtArrayBuffer, parseTxtContent, contentHashOf, normalizeExcerpt, normalizeExcerptList } from './reading-data.js';
 import { ReadingView } from './reading-view.js';
+import { numOrNull } from '../../config/num-gate.js';
+/* [R29-RD1] 阅读·年度两版/任务/专题夹/自检（第二遍面）。两处契约自检 + 八条读数今天真被读一遍。 */
+import {
+  SH_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
+  exportOf as exportShelfPassOf, selfCheck as shelfPassSurfaceCheck
+} from './shelf-face.js';
 /* [第三期 R3-X8] 正文的本地附件层:重启续读的落地处(indexedDB,不进 chatMetadata/提示词)。
  *   宿主存储边界的实测读数见该文件档头(真 SillyTavern 1.19.0:localStorage 仅 4MB、
  *   indexedDB 可用、/api/files/upload 在场但无可枚举列表面)。 */
@@ -1408,6 +1414,98 @@ return true;
             };
         });
         return { ok: true, why: 'ready', line: '已建 ' + ids.length + ' 卷研读案卷', rows, count: ids.length };
+    }
+    /* ========== [R29-RD1] 阅读 · 年度两版 / 任务 / 专题夹 / 自检（第二遍） ==========
+     * 曾零调用的 12 条今天真读：annualTwoVersions / annualVersionsLine / annualCover /
+     * annualToc / annualCompose / annualSelfCheck / currentFindTask / indexBuildCount /
+     * currentAnchorTask / topicDossierSelfCheck / dossierToggle（写口走卡片按钮）。
+     * 诚实边界：插件不在场如实进问题清单（不是「全过」）；本面不代写任何一章。 */
+    shelfPassProbes() {
+        const p = { annual: null, tasks: null, dossier: null, selfcheck: null };
+        try {
+            const problems = [];
+            const tv = this.annualTwoVersions(null, {});
+            const line = this.annualVersionsLine(tv);
+            if (!tv || typeof tv !== 'object') problems.push('两版读数没返回对象');
+            if (!line || typeof line !== 'string') problems.push('两版一行读数为空');
+            if (tv && tv.ok !== true) {
+                problems.push('两版面不可用：' + String((tv && tv.state) || 'unknown')
+                    + '（' + String((tv && tv.faceReason) || 'unknown') + '）');
+            }
+            const ver = (tv && (tv.player || tv.authorial)) || null;
+            const cov = this.annualCover(ver, {});
+            const toc = this.annualToc(ver);
+            const comp = this.annualCompose(null, {});
+            if (!cov || typeof cov !== 'object') problems.push('封面读数没返回对象');
+            if (!toc || typeof toc !== 'object') problems.push('目录读数没返回对象');
+            if (!comp || typeof comp !== 'object') problems.push('成稿读数没返回对象');
+            p.annual = { problems: problems, checked: 5 };
+        } catch (_e) { p.annual = null; }
+        try {
+            const problems = [];
+            const f = this.currentFindTask();
+            const a = this.currentAnchorTask();
+            const n = numOrNull(this.indexBuildCount());
+            if (f !== null && typeof f !== 'object') problems.push('查找任务读数不是对象也不是 null');
+            if (a !== null && typeof a !== 'object') problems.push('清单任务读数不是对象也不是 null');
+            if (n === null) problems.push('索引构建计数不是数值');
+            p.tasks = {
+                problems: problems, checked: 3,
+                findRunning: f && typeof f === 'object' ? 1 : 0,
+                anchorRunning: a && typeof a === 'object' ? 1 : 0,
+                indexBuilds: n === null ? 0 : n
+            };
+        } catch (_e) { p.tasks = null; }
+        try {
+            const problems = [];
+            const tgl = this.dossierToggle('', false);
+            if (!tgl || tgl.ok !== false) problems.push('勾选空 id 的守卫读数不对（应 ok=false）');
+            const sc = this.topicDossierSelfCheck();
+            const arr = sc && Array.isArray(sc.problems) ? sc.problems : null;
+            if (!arr) problems.push('专题夹自检没返回 problems 数组');
+            else for (const t of arr) problems.push('专题夹自检：' + String(t));
+            p.dossier = {
+                problems: problems, checked: 1,
+                states: numOrNull(sc && sc.states) === null ? 0 : numOrNull(sc && sc.states),
+                refStates: numOrNull(sc && sc.refStates) === null ? 0 : numOrNull(sc && sc.refStates)
+            };
+        } catch (_e) { p.dossier = null; }
+        try {
+            const sc = this.annualSelfCheck();
+            const arr = sc && Array.isArray(sc.problems) ? sc.problems : null;
+            const problems = [];
+            if (!arr) problems.push('年度自检没返回 problems 数组');
+            else for (const t of arr) problems.push('年度自检：' + String(t));
+            const nm = (k) => { const v = numOrNull(sc && sc[k]); return v === null ? 0 : v; };
+            p.selfcheck = { problems: problems, checked: 0, states: nm('states'), outlets: nm('outlets'), limits: nm('limits') };
+        } catch (_e) { p.selfcheck = null; }
+        return p;
+    }
+    shelfPassReadings(raw) {
+        const collected = collectOf(this.shelfPassProbes());
+        const merged = Object.assign({}, SH_DEFAULTS, (raw && typeof raw === 'object') ? raw : {});
+        const filtered = filterOf(rowsOf(collected), merged);
+        const page = sliceOf(filtered.rows, merged.page, merged.size);
+        return {
+            collected: collected, filtered: filtered, page: page,
+            query: filtered.query, rejected: filtered.rejected, truncated: filtered.truncated,
+            groups: groupOf(filtered.rows),
+            receipt: receiptOf(collected)
+        };
+    }
+    exportShelfPass(raw) {
+        try { return exportShelfPassOf(collectOf(this.shelfPassProbes()), raw || {}); }
+        catch (_e) { return { ok: false, text: '', json: null }; }
+    }
+    shelfPassStanding() {
+        try {
+            const r = shelfPassSurfaceCheck();
+            return { ok: r.problems.length === 0, problems: r.problems, checks: r.checks };
+        } catch (_e) { return { ok: false, problems: ['thrown'], checks: 0 }; }
+    }
+    shelfPassToggle(refId, on) {
+        try { return this.dossierToggle(refId, on === true); }
+        catch (_e) { return { ok: false, note: 'thrown' }; }
     }
 }
 

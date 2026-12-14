@@ -34,3 +34,13 @@
   background: #6b5c48;
   color: #fdfaf3;
 }
+
+/* [R29-RD1] reading shelf second-pass card */
+.rd-sp-card { margin-top:10px; padding:10px 12px; border:1px solid var(--rd-border, #e4dccb); border-radius:8px; }
+.rd-sp-title { font-size:12px; font-weight:700; margin-bottom:6px; }
+.rd-sp-receipt { font-size:12px; margin-bottom:6px; }
+.rd-sp-sources { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:4px; }
+.rd-sp-miss { opacity:0.7; }
+.rd-sp-row { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-top:4px; }
+.rd-sp-input { flex:1 1 90px; min-width:0; }
+.rd-sp-export { max-height:140px; overflow:auto; white-space:pre-wrap; font-size:11px; }
