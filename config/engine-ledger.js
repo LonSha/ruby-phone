@@ -1204,10 +1204,10 @@ export const ENGINE_LEDGER = {
   },
   "security": {
     "face": {
-      "files": 1,
-      "viewFiles": 0,
-      "lines": 419,
-      "exports": 18
+      "files": 2,
+      "viewFiles": 1,
+      "lines": 476,
+      "exports": 29
     },
     "kernel": {
       "files": 12,
@@ -1238,16 +1238,17 @@ export const ENGINE_LEDGER = {
       "exports": 66
     },
     "kernel": {
-      "files": 12,
-      "lines": 3569,
-      "exports": 36,
+      "files": 13,
+      "lines": 3785,
+      "exports": 44,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
         "security-history.js",
+        "security-pass.js",
         "session-isolation-full-phone-mirror.js",
         "virtual-device-contextual-orchestrator.js"
       ],
-      "unconsumedTotal": 4
+      "unconsumedTotal": 5
     }
   },
   "share": {

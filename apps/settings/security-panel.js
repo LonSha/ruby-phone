@@ -25,6 +25,8 @@ import {
     readSecurityStates, securityFixCatalog, securityFixFor, applySecurityFix,
 } from '../../config/device-runtime.js';
 import { phoneConfirm, phonePrompt, phoneNotice } from '../../config/phone-feedback.js';
+/* [R29-SE1] 沙盒权限/密信/胁迫伪装的第二遍读数卡：挂在本面板下，不新增 App 。 */
+import { securityPassHtml, bindSecurityPassEvents } from './security-pass.js';
 const esc = (v) => String(v === null || v === undefined ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&#34;').replace(/'/g, '&#39;');
@@ -146,6 +148,7 @@ export function securityPanelHtml(storage, opts = {}) {
         + '<div class="setting-desc yzp-security-sum">' + esc(face.line)
         + (face.summary ? (' · ' + esc(face.summary)) : '')
         + ' · 状态来源：' + esc(snap.source) + '</div>'
+        + securityPassHtml()
         + '</div>';
 }
 /**
@@ -190,5 +193,6 @@ export function bindSecurityPanelEvents(root, app) {
         else phoneNotice('安全体检', '未完成：' + result.error);
         if (app && typeof app.render === 'function') app.render();
     });
+    bindSecurityPassEvents(section, app);
 }
 export default { readSecuritySnapshot, securityPanelHtml, bindSecurityPanelEvents };
