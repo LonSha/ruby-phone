@@ -48,6 +48,8 @@ export class SearchView {
         this._vagueKw = '';
         /* [R28-EO6] 清历史之类的一句话回执，只在下一帧显示一次。 */
         this._bdMsg = '';
+        /** [R29-DM1 接线] 恢复态读数：true = 查询词回来了但结果不在（要重跑一次）。 */
+        this._needsRequery = false;
     }
 
     render() {
@@ -64,6 +66,10 @@ export class SearchView {
                 const s = this._restored.snapshot;
                 if (s.tab !== null) this._scope = s.tab;
                 if (s.query !== null) this._keyword = s.query;
+                /* 恢复的是**输入态**，结果不会跟着回来（本面无结果缓存）。判据在内核
+                 *   needsRequery：只有「查询词还在、结果不在」才算需要重跑 ——
+                 *   这一句就是「恢复了」与「被静默重置」的分辨点，不许省。 */
+                try { this._needsRequery = this.app.restoredNeedsRequery(s); } catch (_e) { this._needsRequery = false; }
             }
         }
         // [v2.81.0] 面板重开 = 一次新检索：丢掉上一轮的结果快照。
@@ -87,6 +93,7 @@ export class SearchView {
                 ${this._keyword ? '<button class="gs-clear" id="gs-clear" title="清空"><i class="fa-solid fa-xmark"></i></button>' : ''}
             </div>
             <div class="gs-scopes" id="gs-scopes">${this._scopeChips()}</div>
+            ${this._needsRequery ? '<div class="gs-sub" id="gs-requery-hint">已恢复上次的查询词，但结果不会跟着回来 —— 按回车重跑一次。</div>' : ''}
             ${this._spotlightHtml()}
             ${this._scopeBoard()}
             <div class="gs-results" id="gs-results">${this._resultsHtml()}</div>

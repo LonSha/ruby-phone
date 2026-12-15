@@ -24,6 +24,8 @@ const ATTN_LABEL = { settled: '已回', unread: '未读', unanswered: '未回' }
 export class CommsView {
     constructor(app) {
         this.app = app;
+        /** 上一次「自检」的读数（纯视图态，不落盘）：null = 还没点过，不当成「没问题」。 */
+        this._selfCheck = null;
     }
     /**
      * 渲染会话台。
@@ -54,8 +56,10 @@ export class CommsView {
             '  <section class="cm-new">',
             '    <input class="cm-new-name" type="text" maxlength="40" placeholder="对方名字" aria-label="对方名字">',
             '    <button class="cm-new-btn" type="button" data-cm-act="open">开一段</button>',
+            '    <button class="cm-new-btn" type="button" data-cm-act="selfcheck">自检</button>',
             '  </section>',
             pendLine,
+            this._selfCheckLine(),
             this._replySection(),
             empty,
             '<div class="cm-list">' + rows + '</div>',
@@ -160,6 +164,25 @@ export class CommsView {
             '</article>',
         ].join('\n');
     }
+    /**
+     * 自检读数行。纪律：**没点过就是空串**，不许用「没读数」冒充「一切正常」——
+     *   那正是本仓反复治的「绿得没有出处」。点过之后把 ok/问题数与前两条留在屏幕上，
+     *   文案与分类全部来自 App.selfCheckAll()（内核两件的原样转发），视图不重判。
+     */
+    _selfCheckLine() {
+        const r = this._selfCheck;
+        if (!r) return '';
+        const problems = Array.isArray(r.problems) ? r.problems : [];
+        if (r.ok === true && problems.length === 0) {
+            return '<p class="cm-pending cm-pending-none">自检通过：消息 / 来电 / 漏接 / 短信四类都没有断裂读数。</p>';
+        }
+        const head = problems.slice(0, 2)
+            .map((p) => (typeof p === 'string' ? p : (p && (p.why || p.id)) || ''))
+            .filter(Boolean)
+            .map(_esc);
+        const more = problems.length > head.length ? '（另有 ' + (problems.length - head.length) + ' 条）' : '';
+        return '<p class="cm-pending">自检发现 ' + problems.length + ' 处不一致：' + head.join('；') + more + '</p>';
+    }
     _bind(host) {
         if (host.__cmBound) return;
         host.__cmBound = true;
@@ -175,6 +198,13 @@ export class CommsView {
                 if (!name) return;
                 const res = this.app.open(name, '');
                 if (res.ok && input) input.value = '';
+                this.app.render(host);
+                return;
+            }
+            if (act === 'selfcheck') {
+                /* 数据侧只认 App.selfCheckAll() 的读数（两件内核的原样转发，本层不重判）：
+                 *   视图只负责「点了之后把读数留在屏幕上」，不自己数一遍问题。 */
+                this._selfCheck = this.app.selfCheckAll();
                 this.app.render(host);
                 return;
             }

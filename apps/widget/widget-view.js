@@ -192,6 +192,10 @@ export class WidgetView {
         /* 变量清单：现抽的（e.html）与默认值对账 */
         parts.push('<div class="wgt-field">');
         parts.push('<label class="wgt-lbl">这个组件里的变量（' + varsNow.length + ' 个，上限 ' + limits.maxVars + '）</label>');
+        /* 类型表只认 App.varTypes()（内核 WGT_VAR_TYPES 的唯一出口）：视图另写 ['text','image']
+         *   就等于给类型表留了第二份，改内核时界面会静默落后。 */
+        parts.push('<p class="wgt-hint">可声明的变量类型：' + this.app.varTypes().join(' / ')
+            + '（HTML 里用 data-widget-var-type 写其中之一，缺省按第一个）</p>');
         if (!varsNow.length) {
             parts.push('<p class="wgt-hint">还没有可替换的变量。想让它能改，就在 HTML 里给对应位置写上 data-widget-var。</p>');
         } else {
