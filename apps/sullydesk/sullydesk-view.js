@@ -37,7 +37,7 @@ export function ticketResultText(act, r) {
 }
 
 export class SullydeskView {
-    constructor(app) { this.app = app; this.root = null; this._note = ''; this._noteBad = false; this._vmLast = null; }
+    constructor(app) { this.app = app; this.root = null; this._note = ''; this._noteBad = false; this._vmLast = null; this._rosterNote = ''; }
     _mount() {
         if (this.root) return this.root;
         const shell = this.app && this.app.shell;
@@ -132,9 +132,26 @@ export class SullydeskView {
             if (hn) h += '<div class="sd2-note" data-sd2-hit-hidden="' + String(hp.hidden) + '">' + esc(hn) + '</div>';
             h += '</div>';
         }
-        h += '<div class="sd2-sec"><h3>分组档位</h3>' +
-            ((vm.chips || []).map(function (chip) { return '<span class="sd2-chip">' + esc(chip.label) + ' ' + String(chip.count) + '</span>'; }).join('')) +
-        '</div>';
+        /* [R29-DM4] 分组档位：档位不再只是死数字。
+         *   ① 收花名册（items / groups）→ `app.setRoster`，档位计数由纯面现算；
+         *   ② 每个档位改成可点键 → `app.filterBy(id)`，下面的行表只显示这一档的条目；
+         *   ③ 「当前档位 N 条 / 全册 M 条」是给用户的读数：过滤掉了多少，一眼能看出来。 */
+        h += '<div class="sd2-sec"><h3>分组档位</h3>';
+        h += '<textarea class="sd2-input" data-sd2-roster placeholder=\'{"items":[{"id":"a1","name":"甲","groupId":"g1"}],"groups":[{"id":"g1","name":"第一组"}]}\'></textarea>';
+        h += '<button class="sd2-btn" data-sd2-r="intake">收花名册</button>';
+        if (this._rosterNote) h += '<div class="sd2-note" role="status" data-sd2-roster-note="1">' + esc(this._rosterNote) + '</div>';
+        const fid = vm.filterId || 'all';
+        h += ((vm.chips || []).map(function (chip) {
+            const on = chip.id === fid ? ' sd2-tone-ok' : '';
+            return '<button class="sd2-btn sd2-chip' + on + '" data-sd2-f="' + esc(chip.id) + '">' + esc(chip.label) + ' ' + String(chip.count) + '</button>';
+        }).join(''));
+        const sel = this.app.filterBy(fid);
+        h += '<div class="sd2-note" data-sd2-f-id="' + esc(fid) + '">当前档位 ' + String(sel.length) + ' 条 · 全册 ' + String((vm.items || []).length) + ' 条</div>';
+        if (!sel.length) h += '<div class="sd2-empty">这一档没有条目（不是「没收花名册」）。</div>';
+        for (const it of sel) {
+            h += '<div class="sd2-row"><span>' + esc(String((it && it.id) || '')) + '</span><span>' + esc(String((it && it.name) || '')) + '</span></div>';
+        }
+        h += '</div>';
         h += '<div class="sd2-sec"><h3>台账</h3>';
         if (!(vm.ledger || []).length) h += '<div class="sd2-empty">台账还没有记录。</div>';
         for (const e of (vm.ledger || []).slice(0, 20)) h += '<div class="sd2-row"><span>' + esc(e.action) + '</span><span>' + esc(e.detail || DASH) + '</span></div>';
@@ -162,6 +179,29 @@ export class SullydeskView {
                         what: '导出审计台账',
                     })) return;
                     self.app.clearLedger(); }
+            });
+        });
+        /* [R29-DM4] 分组档位的两个动作：收花名册 / 切档位（都只转手给 App）。 */
+        el.querySelectorAll('[data-sd2-r]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                const ta = el.querySelector('[data-sd2-roster]');
+                const raw = ta ? String(ta.value || '') : '';
+                let o = null;
+                try { o = raw.trim() ? JSON.parse(raw) : null; } catch (_e) { o = null; }
+                if (!o || typeof o !== 'object') {
+                    self._rosterNote = '这份花名册不是 JSON（没收，档位照旧）';
+                    self.app.render();
+                    return;
+                }
+                self.app.setRoster(o.items, o.groups);
+                self._rosterNote = '已收下 ' + String((o.items || []).length) + ' 个条目 · ' + String((o.groups || []).length) + ' 个分组';
+                self.app.render();
+            });
+        });
+        el.querySelectorAll('[data-sd2-f]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                self.app.filterBy(String(b.getAttribute('data-sd2-f') || 'all'));
+                self.app.render();
             });
         });
         /* [R28-BO10] 工单动作：select / open / reply / close / pri / tpl。

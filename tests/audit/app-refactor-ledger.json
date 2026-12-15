@@ -348,7 +348,7 @@
     {
       "dir": "bilibili",
       "js_files": 6,
-      "js_lines": 2986,
+      "js_lines": 3004,
       "core_files": [
         "bili-data.js"
       ],
@@ -607,7 +607,7 @@
     {
       "dir": "focus",
       "js_files": 3,
-      "js_lines": 881,
+      "js_lines": 886,
       "core_files": [
         "focus-data.js"
       ],
@@ -859,7 +859,7 @@
     {
       "dir": "memory",
       "js_files": 18,
-      "js_lines": 11121,
+      "js_lines": 11244,
       "core_files": [
         "memory-data.js"
       ],
@@ -879,7 +879,7 @@
     {
       "dir": "memtable",
       "js_files": 3,
-      "js_lines": 1555,
+      "js_lines": 1579,
       "core_files": [
         "memtable-data.js"
       ],
@@ -932,7 +932,7 @@
     {
       "dir": "music",
       "js_files": 7,
-      "js_lines": 4582,
+      "js_lines": 4605,
       "core_files": [
         "music-core.js",
         "music-data.js"
@@ -1081,7 +1081,7 @@
     {
       "dir": "place",
       "js_files": 3,
-      "js_lines": 1723,
+      "js_lines": 1754,
       "core_files": [
         "place-data.js"
       ],
@@ -1153,7 +1153,7 @@
     {
       "dir": "pvdesk",
       "js_files": 3,
-      "js_lines": 2588,
+      "js_lines": 2614,
       "core_files": [
         "pvdesk-data.js"
       ],
@@ -1194,7 +1194,7 @@
     {
       "dir": "regexfilter",
       "js_files": 3,
-      "js_lines": 838,
+      "js_lines": 861,
       "core_files": [
         "regexfilter-data.js"
       ],
@@ -1284,7 +1284,7 @@
     {
       "dir": "socialguard",
       "js_files": 3,
-      "js_lines": 704,
+      "js_lines": 748,
       "core_files": [
         "socialguard-data.js"
       ],
@@ -1332,7 +1332,7 @@
     {
       "dir": "sullydesk",
       "js_files": 5,
-      "js_lines": 1152,
+      "js_lines": 1192,
       "core_files": [
         "sullydesk-data.js"
       ],
@@ -1344,7 +1344,7 @@
     {
       "dir": "summdesk",
       "js_files": 3,
-      "js_lines": 386,
+      "js_lines": 416,
       "core_files": [
         "summdesk-data.js"
       ],
@@ -1384,7 +1384,7 @@
     {
       "dir": "taskentry",
       "js_files": 2,
-      "js_lines": 582,
+      "js_lines": 594,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1394,7 +1394,7 @@
     {
       "dir": "theater",
       "js_files": 3,
-      "js_lines": 577,
+      "js_lines": 596,
       "core_files": [
         "theater-data.js"
       ],
@@ -1550,7 +1550,7 @@
     {
       "dir": "weibo",
       "js_files": 6,
-      "js_lines": 8176,
+      "js_lines": 8212,
       "core_files": [
         "weibo-data.js",
         "weibo-text-core.js"
@@ -1600,7 +1600,7 @@
     {
       "dir": "worldpulse",
       "js_files": 4,
-      "js_lines": 1168,
+      "js_lines": 1193,
       "core_files": [
         "worldpulse-core.js"
       ],

@@ -96,6 +96,11 @@ export class RegexFilterView {
         parts.push('<h3 class="rgx-list-title">预览</h3>');
         parts.push('<textarea class="rgx-input rgx-preview-in" id="rgx-test" placeholder="把一段文本粘进来试试规则（这里只测你贴的这段，不读聊天记录）"></textarea>');
         parts.push('<div class="rgx-preview-box" id="rgx-preview-box">（还没测）</div>');
+        /* [R29-DM4] 单方案预览：上面那一格跑的是「草稿里这几条规则」，
+         *   这一格跑的是「库里某一个方案」（`app.previewPreset(id, text, charId)`）——
+         *   两条路同一份数据层，但一个是未存的草稿、一个是已存的方案，页面上必须分得开。
+         *   charId 取该方案绑定的第一个角色（不绑则空 ⇒ 对全部角色生效）。 */
+        parts.push('<div class="rgx-preview-box" id="rgx-preset-box" data-rgx-preset-box="1">（点方案上的「试这个方案」看已存方案的输出）</div>');
         parts.push('<div class="rgx-errors" id="rgx-errors"></div>');
         parts.push('</div>');
 
@@ -115,6 +120,7 @@ export class RegexFilterView {
                 parts.push('<button class="rgx-mini rgx-edit" data-id="' + this._esc(p.id) + '">编辑</button>');
                 parts.push('<button class="rgx-mini rgx-toggle" data-id="' + this._esc(p.id) + '">' + (p.enabled ? '停用' : '启用') + '</button>');
                 parts.push('<button class="rgx-mini rgx-export" data-id="' + this._esc(p.id) + '">导出脚本</button>');
+                parts.push('<button class="rgx-mini rgx-try" data-id="' + this._esc(p.id) + '">试这个方案</button>');
                 parts.push('<button class="rgx-mini rgx-del" data-id="' + this._esc(p.id) + '">删</button>');
                 parts.push('</div>');
                 parts.push('</div>');
@@ -224,6 +230,23 @@ export class RegexFilterView {
                 const scripts = app.exportScriptsFor(btn.dataset.id);
                 const io = q('#rgx-io');
                 if (io) io.value = JSON.stringify(scripts, null, 2);
+            });
+        }
+        /* [R29-DM4] 单方案试跑：文本仍取上面那一格（不读聊天记录），
+         *   charId 取该方案绑定的第一个角色 —— 绑定过滤在数据层，视图不重判。 */
+        for (const btn of this._root.querySelectorAll('.rgx-try')) {
+            btn.addEventListener('click', () => {
+                const id = String(btn.dataset.id || '');
+                const p = app.presetsList().find((x) => x.id === id);
+                const test = q('#rgx-test');
+                const src = String(test ? test.value : '');
+                const box = q('#rgx-preset-box');
+                if (!p || !box) return;
+                if (!src) { box.textContent = '先在上面贴一段文本，再点这个方案'; return; }
+                if (!p.enabled) { box.textContent = '这个方案是停用的（停用方案不参与过滤）'; return; }
+                const r = app.previewPreset(id, src, (p.boundChars && p.boundChars[0]) || '');
+                box.textContent = (r.text || '（过滤后为空）') + ' · 命中 ' + String(r.applied) + ' 条规则'
+                    + (r.errors && r.errors.length ? ' · 坏规则 ' + String(r.errors.length) + ' 条（已跳过）' : '');
             });
         }
 

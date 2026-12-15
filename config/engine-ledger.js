@@ -179,7 +179,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1308,
+      "lines": 1326,
       "exports": 4
     },
     "kernel": {
@@ -486,7 +486,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 668,
+      "lines": 673,
       "exports": 2
     },
     "kernel": {
@@ -789,7 +789,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 5002,
+      "lines": 5125,
       "exports": 23
     },
     "kernel": {
@@ -817,7 +817,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 561,
+      "lines": 585,
       "exports": 6
     },
     "kernel": {
@@ -884,7 +884,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 2369,
+      "lines": 2392,
       "exports": 4
     },
     "kernel": {
@@ -1054,7 +1054,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1282,
+      "lines": 1313,
       "exports": 6
     },
     "kernel": {
@@ -1129,7 +1129,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1730,
+      "lines": 1756,
       "exports": 3
     },
     "kernel": {
@@ -1174,7 +1174,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 548,
+      "lines": 571,
       "exports": 2
     },
     "kernel": {
@@ -1306,7 +1306,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 349,
+      "lines": 393,
       "exports": 6
     },
     "kernel": {
@@ -1366,7 +1366,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 4,
       "viewFiles": 3,
-      "lines": 932,
+      "lines": 972,
       "exports": 34
     },
     "kernel": {
@@ -1381,7 +1381,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 202,
+      "lines": 232,
       "exports": 4
     },
     "kernel": {
@@ -1426,7 +1426,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 392,
+      "lines": 411,
       "exports": 5
     },
     "kernel": {
@@ -1587,12 +1587,12 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 5149,
+      "lines": 5183,
       "exports": 5
     },
     "kernel": {
       "files": 3,
-      "lines": 3027,
+      "lines": 3029,
       "exports": 16,
       "unconsumed": [
         "weibo-text-app.js",
@@ -1637,7 +1637,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 803,
+      "lines": 828,
       "exports": 4
     },
     "kernel": {

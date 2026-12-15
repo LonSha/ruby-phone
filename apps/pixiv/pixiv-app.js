@@ -805,7 +805,7 @@ export class PixivApp {
             hearts: formatCount(n.hearts),
             raw: h,
             words: totalWords(n),
-            minutes: readingMinutes(totalWords(n)),
+            minutes: this.readingMinutesOf(id),
             // ★ 条数如实（坏号章也算一条）—— 免得「目录 3 格、统计说 2 章」自相矛盾。
             chapters: n.chapters.length,
             countableChapters: n.chapters.filter((c) => c.num !== null).length,

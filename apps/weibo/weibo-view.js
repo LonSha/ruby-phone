@@ -677,6 +677,10 @@ export class WeiboView {
                     <div class="weibo-topic-tag">#${title}#</div>
                     <div class="weibo-topic-stats">
                         <span id="weibo-hot-floor-count">楼层 ${floorData.currentFloor}</span>
+                        <!-- [R29-DM4] 接口队列读数（isApiRunning 的读口）：正在跑就说正在跑，空闲就说空闲，
+                             不拿「页面没转圈」冒充「没在请求」。 -->
+                        <span id="weibo-api-state" data-wb-api="${this.app.weiboData.isApiRunning() === true ? 'running' : 'idle'}">接口队列 ${this.app.weiboData.isApiRunning() === true ? '运行中' : '空闲'}</span>
+                        <button class="weibo-nav-btn" id="weibo-correct-floor-content" title="修正某一楼的内容">✏️ 修正某楼</button>
                     </div>
                 </div>
 
@@ -2991,7 +2995,37 @@ export class WeiboView {
             this.currentView = 'hotSearchSettings';
             this.render();
         });
-
+        /* [R29-DM4] 修正某一楼的内容：`correctFloor(title, idx, newContent)`（idx 是 0 起，楼层号从 1 数）。
+         *   楼层号越界 / 空内容一律不收；改完重画这一页，能当场看见。 */
+        document.getElementById('weibo-correct-floor-content')?.addEventListener('click', () => {
+            const data = this.app.weiboData;
+            const fd = data.getHotFloorData(title);
+            const detail = data.getHotSearchDetail(title);
+            const cur = (fd && fd.currentFloor) || 0;
+            const posts = (detail && Array.isArray(detail.posts)) ? detail.posts : [];
+            if (!cur || !posts.length) {
+                this.app.phoneShell.showNotification('微博', '这个话题还没有可修正的楼层', '⚠️');
+                return;
+            }
+            const numRaw = phonePrompt(`要改哪一楼？（1-${cur}）`, String(cur));
+            if (numRaw === null) return;
+            const num = parseInt(numRaw, 10);
+            if (!Number.isFinite(num) || num < 1 || num > cur) {
+                this.app.phoneShell.showNotification('微博', `楼层号不在 1-${cur} 里，没改`, '⚠️');
+                return;
+            }
+            const idx = num - 1;
+            const old = posts[idx] || {};
+            const nextText = phonePrompt(`第 ${num} 楼的新内容：`, String(old.content || ''));
+            if (nextText === null) return;
+            if (!String(nextText).trim()) {
+                this.app.phoneShell.showNotification('微博', '空内容不收（要删帖请走删帖）', '⚠️');
+                return;
+            }
+            data.correctFloor(title, idx, Object.assign({}, old, { content: String(nextText) }));
+            this.app.phoneShell.showNotification('微博', `第 ${num} 楼已修正`, '✅');
+            this.renderHotSearchDetail(title);
+        });
         // 绑定帖子交互事件
         this._bindPostEvents('hotSearch');
         this._bindWeiboMediaCardEvents();

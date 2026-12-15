@@ -272,9 +272,27 @@ export class WorldpulseView {
               <button class="wp-btn" id="wp-manual">⚡ 立即脉冲一次</button>
               <button class="wp-btn wp-btn-ghost" id="wp-clear">清空历史</button>
             </div>
+            ${this._renderLoreDry()}
           </div>`;
     }
-
+    /**
+     * [R29-DM4] 世界书试运行读数（四态各有各的话）。
+     *   以前这条取数只在生成时用一次就扔，用户看不到「这一次到底能取到几条」。
+     *   没取过 ⇒ unsupported（「取不到」），**不印成「0 条」**——那是另一句话。
+     */
+    _renderLoreDry() {
+        const f = this.app.loreDryRunFace();
+        return `<div class="wp-card" data-wp-lore="${esc(f.state)}">
+            <div class="wp-row">
+              <span class="wp-label">世界书试运行</span>
+              <span class="wp-note">${esc(f.label)}</span>
+            </div>
+            <div class="wp-row wp-empty-sub">${esc(f.detail)}</div>
+            <div class="wp-row wp-actions">
+              <button class="wp-btn wp-btn-ghost" id="wp-lore-dry">现在取一次</button>
+            </div>
+          </div>`;
+    }
     /* ══════════ 绑定 ══════════ */
 
     _bind() {
@@ -334,5 +352,12 @@ export class WorldpulseView {
             rerender();
         });
         $('wp-clear')?.addEventListener('click', () => { if (phoneConfirm('清空全部世界动态历史？')) { this.app.clearHistory(); this.render(); } });
+        /* [R29-DM4] 世界书试运行取数：现取一次 → loreDryRunFace() 换一句新读数。
+         *   取数本体在内核（_refreshLoreDry），这一层不判能取到几条、也不缓存。 */
+        $('wp-lore-dry')?.addEventListener('click', async e => {
+            e.target.disabled = true; e.target.textContent = '⏳ 取数中…';
+            await this.app._refreshLoreDry();
+            rerender();
+        });
     }
 }

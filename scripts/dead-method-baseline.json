@@ -38,14 +38,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/bilibili/bili-data.js",
-      "cls": "BiliData",
-      "name": "ingestModelText",
-      "line": 769,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/comms/comms-app.js",
       "cls": "CommsApp",
       "name": "pointOf",
@@ -82,14 +74,6 @@
       "cls": "DoujinApp",
       "name": "gaugeInfo",
       "line": 560,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/focus/focus-app.js",
-      "cls": "FocusApp",
-      "name": "recordLine",
-      "line": 323,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -200,33 +184,9 @@
     {
       "rel": "apps/memory/memory-app.js",
       "cls": "MemoryApp",
-      "name": "evidenceQuery",
-      "line": 1649,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
       "name": "phoneFactBatch",
       "line": 1711,
       "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "phoneFactPlanEdit",
-      "line": 1717,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "needsUserAction",
-      "line": 1744,
-      "isStatic": true,
       "classInstantiated": true
     },
     {
@@ -302,14 +262,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/memtable/memtable-app.js",
-      "cls": "MemtableApp",
-      "name": "fieldHistoryOf",
-      "line": 248,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/mofo/mofo-data.js",
       "cls": "MofoData",
       "name": "getBootstrapState",
@@ -330,14 +282,6 @@
       "cls": "MusicApp",
       "name": "shareCurrentTrackToWechat",
       "line": 260,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/music/music-data.js",
-      "cls": "MusicData",
-      "name": "setAutoPlay",
-      "line": 833,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -382,30 +326,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/pixiv/pixiv-app.js",
-      "cls": "PixivApp",
-      "name": "readingMinutesOf",
-      "line": 305,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/place/place-app.js",
-      "cls": "PlaceApp",
-      "name": "routeTo",
-      "line": 366,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/place/place-app.js",
-      "cls": "PlaceApp",
-      "name": "roamProblems",
-      "line": 393,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/plotline/plotline-app.js",
       "cls": "PlotlineApp",
       "name": "boardFocus",
@@ -430,78 +350,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/pvdesk/pvdesk-app.js",
-      "cls": "PvdeskApp",
-      "name": "scriptOf",
-      "line": 615,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/regexfilter/regexfilter-app.js",
-      "cls": "RegexFilterApp",
-      "name": "previewPreset",
-      "line": 144,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/socialguard/socialguard-app.js",
-      "cls": "SocialguardApp",
-      "name": "deletePost",
-      "line": 141,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/socialguard/socialguard-app.js",
-      "cls": "SocialguardApp",
-      "name": "cleanNotifications",
-      "line": 137,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/socialguard/socialguard-app.js",
-      "cls": "SocialguardApp",
-      "name": "summaryFor",
-      "line": 151,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/sullydesk/sullydesk-app.js",
-      "cls": "SullydeskApp",
-      "name": "setRoster",
-      "line": 103,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/sullydesk/sullydesk-app.js",
-      "cls": "SullydeskApp",
-      "name": "filterBy",
-      "line": 107,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/summdesk/summdesk-app.js",
-      "cls": "SummdeskApp",
-      "name": "setCursors",
-      "line": 71,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/taskentry/taskentry-app.js",
-      "cls": "TaskentryApp",
-      "name": "tabSourceOf",
-      "line": 246,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/taskentry/taskentry-app.js",
       "cls": "TaskentryApp",
       "name": "hiddenCards",
@@ -514,46 +362,6 @@
       "cls": "TaskentryApp",
       "name": "restoreReading",
       "line": 294,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/theater/theater-data.js",
-      "cls": "TheaterData",
-      "name": "applyGenerated",
-      "line": 136,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/weibo/weibo-data.js",
-      "cls": "WeiboData",
-      "name": "correctFloor",
-      "line": 622,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/weibo/weibo-data.js",
-      "cls": "WeiboData",
-      "name": "isApiRunning",
-      "line": 659,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/weibo/weibo-data.js",
-      "cls": "WeiboData",
-      "name": "checkHotSearchChanged",
-      "line": 2288,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/worldpulse/worldpulse-app.js",
-      "cls": "WorldpulseApp",
-      "name": "loreDryRunFace",
-      "line": 172,
       "isStatic": false,
       "classInstantiated": true
     },

@@ -962,7 +962,9 @@ export class WeiboData {
             const newHotSearches = Array.isArray(parsed.hotSearches) ? parsed.hotSearches : [];
             if (newHotSearches.length > 0) {
                 const mergedHotSearches = this._mergeHotSearchesWithPreservedLikedDetails(newHotSearches);
-                this.cleanupOldHotSearchDetails(mergedHotSearches);
+                /* [R29-DM4] 标题集没变就不必清详情缓存（`checkHotSearchChanged` 是这条判据的
+                 *   唯一定义处；空表一律当「变了」）。热度数值仍照写 —— 只省清理，不省落盘。 */
+                if (this.checkHotSearchChanged(mergedHotSearches)) this.cleanupOldHotSearchDetails(mergedHotSearches);
                 this.saveHotSearches(mergedHotSearches);
             } else {
                 // 解析失败保护：不要把已有热搜清空

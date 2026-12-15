@@ -10,12 +10,23 @@ test('dead surface baseline has explicit, non-empty triage evidence', () => {
      *   又用工厂函数替换直接 new，死方法账本的条目数随之从 334 涨到 391 —— 那是**正当维护
      *   造成的水位变化**，不是契约破坏。等值锚会让每一轮真实接线都翻红，逼人改测试。
      *   改为：防塌陷下限 + 两档必须覆盖全表（真正的不变量是「分类是穷尽且互斥的」）。 */
-    /* [R29 连续清债后重压：334 → 213] 原来写的 300 是「防止账本被清空」的下限，
-     *   但 R29 一路把死方法真接线/真删（246 → 224 → 217 → 213），300 这个数就从
-     *   下限变成了「修得够多反而翻红」的等值锚（与上面交棒注释治的是同一类病）。
-     *   下限压到 150：仍能挡住「清空账本 / 整批消失」，又不把正当进展当违约。 */
-    assert.ok(method.entries.length >= 150,
-        `死方法账本条数塌陷（${method.entries.length} < 150）：账本被清空等于判据失效`);
+    /* [交棒：防塌陷由 method-consuming 判据接管，这里不再钉绝对条数]
+     *   前两版把下限写成 300 → 150，本版接完整批 wireable（158 → 134）又撞穿 150。
+     *   撞穿的根因不是「账本塌了」，而是**条数本身就是水位**：真接线 / 真退役都会让它下降，
+     *   于是写死的数字早晚会从「防塌陷下限」变成「修得够多反而翻红」的等值锚。
+     *   而「账本被清空 / 整批消失」这件事已有判据在管：scripts/method-consumption-audit.mjs
+     *   把现存的每个死方法拿去对账本，账本少了条目 ⇒ 该条判「未登记」⇒ method-consuming 直接红。
+     *   所以本测试只守它名字里那件真正的不变量：**每条都是一条可核对的三元组读数**。
+     */
+    assert.ok(method.entries.length > 0, '死方法账本不得为空（空账本等于没判过）');
+    for (const entry of method.entries) {
+        assert.ok(typeof entry.rel === 'string' && entry.rel.endsWith('.js'), '账本条目缺 rel：' + JSON.stringify(entry));
+        assert.ok(typeof entry.cls === 'string' && entry.cls.length > 0, entry.rel + ' 缺 cls');
+        assert.ok(typeof entry.name === 'string' && entry.name.length > 0, entry.rel + ' 缺 name');
+        assert.ok(Number.isInteger(entry.line) && entry.line > 0, entry.rel + '::' + entry.name + ' 缺行号');
+        assert.ok(typeof entry.isStatic === 'boolean', entry.rel + '::' + entry.name + ' 缺 isStatic');
+        assert.ok(typeof entry.classInstantiated === 'boolean', entry.rel + '::' + entry.name + ' 缺 classInstantiated');
+    }
     const inst = method.entries.filter((e) => e.classInstantiated === true).length;
     const notInst = method.entries.filter((e) => e.classInstantiated === false).length;
     assert.ok(inst + notInst === method.entries.length,

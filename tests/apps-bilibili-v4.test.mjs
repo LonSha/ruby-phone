@@ -415,7 +415,10 @@ const KNOWN_ACTS = new Set(['discover-feed', 'discover-clip', 'back', 'home', 'n
     'toggle', 'seek', 'like', 'coin', 'fav', 'later', 'share', 'share-close', 'share-copy', 'follow',
     'dm-send', 'cmt-send', 'cmt-like', 'cmt-reply', 'cmt-cancel', 'cmt-expand', 'search-go', 'hot',
     'hist-clear-q', 'hist-del', 'hist-clear', 'shelf', 'shelf-tab', 'fav-all', 'fav-new', 'fav-cancel',
-    'fav-create']);
+    'fav-create',
+    /* [R29 接线同步] data-act="ingest-model" 是投稿页「导入模型输出 → 收下入库」的入口，
+     *   走数据层 ingestModelText；白名单是测试内固化的界面动作清单，新接线必须在此登记。 */
+    'ingest-model']);
 
 test('B1 每一页都画得出来、标签闭合、data-act 都有处理分支', () => {
     const storage = makeStorage();

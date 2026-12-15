@@ -210,9 +210,15 @@ test('D3: 无 import 的纯计算文件不得误抛（首版在这里误报）',
 test('E1: 方法面账本每条的 (rel, line, name) 必须逐条对得上真源码', () => {
   const b = JSON.parse(fs.readFileSync(M_BASE, 'utf8'));
   assert.equal(b.schema, 'dead-method-baseline@1');
-  /* [R29 连续清债后重压：334 → 213] 同 dead-surface-triage：下限不是不变量，
-   *   真正的判据在下面「逐条 (rel, line, name) 对真源码」那一段 —— 那里才是「账本没陈旧」。 */
-  assert.ok(b.entries.length >= 150, '账本条目数异常偏少：' + b.entries.length);
+  /* [R29 交棒：下限 150 → 只钉「非空」]
+   *   这条下限改过两版（200 → 150），每版都被正当清债撞穿：本版接完整批 wireable，账本 158 → 134。
+   *   根因是条数本身是水位 —— 真接线 / 真退役都会让它下降，写死的数字早晚从「防塌陷」变成
+   *   「修得够多反而翻红」的等值锚。而「整批消失 / 账本被清空」已有判据接着：
+   *   ① scripts/method-consumption-audit.mjs 把现存每个死方法拿去对账本，账本少了条目 ⇒ 判「未登记」
+   *      ⇒ method-consuming 红（删多了与没登记同形，都跑不掉）；
+   *   ② 本测试下面「逐条 (rel, line, name) 对真源码」那一段才是「账本没陈旧」的真判据。
+   *   这里只留「非空」，是为了让②不空转（空账本会让逐条比对零次通过）。 */
+  assert.ok(b.entries.length > 0, '账本不得为空（空账本会让下面的逐条比对空转）：' + b.entries.length);
   const cache = new Map();
   const linesOf = (r) => {
     if (!cache.has(r)) cache.set(r, read(r).split('\n'));

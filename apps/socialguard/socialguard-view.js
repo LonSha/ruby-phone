@@ -11,10 +11,18 @@ import { confirmDestroy } from '../../config/destructive-confirm.js';
 import { numeralText } from '../../config/num-face.js';
 
 const DASH = String.fromCharCode(45, 45);
+/* [R29-DM4] 删帖拒绝因（`deleteGuard` 的三档）翻人话：认不出的码原样上屏，不猜。 */
+const DELETE_WHY_TEXT = {
+    'already_gone': '没删成：这条帖已经不在了',
+    'not_visible': '没删成：这条帖你看不到',
+    'not_author': '没删成：不是你发的帖（删别人的帖不归这一层管）',
+};
 
 
 export class SocialguardView {
-    constructor(app) { this.app = app; this.root = null; }
+    /* [R29-DM4] _note：本层动作（删帖 / 清通知）的返回包只在这里报一句话，
+     *   不用台账冒充用户可见反馈（台账是给复盘看的，不是给操作的）。 */
+    constructor(app) { this.app = app; this.root = null; this._note = ''; }
     _mount() {
         if (this.root) return this.root;
         const shell = this.app && this.app.shell;
@@ -88,7 +96,11 @@ export class SocialguardView {
                 '<span class="sg-row-text">' + esc((p.text || '').slice(0, 60)) + '</span>' +
                 '<span class="sg-row-badges">' + (vis ? '可见' : '不可见') + (seen ? '·已看' : '·未看') + (!alive ? '·已过期' : '') + '</span>' +
                 '<button class="sg-btn" data-act="check" data-id="' + esc(p.id) + '">验</button>' +
-                '<button class="sg-btn" data-act="seen" data-id="' + esc(p.id) + '">记已看</button></div>';
+                '<button class="sg-btn" data-act="seen" data-id="' + esc(p.id) + '">记已看</button>' +
+                /* [R29-DM4] 删帖入口：只对「我发的」放开（删得动删不动由 app.deletePost 的
+                 *   deleteGuard 判：already_gone / not_visible / not_author 逐因回话）。 */
+                (p.authorId === 'user' ? '<button class="sg-btn" data-act="del" data-id="' + esc(p.id) + '">删</button>' : '') +
+                '</div>';
         }
         return h + '</div>';
     }    _contacts(vm) {
@@ -106,11 +118,24 @@ export class SocialguardView {
         return h + '</div>';
     }
     _check(vm) {
-        return '<div class="sg-check"><div class="sg-empty">回动态页签点「验」看逐帖判定结果。</div></div>';
+        let h = '<div class="sg-check"><div class="sg-empty">回动态页签点「验」看逐帖判定结果。</div>';
+        /* [R29-DM4] 历史摘要：逐帖「验」是单条的，这里补一条「这个人我这边看得到哪些帖」。
+         *   口径不在这里筛——`app.summaryFor(actorId)` 已按可见性 + 已看记账过滤并排序。 */
+        const rows = this.app.summaryFor('user');
+        h += '<div class="sg-sec"><h3>「user」可见的历史（最多 ' + String(rows.length) + ' 条）</h3>';
+        if (!rows.length) h += '<div class="sg-empty">这条身份名下还没有可见的历史帖。</div>';
+        for (const r of rows) {
+            h += '<div class="sg-row"><span>' + esc(r.authorId) + '</span>' +
+                '<span class="sg-row-text">' + esc((r.text || '').slice(0, 60)) + '</span></div>';
+        }
+        return h + '</div></div>';
     }
     _ledger(vm) {
         let h = '<div class="sg-ledger">';
-        h += '<div class="sg-actions"><button class="sg-btn" data-act="clear-ledger">清台账</button></div>';
+        h += '<div class="sg-actions"><button class="sg-btn" data-act="clean-notif">清通知（记一次）</button>' +
+            '<button class="sg-btn" data-act="clear-ledger">清台账</button></div>';
+        /* [R29-DM4] 上一次动作的返回包只在这里报；没动作就是空串，不印空行。 */
+        if (this._note) h += '<div class="sg-row" role="status" data-sg-note="1">' + esc(this._note) + '</div>';
         const rows = vm.ledger || [];
         if (!rows.length) h += '<div class="sg-empty">台账还没有记录。</div>';
         for (const e of rows) {
@@ -138,6 +163,25 @@ export class SocialguardView {
                     self.app.applySeen(id, 'user');
                 } else if (act === 'check') {
                     self.app.checkPost(id, 'user', 'user');
+                } else if (act === 'del') {
+                    /* [R29-DM4] 删帖：返回包逐因翻话，删失败也要有字（旧版点了没反应像坏按钮）。 */
+                    if (!confirmDestroy({
+                        appId: 'socialguard',
+                        action: '删掉这条帖',
+                        what: '帖 ' + id + '（自己发的才删得动）',
+                    })) return;
+                    const dr = self.app.deletePost(id, 'user');
+                    const whyText = DELETE_WHY_TEXT[String(dr.why || '')] || ('没删成：' + String(dr.why || 'unknown') + '（认不出的码原样显示）');
+                    self._note = dr.ok ? ('已删 ' + id + (dr.saved === true ? '（已落盘）' : '（没落盘，重开就回来）')) : whyText;
+                    self.app.render();
+                } else if (act === 'clean-notif') {
+                    /* [R29-DM4] 通知清理：本层只记「扫过一次」并把 dropped 交给源（源直接改库，
+                     *   这一层不删任何通知）——所以按钮话术是「记一次」，不冒充真的清了。 */
+                    const cr = self.app.cleanNotifications();
+                    self._note = (cr && cr.ok === true)
+                        ? '通知清理已受理：源通知由上游直接改库，这一层只记一次扫描'
+                        : '通知清理没受理（返回包不是 ok）';
+                    self.app.render();
                 } else if (act === 'clear-posts') {
                     if (!confirmDestroy({
                         appId: 'socialguard',

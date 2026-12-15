@@ -9,7 +9,7 @@ import { numeralText } from '../../config/num-face.js';
 const DASH = String.fromCharCode(45, 45);
 
 export class SummdeskView {
-    constructor(app) { this.app = app; this.root = null; }
+    constructor(app) { this.app = app; this.root = null; this._cursorNote = ''; }
     _mount() {
         if (this.root) return this.root;
         const shell = this.app && this.app.shell;
@@ -43,6 +43,16 @@ export class SummdeskView {
                 '<button class="sm-btn" data-act="unfocus">收起定位</button></div>';
         }
         h += '<div class="sm-head">记忆册 ' + numeralText(r.memories) + ' · 普通游标 ' + numeralText(r.cursorNormal) + ' · 向量游标 ' + numeralText(r.cursorTrue) + '</div>';
+        /* [R29-DM4] 双通道游标口径：以前游标只「读出来」，页面上没处设。
+         *   现在三个输入（普通每批条数 / 向量每批条数 / 历史总长）→ `app.setCursors(...)`，
+         *   返回的批次数与 why 原样报；没排出来就写「0 批 + 原因」，不印成「已设好」。 */
+        h += '<div class="sm-sec"><h3>双通道游标（按口径排批）</h3>' +
+            '<input class="sm-range" data-in="nint" placeholder="普通通道每批条数（空=沿用现有）" />' +
+            '<input class="sm-range" data-in="tint" placeholder="向量通道每批条数（空=沿用现有）" />' +
+            '<input class="sm-range" data-in="hlen" placeholder="历史总长（条，空=0）" />' +
+            '<button class="sm-btn" data-act="cursors">按这个口径排批</button>';
+        if (this._cursorNote) h += '<div class="sm-row" role="status" data-sm-cursor-note="1">' + esc(this._cursorNote) + '</div>';
+        h += '</div>';
         h += '<div class="sm-sec"><h3>收总结文本</h3>' +
             '<textarea class="sm-input" data-in="text"></textarea>' +
             '<input class="sm-range" data-in="range" placeholder="条数范围如 1-20（可空）" />' +
@@ -74,6 +84,26 @@ export class SummdeskView {
                     })) return;
                     self.app.clearMemories(); self.app.render(); }
                 else if (act === 'unfocus') { self.app.clearRef(); self.app.render(); }
+                else if (act === 'cursors') {
+                    /* [R29-DM4] 三个空口按「空=沿用/0」处理：不把空串当 0 塞进去改口径。 */
+                    const numOf = function (node) {
+                        const s = node ? String(node.value || '').trim() : '';
+                        if (!s) return null;
+                        const n = Number(s);
+                        return isFinite(n) ? n : null;
+                    };
+                    const rr = self.app.setCursors(
+                        numOf(el.querySelector('[data-in="nint"]')),
+                        numOf(el.querySelector('[data-in="tint"]')),
+                        numOf(el.querySelector('[data-in="hlen"]'))
+                    );
+                    self._cursorNote = (rr && rr.ok === true)
+                        ? ('已按这个口径排批：' + String(rr.batches) + ' 批' +
+                            (rr.saved === true ? '（已落盘）' : '（没落盘）') +
+                            (rr.why ? ' · ' + String(rr.why) : ''))
+                        : '没排成（返回包不是 ok）';
+                    self.app.render();
+                }
             });
         });
     }

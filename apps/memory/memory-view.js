@@ -67,6 +67,11 @@ export class MemoryView {
     /* [R29-MEM1] 契约自检（第二遍）现场态：只活在这一屏，不落盘。 */
     this._spRaw = {};
     this._spExport = '';
+    /* [R29-DM4] 上游三面（证据查询 / 事实计划编辑 / 回执要不要动手）的现场态：
+     *   只在点过之后有值，没点过是 null（「没取过」与「取到空」必须分得开）。 */
+    this._evOut = null;
+    this._peOut = null;
+    this._rcOut = null;
   }
 
   /** [R27-O18] 账目页：`config/engine-ledger.js` 的消费点（引擎账目，只读）。 */
@@ -528,9 +533,79 @@ export class MemoryView {
         '</div></div>').join(''));
     }
     parts.push(this._secondPassHtml());
+    parts.push(this._evidenceHtml());
     return parts.join('\n');
   }
+  /* ================= [R29-DM4] 上游三面（只算不写） ================= */
+  /**
+   * 证据查询 / 手机事实计划编辑 / 回执要不要用户动手 —— 三个口以前在页面上都没有入口：
+   *   · `app.evidenceQuery(spec)` 把插件信封**五态原样搬回来**（unavailable 与 empty 处置相反）；
+   *   · `app.phoneFactPlanEdit(action, fact)` 只算计划，不改上游（本层不写任何东西）；
+   *   · `MemoryApp.needsUserAction(receipt)` 决定这次还要不要给「确认 / 撤回」按钮。
+   * 本视图只排版：不折算状态、不猜 nextStep 的含义。
+   */
+  _evidenceHtml() {
+    const parts = [];
+    parts.push('<div class="mem-section" data-mem-ev="1">');
+    parts.push('  <div class="mem-section-title"><i class="fa-solid fa-magnifying-glass-chart"></i> 证据查询（插件 queryEvidence）</div>');
+    parts.push('  <textarea class="mem-sp-raw" id="mem-ev-spec" placeholder="查询条件 JSON（可空 = 空查询；只读，不写任何东西）">' + this._esc(this._evRaw || '') + '</textarea>');
+    parts.push('  <div class="mem-sp-acts"><button class="mem-btn" id="mem-ev-run">查一次</button></div>');
+    const ev = this._evOut;
+    if (ev) {
+      parts.push('  <div class="mem-sp-row" data-mem-ev-state="' + this._esc(ev.state) + '">状态：' + this._esc(ev.state) +
+        (ev.stateLabel ? ('（' + this._esc(ev.stateLabel) + '）') : '') + ' · 原因 ' + this._esc(ev.reason || '—') + '</div>');
+      parts.push('  <div class="mem-sp-row">' + this._esc(this._dataLine(ev.data)) + '</div>');
+      if (Array.isArray(ev.notes) && ev.notes.length) {
+        parts.push('  <div class="mem-sp-row">上游备注：' + this._esc(ev.notes.map((x) => String(x)).join('；')) + '</div>');
+      }
+    } else {
+      parts.push('  <div class="mem-none">还没查过（不是「查了没有」）。</div>');
+    }
+    parts.push('</div>');
 
+    parts.push('<div class="mem-section" data-mem-pe="1">');
+    parts.push('  <div class="mem-section-title"><i class="fa-solid fa-pen-to-square"></i> 手机事实计划（编辑 / 删除 / 撤回，只算不写）</div>');
+    parts.push('  <div class="mem-sp-acts"><select id="mem-pe-action">' +
+      ['edit', 'delete', 'revoke'].map((k) => '<option value="' + k + '"' + ((this._peAction || 'edit') === k ? ' selected' : '') + '>' + k + '</option>').join('') +
+      '</select><button class="mem-btn" id="mem-pe-run">算一份计划</button></div>');
+    parts.push('  <textarea class="mem-sp-raw" id="mem-pe-fact" placeholder="一条手机事实的 JSON（空对象 = 什么都不带）">' + this._esc(this._peRaw || '') + '</textarea>');
+    const pe = this._peOut;
+    if (pe) {
+      parts.push('  <div class="mem-sp-row" data-mem-pe-state="' + this._esc(pe.state) + '">状态：' + this._esc(pe.state) + ' · 原因 ' + this._esc(pe.reason || '—') +
+        ' · 上游说 ' + this._esc(pe.effect || '—') + ' · ok=' + (pe.ok === true ? '真' : '假') + '</div>');
+      parts.push('  <div class="mem-sp-row">计划步骤：' + (pe.steps && pe.steps.length ? this._esc(pe.steps.map((x) => String(x)).join(' → ')) : '（这一步上游没给步骤）') + '</div>');
+    } else {
+      parts.push('  <div class="mem-none">还没算过。</div>');
+    }
+    parts.push('</div>');
+
+    parts.push('<div class="mem-section" data-mem-rc="1">');
+    parts.push('  <div class="mem-section-title"><i class="fa-solid fa-hand"></i> 回执要不要你动手</div>');
+    parts.push('  <div class="mem-sp-acts"><button class="mem-btn" id="mem-rc-run">取一条回执</button></div>');
+    const rc = this._rcOut;
+    if (rc && rc.receipt) {
+      const r = rc.receipt;
+      parts.push('  <div class="mem-sp-row" data-mem-rc-state="' + this._esc(String(r.state || '')) + '">回执四态：' + this._esc(String(r.state || '—')) +
+        ' · nextStep ' + this._esc(String(r.nextStep || '—')) + '</div>');
+      parts.push('  <div class="mem-sp-row" data-mem-rc-need="' + (rc.need ? '1' : '0') + '">' +
+        (rc.need ? '这一次还要你动手（确认或撤回）—— 该给按钮' : '这一次不用你动手 —— 不给按钮') + '</div>');
+    } else {
+      parts.push('  <div class="mem-none">还没取过回执。</div>');
+    }
+    parts.push('</div>');
+    return parts.join('\n');
+  }
+  /** data 面的摘要：数组报条数、对象报字段数、其它原样 —— 不把对象印成 [object Object]。 */
+  _dataLine(data) {
+    if (data === null || data === undefined) return 'data：上游没给读数（notes 里写了成因）';
+    if (Array.isArray(data)) return 'data：' + String(data.length) + ' 条';
+    if (typeof data === 'object') {
+      let keys = [];
+      try { keys = Object.keys(data); } catch (_e) { keys = []; }
+      return 'data：' + String(keys.length) + ' 个字段（' + keys.slice(0, 6).join('/') + (keys.length > 6 ? '/…' : '') + '）';
+    }
+    return 'data：' + String(data);
+  }
   /* ================= [R29-MEM1] 契约自检（第二遍） ================= */
   /**
    * 第二遍卡：三份契约自检的待修清单。
@@ -1643,6 +1718,54 @@ export class MemoryView {
       this._draw();
     });
     q('#mem-search-btn')?.addEventListener('click', () => this._doSearch());
+    /* [R29-DM4] 上游三面三个按钮：证据查询 / 计划编辑 / 回执取数。
+     *   三者都**只算不写**；JSON 贴错了就说「没发出去」，不拿上一次的读数冒充这一次的。 */
+    q('#mem-ev-run')?.addEventListener('click', () => {
+      const ta = q('#mem-ev-spec');
+      this._evRaw = ta ? String(ta.value || '') : '';
+      let spec = {};
+      if (this._evRaw.trim()) {
+        try { spec = JSON.parse(this._evRaw); }
+        catch (_e) {
+          this._evOut = { state: 'bad-json', stateLabel: '', reason: '查询条件不是 JSON（没发出去）', notes: [], data: null };
+          this._draw();
+          return;
+        }
+      }
+      try { this._evOut = this.app.evidenceQuery(spec, {}); }
+      catch (_e) { this._evOut = { state: 'thrown', stateLabel: '', reason: '视图取数抛错', notes: [], data: null }; }
+      this._draw();
+    });
+    q('#mem-pe-run')?.addEventListener('click', () => {
+      const sel = q('#mem-pe-action');
+      const ta = q('#mem-pe-fact');
+      this._peAction = sel ? String(sel.value || 'edit') : 'edit';
+      this._peRaw = ta ? String(ta.value || '') : '';
+      let fact = {};
+      if (this._peRaw.trim()) {
+        try { fact = JSON.parse(this._peRaw); }
+        catch (_e) {
+          this._peOut = { state: 'bad-json', reason: '这条事实不是 JSON（没算）', effect: '', ok: false, steps: [] };
+          this._draw();
+          return;
+        }
+      }
+      try { this._peOut = this.app.phoneFactPlanEdit(this._peAction, fact); }
+      catch (_e) { this._peOut = { state: 'thrown', reason: '视图取数抛错', effect: '', ok: false, steps: [] }; }
+      this._draw();
+    });
+    q('#mem-rc-run')?.addEventListener('click', () => {
+      let receipt = null;
+      try { receipt = this.app.phoneFactReceipt({}, {}); } catch (_e) { receipt = null; }
+      /* `needsUserAction` 是 App 上的静态判据：**要不要给确认/撤回按钮**由它一处判，
+       *   视图不自己看 nextStep 的字面量（那个表在上游契约件里）。 */
+      let need = false;
+      try { need = this.app.constructor.needsUserAction(receipt) === true; } catch (_e) { need = false; }
+      this._rcOut = receipt
+        ? { receipt, need }
+        : { receipt: { state: 'unavailable', nextStep: 'no-receipt' }, need: false };
+      this._draw();
+    });
     q('#mem-q')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') this._doSearch(); });
     /* [R28-BO17] 浏览卡的四类筛选项走 **change 道**（它们是 `select` / `input`，
      *   容器级 click 委托收不到「选项变了」这件事）。幂等标志同样记**节点身份**：

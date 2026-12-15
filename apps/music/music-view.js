@@ -201,6 +201,14 @@ export class MusicView {
                                 </div>
                                 <div class="music-toggle ${this.app.ambience?.settings?.desktopLyrics ? 'active' : ''}" id="music-toggle-desktop-lyrics"></div>
                             </div>
+                            <!-- [R29-DM4] 自动播放：读口/写口都是内核的 getAutoPlay / setAutoPlay -->
+                            <div class="music-settings-item">
+                                <div>
+                                    <div class="music-settings-item-label">自动播放</div>
+                                    <div class="music-settings-item-desc">什么都没在放时，新加入的歌自动开播</div>
+                                </div>
+                                <div class="music-toggle ${data.getAutoPlay() ? 'active' : ''}" id="music-toggle-autoplay"></div>
+                            </div>
                         </div>
 
                         <!-- [v3.24.0 · L0-2] 场景环境音（内置素材，与歌曲叠加播放） -->
@@ -312,6 +320,21 @@ export class MusicView {
                 const on = !(this.app.ambience?.settings?.desktopLyrics);
                 this.app.ambience?.setDesktopLyrics?.(on);
                 lyricsToggle.classList.toggle('active', on);
+            };
+        }
+        /* [R29-DM4] 自动播放开关：写口 `musicData.setAutoPlay(next)`，翻之前先写、写完回读
+         *   `getAutoPlay()` 再决定界面 —— 写没写下去要看得出来，不拿「翻了个开关」当成功。 */
+        const autoToggle = screen.querySelector('#music-toggle-autoplay');
+        if (autoToggle) {
+            autoToggle.onclick = () => {
+                const md = this.app.musicData;
+                const next = !md.getAutoPlay();
+                md.setAutoPlay(next);
+                const back = md.getAutoPlay() === true;
+                autoToggle.classList.toggle('active', back);
+                if (back !== next) {
+                    this.app.phoneShell?.showNotification?.('没存住', '自动播放开关没能写下去（重开面板会回到旧值）', '⚠️');
+                }
             };
         }
 

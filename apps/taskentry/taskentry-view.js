@@ -163,10 +163,22 @@ export class TaskentryView {
             '<button class="te-pin" data-pin="' + esc(row.id) + '">' + (vm.pinIds && vm.pinIds.indexOf(row.id) >= 0 ? '已收藏' : '收藏') + '</button></div>';
         for (const t of (row.targets || [])) {
             const dis = t.usable ? '' : ' disabled';
+            /* [R29-DM4 接线] 「只到 App」不解释等于把原因藏起来：页签真源在不在走
+             *   `app.tabSourceOf(appId)`（内核对表，视图不自己判）。真源在却说不出页签 ⇒ 是
+             *   这条靶心没定位到；真源不在 ⇒ 这个 App 根本还没登记页签。两种话说两句。 */
+            let srcNote = '';
+            if (!t.tab) {
+                let ts = null;
+                try { ts = this.app.tabSourceOf?.(t.appId) || null; } catch (_e) { ts = null; }
+                if (ts && ts.known === false) srcNote = '（该 App 无页签真源）';
+                else if (ts && ts.known === true) {
+                    srcNote = '（该 App 有页签真源' + (Array.isArray(ts.tabs) && ts.tabs.length ? '：' + ts.tabs.join('/') : '') + '）';
+                }
+            }
             h += '<div class="te-target' + (t.usable ? '' : ' te-target-bad') + '">' +
                 '<span class="te-target-name">' + esc(t.appId) + (t.tab ? ' · ' + esc(t.tab) : '') + '</span>' +
                 '<span class="te-target-note">' + esc(t.note || DASH) + '</span>' +
-                '<span class="te-target-tab">' + esc(t.tab ? ('页签 ' + t.tabState) : '只到 App') + '</span>' +
+                '<span class="te-target-tab">' + esc(t.tab ? ('页签 ' + t.tabState) : ('只到 App' + srcNote)) + '</span>' +
                 '<button class="te-open" data-open-app="' + esc(t.appId) + '"' +
                 (t.tab ? ' data-open-tab="' + esc(t.tab) + '"' : '') + dis + '>打开</button>' +
                 '</div>';

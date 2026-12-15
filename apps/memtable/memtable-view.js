@@ -19,6 +19,8 @@ export class MemtableView {
     constructor(app) {
         this.app = app;
         this.root = null;
+        /* [R29-DM4] 字段历史序列：按字段点「历史」才现取（app.fieldHistoryOf），不缓存。 */
+        this._fieldHist = null;
     }
     _mount() {
         if (this.root) return this.root;
@@ -155,9 +157,22 @@ export class MemtableView {
             for (let c = 0; c < cols.length; c++) {
                 const f = cols[c];
                 const v = (kv && kv[f.id] !== undefined) ? kv[f.id] : undefined;
+                const hkey = String(template.id) + '|' + String(table.id) + '|' + String(f.id);
                 h += '<div class="mt-field"><span class="mt-field-key">' + esc(f.key) + '</span>' +
                     '<span class="mt-field-type">' + esc(f.type) + '</span>' +
-                    '<span class="mt-field-val">' + esc(vm.displayValue(f, v) || '空') + '</span></div>';
+                    '<span class="mt-field-val">' + esc(vm.displayValue(f, v) || '空') + '</span>' +
+                    '<button class="mt-btn" data-hist="' + esc(hkey) + '">历史</button></div>';
+                /* [R29-DM4] 字段历史序列：以前 fieldHistoryOf 只在测试里被叫过，页面上没有口。
+                 *   序列只收数值型读数（字符串/对象不入序列），一条都没有就说「没有可比的读数」，
+                 *   不画一条空的折线让人以为值是 0。 */
+                const fh = this._fieldHist;
+                if (fh && fh.key === hkey) {
+                    h += '<div class="mt-field-hist" data-mt-hist="' + esc(hkey) + '">' +
+                        (fh.series.length
+                            ? ('数值历史：' + fh.series.join(' → ') + '（共 ' + numeralText(fh.series.length) + ' 个读数）')
+                            : '这个字段还没有可比的数值读数（只收数值，字符串与对象不入序列）') +
+                        '</div>';
+                }
             }
         }
         return h + '</div>';
@@ -255,6 +270,15 @@ export class MemtableView {
         });
         el.querySelectorAll('[data-strategy]').forEach(function (b) {
             b.addEventListener('click', function () { self.app.setStrategy(b.getAttribute('data-strategy')); });
+        });
+        el.querySelectorAll('[data-hist]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                const key = String(b.getAttribute('data-hist') || '');
+                const parts = key.split('|');
+                const series = self.app.fieldHistoryOf(parts[0], parts[1], parts[2]);
+                self._fieldHist = { key: key, series: Array.isArray(series) ? series : [] };
+                self.app.render();
+            });
         });
         el.querySelectorAll('[data-act]').forEach(function (b) {
             b.addEventListener('click', function () {

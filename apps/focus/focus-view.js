@@ -138,6 +138,11 @@ export class FocusView {
         const rows = [['今日专注', this.app.summaryLine()], ['累计', stats.totalSessions + ' 次 · ' + this._dur(stats.totalSeconds)],
             ['单次平均', this._dur(stats.avgSessionSeconds)]];
         if (stats.bestDaySeconds > 0) rows.push(['最佳单日', this._dur(stats.bestDaySeconds)]);
+        /* [R29-DM4 接线] 「最近一次专注」那一句走 `app.recordLine()`（→ `focusRecordLine(stats.latest)`）：
+         *   它是本 App 自己的记录描述口，视图不自己拼一遍日期/时长/模式。 */
+        let record = '';
+        try { record = String(this.app.recordLine?.() || ''); } catch (_e) { record = ''; }
+        if (record) rows.push(['最近一次', record]);
         return '<div class="fc-stats">' + rows.map(([label, value]) => '<div class="fc-stat-row"><span>' + label +
             '</span><span>' + this._esc(value) + '</span></div>').join('') + '</div>';
     }

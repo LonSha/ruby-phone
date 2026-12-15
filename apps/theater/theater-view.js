@@ -45,6 +45,13 @@ export class TheaterView {
       '      <option value="custom"' + (draft.length === 'custom' ? ' selected' : '') + '>自由设置</option>',
       '    </select>',
       '    <textarea id="th-content" placeholder="生成或粘贴正文后可保存 / 续写">' + this._esc(draft.content) + '</textarea>',
+      /* [R29-DM4] 生成结果落地口：以前只能手改文本框，AI 吐出来的正文进不了 draft。
+       *   两个键分别走 `applyGenerated(text,false/true)`（替换 / 续写），空文本不落地。 */
+      '    <textarea id="th-gen" placeholder="把 AI 生成的正文粘到这里，再点下面两个键之一"></textarea>',
+      '    <div class="th-actions">',
+      '      <button id="th-apply">贴进来（替换正文）</button>',
+      '      <button id="th-apply-continue">续写（追加到正文后）</button>',
+      '    </div>',
       '    <div class="th-roll">',
       '      <div class="th-roll-head">',
       '        <button class="th-roll-btn" id="th-roll">世界书随机</button>',
@@ -116,6 +123,18 @@ export class TheaterView {
     q('#th-theme')?.addEventListener('input', (e) => { data.draft.theme = e.target.value; data._save(); });
     q('#th-length')?.addEventListener('change', (e) => { data.draft.length = e.target.value; data._save(); });
     q('#th-content')?.addEventListener('input', (e) => { data.draft.content = e.target.value; data._save(); });
+    /* [R29-DM4] 生成结果落地：粘贴 → applyGenerated(text, 是否续写)。
+     *   空文本不调内核（内核自己也会空返回），提示一句「没粘东西」免得以为按钮坏了。 */
+    const applyGen = (isContinue) => {
+      const ta = q('#th-gen');
+      const text = ta ? String(ta.value || '') : '';
+      if (!text.trim()) { window.toastr?.warning?.('没有粘贴生成结果', '小剧场'); return; }
+      data.applyGenerated(text, isContinue);
+      window.toastr?.success?.(isContinue ? '已续写到正文后' : '已替换正文', '小剧场');
+      this._draw();
+    };
+    q('#th-apply')?.addEventListener('click', () => applyGen(false));
+    q('#th-apply-continue')?.addEventListener('click', () => applyGen(true));
     this.container.querySelectorAll('.th-chip').forEach((btn) => {
       btn.addEventListener('click', () => { data.draft.style = btn.dataset.style; data._save(); this._draw(); });
     });

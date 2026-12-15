@@ -693,6 +693,10 @@ export class BiliView {
             + ' </div>'
             + ' <div class="bl-emptybox"><b>你还没有投稿</b>'
             + '  <span>现实里的投稿在网页端 / 创作中心完成。这里只如实显示本地账号的稿件数，不做假上传。</span></div>'
+            + ' <div class="bl-emptybox"><b>导入模型输出</b>'
+            + '  <span>把模型给的推荐流 JSON（或一条消息里的 Bili 标签正文）贴进来，只在本地入库，不上传、不代发。</span></div>'
+            + ' <textarea id="bl-model-in" class="bl-ta" placeholder="这里贴模型输出"></textarea>'
+            + ' <button class="bl-btn" data-act="ingest-model">收下入库</button>'
             + '</div></div>';
     }
 
@@ -751,6 +755,20 @@ export class BiliView {
         if (!d) return;
         switch (act) {
             case 'discover-feed': this._loadDiscovery(); return;
+            /* [R29-DM4] 模型文本入库：`data.ingestModelText(raw, query)` 是这条路的唯一入口
+             *   （与 AI 消息里 `<Bili>` 标签同一支笔，只是手贴一次）。入了多少条当场报数。 */
+            case 'ingest-model': {
+                const rawIn = this._inputValue('#bl-model-in', '');
+                if (!String(rawIn || '').trim()) { this._toast('还没贴内容'); return; }
+                const dd = this._data();
+                let payload = null;
+                try { payload = dd.ingestModelText(rawIn, dd.query); }
+                catch (_e) { this._toast('入库失败（解析抛错）'); return; }
+                const n = (payload && Array.isArray(payload.entries)) ? payload.entries.length : 0;
+                this._toast('已入库 ' + String(n) + ' 条');
+                this._paint();
+                return;
+            }
             case 'discover-clip': this._generateClip(true); return;
             case 'back': this._back(); return;
             case 'home': this._goHome(); return;

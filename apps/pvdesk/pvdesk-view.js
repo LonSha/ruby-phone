@@ -69,6 +69,9 @@ export class PvdeskView {
         this._root = null;
         this._boundRoot = null;
         this._flash = '';
+        /* [R29-DM4] 单镜「追加画风锚」文本：点一次现取（app.scriptOf(n)），换镜即覆盖。 */
+        this._scriptN = '';
+        this._scriptText = '';
     }
     render() {
         const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
@@ -251,6 +254,13 @@ export class PvdeskView {
             parts.push('<div class="pvd-empty" ' + FACE_ATTR + '="no-data" data-face="empty">还没有镜头 —— 去「题面」页贴一段分镜脚本。</div>');
             parts.push('<button type="button" data-act="tab-brief">去题面</button>');
         } else {
+            /* [R29-DM4] 单镜「追加画风锚」文本读数：scriptOf(n) 给的是一份**另一份**要求文本
+             *   （已有同一锚就不重复加，源口径）。视图只把内核返回的三段原样铺开，不自己拼锚。 */
+            if (this._scriptN) {
+                parts.push('<div class="pvd-detail" data-psc="' + this._esc(this._scriptN) + '">' +
+                    '<div class="pvd-row"><span>镜头 ' + this._esc(this._scriptN) + ' 追加画风锚后</span></div>' +
+                    '<pre class="pvd-pre">' + this._esc(this._scriptText) + '</pre></div>');
+            }
             for (let i = 0; i < rows.length; i++) {
                 const r = rows[i];
                 parts.push('<div class="pvd-card' + (app.currentKey() === String(r.n) ? ' is-on' : '')
@@ -268,6 +278,8 @@ export class PvdeskView {
                     parts.push('<div class="pvd-detail">');
                     parts.push('<div class="pvd-row"><span>原镜正文</span></div>');
                     parts.push('<pre class="pvd-pre">' + this._esc(r.body || '（空）') + '</pre>');
+                    /* [R29-DM4] 这一镜另出一份「追加画风锚」文本的口（app.scriptOf(n)）。 */
+                    parts.push('<div class="pvd-row"><button type="button" data-script="' + this._esc(String(r.n)) + '">另出一份（追加画风锚）</button></div>');
                     parts.push('<button type="button" data-act="close-item">收起</button>');
                     parts.push('</div>');
                 }
@@ -665,6 +677,20 @@ export class PvdeskView {
             if (rmEl) {
                 const r = this.app.removeFromShelf(Number(rmEl.getAttribute('data-rm')));
                 this._flash = writeLanded(r) ? ('台账还剩 ' + r.left + ' 份') : ('没有这一份（' + r.saw + '）');
+                this.refresh();
+                return;
+            }
+            const scriptEl = climb(t, (n) => n.getAttribute('data-script'));
+            if (scriptEl) {
+                /* [R29-DM4] 单镜追加画风锚：取内核那一份文本（scriptOf）原样铺开；
+                 *   认不出这一镜就明说认不出，不拿上一镜的文本冒充。 */
+                const sn = String(scriptEl.getAttribute('data-script') || '');
+                const r = this.app.scriptOf(sn);
+                this._scriptN = r.ok ? sn : '';
+                this._scriptText = r.ok
+                    ? (r.text + (r.applied ? '' : '（这一镜本来没有画风锚，已按当前画风补上）'))
+                    : ('认不出这一镜（' + sn + '）');
+                if (!r.ok) this._scriptN = sn;
                 this.refresh();
                 return;
             }

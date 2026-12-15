@@ -619,8 +619,30 @@ export class PlaceView {
             return;
         }
         const lines = (p.lines || []).map((x) => '<div class="pl-roam-line">' + this._esc(x) + '</div>').join('');
+        /* [R29-DM4] 走法（拓扑）：`app.routeTo(key)` 逐段给到「这一段树里认不认得」。
+         *   认不出就只报 unknown，**不补距离与耗时**；认不出这处也不拿别处的路冒充。 */
+        const rt = (() => { try { return this.app.routeTo(key); } catch (_e) { return null; } })();
+        let routeHtml = '';
+        if (!rt) {
+            routeHtml = '<div class="pl-roam-line">走法读不到（拓扑取数失败，不是「就在旁边」）</div>';
+        } else if (rt.ok !== true) {
+            const why = String(rt.reason || 'unknown');
+            routeHtml = '<div class="pl-roam-line">走法认不出：' + this._esc(
+                why === 'place-unknown' ? '路账里没有这一处' : (why === 'target-missing' ? '没选地方' : why)
+            ) + '</div>';
+        } else {
+            const steps = (rt.steps || []).map((s) => '<div class="pl-roam-line">· ' +
+                this._esc(String(s.name || s.segment || '')) +
+                (s.known ? '' : '（树里没这一段）') +
+                (s.floor === null || s.floor === undefined ? '' : ' · 第 ' + String(s.floor) + ' 楼') +
+                '</div>').join('');
+            routeHtml = '<div class="pl-roam-line">走法：' + this._esc(String(rt.reason || '')) +
+                ' · 共同段 ' + String(rt.common) + ' · 层级串 ' + this._esc(String(rt.top || '')) + '</div>'
+                + (steps || '<div class="pl-roam-line">（同一条链上，没有要下的层）</div>');
+        }
         box.innerHTML = '<div class="pl-roam-card">' + lines
-            + '<div class="pl-roam-line pl-roam-reg">' + this._esc(p.registerLine || '') + '</div></div>';
+            + '<div class="pl-roam-line pl-roam-reg">' + this._esc(p.registerLine || '') + '</div>'
+            + routeHtml + '</div>';
     }
     _settingsCard() {
         let s = {};
@@ -667,6 +689,14 @@ export class PlaceView {
             ...(iv.broken || []).map((x) => '<div class="pl-diag-line pl-diag-bad">' + this._esc(x) + '</div>'),
             ...(iv.warnings || []).map((x) => '<div class="pl-diag-line pl-diag-warn">' + this._esc(x) + '</div>')
         ].join('\n');
+        /* [R29-DM4] 内核自检读数：`app.roamProblems()` 是纯读口（异常时它自己降级成一行归因），
+         *   以前只有诊断卡没接它。通过就说通过；不通过的问题逐条上屏，不吞。 */
+        const selfChk = (() => { try { return this.app.roamProblems(); } catch (_e) { return { ok: false, problems: ['self-check-failed'] }; } })();
+        const probLines = (selfChk && Array.isArray(selfChk.problems)) ? selfChk.problems : [];
+        const selfLines = (selfChk && selfChk.ok === true && probLines.length === 0)
+            ? '<div class="pl-diag-line">内核自检：通过（没有报出问题）</div>'
+            : ('<div class="pl-diag-line pl-diag-warn">内核自检：' + (probLines.length ? ('报出 ' + String(probLines.length) + ' 条问题') : '没拿到读数（不是「通过」）') + '</div>'
+                + probLines.map((x) => '<div class="pl-diag-line pl-diag-bad">· ' + this._esc(String(x)) + '</div>').join(''));
         return [
             '<div class="pl-card pl-diag">',
             '  <div class="pl-card-title">覆盖度</div>',
@@ -675,6 +705,7 @@ export class PlaceView {
             '<div class="pl-card pl-diag pl-iv-' + stateCls + '">',
             '  <div class="pl-card-title">树的自检</div>',
             '  ' + ivLines,
+            '  ' + selfLines,
             '</div>'
         ].join('\n');
     }
