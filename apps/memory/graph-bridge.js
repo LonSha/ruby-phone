@@ -328,17 +328,6 @@ export class GraphBridge {
         return count;
     }
 
-    /** 供 prompt 注入: 汇总 LonSha 召回摘要 (若手机侧需要二次注入) */
-    buildRecallBlock(query, limit = 5) {
-        const hits = this.search(query, limit);
-        if (!hits.length) return '';
-        let out = '【知识图谱关联记忆】';
-        for (const h of hits.slice(0, limit)) {
-            const label = h.name ? `${h.name}: ` : '';
-            out += '\n- ' + label + String(h.content || h.summary || '').slice(0, 140);
-        }
-        return out;
-    }
 
     invalidate() { this._cache = null; this._cacheAt = 0; }
 }

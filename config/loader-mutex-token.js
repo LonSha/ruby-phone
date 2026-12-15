@@ -68,23 +68,4 @@ export class LoaderMutexTokenGuard {
         return scopeWindow[this.ownerKey] === this.holderId;
     }
 
-    /**
-     * 注册生命周期自动解绑挂钩（如 pagehide / beforeunload）
-     * @param {Object} scopeWindow 
-     * @param {Function} onReleasedCallback 
-     */
-    bindAutoRelease(scopeWindow = globalThis, onReleasedCallback) {
-        if (!scopeWindow || typeof scopeWindow.addEventListener !== 'function') return;
-
-        const cleanup = () => {
-            if (this.release(scopeWindow)) {
-                if (typeof onReleasedCallback === 'function') {
-                    onReleasedCallback();
-                }
-            }
-        };
-
-        scopeWindow.addEventListener('pagehide', cleanup, { once: true });
-        scopeWindow.addEventListener('beforeunload', cleanup, { once: true });
-    }
 }

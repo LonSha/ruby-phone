@@ -1009,7 +1009,7 @@ export class DoujinApp {
     /* ---------- 成文（可复制的要求文本） ---------- */
     composeText() {
         const lines = [];
-        lines.push('【同人商店 · 台面】' + this._shopName);
+        lines.push('【同人商店 · 台面】' + this.shopNameOf());
         lines.push('—— 商品 ' + String(this._catalog.rows.length) + ' 件（拒收 ' + String(this._catalog.rejected.length) + ' 行）');
         for (let i = 0; i < this._catalog.rows.length; i++) {
             const r = this._catalog.rows[i];

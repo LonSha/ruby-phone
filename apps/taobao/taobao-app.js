@@ -123,6 +123,9 @@ export class TaobaoApp {
     projection() { return this._proj; }
     limits() { return TAOBAO_LIMITS; }
     statusLabels() { return ORDER_STATUS; }
+    /** 上次打开（或上次手动推演）推进了几单 —— 只读；0 = 那一轮没有单到点。
+     *  ★ v4.220.0：本读数此前**只写不读**（账本里挂成死方法）。真问题是设置页没有任何
+     *    「我上次打开之后物流动了几单」的交代，用户只能靠物流详情逐单点。现由设置页读它。 */
     lastPushed() { return this._lastPushed; }
     productsList() { return Array.isArray(this.products) ? this.products.slice() : []; }
     cartList() { return Array.isArray(this.cart) ? this.cart.slice() : []; }

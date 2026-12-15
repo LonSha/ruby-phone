@@ -117,7 +117,4 @@ export class HyperlocalDeliveryService {
         return { order, actorFeedback };
     }
 
-    getActiveOrders() {
-        return this.orders.filter(o => o.status !== ORDER_STATUS.RECEIVED);
-    }
 }

@@ -172,26 +172,7 @@ export class CellularSignalSim {
         };
     }
 
-    /**
-     * 切换主数据卡
-     */
-    switchDataSim(simId) {
-        const target = this.simSlots.find(s => s.id === simId);
-        if (!target || !target.active) return false;
-        this.activeDataSim = simId;
-        return true;
-    }
 
-    toggleSimSlot(simId, active) {
-        const target = this.simSlots.find(s => s.id === simId);
-        if (!target) return false;
-        target.active = !!active;
-        if (!target.active && this.activeDataSim === simId) {
-            const fallback = this.simSlots.find(s => s.active);
-            if (fallback) this.activeDataSim = fallback.id;
-        }
-        return true;
-    }
 
     getStatus() {
         return {

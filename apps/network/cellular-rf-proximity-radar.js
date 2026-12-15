@@ -63,9 +63,6 @@ export class CellularRFProximityRadar {
         return 'FAR';
     }
 
-    getTrackedList() {
-        return Array.from(this.trackedTargets.values());
-    }
 }
 
 export default CellularRFProximityRadar;

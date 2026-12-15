@@ -120,7 +120,4 @@ export class AutonomousLifeScheduler {
         return event;
     }
 
-    getRecentEvents(limit = 10) {
-        return this.eventHistory.slice(0, limit);
-    }
 }

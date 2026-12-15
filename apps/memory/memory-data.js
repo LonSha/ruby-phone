@@ -7,7 +7,7 @@
  *   4. 注入: buildPromptDirective() 生成【记忆】块供 GENERATE_BEFORE_COMBINE_PROMPTS 携带
  *  移植自 sxiphone 记忆体系, 零外部 API 依赖
  * ======================================================== */
-import { EmotionTagger, calculateDecayScore, consolidateMemories, searchMemories, buildMemorySummary } from './memory-engine.js';
+import { EmotionTagger, calculateDecayScore, consolidateMemories, searchMemories } from './memory-engine.js';
 import { MemoryPool } from './memory-pool.js';
 import { cleanFloorForSummary } from '../../config/message-clean.js';
 import { decorateRecall, pruneByLifecycle, RECALL_PERMISSION } from '../../config/recall-filter.js';
@@ -513,12 +513,6 @@ export class MemoryCore {
             if (!date) return '';
             return time ? date + ' ' + time : date;
         } catch (_e) { return ''; }
-    }
-    /** 一条记忆的剧情时间相对前缀（`三十年前` / `昨天`）。给不出就空串。 */
-    storyAgeOf(entry) {
-        if (!entry || !entry.storyTime) return '';
-        const res = storyTimeAge(entry.storyTime, this._nowStoryTimeText());
-        return res.ok ? String(res.label || '') : '';
     }
     /**
      * 生成注入 prompt 的【记忆】块 (纯本地, 无 LLM)

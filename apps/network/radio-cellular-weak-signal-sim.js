@@ -90,39 +90,6 @@ export class RadioCellularWeakSignalSim {
         };
     }
 
-    simulatePacketDispatch(payloadSizeKb = 5, retryCount = 0) {
-        if (this.signalStrengthBars === 0) {
-            const dropEvent = {
-                success: false,
-                latencyMs: 9999,
-                errorCode: "ERR_NO_CARRIER_SIGNAL",
-                scene: this.currentScene,
-                narrativeNotice: "屏幕上方旋转红感叹号，无基站射频信号，消息发送排队等待中。"
-            };
-            this.packetLog.push(dropEvent);
-            return dropEvent;
-        }
-
-        // 延迟阶梯计算
-        const weakSignalLag = (4 - this.signalStrengthBars) * 220;
-        const totalLatency = this.options.baseLatencyMs + weakSignalLag + Math.round(payloadSizeKb * 4);
-        const isSuccess = !(this.signalStrengthBars === 1 && Math.random() < 0.35);
-
-        const event = {
-            success: isSuccess,
-            latencyMs: totalLatency,
-            bars: this.signalStrengthBars,
-            networkType: this.networkType,
-            scene: this.currentScene,
-            retryAttempt: retryCount,
-            narrativeNotice: isSuccess 
-                ? (this.signalStrengthBars <= 2 ? `转了约 ${(totalLatency / 1000).toFixed(1)} 秒菊花后艰难送达。` : "秒发秒达。")
-                : "发送超时，界面提示轻触重试。"
-        };
-        this.packetLog.push(event);
-        if (this.packetLog.length > 50) this.packetLog.shift();
-        return event;
-    }
 
     exportState() {
         return {

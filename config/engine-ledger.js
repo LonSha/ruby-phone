@@ -77,7 +77,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 3,
-      "lines": 1324,
+      "lines": 1320,
       "exports": 4,
       "unconsumed": [
         "album-image-picker.js"
@@ -360,7 +360,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 2,
-      "lines": 222,
+      "lines": 220,
       "exports": 14,
       "unconsumed": [
         "cross-app-daily-life-fabric.js"
@@ -516,7 +516,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 391,
+      "lines": 398,
       "exports": 5
     },
     "kernel": {
@@ -744,7 +744,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1507,
+      "lines": 1485,
       "exports": 3
     },
     "kernel": {
@@ -759,7 +759,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1195,
+      "lines": 1175,
       "exports": 2
     },
     "kernel": {
@@ -794,7 +794,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 13,
-      "lines": 6136,
+      "lines": 6119,
       "exports": 55,
       "unconsumed": [
         "awakening-engine.js",
@@ -889,7 +889,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 4,
-      "lines": 2224,
+      "lines": 2213,
       "exports": 19,
       "unconsumed": [
         "music-core-app.js",
@@ -937,7 +937,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 8,
-      "lines": 630,
+      "lines": 596,
       "exports": 23,
       "unconsumed": [
         "cellular-radio-weak-signal-simulation.js",
@@ -1024,7 +1024,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 855,
+      "lines": 854,
       "exports": 4
     },
     "kernel": {
@@ -1239,7 +1239,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 14,
-      "lines": 3996,
+      "lines": 3901,
       "exports": 52,
       "unconsumed": [
         "ambient-lockscreen-wallpaper-engine.js",
@@ -1294,7 +1294,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 2,
-      "lines": 231,
+      "lines": 208,
       "exports": 14,
       "unconsumed": [
         "npc-autonomous-social-feed-engine.js"
@@ -1321,7 +1321,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1143,
+      "lines": 1140,
       "exports": 3
     },
     "kernel": {
@@ -1396,7 +1396,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1281,
+      "lines": 1290,
       "exports": 3
     },
     "kernel": {
@@ -1503,7 +1503,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1502,
+      "lines": 1491,
       "exports": 4
     },
     "kernel": {

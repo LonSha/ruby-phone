@@ -303,7 +303,7 @@ export class KettleApp {
         const counts = this._readings.perBucket || {};
         return KETTLE_ROUND_BUCKETS.map((k) => ({
             key: k,
-            label: KETTLE_ROUND_META[k].label,
+            label: this.roundLabelOf(k),
             max: KETTLE_ROUND_META[k].max,
             why: KETTLE_ROUND_META[k].why,
             /* ★ 三态：读数取不出来时是 **null**（视图画「—」） */
@@ -318,7 +318,7 @@ export class KettleApp {
             for (const r of this.receipts) if (r.optionFace === k) count += 1;
             return {
                 key: k,
-                text: KETTLE_OPTION_FACE_TEXT[k],
+                text: this.optionTextOf(k),
                 count: this._readingsOk ? count : null,
                 rate: (this._readingsOk && total > 0) ? Math.round((count * 100) / total) : null
             };
@@ -335,7 +335,7 @@ export class KettleApp {
                 bucketKnown: b.ok === true,
                 bucketLabel: b.ok ? b.label : KETTLE_ROUND_UNKNOWN,
                 optionFace: r.optionFace,
-                optionText: KETTLE_OPTION_FACE_TEXT[r.optionFace] || r.optionFace,
+                optionText: this.optionTextOf(r.optionFace),
                 optionCount: r.optionCount,
                 options: r.options.slice(),
                 dropped: r.dropped,

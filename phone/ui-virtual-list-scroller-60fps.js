@@ -23,11 +23,6 @@ export class UIVirtualListScroller60FPS {
         this.viewportHeight = Math.max(200, Number(viewportHeight) || 600);
     }
 
-    setItemCustomHeight(index, height) {
-        if (typeof index === "number" && height > 0) {
-            this.heightCache.set(index, height);
-        }
-    }
 
     scrollTo(scrollTop) {
         this.scrollTop = Math.max(0, Number(scrollTop) || 0);

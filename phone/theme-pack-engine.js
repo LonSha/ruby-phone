@@ -135,10 +135,4 @@ export class ThemePackEngine {
         return this.systemThemes.get(this.globalThemeId) || this.systemThemes.get('system_default');
     }
 
-    /**
-     * 移除特定角色的专属主题，恢复使用全局默认
-     */
-    unbindCharacterTheme(characterId) {
-        return this.characterThemeBindings.delete(String(characterId));
-    }
 }

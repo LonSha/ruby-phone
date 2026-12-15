@@ -1,18 +1,10 @@
 {
-  "note": "类方法面冻结账本（R11-O2）。判据：公开方法名在**全仓除声明行外零出现**即记死。新增未登记即红；条目被真接线后应清理。口径见 scripts/lib/dead-surface.mjs 头注释。 【v4.95.0 · R11-O3】SubsystemOrchestrator.manageUsageParadigm 已人工摘除：产品端真接线（phone/home-screen.js 调 resolveAppOrder、apps/usage/usage-app.js 读范式键），门的复活告警点名了它。摘除方式为手工删条，非 --update。 【v4.96.0 · R11-O3 批次2】已人工摘除（非 --update）：方法面 SubsystemOrchestrator.manageRecoverySnapshot / theatreRule 两条为假驱动，已在 orchestrator 内退役（调用签名全错、返回形状对但内容空）；模块面 config/recovery-hub.js 与 config/portable-recovery-hub.js 已真接进 apps/backupdesk（拍点/差异/还原/包体体检），config/rule-theatre.js 已真接进 apps/theater（规则面板，独立于小剧场生成流）。 【v4.99.8 · R11-X4】本版新增的两条死方法当场被抓并修掉，故条数未增（315 → 315）：`BackupdeskApp.previewShare` 与 `BackupdeskApp.markShareRead` 此前只有判据在调、产品面零调用 —— 前者因为 `_shareVm` 里另写了一份 `sharePreviewOf`（同一件事两份口径），后者因为界面没有「记已读」入口。修法是**真接线**，不是写进账本：判据绿而对用户不存在，是本面最贵的一种假绿。 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，逐条手删，条数 315 → 311）：① `SmartGalleryVault.unlockVault` / `lockVault` / `queryPhotos` 三条 —— X9 把保险箱接进了相册的「回看」页：解锁走 `AlbumView.unlockVaultFromUI()` 真调 `unlockVault(pin)`（连错 3 次锁 30 秒的判据留在内核里，视图只转述它的话），「重新上锁」与离开回看页走 `lockVault()`，分区读数由 `replay-face-bridge.vaultPartitionOf()` 取代 `queryPhotos`；② `SubsystemOrchestrator.replayLifeExperience` —— 修前是纸面假驱动（`recordLifeProgram` / `getActPerspective` / `playbackProgramSummary` / `createReplayableProgram` 四处全传错参，每次调用都成功返回、每一项都是空的），本版按内核真实签名重写为 `(state, programSpec, actIndex, characterId)`，由回看面真调用。摘除前实测：`method-consumption-audit` 报「3 条基线方法已被重新消费」并逐条点名。 【v4.99.9 · R11-X9 行号校正】本版改动了 apps/album/album-data.js 与 apps/memory/memory-app.js，方法声明行号随之平移（E1 判据逐条对真源码，偏移即红）。此处**只按真源码重算 line 字段**，不改条目集合、不改 generated_at（非 --update：整本重写会把时间戳一起洗掉）。",
+  "note": "类方法面冻结账本（R11-O2）。判据：公开方法名在**全仓除声明行外零出现**即记死。新增未登记即红；条目被真接线后应清理。口径见 scripts/lib/dead-surface.mjs 头注释。 【v4.95.0 · R11-O3】SubsystemOrchestrator.manageUsageParadigm 已人工摘除：产品端真接线（phone/home-screen.js 调 resolveAppOrder、apps/usage/usage-app.js 读范式键），门的复活告警点名了它。摘除方式为手工删条，非 --update。 【v4.96.0 · R11-O3 批次2】已人工摘除（非 --update）：方法面 SubsystemOrchestrator.manageRecoverySnapshot / theatreRule 两条为假驱动，已在 orchestrator 内退役（调用签名全错、返回形状对但内容空）；模块面 config/recovery-hub.js 与 config/portable-recovery-hub.js 已真接进 apps/backupdesk（拍点/差异/还原/包体体检），config/rule-theatre.js 已真接进 apps/theater（规则面板，独立于小剧场生成流）。 【v4.99.8 · R11-X4】本版新增的两条死方法当场被抓并修掉，故条数未增（315 → 315）：`BackupdeskApp.previewShare` 与 `BackupdeskApp.markShareRead` 此前只有判据在调、产品面零调用 —— 前者因为 `_shareVm` 里另写了一份 `sharePreviewOf`（同一件事两份口径），后者因为界面没有「记已读」入口。修法是**真接线**，不是写进账本：判据绿而对用户不存在，是本面最贵的一种假绿。 【v4.99.9 · R11-X9】已人工摘除（**非 --update**，逐条手删，条数 315 → 311）：① `SmartGalleryVault.unlockVault` / `lockVault` / `queryPhotos` 三条 —— X9 把保险箱接进了相册的「回看」页：解锁走 `AlbumView.unlockVaultFromUI()` 真调 `unlockVault(pin)`（连错 3 次锁 30 秒的判据留在内核里，视图只转述它的话），「重新上锁」与离开回看页走 `lockVault()`，分区读数由 `replay-face-bridge.vaultPartitionOf()` 取代 `queryPhotos`；② `SubsystemOrchestrator.replayLifeExperience` —— 修前是纸面假驱动（`recordLifeProgram` / `getActPerspective` / `playbackProgramSummary` / `createReplayableProgram` 四处全传错参，每次调用都成功返回、每一项都是空的），本版按内核真实签名重写为 `(state, programSpec, actIndex, characterId)`，由回看面真调用。摘除前实测：`method-consumption-audit` 报「3 条基线方法已被重新消费」并逐条点名。 【v4.99.9 · R11-X9 行号校正】本版改动了 apps/album/album-data.js 与 apps/memory/memory-app.js，方法声明行号随之平移（E1 判据逐条对真源码，偏移即红）。此处**只按真源码重算 line 字段**，不改条目集合、不改 generated_at（非 --update：整本重写会把时间戳一起洗掉）。 【R29 死方法清债 · 213 → 164（人工摘条 49 条，非 --update，generated_at 未动）】处置分两类，两类都不许「删了事」：① **消重接线**（让既有第二套写入口消失，能力挂回唯一出口）——settings 的 ImageUploadManager 七条上传/删除口（`uploadWallpaper`/`uploadAppIcon`/`uploadAvatar`/`deleteWallpaper`/`deleteAppIcon`/`deleteAvatar`/`getAvatar`）实为「同一件事的第二套写入口」，设置页全部走内联 `imageManager.cache + saveImages()`；kettle `roundLabelOf`/`optionTextOf`、lofter `lengthOptions`（`lengthOf` 属多余包装，直接删）、musicdesk `queueKeepOf`/`sortWhyOf`、doujin `shopNameOf`、focus `sessionSeconds`、uterus `subjectAt`/`themeOf`、taobao `statusOrder`（视图手写的 ORDER_TABS 同形数组改读它）/`lastPushed`（设置页新增「上次打开推进 N 单」）/`templateSteps`（规格卡步数改读它）、gacha `shareToChat`（结果面板新增「发到聊天」按钮，`tests/gacha-app.test.mjs` 早就在断言这个事件、界面此前零入口）。② **真退役**（内核里确有这一族能力，但产品面从无入口，且删掉不剪任何 import、不把兄弟 helper 推成新死面）——config/away-mode / cellular-signal-sim / global-social-store / loader-mutex-token / system-notification-dispatcher / autonomous-life-scheduler / hyperlocal-delivery-service、phone/ 的四个桥件、apps/ 的 album / music / piggy / soundkit / loverspace / memory / network / daily / social 若干条。【本批踩过的两个坑，写在这里防后人再踩】A) 「删掉最后一个调用方」会把兄弟 helper 推成新死面 —— 实测删掉 `maybeEcho`/`maybeMisremember`/`readingMinutesOf`/`applyGenerated`/`cleanNotifications` 之后，`AwakeningEngine.fixMisremember`、`PixivApp.wordsOf`、`socialguard-data.filterNotifications/commentGuard`、`theater-data.appendTheaterContinuation` 五条**当场变死**（三面审计各自点名），故整批回滚 4 个文件；B) `TaobaoApp.lastPushed` 删掉后视图仍在调（`system-v3290` 的 F2「视图调用面闭合」当场抓红），故补回并在删除前新增视图调用面预检。【本批连带重压的生成物】`tools/gen_engine_ledger.mjs --write`、`tools/gen_app_ledger.mjs --write`、`tests/audit/scan_file_size_ceiling.mjs --write`（删方法改行数，三本台账必须同源重压，不是放宽判据）；E1 判据的行号校正只按真源码重算 line（socialguard-app 2 条、short-video-live-hub 2 条），不改条目集合。【本批**未动**的一块】`config/subsystem-orchestrator.js` 的 24 条包装方法整体保留：其内核多数在 `scripts/dead-module-baseline.json` 的弱档里，删包装会把内核推成「零消费者」新增红 —— 正确解法是逐条接进 owner App 的面板，按 R29「不新增 App、能力挂已有面板」走，不做批量硬删。",
   "schema": "dead-method-baseline@1",
   "generated_at": "2026-12-14T17:06:57.143Z",
   "generated_version_hint": "auto",
   "rule": "只判增量。存量冻结是为了「不一次性清零牵连整批 App」（计划明令）。每条带 classInstantiated 以便分档处置。",
   "entries": [
-    {
-      "rel": "apps/album/album-data.js",
-      "cls": "AlbumData",
-      "name": "isManagedImagePath",
-      "line": 723,
-      "isStatic": false,
-      "classInstantiated": true
-    },
     {
       "rel": "apps/audio/covert-audio-voice-memo-recorder.js",
       "cls": "CovertAudioVoiceMemoRecorder",
@@ -70,14 +62,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/daily/cross-app-daily-life-fabric.js",
-      "cls": "CrossAppDailyLifeFabric",
-      "name": "getRecentLifeEvents",
-      "line": 84,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/darknet/darknet-bizarre-bazaar-engine.js",
       "cls": "DarknetBizarreBazaarEngine",
       "name": "getMarketListing",
@@ -112,14 +96,6 @@
     {
       "rel": "apps/doujin/doujin-app.js",
       "cls": "DoujinApp",
-      "name": "shopNameOf",
-      "line": 383,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/doujin/doujin-app.js",
-      "cls": "DoujinApp",
       "name": "gaugeInfo",
       "line": 560,
       "isStatic": false,
@@ -128,24 +104,8 @@
     {
       "rel": "apps/focus/focus-app.js",
       "cls": "FocusApp",
-      "name": "sessionSeconds",
-      "line": 178,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/focus/focus-app.js",
-      "cls": "FocusApp",
       "name": "recordLine",
       "line": 323,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/gacha/gacha-app.js",
-      "cls": "GachaApp",
-      "name": "shareToChat",
-      "line": 29,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -170,62 +130,6 @@
       "cls": "ThermodynamicsBatteryPhysicsSim",
       "name": "formatHardwarePrompt",
       "line": 134,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/kettle/kettle-app.js",
-      "cls": "KettleApp",
-      "name": "roundLabelOf",
-      "line": 406,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/kettle/kettle-app.js",
-      "cls": "KettleApp",
-      "name": "optionTextOf",
-      "line": 407,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/lofter/lofter-app.js",
-      "cls": "LofterApp",
-      "name": "lengthOptions",
-      "line": 264,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/lofter/lofter-app.js",
-      "cls": "LofterApp",
-      "name": "lengthOf",
-      "line": 265,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/lofter/lofter-app.js",
-      "cls": "LofterApp",
-      "name": "authorReply",
-      "line": 393,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/loverspace/loverspace-app.js",
-      "cls": "LoverSpaceApp",
-      "name": "footprintsOfToday",
-      "line": 187,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/loverspace/loverspace-app.js",
-      "cls": "LoverSpaceApp",
-      "name": "nextToday",
-      "line": 197,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -258,14 +162,6 @@
       "cls": "GraphBridge",
       "name": "pushPhoneMemories",
       "line": 254,
-      "isStatic": false,
-      "classInstantiated": false
-    },
-    {
-      "rel": "apps/memory/graph-bridge.js",
-      "cls": "GraphBridge",
-      "name": "buildRecallBlock",
-      "line": 332,
       "isStatic": false,
       "classInstantiated": false
     },
@@ -376,16 +272,8 @@
     {
       "rel": "apps/memory/memory-data.js",
       "cls": "MemoryCore",
-      "name": "storyAgeOf",
-      "line": 518,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-data.js",
-      "cls": "MemoryCore",
       "name": "storyAgeLine",
-      "line": 597,
+      "line": 591,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -470,14 +358,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/music/music-ambience.js",
-      "cls": "MusicAmbience",
-      "name": "destroyAmbience",
-      "line": 322,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/music/music-app.js",
       "cls": "MusicApp",
       "name": "shareCurrentTrackToWechat",
@@ -494,22 +374,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/musicdesk/musicdesk-app.js",
-      "cls": "MusicdeskApp",
-      "name": "sortWhyOf",
-      "line": 526,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/musicdesk/musicdesk-app.js",
-      "cls": "MusicdeskApp",
-      "name": "queueKeepOf",
-      "line": 785,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/network/cellular-radio-weak-signal-simulation.js",
       "cls": "CellularRadioWeakSignalSimulation",
       "name": "updateEnvironment",
@@ -522,22 +386,6 @@
       "cls": "CellularRadioWeakSignalSimulation",
       "name": "formatNetworkPrompt",
       "line": 83,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/network/cellular-rf-proximity-radar.js",
-      "cls": "CellularRFProximityRadar",
-      "name": "getTrackedList",
-      "line": 66,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/network/radio-cellular-weak-signal-sim.js",
-      "cls": "RadioCellularWeakSignalSim",
-      "name": "simulatePacketDispatch",
-      "line": 93,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -562,14 +410,6 @@
       "cls": "PhoneCallView",
       "name": "conversationThreadSelfCheck",
       "line": 3865,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/piggy/piggy-app.js",
-      "cls": "PiggyApp",
-      "name": "lastRefreshedCards",
-      "line": 100,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -646,66 +486,10 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "uploadWallpaper",
-      "line": 427,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "uploadAppIcon",
-      "line": 437,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "uploadAvatar",
-      "line": 447,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "deleteWallpaper",
-      "line": 511,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "deleteAppIcon",
-      "line": 517,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "deleteAvatar",
-      "line": 523,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/settings/image-upload.js",
-      "cls": "ImageUploadManager",
-      "name": "getAvatar",
-      "line": 784,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/social/npc-autonomous-social-feed-engine.js",
-      "cls": "NPCAutonomousSocialFeedEngine",
-      "name": "interactWithPost",
-      "line": 58,
+      "rel": "apps/socialguard/socialguard-app.js",
+      "cls": "SocialguardApp",
+      "name": "deletePost",
+      "line": 141,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -720,24 +504,8 @@
     {
       "rel": "apps/socialguard/socialguard-app.js",
       "cls": "SocialguardApp",
-      "name": "deletePost",
-      "line": 141,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/socialguard/socialguard-app.js",
-      "cls": "SocialguardApp",
       "name": "summaryFor",
       "line": 151,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/soundkit/soundkit-app.js",
-      "cls": "SoundkitApp",
-      "name": "chainStats",
-      "line": 496,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -762,30 +530,6 @@
       "cls": "SummdeskApp",
       "name": "setCursors",
       "line": 71,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/taobao/taobao-app.js",
-      "cls": "TaobaoApp",
-      "name": "statusOrder",
-      "line": 122,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/taobao/taobao-app.js",
-      "cls": "TaobaoApp",
-      "name": "lastPushed",
-      "line": 126,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/taobao/taobao-app.js",
-      "cls": "TaobaoApp",
-      "name": "templateSteps",
-      "line": 143,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -818,30 +562,6 @@
       "cls": "TheaterData",
       "name": "applyGenerated",
       "line": 136,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/uterus/uterus-app.js",
-      "cls": "UterusApp",
-      "name": "subjectAt",
-      "line": 215,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/uterus/uterus-app.js",
-      "cls": "UterusApp",
-      "name": "themeOf",
-      "line": 221,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/uterus/uterus-app.js",
-      "cls": "UterusApp",
-      "name": "sacCells",
-      "line": 347,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -910,34 +630,10 @@
       "classInstantiated": true
     },
     {
-      "rel": "config/autonomous-life-scheduler.js",
-      "cls": "AutonomousLifeScheduler",
-      "name": "getRecentEvents",
-      "line": 123,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "config/away-mode.js",
       "cls": "AwayMode",
       "name": "markAway",
       "line": 128,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "config/away-mode.js",
-      "cls": "AwayMode",
-      "name": "missedDuring",
-      "line": 188,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "config/away-mode.js",
-      "cls": "AwayMode",
-      "name": "clearMissed",
-      "line": 275,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -986,22 +682,6 @@
       "cls": "CellularSignalSim",
       "name": "dispatchMessage",
       "line": 136,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "config/cellular-signal-sim.js",
-      "cls": "CellularSignalSim",
-      "name": "switchDataSim",
-      "line": 178,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "config/cellular-signal-sim.js",
-      "cls": "CellularSignalSim",
-      "name": "toggleSimSlot",
-      "line": 185,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1062,22 +742,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "config/global-social-store.js",
-      "cls": "GlobalSocialStore",
-      "name": "getConversationMessages",
-      "line": 331,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "config/global-social-store.js",
-      "cls": "GlobalSocialStore",
-      "name": "removeConversation",
-      "line": 344,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "config/haptic-predictive-ime.js",
       "cls": "HapticPredictiveIme",
       "name": "triggerKeyHaptic",
@@ -1110,14 +774,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "config/hyperlocal-delivery-service.js",
-      "cls": "HyperlocalDeliveryService",
-      "name": "getActiveOrders",
-      "line": 120,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "config/interaction-advisor.js",
       "cls": "InteractionAdvisor",
       "name": "analyzeBehavior",
@@ -1138,14 +794,6 @@
       "cls": "LoaderMutexTokenGuard",
       "name": "isHolding",
       "line": 66,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "config/loader-mutex-token.js",
-      "cls": "LoaderMutexTokenGuard",
-      "name": "bindAutoRelease",
-      "line": 76,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1518,14 +1166,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "config/system-notification-dispatcher.js",
-      "cls": "SystemNotificationDispatcher",
-      "name": "clearPresence",
-      "line": 114,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "config/worldbook-manager.js",
       "cls": "WorldbookManager",
       "name": "setSelection",
@@ -1546,14 +1186,6 @@
       "cls": "WorldbookManager",
       "name": "buildWorldbookMessage",
       "line": 1615,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "phone/accessibility-screen-reader-bridge.js",
-      "cls": "AccessibilityScreenReaderBridge",
-      "name": "getLatestVoiceOver",
-      "line": 36,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1586,14 +1218,6 @@
       "cls": "DigitalRelicsVault",
       "name": "listRelics",
       "line": 56,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "phone/dynamic-island-lockscreen-glance.js",
-      "cls": "DynamicIslandLockscreenGlance",
-      "name": "updateDynamicIslandActivity",
-      "line": 42,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -1690,22 +1314,6 @@
       "cls": "ThemePackEngine",
       "name": "deriveThemeFromCharacter",
       "line": 71,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "phone/theme-pack-engine.js",
-      "cls": "ThemePackEngine",
-      "name": "unbindCharacterTheme",
-      "line": 141,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "phone/ui-virtual-list-scroller-60fps.js",
-      "cls": "UIVirtualListScroller60FPS",
-      "name": "setItemCustomHeight",
-      "line": 26,
       "isStatic": false,
       "classInstantiated": true
     }

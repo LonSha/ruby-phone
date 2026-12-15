@@ -720,10 +720,6 @@ export class AlbumData {
         return this.normalizePath(raw);
     }
 
-    isManagedImagePath(pathLike) {
-        const value = this.normalizePath(pathLike);
-        return this.isManagedMediaPath(value) && !this.isVideoPath(value);
-    }
 
     isManagedMediaPath(pathLike) {
         const value = this.normalizePath(pathLike);

@@ -262,7 +262,6 @@ export class LofterApp {
     /** 给一篇文章挑一款文风（源 `_resolveWritingStyle`；坏 id ⇒ 现掷一款）。 */
     pickStyle(id, rng) { return resolveWritingStyle(this.styleList(), id, rng); }
     lengthOptions() { return LOFTER_CHAPTER_LENGTHS; }
-    lengthOf(key) { return chapterLengthSpec(key); }
     articleTypes() { return LOFTER_ARTICLE_TYPES.slice(); }
     /** 数据层 `readLofterFace` 的直接消费点：内容面是三态（缺键 / 空 / 有），不许塌成一态。 */
     contentFace() { return readLofterFace(this._readJSON(CONTENT_KEY)); }
@@ -388,28 +387,6 @@ export class LofterApp {
         this._persistContent();
         this.probe();
         return { ok: true, rehomed, expired: capped.expired, count: capped.kept.length };
-    }
-    /** 作者回一条（宿主给了内容，本件只登记 —— **不调模型**）。 */
-    authorReply(id, replyToId, text) {
-        const a = this.articleById(id);
-        if (!a) return { ok: false, error: '这条文章找不到了' };
-        const body = String(text || '').trim();
-        if (!body) return { ok: false, error: '回复不能空着' };
-        const author = this.authorById(a.authorId);
-        const list = Array.isArray(a.comments) ? a.comments.slice() : [];
-        list.push({
-            id: a.id + '_op' + (list.length + 1),
-            author: author ? author.name : a.authorName,
-            content: body,
-            replyToCommentId: String(replyToId || '') || null,
-            likes: 0, isOpReply: true, createdAt: Date.now(),
-        });
-        const capped = pruneList(list, LOFTER_LIMITS.maxCommentsPerArticle);
-        a.comments = capped.kept;
-        a.stats = Object.assign({}, a.stats, { comments: capped.kept.length });
-        this._persistContent();
-        this.probe();
-        return { ok: true, expired: capped.expired, count: capped.kept.length };
     }
     /* ---------- 收下宿主机给的产出 ---------- */
     /**

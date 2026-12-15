@@ -36,13 +36,7 @@
  *   本件不许出现反引号模板串（本仓静态门按串形守），一律字符串拼接。
  * ======================================================== */
 'use strict';
-import {
-    UD_LEDGER_MAX, UD_ROWS_MAX, UD_CELLS_MAX, UD_INTAKE_WHYS,
-    UD_ACTIONS, UD_ACTION_TEXT, UD_SOURCE_NOTE, UD_SOURCE_FILES, UD_VERDICTS, UD_VERDICT_TEXT,
-    isPlain, hasKey, numOrNull, listOf, trimRows, intake,
-    buildFetusGrid, computeUterusLayout, getSpriteStage, getFetusSpriteSpec,
-    readingRows, problemsOf, verdictOf, readingText, resolvePalette, limits, typeInBook
-} from './uterus-data.js';
+import { UD_LEDGER_MAX, UD_ROWS_MAX, UD_CELLS_MAX, UD_INTAKE_WHYS, UD_ACTIONS, UD_ACTION_TEXT, UD_SOURCE_NOTE, UD_SOURCE_FILES, UD_VERDICTS, UD_VERDICT_TEXT, isPlain, numOrNull, listOf, trimRows, intake, buildFetusGrid, computeUterusLayout, getSpriteStage, getFetusSpriteSpec, readingRows, problemsOf, verdictOf, readingText, resolvePalette, limits, typeInBook } from './uterus-data.js';
 import { UterusView } from './uterus-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
 /* [v4.153.0 · R21-X10] Bodycord 档案桥（严格纯读）：外部插件的聊天 metadata
@@ -175,7 +169,7 @@ export class UterusApp {
         const dp = numOrNull(st.obj.dropped);
         this._dropped = (dp !== null && dp >= 0) ? Math.trunc(dp) : 0;
     }
-    _persistSubject() { return this._writeJSON(UD_SUBJECT_KEY, { raw: this._raw, at: this._rawAt }); }
+    _persistSubject() { return this._writeJSON(UD_SUBJECT_KEY, { raw: this._raw, at: this.subjectAt() }); }
     _persistLedger() { return this._writeJSON(UD_LEDGER_KEY, { ledger: this._ledger, dropped: this._dropped }); }
     /* ---------- 取数 ---------- */
     probe() {
@@ -213,7 +207,7 @@ export class UterusApp {
     verdictText() { return UD_VERDICT_TEXT[this._verdict] || dash(); }
     whyOf() { return this._why; }
     subjectAt() { return this._rawAt; }
-    subjectStamp() { return stampOf(this._rawAt); }
+    subjectStamp() { return stampOf(this.subjectAt()); }
     nowStamp() { return stampOf(this._now); }
     rawLen() { return this._raw.length; }
     ledgerRows() { return this._ledger.slice(0); }
@@ -295,9 +289,9 @@ export class UterusApp {
     /* ---------- 主题（**入参**，不读宿主 DOM） ---------- */
     setTheme(theme) {
         this._theme = isPlain(theme) ? theme : {};
-        return this._theme;
+        return this.themeOf();
     }
-    paletteNow() { return resolvePalette(this._theme); }
+    paletteNow() { return resolvePalette(this.themeOf()); }
     /* ---------- 渲染与换会话 ---------- */
     render() {
         this.probe();
@@ -343,11 +337,6 @@ export class UterusApp {
             });
         }
         return rows;
-    }
-    sacCells() {
-        const L = this._layout;
-        if (!L) return [];
-        return listOf(L.sacs).map(function (s) { return { key: s.key, cx: s.cx, cy: s.cy, rx: s.rx, ry: s.ry, level: s.level }; });
     }
     actionTextOf(key) { return textIn(UD_ACTION_TEXT, key, dash()); }
     intakeWhyText(why) { return textIn(INTAKE_WHY_TEXT, why, dash()); }

@@ -245,7 +245,7 @@ export class FocusApp {
         const rec = normalizeSession({
             taskId: this._current.id,
             name: this._current.name,
-            seconds: this._sessionSeconds,
+            seconds: this.sessionSeconds(),
             pokes: this._pokes,
             finishedAt: Date.now(),
         });

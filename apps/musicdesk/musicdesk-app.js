@@ -290,7 +290,7 @@ export class MusicdeskApp {
         return this._writeJSON(LYRICS_KEY, { text: this.lrc ? this._lrcText : '' });
     }
     _persistLedger() { return this._writeJSON(LEDGER_KEY, { receipts: this.receipts, ledgerKeep: this.ledgerKeep }); }
-    _persistPolicy() { return this._writeJSON(POLICY_KEY, { queueKeep: this.queueKeep, ledgerKeep: this.ledgerKeep }); }
+    _persistPolicy() { return this._writeJSON(POLICY_KEY, { queueKeep: this.queueKeepOf(), ledgerKeep: this.ledgerKeep }); }
     /* ---------- 缺省态（storage 取不出来时用；此时投影为 null） ---------- */
     _clearToDefaults() {
         this.songs = [];
@@ -329,7 +329,7 @@ export class MusicdeskApp {
         } else {
             this._clearToDefaults();
         }
-        this.queue = guardQueue(this.songs, this.queueKeep);
+        this.queue = guardQueue(this.songs, this.queueKeepOf());
         if (!seekTo(this.songs, this.cursor).ok) this.cursor = 0;
         this._readingsOk = storageOk;
         this._readings = readingsOf({
@@ -508,7 +508,7 @@ export class MusicdeskApp {
     }
     policyRow() {
         return {
-            queueKeep: this.queueKeep,
+            queueKeep: this.queueKeepOf(),
             ledgerKeep: this.ledgerKeep,
             receiptCount: this.receipts.length,
             receiptFull: this.receipts.length >= this.ledgerKeep,
@@ -579,7 +579,7 @@ export class MusicdeskApp {
     ingestReply(raw) {
         const text = toStr(raw);
         if (!text.trim()) return { ok: false, reason: 'empty_input' };
-        const r = parseReply(text, this.queueKeep);
+        const r = parseReply(text, this.queueKeepOf());
         if (!r.ok) {
             const rec = this._receipt({
                 kind: 'ingest', label: '收拾回信', line: '',
@@ -772,14 +772,14 @@ export class MusicdeskApp {
     setQueueKeep(v) {
         const saw = v;
         this.queueKeep = keepOr(v, MUS_QUEUE_LIMIT);
-        this.queue = guardQueue(this.songs, this.queueKeep);
+        this.queue = guardQueue(this.songs, this.queueKeepOf());
         this.songs = this.queue.list;
         if (!seekTo(this.songs, this.cursor).ok) this.cursor = 0;
         const savedPol = this._persistPolicy();
         const savedLib = this._persistLibrary();
         this.probe();
         if (this._view) this._view.refresh();
-        return { ok: true, saw: saw, took: this.queueKeep, max: MUS_MAX_UNITS, capped: this.queue.capped,
+        return { ok: true, saw: saw, took: this.queueKeepOf(), max: MUS_MAX_UNITS, capped: this.queue.capped,
             saved: this._savedOk(!!(savedPol && savedLib)) };
     }
     queueKeepOf() { return this.queueKeep; }
@@ -837,7 +837,7 @@ export class MusicdeskApp {
         const n = this.songs.length;
         this.songs = [];
         this.cursor = 0;
-        this.queue = guardQueue(this.songs, this.queueKeep);
+        this.queue = guardQueue(this.songs, this.queueKeepOf());
         const saved = this._persistLibrary();
         this.probe();
         if (this._view) this._view.refresh();

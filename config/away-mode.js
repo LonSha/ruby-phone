@@ -182,14 +182,6 @@ export class AwayMode {
         return record;
     }
 
-    /**
-     * 筛选特定时间段内错过的项
-     */
-    missedDuring(from, to) {
-        const f = Number(from) || 0;
-        const t = Number(to) || Infinity;
-        return this._missed.filter(m => m.timestamp >= f && m.timestamp <= t);
-    }
 
     /**
      * 获取错过项的综合摘要（聚合与过期标记）
@@ -268,18 +260,6 @@ export class AwayMode {
             if (!saved || JSON.stringify(saved.missed) !== JSON.stringify(this._missed)) { this._missed = previous; return false; }
             return true;
         } catch (_) { this._missed = previous; return false; }
-    }
-    /**
-     * 清理错过项
-     */
-    clearMissed(ids = null) {
-        if (!ids) {
-            this._missed = [];
-        } else {
-            const toRemove = new Set(Array.isArray(ids) ? ids : [ids]);
-            this._missed = this._missed.filter(m => !toRemove.has(m.id));
-        }
-        this._save();
     }
 }
 

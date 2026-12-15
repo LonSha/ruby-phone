@@ -21,18 +21,7 @@
  *   本件拆成六个会话键（都走 ^lover_ 前缀），各自独立回写。
  * ======================================================== */
 'use strict';
-import {
-    LOVER_REASONS, LOVER_FACES, LOVER_LIMITS, QUESTION_STATES,
-    defaultLoverSettings, normalizeLoverSettings, readLoverFace,
-    localDateStr, splitDateStr, parseDateInput, daysTogether,
-    normalizeFootprints, visibleFootprints, canRegisterToday,
-    normalizeDiaryEntry, hasDiary, pruneDiaryStore, pruneFootprintStore,
-    footprintsOf, putFootprints, calendarGrid, moodJar,
-    composeLetter, composeIncoming, normalizeLetters,
-    normalizeQuestion, questionState, askQuestion, answerQuestion, removeQuestion,
-    parseFootprintLines, parseDiaryInput, parseLetterInput,
-    projectLover, loverPromptBlock, faceSummary,
-} from './loverspace-data.js';
+import { LOVER_REASONS, LOVER_FACES, LOVER_LIMITS, QUESTION_STATES, defaultLoverSettings, normalizeLoverSettings, readLoverFace, localDateStr, splitDateStr, parseDateInput, daysTogether, normalizeFootprints, visibleFootprints, canRegisterToday, normalizeDiaryEntry, hasDiary, pruneDiaryStore, pruneFootprintStore, footprintsOf, putFootprints, calendarGrid, moodJar, composeLetter, composeIncoming, normalizeLetters, normalizeQuestion, askQuestion, answerQuestion, removeQuestion, parseFootprintLines, parseDiaryInput, parseLetterInput, projectLover, loverPromptBlock, faceSummary } from './loverspace-data.js';
 import { LoverSpaceView } from './loverspace-view.js';
 import { writeReceipt } from '../../config/write-receipt.js';
 import { storyNowWallFallback } from '../../config/time-source.js';
@@ -184,7 +173,6 @@ export class LoverSpaceApp {
 
     /* ---------- ② 今日足迹 ---------- */
 
-    footprintsOfToday() { return this._readTodayFootprints(); }
 
     /** 到点显形后的可见列表（视图只画这些）。 */
     visibleToday() {
@@ -193,14 +181,6 @@ export class LoverSpaceApp {
         return { visible: vis.visible.slice(), hidden: vis.hidden, total: list.length, allShown: vis.allShown };
     }
 
-    /** 今天还没到点的那条（视图挂「下一步」）。 */
-    nextToday() {
-        const list = this._readTodayFootprints();
-        const nowMs = Date.now();
-        const hid = list.filter((x) => x.at > nowMs);
-        if (!hid.length) return null;
-        return { time: hid[0].time, description: hid[0].description, inMs: hid[0].at - nowMs };
-    }
 
     /**
      * 登记一整天的足迹。输入是**多行文本**（每行 `HH:mm 描述`），

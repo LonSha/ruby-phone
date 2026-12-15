@@ -180,6 +180,10 @@ export class GachaView {
       return;
     }
     if (act === 'pull' || act === 'pull10') this._doPull(act === 'pull10' ? 10 : 1);
+    if (act === 'share' && this.lastResult && typeof this.app.shareToChat === 'function') {
+      try { this.app.shareToChat(this.lastResult); } catch (_e) { /* 分享失败不影响本页 */ }
+      return;
+    }
   }
 
   /* ---------- 3. 抽取 ---------- */
@@ -240,7 +244,10 @@ export class GachaView {
     });
     return '<div class="ga-sec"><div class="ga-sec-title">这一把（花 '
       + numeralText(last.cost) + ' 🪙，余额 ' + numeralText(last.balance) + ' 🪙）</div>'
-      + '<div class="ga-grid">' + rows.join('') + '</div></div>';
+      + '<div class="ga-grid">' + rows.join('') + '</div>'
+      /* ★ 此前这一把只能自己看：`shareToChat` 写在 App 里、界面零入口，于是「抽到好东西
+       *   想告诉角色」这条路不存在。按钮只转发这一把，不重新抽、不改余额。 */
+      + '<div class="ga-actions"><button class="ga-btn" data-act="share">发到聊天</button></div></div>';
   }
 
   _gachaHTML() {

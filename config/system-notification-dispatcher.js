@@ -110,10 +110,6 @@ export class SystemNotificationDispatcher {
         this._presence.set(key, { state: String(state || ''), headless: opts.headless === true });
         return true;
     }
-    /** 摘掉一个来源（关掉之后不该继续参与仲裁）。 */
-    clearPresence(id) {
-        return this._presence.delete(String(id || '').trim());
-    }
     /** 当前仲裁读数。compacting / permissionLocked 由调用方按现场传（本模块不持这些事实）。 */
     readPresence(opts = {}) {
         const r = resolvePresence(this._presence, opts);

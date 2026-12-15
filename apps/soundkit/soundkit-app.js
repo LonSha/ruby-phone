@@ -492,10 +492,6 @@ export class SoundkitApp {
         if (this._chainTimer) { clearTimeout(this._chainTimer); this._chainTimer = null; }
     }
 
-    /** 串行链读数（诊断面用；`queued` 是等待中的条数，超限被拒会记在 rejected）。 */
-    chainStats() {
-        return this._chain ? this._chain.stats() : null;
-    }
     /** 播放计划（**纯读数**，不出声 —— 无头环境也能判配方对不对）。 */
     planOf(slotKey) {
         const b = this.bindings[slotKey];

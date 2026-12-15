@@ -318,18 +318,6 @@ export class MusicAmbience {
     try { this._ambienceAudio.pause(); } catch (e) { /* 忽略 */ }
   }
 
-  /** 彻底回收（清缓存 / 换会话时） */
-  destroyAmbience() {
-    const audio = this._ambienceAudio;
-    this._ambienceAudio = null;
-    this._ambienceKey = '';
-    if (!audio) return;
-    try {
-      audio.pause();
-      audio.removeAttribute?.('src');
-      audio.load?.();
-    } catch (e) { /* 忽略 */ }
-  }
 
 
   _ensureLyricEl() {

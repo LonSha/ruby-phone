@@ -261,7 +261,7 @@
     {
       "dir": "album",
       "js_files": 9,
-      "js_lines": 4241,
+      "js_lines": 4237,
       "core_files": [
         "album-data.js"
       ],
@@ -498,7 +498,7 @@
     {
       "dir": "daily",
       "js_files": 4,
-      "js_lines": 411,
+      "js_lines": 409,
       "core_files": [
         "daily-data.js"
       ],
@@ -637,7 +637,7 @@
     {
       "dir": "gacha",
       "js_files": 3,
-      "js_lines": 567,
+      "js_lines": 574,
       "core_files": [
         "gacha-data.js"
       ],
@@ -813,7 +813,7 @@
     {
       "dir": "lofter",
       "js_files": 3,
-      "js_lines": 2358,
+      "js_lines": 2336,
       "core_files": [
         "lofter-data.js"
       ],
@@ -825,7 +825,7 @@
     {
       "dir": "loverspace",
       "js_files": 3,
-      "js_lines": 1992,
+      "js_lines": 1972,
       "core_files": [
         "loverspace-data.js"
       ],
@@ -859,7 +859,7 @@
     {
       "dir": "memory",
       "js_files": 18,
-      "js_lines": 11124,
+      "js_lines": 11107,
       "core_files": [
         "memory-data.js"
       ],
@@ -932,7 +932,7 @@
     {
       "dir": "music",
       "js_files": 7,
-      "js_lines": 4593,
+      "js_lines": 4582,
       "core_files": [
         "music-core.js",
         "music-data.js"
@@ -979,7 +979,7 @@
     {
       "dir": "network",
       "js_files": 9,
-      "js_lines": 1071,
+      "js_lines": 1037,
       "core_files": [
         "network-core.js"
       ],
@@ -1051,7 +1051,7 @@
     {
       "dir": "piggy",
       "js_files": 3,
-      "js_lines": 1253,
+      "js_lines": 1252,
       "core_files": [
         "piggy-data.js"
       ],
@@ -1234,7 +1234,7 @@
     {
       "dir": "settings",
       "js_files": 28,
-      "js_lines": 19167,
+      "js_lines": 19072,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1272,7 +1272,7 @@
     {
       "dir": "social",
       "js_files": 4,
-      "js_lines": 436,
+      "js_lines": 413,
       "core_files": [
         "social-data.js"
       ],
@@ -1296,7 +1296,7 @@
     {
       "dir": "soundkit",
       "js_files": 3,
-      "js_lines": 1792,
+      "js_lines": 1789,
       "core_files": [
         "soundkit-data.js"
       ],
@@ -1356,7 +1356,7 @@
     {
       "dir": "taobao",
       "js_files": 3,
-      "js_lines": 1907,
+      "js_lines": 1916,
       "core_files": [
         "taobao-data.js"
       ],
@@ -1459,7 +1459,7 @@
     {
       "dir": "uterus",
       "js_files": 3,
-      "js_lines": 2905,
+      "js_lines": 2894,
       "core_files": [
         "uterus-data.js"
       ],

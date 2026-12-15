@@ -39,15 +39,6 @@ export class DynamicIslandLockscreenGlance {
         return notif;
     }
 
-    updateDynamicIslandActivity(activityId, app, title, subtitle) {
-        this.islandActivities.set(activityId, {
-            id: activityId,
-            app,
-            title,
-            subtitle,
-            updatedAt: Date.now()
-        });
-    }
 
     formatLockscreenPrompt() {
         const lines = ["【手机锁屏与动态岛全息透视】"];

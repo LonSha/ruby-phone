@@ -66,15 +66,15 @@ const TABS = [
 /* [v4.215.0 · 照现实] 底栏真源别名：TBO_FACES 与 TABS 同一引用，不另写格表。 */
 export const TBO_FACES = TABS;
 
-/** 订单页的状态页签（键就是数据层 `ORDER_STATUS` 的键）。 */
-const ORDER_TABS = [
-    { key: 'all', label: '全部' },
-    { key: 'placed', label: '待付款' },
-    { key: 'paid', label: '待发货' },
-    { key: 'shipped', label: '待收货' },
-    /* 状态文案不在视图里另写一份：取数据层 statusTextOf。 */
-    { key: 'received', label: statusTextOf('received') },
-];
+/** 订单页的状态页签。
+ *  ★ 键序**不在这里写第二份**：推进顺序来自 App 的 `statusOrder()`（真源是数据层
+ *    `ORDER_STATUS_ORDER`），文案来自数据层 `statusTextOf`。视图只补「全部」这一档 ——
+ *    它不是订单状态，是本页自己的筛选面。
+ *    v4.220.0 修前：这里手写了一整张同形数组，数据层加状态时视图不跟（本仓最贵的假绿形态）。 */
+const orderTabsOf = (app) => [{ key: 'all', label: '全部' }].concat(
+    (app && typeof app.statusOrder === 'function' ? app.statusOrder() : [])
+        .map((k) => ({ key: k, label: statusTextOf(k) }))
+);
 
 /** 排序键 → 文案。数据层只认键，文案留在视图（换文案不动数据）。 */
 const SORTS = [
@@ -454,7 +454,8 @@ export class TaobaoView {
         /* 规格区：商品是用户手工登记的，没有 SKU 树 —— 如实写清口径，而不是画一组假规格。 */
         parts.push('<dl class="tbo-spec">');
         parts.push('<div class="tbo-spec-row"><dt>发货地</dt><dd>下单时从 9 个城市里抽（互不相同）</dd></div>');
-        parts.push('<div class="tbo-spec-row"><dt>物流</dt><dd>9 步模板，状态由时间推演，不是定时器</dd></div>');
+        parts.push('<div class="tbo-spec-row"><dt>物流</dt><dd>'
+            + this.app.templateSteps().length + ' 步模板，状态由时间推演，不是定时器</dd></div>');
         parts.push('<div class="tbo-spec-row"><dt>计价</dt><dd>一律整数「分」，不会有 0.1+0.2 那种误差</dd></div>');
         parts.push('</dl>');
         parts.push('</div>');
@@ -537,15 +538,16 @@ export class TaobaoView {
     _ordersHTML() {
         const all = this.app.ordersList() || [];
         const rows = this.orderTab === 'all' ? all : all.filter((o) => (o.status || 'placed') === this.orderTab);
+        const tabs = orderTabsOf(this.app);
         const counts = { all: all.length };
-        for (const t of ORDER_TABS) {
+        for (const t of tabs) {
             if (t.key !== 'all') counts[t.key] = all.filter((o) => (o.status || 'placed') === t.key).length;
         }
 
         const parts = ['<div class="tbo-page tbo-page-orders">'];
         parts.push(this._topbar('我的订单'));
         parts.push('<div class="tbo-otabs">');
-        for (const t of ORDER_TABS) {
+        for (const t of tabs) {
             const on = this.orderTab === t.key;
             parts.push('<button class="tbo-otab" data-act="order-tab" data-tab="' + t.key + '"'
                 + (on ? ' aria-selected="true"' : ' aria-selected="false"') + '>'
@@ -719,6 +721,9 @@ export class TaobaoView {
             + '<input type="checkbox" data-act="set-inject"' + (settings.injectToPrompt ? ' checked' : '') + '></label>');
         parts.push('<label class="tbo-field"><span>注入时带几条</span>'
             + '<input type="number" data-act="set-max-inject" min="0" max="20" value="' + (settings.maxInjectOrders || 0) + '"></label>');
+        parts.push('<div class="tbo-spec-row"><dt>上次打开</dt><dd>'
+            + (this.app.lastPushed() ? ('推进了 ' + this.app.lastPushed() + ' 单') : '没有单需要推进')
+            + '</dd></div>');
         parts.push('<label class="tbo-field"><span>物流时间倍率</span>'
             + '<input type="number" data-act="set-speed" min="1" max="' + (limits.maxSpeedFactor || 86400) + '" value="'
             + settings.speedFactor + '"></label>');

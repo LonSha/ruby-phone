@@ -593,8 +593,9 @@ export class LofterView {
         parts.push('<div class="lof-field"><label>每轮默认写几条</label>'
             + '<input type="number" id="lof-set-count" min="1" max="5" value="' + app.settings.autoGenCount + '"></div>');
         parts.push('<div class="lof-field"><label>长篇每章篇幅</label><select class="lof-input lof-sel" id="lof-set-len">');
-        for (const k of Object.keys(LOFTER_CHAPTER_LENGTHS)) {
-            const L = LOFTER_CHAPTER_LENGTHS[k];
+        const lengthOpts = app.lengthOptions();
+        for (const k of Object.keys(lengthOpts)) {
+            const L = lengthOpts[k];
             parts.push('<option value="' + k + '"' + (s.chapterLength === k ? ' selected' : '') + '>'
                 + this._esc(L.label) + '</option>');
         }

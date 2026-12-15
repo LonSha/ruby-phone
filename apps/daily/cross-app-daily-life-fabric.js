@@ -81,9 +81,6 @@ export class CrossAppDailyLifeFabric {
         return generatedEvents;
     }
 
-    getRecentLifeEvents(count = 10) {
-        return this.lifeGraph.slice(-count);
-    }
 
     exportState() {
         return { lifeGraph: this.lifeGraph };

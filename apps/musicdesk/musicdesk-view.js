@@ -419,7 +419,7 @@ export class MusicdeskView {
         if (act === 'step') {
             const r = app.stepIndex(0.5);
             this._flash = r.ok
-                ? ('换到第 ' + r.index + ' 首' + (r.wrapped ? '（绕回开头了）' : '') + '，因为 ' + r.why)
+                ? ('换到第 ' + r.index + ' 首' + (r.wrapped ? '（绕回开头了）' : '') + '，因为 ' + app.sortWhyOf(r.why))
                 : ('换不了（' + r.reason + '）');
             this.refresh();
             return;

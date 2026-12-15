@@ -97,7 +97,6 @@ export class PiggyApp {
 
     faceReason() { return this.face; }
     projection() { return this._proj; }
-    lastRefreshedCards() { return this._lastRefreshedCards; }
     defaultBalanceCents() { return DEFAULT_PIGGY_BALANCE_CENTS; }
 
     /** 流水（最新在前；数据层已按 unshift 排好）。 */

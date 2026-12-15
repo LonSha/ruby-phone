@@ -422,109 +422,15 @@ export class ImageUploadManager {
     }
 
     // ========================================
-    // 📤 上传接口
-    // ========================================
-    async uploadWallpaper(file) {
-        return this.processImage(file, async (base64) => {
-            await this.deleteManagedBackgroundByPath(this.cache.wallpaper, { quiet: true });
-            const serverUrl = await this._uploadToServer(base64, 'wallpaper', { allowBase64Fallback: false });
-            this.cache.wallpaper = serverUrl;
-            await this._saveCache();
-            return serverUrl;
-        });
-    }
 
-    async uploadAppIcon(appId, file) {
-        return this.processImage(file, async (base64) => {
-            await this.deleteManagedBackgroundByPath(this.cache?.appIcons?.[appId], { quiet: true });
-            const serverUrl = await this._uploadToServer(base64, `icon_${appId}`, { allowBase64Fallback: false });
-            this.cache.appIcons[appId] = serverUrl;
-            await this._saveCache();
-            return serverUrl;
-        });
-    }
 
-    async uploadAvatar(characterId, file) {
-        return this.processImage(file, async (base64) => {
-            await this.deleteManagedBackgroundByPath(this.cache?.avatars?.[characterId], { quiet: true, skipIfReferenced: true });
-            const serverUrl = await this._uploadToServer(base64, `avatar_${characterId}`, { allowBase64Fallback: false });
-            this.cache.avatars[characterId] = serverUrl;
-            await this._saveCache();
-            return serverUrl;
-        });
-    }
 
-    async processImage(file, callback) {
-        return new Promise((resolve, reject) => {
-            const fileName = String(file?.name || '').trim();
-            const fileType = String(file?.type || '').trim().toLowerCase();
-            const isLikelyImage = !!file && (fileType.startsWith('image/') || (!fileType && /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif)$/i.test(fileName)));
-            if (!isLikelyImage) {
-                return reject(new Error('请选择图片文件'));
-            }
-            if (/(?:heic|heif)$/i.test(fileName) || /heic|heif/i.test(fileType)) {
-                return reject(new Error('当前浏览器通常无法直接读取 HEIC/HEIF 图片，请先在相册中导出或转换为 JPG/PNG 后再上传'));
-            }
-            const maxFileSize = 20 * 1024 * 1024;
-            if (file.size > maxFileSize) {
-                return reject(new Error('图片大小不能超过20MB'));
-            }
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = async () => {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-
-                    const maxSize = 800;
-                    if (width > maxSize || height > maxSize) {
-                        if (width > height) {
-                            height = (height / width) * maxSize;
-                            width = maxSize;
-                        } else {
-                            width = (width / height) * maxSize;
-                            height = maxSize;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const base64 = canvas.toDataURL('image/jpeg', 0.8);
-                    resolve(await callback(base64));
-                };
-                img.src = e.target.result;
-            };
-            reader.onerror = () => reject(new Error('图片读取失败'));
-            reader.readAsDataURL(file);
-        });
-    }
 
     // ========================================
     // 🗑️ 删除
     // ========================================
-    async deleteWallpaper() {
-        await this.deleteManagedBackgroundByPath(this.cache.wallpaper, { quiet: true });
-        this.cache.wallpaper = null;
-        await this._saveCache();
-    }
 
-    async deleteAppIcon(appId) {
-        await this.deleteManagedBackgroundByPath(this.cache?.appIcons?.[appId], { quiet: true });
-        delete this.cache.appIcons[appId];
-        await this._saveCache();
-    }
 
-    async deleteAvatar(characterId) {
-        await this.deleteManagedBackgroundByPath(this.cache?.avatars?.[characterId], { quiet: true });
-        delete this.cache.avatars[characterId];
-        await this._saveCache();
-    }
 
     // ========================================
     // ♻️ 一键恢复默认APP图标 + 清理上传文件
@@ -781,5 +687,4 @@ export class ImageUploadManager {
     // ========================================
     getWallpaper() { return this.cache.wallpaper; }
     getAppIcon(appId) { return this.cache.appIcons[appId]; }
-    getAvatar(characterId) { return this.cache.avatars[characterId]; }
 }

@@ -55,30 +55,6 @@ export class NPCAutonomousSocialFeedEngine {
         return post;
     }
 
-    interactWithPost(postId, actorName, actionType = "like", commentText = "") {
-        const post = this.feedPosts.find(p => p.id === postId);
-        if (!post) return null;
-
-        if (actionType === "like") {
-            if (!post.likes.includes(actorName)) {
-                post.likes.push(actorName);
-            }
-        } else if (actionType === "comment" && commentText) {
-            post.comments.push({
-                id: `c_${Date.now()}`,
-                author: actorName,
-                text: String(commentText).trim(),
-                timestamp: Date.now()
-            });
-        }
-
-        return {
-            postId,
-            likesCount: post.likes.length,
-            commentsCount: post.comments.length,
-            post
-        };
-    }
 
     exportState() {
         return { feedPosts: this.feedPosts };

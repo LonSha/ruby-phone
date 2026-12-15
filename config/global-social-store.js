@@ -328,48 +328,5 @@ export class GlobalSocialStore {
         return true;
     }
 
-    getConversationMessages(app = '', appConversationId = '') {
-        const safeKey = this._normalizeAppKey(app, appConversationId);
-        if (!safeKey) return [];
 
-        const store = this._ensureLoaded();
-        const conversationId = store.appConversationMap[safeKey];
-        if (!conversationId) return [];
-
-        const target = store.conversations[conversationId];
-        if (!target || !Array.isArray(target.messages)) return [];
-        return this._clone(target.messages);
-    }
-
-    removeConversation(app = '', appConversationId = '') {
-        const safeKey = this._normalizeAppKey(app, appConversationId);
-        if (!safeKey) return false;
-
-        const store = this._ensureLoaded();
-        const conversationId = store.appConversationMap[safeKey];
-        if (!conversationId) {
-            delete store.appConversationMap[safeKey];
-            this._commit();
-            return false;
-        }
-
-        delete store.appConversationMap[safeKey];
-        if (store.conversations[conversationId]) {
-            const refs = store.conversations[conversationId].appRefs || {};
-            const hasOtherRef = Object.entries(refs).some(([refApp, refInfo]) => {
-                const refKey = this._normalizeAppKey(refApp, refInfo?.appConversationId);
-                return refKey && refKey !== safeKey;
-            });
-            if (!hasOtherRef) {
-                delete store.conversations[conversationId];
-            } else {
-                const safeApp = String(app || '').trim().toLowerCase();
-                delete store.conversations[conversationId].appRefs[safeApp];
-                store.conversations[conversationId].updatedAt = Date.now();
-            }
-        }
-
-        this._commit();
-        return true;
-    }
 }

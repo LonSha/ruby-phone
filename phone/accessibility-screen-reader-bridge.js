@@ -33,9 +33,6 @@ export class AccessibilityScreenReaderBridge {
         return voiceOverText;
     }
 
-    getLatestVoiceOver() {
-        return this.narrativeBuffer[this.narrativeBuffer.length - 1] || "";
-    }
 }
 
 export default AccessibilityScreenReaderBridge;
