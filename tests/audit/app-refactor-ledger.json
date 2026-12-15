@@ -546,7 +546,7 @@
     {
       "dir": "diagnose",
       "js_files": 10,
-      "js_lines": 6739,
+      "js_lines": 6748,
       "core_files": [
         "diagnose-data.js",
         "diagnose-reason-core.js"
@@ -859,7 +859,7 @@
     {
       "dir": "memory",
       "js_files": 18,
-      "js_lines": 11107,
+      "js_lines": 11121,
       "core_files": [
         "memory-data.js"
       ],

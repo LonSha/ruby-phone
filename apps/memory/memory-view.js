@@ -826,6 +826,13 @@ export class MemoryView {
   _askFollowUpHtml() {
     const read = (fn, dft) => { try { return fn() ?? dft; } catch (_e) { return dft; } };
     const face = String(read(() => this.app.askThreadLine?.(), '') || '');
+    /* [R29-DM2 接线] 「本次沿用哪些条件」是计划验收原文点名要显示的那一屏：
+     *   口径在 `app.askCarryLine()`（`carryLineOf(askThreadFace())`），视图只显示不合成。
+     *   上游 thread 读数不带轴时本层**不编**（编了就会和真沿用对不上）。 */
+    const carry = String(read(() => this.app.askCarryLine?.(), '') || '');
+    const carryRow = carry
+      ? '<div id="mem-fu-carry" class="mem-hint">' + this._esc(carry) + '</div>'
+      : '';
     const rows = read(() => this.app.askCandidateRows?.(), []) || [];
     const trace = read(() => this.app.askTrace?.(), []) || [];
     /* [v4.36.0 · R5-O9] **时点条件那一格走唯一出处**（`app.askTimeLine()` →
@@ -863,6 +870,7 @@ export class MemoryView {
     return '  <div class="mem-section mem-fu-section">' +
       '    <div class="mem-section-title"><i class="fa-solid fa-turn-down"></i> 接着上一句</div>' +
       '    <div id="mem-fu-face" class="mem-fu-face">' + this._esc(face) + '</div>' +
+      carryRow +
       timeRow +
       clearRow +
       '    <div class="mem-search-row"><input id="mem-fu-q" placeholder="例如：那后来呢 / 另一个人呢 / 她那晚之后呢" /><button id="mem-fu-btn">追问</button></div>' +
@@ -2021,8 +2029,14 @@ export class MemoryView {
     const el = this.container.querySelector('#mem-ask-run');
     if (el) {
       const ok = !!(res && res.ok === true);
+      /* [R29-DM2 接线] 受理 ≠ 标记打上了：`isAskingCanceled()` 读的是**真 tracker**
+       *   （`isCanceled(_askTracker)`）。只报「已受理」会让「点了却没停」看起来像成功，
+       *   而这一口的全部意义就是让「正在停」与「其实没停」可分辨。 */
+      let canceled = false;
+      try { canceled = this.app.isAskingCanceled?.() === true; } catch (_e) { canceled = false; }
       el.innerHTML = '<div class="mem-hint mem-ask-runline">' + this._esc(
-        ok ? '已受理取消 —— 正在停(下一片生效)' : '当前没有在问的请求'
+        ok ? (canceled ? '已受理取消 —— 正在停(下一片生效)' : '受理了但取消标记没打上 —— 这次会跑完')
+          : '当前没有在问的请求'
       ) + '</div>';
     }
   }

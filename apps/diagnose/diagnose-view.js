@@ -2006,6 +2006,15 @@ export class DiagnoseView {
      *  没有它，用户看到「连续 4 轮」却不知道这 4 轮是怎么来的，也就无法判断该不该信。 */
     _silenceHtml(alerts) {
         const rows = [];
+        /* [R29-DM3 接线] 一句话总述走 `app.silenceSummaryLine()`（内核 `silenceSummary` 的
+         *   唯一出口）：无告警时它返回空串，故这里**不放绿灯结论** —— 「没有读数」与
+         *   「一切正常」在这块面里必须是两种形。 */
+        let summary = '';
+        try { summary = String(this.app.silenceSummaryLine?.() || ''); } catch (_e) { summary = ''; }
+        if (summary) {
+            rows.push('<div class=' + Q + 'dg-row' + Q + '><span class=' + Q + 'dg-name' + Q + '>总述</span>'
+                + '<div class=' + Q + 'dg-sub' + Q + '>' + escapeHtml(summary) + '</div></div>');
+        }
         for (const a of alerts) {
             const ev = a.evidence || {};
             const evText = Object.keys(ev).map((k) => k + '=' + String(ev[k])).join(' · ');
