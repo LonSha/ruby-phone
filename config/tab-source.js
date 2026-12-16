@@ -109,7 +109,8 @@ export const TABS_BY_APP = Object.freeze({
     }),
     /* ---------- shape: ifchain（app 层 if 链白名单） ---------- */
     diagdesk: Object.freeze({
-        tabs: Object.freeze(['overview', 'fields', 'pipeline', 'ledger', 'health', 'offline', 'perms']),
+        /* [R29-DM6] 协调台页签：中枢二十几个没人调的接口在这里能真跑一次。 */
+        tabs: Object.freeze(['overview', 'fields', 'pipeline', 'ledger', 'health', 'offline', 'perms', 'coord']),
         file: 'apps/diagdesk/diagdesk-app.js', shape: 'ifchain',
         note: '诊断案头；兜底总览页'
     }),

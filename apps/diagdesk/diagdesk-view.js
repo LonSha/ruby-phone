@@ -42,7 +42,9 @@ const TABS = [
     /* [R28-EO11] 待发：离线攒下的操作与补发回执（队列是真的，补发也是真写）。 */
     { key: 'offline', label: '待发' },
     /* [R28-EO15] 数据体检：重复 / 损坏 / 孤儿 / 修复 / 回执 / 历史（修是真删，删前备份）。 */
-    { key: 'health', label: '数据体检' }
+    { key: 'health', label: '数据体检' },
+    /* [R29-DM6] 协调台：中枢二十几个没人调的接口，在这里能真跑一次（参数可改，回执原样上屏）。 */
+    { key: 'coord', label: '协调台' }
 ];
 const FACE_TONE = Object.freeze({
     ok: 'ok',
@@ -135,6 +137,7 @@ export class DiagdeskView {
         else if (tab === 'perms') parts.push(this._permsPanel());
         else if (tab === 'offline') parts.push(this._offlinePanel());
         else if (tab === 'health') parts.push(this._dataHealthPanel());
+        else if (tab === 'coord') parts.push(this._coordPanel());
         else parts.push(this._ledgerPanel());
         if (this._flash) parts.push('<div class="dd-flash">' + this._esc(this._flash) + '</div>');
         return parts.join('');
@@ -876,6 +879,45 @@ export class DiagdeskView {
         if (faults.length) parts.push(this._note('读不出来的地方 ' + String(faults.length) + ' 处：' + faults.join('、'), 'warn'));
         return parts.join('');
     }
+    /* ---------- [R29-DM6] 协调台页签 ----------
+     *  二十几个中枢方法在产品端零调用，这一页把其中十二个接成能跑的台面。
+     *  三条口径（与待发页签同族）：读数只从 app 的出口（coordVm）来；参数是用户填的、
+     *  台面不替他改；结论只信内核的 ok 与抛错 —— 没跑过就明说「还没跑过」。
+     */
+    _coordPanel() {
+        const app = this.app;
+        const vm = app.coordVm();
+        const parts = [];
+        let head = '';
+        if (!vm.attached) {
+            head += this._empty(vm.line, 'not-attached');
+        } else {
+            head += this._note(vm.line, 'ok');
+        }
+        head += this._note('每行的参数框是一份可改的 JSON 数组：按位置展开交给内核。'
+            + '改了参数点「跑一次」，回执原样写在行下 —— 内核没给 ok 字段的，本页也只写「ok 字段没给」。', 'warn');
+        parts.push(this._box('协调台', '', head));
+        let grid = '';
+        const rows = vm.rows;
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            grid += '<div class="dd-sub-title">' + this._esc(r.label + ' · ' + r.method)
+                + ' ' + this._tag(r.modeText, r.lastTone === 'off' ? 'off' : r.lastTone) + '</div>';
+            grid += '<div class="dd-sub">' + this._esc(r.hint) + '</div>';
+            grid += '<textarea class="dd-area dd-area-sm" data-in="coord:' + this._esc(r.key) + '">'
+                + this._esc(r.argsText) + '</textarea>';
+            grid += '<button class="dd-btn dd-btn-quiet" data-act="coord_run" data-key="' + this._esc(r.key)
+                + '">跑一次</button>';
+            if (r.lastLine) {
+                grid += '<div class="dd-sub">' + this._esc('上一次：' + r.lastLine) + '</div>';
+            } else {
+                grid += this._empty('这一行还没跑过（不是跑空了：本页还没点过「跑一次」）', 'no-data');
+            }
+        }
+        if (!rows.length) grid += this._empty('台面上没有一行（不是读不到：清单本身是空的）', 'no-data');
+        parts.push(this._box('每一行', '', grid));
+        return parts.join('');
+    }
     /* ---------- 事件 ---------- */
     _bindEvents() {
         const root = this._root;
@@ -900,6 +942,12 @@ export class DiagdeskView {
     }
     _onInput(kind, value) {
         const v = (typeof value === 'string') ? value : '';
+        const k = String(kind || '');
+        /* [R29-DM6] 协调台的参数框按行记（coord:行键），不进存档输入那两格。 */
+        if (k.indexOf('coord:') === 0) {
+            this.app.coordSetArgs(k.slice(6), v);
+            return;
+        }
         if (kind === 'archive') this._archiveInput = v;
         else if (kind === 'extra') this._extraInput = v;
         this.app.setInput(v);
@@ -983,6 +1031,11 @@ export class DiagdeskView {
         } else if (a === 'oq_abandon') {
             const key = el.getAttribute('data-key') || '';
             const r = app.oqAbandon(key, '用户在待发页手动放弃');
+            this._flash = r.line;
+        } else if (a === 'coord_run') {
+            /* [R29-DM6] 协调台：跑一次走真中枢，播报用内核自己的回执（不写「应该成功了」）。 */
+            const key = el.getAttribute('data-key') || '';
+            const r = app.coordRun(key);
             this._flash = r.line;
         }
         app.render();

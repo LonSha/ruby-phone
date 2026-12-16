@@ -73,6 +73,10 @@ import { writeReceipt, collectReceipt } from '../../config/write-receipt.js';
 import {
     PC_RESOURCES, summaryOf, adjustableOf, impactOf, effectOf, receiptOf, auditOf
 } from './permission-centre-face.js';
+/* [R29-DM6] 子系统协调台：面是纯数据 + 纯格式化，本件只做取数、跑一次、播报。
+ *   为什么接在这里：中枢二十四个方法在产品端零调用，诊断案头是唯一已经有「子系统取数」
+ *   习惯的地方（permKernel 同一条路），且它本来就是给用户看系统内部的那张台。 */
+import { COORD_OPS, coordLineOf } from './subsystem-coord-face.js';
 import { toStr } from '../../config/text-face.js';
 /* [R28-EO11] 离线待发队列：面是纯函数（六件事 + 回执台账 + 自检），本件只做取数、落账与真补发。 */
 import {
@@ -752,6 +756,8 @@ Object.assign(DiagdeskApp.prototype, {
         const s = toStr(k);
         if (s === 'overview' || s === 'fields' || s === 'pipeline' || s === 'ledger' || s === 'perms'
             || s === 'offline'
+            /* [R29-DM6] 协调台页签：中枢二十几个没人调的接口在这里能真跑一次。 */
+            || s === 'coord'
             /* [R28-EO15] 数据体检页签 */
             || s === 'health') this._tab = s;
         return this._tab;
@@ -1488,5 +1494,163 @@ Object.assign(DiagdeskApp.prototype, {
             limits: this.oqLimits(),
             total: this._qItems.length
         };
+    }
+});
+/* ============================================================
+ * [R29-DM6] 子系统协调台：取数 / 跑一次 / 播报
+ *
+ * 治的债：config/subsystem-orchestrator.js 有二十四个方法在产品端零调用。它们各自包着
+ *   一件内核，而那些内核全仓没有 App 消费者 —— 于是「发一张授权 / 摆件进房 / 存工作包」
+ *   这些动作在界面上从来没有入口。这里把其中十二个接成一张能跑的台面。
+ *
+ * 三条纪律（与 permission-centre 那一族同源）：
+ *   ① 取数只走 window.VirtualPhone.subsystems，本件不另建第二个中枢；
+ *   ② 参数是用户给的（参数框里的文本原样 JSON 解析成数组），台面不替你猜一个默认值顶上；
+ *   ③ 结论只信内核的 ok 字段与它的抛错，台面不加一句「应该成功了」。
+ *
+ * 为什么十二条都写成逐条点名而不是 hub[key]：本仓的死方法判据按「方法名在真代码里出现过」
+ *   算活，动态取名字会让这些方法继续挂在冻结账本上 —— 那等于把「接上了」写成注释里的谎。
+ * ============================================================ */
+Object.assign(DiagdeskApp.prototype, {
+    /* ---------- 取数：唯一真源 ---------- */
+    coordHub() {
+        try {
+            const w = (typeof window !== 'undefined') ? window : globalThis;
+            const vp = w && w.VirtualPhone ? w.VirtualPhone : null;
+            return (vp && vp.subsystems) ? vp.subsystems : null;
+        } catch (_e) {
+            return null;
+        }
+    },
+    /* ---------- 参数：模板 / 读回 / 解析 ---------- */
+    coordDefaultArgs(key) {
+        const k = toStr(key);
+        for (let i = 0; i < COORD_OPS.length; i += 1) {
+            if (COORD_OPS[i].key === k) {
+                try { return JSON.stringify(COORD_OPS[i].args); } catch (_e) { return '[]'; }
+            }
+        }
+        return '[]';
+    },
+    coordArgsText(key) {
+        this._coordArgs = this._coordArgs || {};
+        const k = toStr(key);
+        const cur = this._coordArgs[k];
+        return (typeof cur === 'string') ? cur : this.coordDefaultArgs(k);
+    },
+    coordSetArgs(key, text) {
+        this._coordArgs = this._coordArgs || {};
+        this._coordArgs[toStr(key)] = toStr(text);
+        return this._coordArgs[toStr(key)];
+    },
+    coordArgs(key) {
+        const txt = this.coordArgsText(key);
+        let list = null;
+        try {
+            list = JSON.parse(txt);
+        } catch (_e) {
+            return { face: 'bad-json', list: [], line: '参数不是 JSON（台面要一份数组，按位置展开给内核）—— 没跑' };
+        }
+        if (!Array.isArray(list)) {
+            return { face: 'bad-shape', list: [], line: '参数不是 JSON 数组（每一项按位置展开给内核）—— 没跑' };
+        }
+        return { face: 'ok', list: list, line: '' };
+    },
+    coordLast(key) {
+        this._coordLast = this._coordLast || {};
+        return this._coordLast[toStr(key)] || null;
+    },
+    coordRecord(out) {
+        this._coordLast = this._coordLast || {};
+        this._coordLast[out.key] = { at: this.now(), ok: out.ok === true, why: out.why, line: out.line };
+        return out;
+    },
+    /* ---------- 跑一次：十二条逐条点名 ---------- */
+    coordRun(key) {
+        const k = toStr(key);
+        const out = { key: k, ok: false, why: '', line: '', argsText: this.coordArgsText(k) };
+        const hub = this.coordHub();
+        if (!hub) {
+            out.why = 'no-hub';
+            out.line = '中枢没挂上（window.VirtualPhone.subsystems 不在）—— 这不是「没有可跑的东西」';
+            return this.coordRecord(out);
+        }
+        const p = this.coordArgs(k);
+        if (p.face !== 'ok') {
+            out.why = p.face;
+            out.line = p.line;
+            return this.coordRecord(out);
+        }
+        const a = p.list;
+        try {
+            let res;
+            switch (k) {
+                case 'auth-grant':
+                    res = hub.manageAuthGrant(a[0], a[1], a[2]);
+                    break;
+                case 'auth-revoke': {
+                    const typed = (typeof a[0] === 'string') ? a[0] : '';
+                    const gid = typed || toStr(this._coordGrantId || '');
+                    if (!gid) {
+                        out.why = 'no-grant-id';
+                        out.line = '还没发过授权、参数里也没有授权号 —— 撤销无从下手（不是「已撤销」）';
+                        return this.coordRecord(out);
+                    }
+                    res = hub.revokeAuth(gid);
+                    break;
+                }
+                case 'lease': res = hub.leaseAppResource(a[0], a[1]); break;
+                case 'theme-rollback': res = hub.rollbackPhoneTheme(a[0]); break;
+                case 'dwell-item': res = hub.syncDwellingItem(a[0], a[1]); break;
+                case 'cadence-thread': res = hub.trackCadenceThread(a[0], a[1]); break;
+                case 'incident': res = hub.advanceIncident(a[0], a[1], a[2]); break;
+                case 'work-package': res = hub.manageWorkPackage(a[0]); break;
+                case 'offline-import': res = hub.planOfflineBundleImport(a[0]); break;
+                case 'context-card': res = hub.mergeContextCard(a[0], a[1]); break;
+                case 'rhythm': res = hub.manageDailyRhythm(a[0]); break;
+                case 'presence': res = hub.coordinatePresence(a[0], a[1]); break;
+                default:
+                    out.why = 'unknown-op';
+                    out.line = '台面没有这一行（' + k + '）';
+                    return this.coordRecord(out);
+            }
+            /* 授权号只从内核的返回里取，本件不自己编一个 id。 */
+            if (k === 'auth-grant') {
+                const g = (res && typeof res === 'object') ? res.grant : null;
+                if (g && g.id) this._coordGrantId = toStr(g.id);
+            }
+            out.ok = !!(res && typeof res === 'object' && res.ok === true);
+            out.line = coordLineOf(res);
+            return this.coordRecord(out);
+        } catch (e) {
+            out.why = 'threw';
+            out.line = '内核抛了：' + toStr((e && e.message) || e) + '（不是 ok）';
+            return this.coordRecord(out);
+        }
+    },
+    /* ---------- 给视图的读数 ---------- */
+    coordVm() {
+        const hub = this.coordHub();
+        const rows = [];
+        for (let i = 0; i < COORD_OPS.length; i += 1) {
+            const op = COORD_OPS[i];
+            const last = this.coordLast(op.key);
+            let tone = 'off';
+            if (last) tone = last.ok ? 'ok' : ((last.why === 'threw') ? 'err' : 'warn');
+            rows.push({
+                key: op.key,
+                label: op.label,
+                method: op.method,
+                modeText: op.modeText,
+                hint: op.hint,
+                argsText: this.coordArgsText(op.key),
+                lastLine: last ? last.line : '',
+                lastTone: tone
+            });
+        }
+        const line = hub
+            ? ('中枢在 —— ' + String(COORD_OPS.length) + ' 个接口接在这张台上，跑一次走的是真中枢、真内核')
+            : '中枢没挂上（window.VirtualPhone.subsystems 不在）—— 台面照常列出来，但一行也跑不了';
+        return { attached: !!hub, line: line, rows: rows, total: rows.length };
     }
 });
