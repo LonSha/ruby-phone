@@ -60,11 +60,29 @@ export class CommsView {
             '  </section>',
             pendLine,
             this._selfCheckLine(),
+            this._pointLine(),
             this._replySection(),
             empty,
             '<div class="cm-list">' + rows + '</div>',
             '</div>',
         ].join('\n');
+    }
+    /* [R29-DM5] 最近一次接触的定位点读数（comms-app.pointOf）。
+     *   以前 pointOf 只在测试里被叫过：内核能把「这条接触点锚在什么时候」算出来，界面上却没人问。
+     *   这里把它的结论原样铺开 —— 读不出时间戳就明说读不出，**不当 0 点用**。 */
+    _pointLine() {
+        let list = [];
+        try { list = this.app.live() || []; } catch (_e) { list = []; }
+        if (!list.length) return '';
+        const t = list[0] || {};
+        const pts = Array.isArray(t.points) ? t.points : [];
+        const last = pts.length ? pts[pts.length - 1] : {};
+        let p = null;
+        try { p = this.app.pointOf(t.kind || '', t.channel || '', last, null); } catch (_e) { p = null; }
+        if (!p) return '<p class="cm-pending">定位点：这一条读不出来（不是「没有时间」）。</p>';
+        const atText = (p.at === null || p.at === undefined) ? '时间戳读不出（不当 0 点用）' : ('锚在 ' + String(p.at));
+        return '<p class="cm-pending">最近一次接触的定位点：' + _esc(p.kind || '接触点') + ' · ' + _esc(atText)
+            + ' · ' + _esc(p.direction === 'incoming' ? '对方发起' : '我方发起') + '</p>';
     }
     /* ───────── [v4.123.0 · R14-X1] 待回应清单（逐项三动作，回到原处）───────── */
     _replySection() {

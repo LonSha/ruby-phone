@@ -146,6 +146,15 @@ export class DoujinView {
             parts.push('</div>');
         }
         parts.push('</div>');
+        /* [R29-DM5] 裸读数（doujin-app.gaugeInfo）：上面那套格式化读数会把取不出来的画成横线，
+         *   这里把内核给的 key/value/max 原样再报一遍 —— 「3/9」与「横线」是两种话，用户要能对上。 */
+        let rawGauge = [];
+        try { rawGauge = this.app.gaugeInfo() || []; } catch (_e) { rawGauge = []; }
+        if (rawGauge.length) {
+            parts.push('<div class="djn-sec-note">裸读数：' + rawGauge.map(function (x) {
+                return String(x.key) + ' ' + String(x.value) + '/' + String(x.max);
+            }).join(' · ') + '</div>');
+        }
         parts.push('<div class="djn-sec-note">取不出来画横线、条子留空 —— 与「真的用到 0」不同形。</div>');
         parts.push('</div>');
         return parts.join('');

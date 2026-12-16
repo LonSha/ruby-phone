@@ -539,9 +539,24 @@ export class PlotlineView {
             '<div class="pn-card">',
             '  <div class="pn-card-title">线索与未完事项<span class="pn-count">'
             + (gate.readable && b.counts && b.counts.nodes ? b.counts.nodes + ' 个节点' : '—') + '</span></div>',
+            '  <div class="pn-row"><span class="pn-label">追踪起点与类别</span><span class="pn-cb-text">'
+            + this._esc(this._focusText()) + '</span></div>',
             '  ' + body,
             '</div>'
         ].join('\n');
+    }
+    /* [R29-DM5] 起点与类别清单都从 App 出口读（plotline-app.boardFocus / boardKindIds）：
+     *   起点空 = 还没选（**不默认挑一条**）；类别清单只有内核那一份，本视图不写第二份。 */
+    _focusText() {
+        let focus = '';
+        try { focus = String(this.app.boardFocus() || ''); } catch (_e) { focus = ''; }
+        let ids = [];
+        try { ids = this.app.boardKindIds() || []; } catch (_e) { ids = []; }
+        let labels = [];
+        try { labels = ids.map((k) => String(this.app.boardKindLabel(k))); } catch (_e) { labels = ids.slice(); }
+        const f = focus ? ('追 ' + focus) : '还没选（不默认挑一条）';
+        const k = labels.length ? labels.join(' / ') : '类别清单读不出来（不是没有类别）';
+        return '起点 ' + f + ' · 类别 ' + k;
     }
     /** 一条节点：类别 / 标签 / 收口 / 三个动作（追这条线 · 回源 · 去行动） */
     _nodeLine(b, id, alt) {

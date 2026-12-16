@@ -411,7 +411,7 @@ export class PvdeskView {
             }
             parts.push('</ul>');
         }
-        parts.push('<div class="pvd-sub">歌词形态：<b>' + this._esc(app.lyricsModeText()) + '</b>'
+        parts.push('<div class="pvd-sub">歌词形态：<b>' + this._esc(app.lyricsModeText()) + '</b>（码 ' + this._esc(String(app.lyricsModeOf())) + '）'
             + ' · 字幕排布：' + this._esc(plan.mode) + '（' + String(plan.slots) + ' 句 · 每句均摊 '
             + String(plan.perSlot) + ' 秒 · 主行上限 ' + String(plan.maxChars) + ' 字）</div>');
         parts.push('<textarea class="pvd-ta" data-k="lyrics" rows="6" placeholder="把 LRC 或纯歌词贴这里"></textarea>');

@@ -148,6 +148,10 @@ export class MofoView {
         }
 
         const items = this.app.mofoData.getItems();
+        /* [R29-DM5] 引导态读数（mofo-data.getBootstrapState）：起于何时 + 当时收了 N 条。
+         *   读不出来就说读不出来，不拿「零条」冒充。 */
+        let boot = null;
+        try { boot = this.app.mofoData.getBootstrapState(); } catch (_e) { boot = null; }
         this._syncSelectionWithItems(items);
         const selectedCount = this.selectedIds.size;
         const allSelected = items.length > 0 && selectedCount === items.length;
@@ -163,6 +167,7 @@ export class MofoView {
                     <div style="margin-bottom:8px; font-size:11px; color:#5b7196; line-height:1.5; border-radius:10px; border:1px solid #d9e3f4; background:#f7faff; padding:8px 10px;">
                         这里支持模板导入/导出与排序。新建、编辑、删除、清理请在外部魔坊面板操作。
                     </div>
+                    <div style="margin-bottom:8px; font-size:11px; color:#5b7196;">引导态：${boot ? ('起于 ' + String(boot.initializedAt) + ' · 当时 ' + String((boot.items || []).length) + ' 条') : '读不出来（不是零条）'}</div>
                     <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:8px;">
                         <label id="mofo-import-btn" for="mofo-import-input" role="button" tabindex="0" style="height:32px; box-sizing:border-box; border:1px solid #6ea0e8; border-radius:8px; background:#eaf3ff; color:#1f4f8c; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center;">导入模板</label>
                         <button id="mofo-export-all-btn" style="height:32px; border:1px solid #7fb89f; border-radius:8px; background:#ecfbf3; color:#1c6c44; font-size:12px; font-weight:700; cursor:pointer;">导出全部</button>

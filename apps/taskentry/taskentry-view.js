@@ -248,6 +248,12 @@ export class TaskentryView {
         }
         if ((vm.recentStale || []).length) h += '<div class="te-orphan">另有 ' + String(vm.recentStale.length) + ' 条已去不了（历史读数，不当最近使用摆出）</div>';
         h += '</div>';
+        /* [R29-DM5] 隐藏名单（taskentry-app.hiddenCards）：显示意图的真源是 App 那一份，
+         *   视图不再自己从 face 里数一遍。条数如实报，读不出来就说读不出来。 */
+        let hidIds = null;
+        try { hidIds = this.app.hiddenCards(); } catch (_e) { hidIds = null; }
+        h += '<div class="te-orphan" data-te-hidden="' + (hidIds ? String(hidIds.length) : 'absent') + '">'
+            + (hidIds ? ('隐藏名单 ' + String(hidIds.length) + ' 条（只不显示，数据仍在）') : '隐藏名单读不出来（不是零张）') + '</div>';
         h += '<div class="te-ledger"><h3>台账</h3>';
         if (!(vm.ledger || []).length) h += '<div class="te-empty" ' + FACE_ATTR + '="no-data" data-face="empty">台账还没有记录。</div>';
         for (const e of (vm.ledger || []).slice(0, 20)) h += '<div class="te-row"><span>' + esc(e.action) + '</span><span>' + esc(e.detail || DASH) + '</span></div>';

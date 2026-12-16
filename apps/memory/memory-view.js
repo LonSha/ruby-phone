@@ -70,6 +70,9 @@ export class MemoryView {
     /* [R29-DM4] 上游三面（证据查询 / 事实计划编辑 / 回执要不要动手）的现场态：
      *   只在点过之后有值，没点过是 null（「没取过」与「取到空」必须分得开）。 */
     this._evOut = null;
+    /* [R29-DM5] 批量送事实的现场态（纯视图态）：空数组是「这一批是空的」，不是「没跑」。 */
+    this._batchRaw = '';
+    this._batchOut = null;
     this._peOut = null;
     this._rcOut = null;
   }
@@ -592,6 +595,30 @@ export class MemoryView {
     } else {
       parts.push('  <div class="mem-none">还没取过回执。</div>');
     }
+    parts.push('</div>');
+    /* [R29-DM5] 批量送事实（memory-app.phoneFactBatch）：批内去重与单条同函，本层不自写。 */
+    parts.push('<div class="mem-section" data-mem-batch="1">');
+    parts.push('  <div class="mem-section-title"><i class="fa-solid fa-layer-group"></i> 批量送事实（一次多条）</div>');
+    parts.push('  <textarea class="mem-sp-raw" id="mem-batch-in" placeholder="事实数组 JSON；[] = 这一批是空的（不是没跑）">' + this._esc(this._batchRaw || '') + '</textarea>');
+    parts.push('  <div class="mem-sp-acts"><button class="mem-btn" id="mem-batch-run">送这一批</button></div>');
+    if (this._batchOut) {
+      const b = this._batchOut;
+      const st = String(b.state || '') || (b.ok === true ? 'ok' : 'unknown');
+      parts.push('  <div class="mem-sp-row" data-mem-batch-state="' + this._esc(st) + '">状态：' + this._esc(st)
+        + ' · ' + this._esc(this._dataLine(b.data)) + ' · 原因 ' + this._esc(String(b.reason || '—')) + '</div>');
+    } else {
+      parts.push('  <div class="mem-none">还没送过。</div>');
+    }
+    parts.push('</div>');
+    /* [R29-DM5] 两条当轮读数：记忆块 / 剧情时间标注。都向数据层取，视图不自算。 */
+    let blockLine = '';
+    try { blockLine = String(this.app.data.memoryBlockLineNow()); } catch (_e) { blockLine = '读不出来（不是「本回复无」）'; }
+    let ageLine = '';
+    try { ageLine = String(this.app.data.storyAgeLine()); } catch (_e) { ageLine = '读不出来（不是「零条」）'; }
+    parts.push('<div class="mem-section" data-mem-lines="1">');
+    parts.push('  <div class="mem-section-title"><i class="fa-solid fa-list-ul"></i> 当轮读数（记忆块 / 剧情时间标注）</div>');
+    parts.push('  <div class="mem-sp-row">记忆块：' + this._esc(blockLine) + '</div>');
+    parts.push('  <div class="mem-sp-row">剧情时间：' + this._esc(ageLine) + '</div>');
     parts.push('</div>');
     return parts.join('\n');
   }
@@ -1734,6 +1761,19 @@ export class MemoryView {
       }
       try { this._evOut = this.app.evidenceQuery(spec, {}); }
       catch (_e) { this._evOut = { state: 'thrown', stateLabel: '', reason: '视图取数抛错', notes: [], data: null }; }
+      this._draw();
+    });
+    q('#mem-batch-run')?.addEventListener('click', () => {
+      const ta = q('#mem-batch-in');
+      this._batchRaw = ta ? String(ta.value || '') : '';
+      let facts = [];
+      if (this._batchRaw.trim()) {
+        try { facts = JSON.parse(this._batchRaw); }
+        catch (_e) { this._batchOut = { state: 'bad-json', reason: '这一批不是 JSON（没发出去）', data: null }; this._draw(); return; }
+        if (!Array.isArray(facts)) { this._batchOut = { state: 'bad-shape', reason: '一批只能是数组（没发出去）', data: null }; this._draw(); return; }
+      }
+      try { this._batchOut = this.app.phoneFactBatch(facts, {}); }
+      catch (_e) { this._batchOut = { state: 'thrown', reason: '视图取数抛错', data: null }; }
       this._draw();
     });
     q('#mem-pe-run')?.addEventListener('click', () => {

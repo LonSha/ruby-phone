@@ -179,6 +179,18 @@ export class GachaView {
       if (id) { this.selectedPool = id; this.render(); }
       return;
     }
+    if (act === 'grant') {
+      /* [R29-DM5] 补给：余额此前**只减不增**（真死路）—— 领一次由内核 addCoins 记账，
+       *   本层不碰 this.coins（自己加就是第二份账口径）。写没记上要看得出来。 */
+      let bal = null;
+      try { bal = this.app.data.addCoins(500); } catch (_e) { bal = null; }
+      try {
+        this.app.phoneShell.showNotification?.('幸运转盘',
+          (bal === null ? '补给没记上（不是已经发过）' : ('领到 500🪙 · 余额 ' + String(bal))), '🎁');
+      } catch (_e) { /* 通知读不到不影响本页 */ }
+      this.render();
+      return;
+    }
     if (act === 'pull' || act === 'pull10') this._doPull(act === 'pull10' ? 10 : 1);
     if (act === 'share' && this.lastResult && typeof this.app.shareToChat === 'function') {
       try { this.app.shareToChat(this.lastResult); } catch (_e) { /* 分享失败不影响本页 */ }
@@ -353,7 +365,8 @@ export class GachaView {
     return STYLE
       + '<div class="ga-root">'
       + '<div class="ga-head"><div class="ga-title">🎰 幸运转盘</div>'
-      + '<span class="ga-coins">🪙 ' + balance + '</span></div>'
+      + '<span class="ga-coins">🪙 ' + balance + '</span>'
+      + '<button class="ga-btn" data-act="grant" aria-label="领补给">🎁 领 500</button></div>'
       + page + tabs + '</div>';
   }
 }

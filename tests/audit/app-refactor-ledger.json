@@ -466,7 +466,7 @@
     {
       "dir": "comms",
       "js_files": 2,
-      "js_lines": 511,
+      "js_lines": 529,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -595,7 +595,7 @@
     {
       "dir": "doujin",
       "js_files": 3,
-      "js_lines": 2351,
+      "js_lines": 2360,
       "core_files": [
         "doujin-data.js"
       ],
@@ -637,7 +637,7 @@
     {
       "dir": "gacha",
       "js_files": 3,
-      "js_lines": 574,
+      "js_lines": 587,
       "core_files": [
         "gacha-data.js"
       ],
@@ -859,7 +859,7 @@
     {
       "dir": "memory",
       "js_files": 18,
-      "js_lines": 11244,
+      "js_lines": 11284,
       "core_files": [
         "memory-data.js"
       ],
@@ -891,7 +891,7 @@
     {
       "dir": "mofo",
       "js_files": 4,
-      "js_lines": 2596,
+      "js_lines": 2601,
       "core_files": [
         "mofo-data.js"
       ],
@@ -932,7 +932,7 @@
     {
       "dir": "music",
       "js_files": 7,
-      "js_lines": 4605,
+      "js_lines": 4625,
       "core_files": [
         "music-core.js",
         "music-data.js"
@@ -1111,7 +1111,7 @@
     {
       "dir": "plotline",
       "js_files": 4,
-      "js_lines": 1658,
+      "js_lines": 1673,
       "core_files": [
         "plotline-data.js"
       ],
@@ -1384,7 +1384,7 @@
     {
       "dir": "taskentry",
       "js_files": 2,
-      "js_lines": 594,
+      "js_lines": 600,
       "core_files": [],
       "state": "no_core",
       "refactored": false,

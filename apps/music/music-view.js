@@ -209,6 +209,14 @@ export class MusicView {
                                 </div>
                                 <div class="music-toggle ${data.getAutoPlay() ? 'active' : ''}" id="music-toggle-autoplay"></div>
                             </div>
+                            <!-- [R29-DM5] 分享当前歌曲到微信：走 music-app.shareCurrentTrackToWechat（写口在内核） -->
+                            <div class="music-settings-item">
+                                <div>
+                                    <div class="music-settings-item-label">分享到微信</div>
+                                    <div class="music-settings-item-desc">把正在放的那首发到聊天里（没在放就明说没有）</div>
+                                </div>
+                                <button type="button" class="music-ambience-chip" id="music-share-track">分享</button>
+                            </div>
                         </div>
 
                         <!-- [v3.24.0 · L0-2] 场景环境音（内置素材，与歌曲叠加播放） -->
@@ -338,6 +346,18 @@ export class MusicView {
             };
         }
 
+        /* [R29-DM5] 分享当前歌曲：写口是 music-app.shareCurrentTrackToWechat（视图不碰微信数据）。
+         *   它自己会把「没有正在播放」说成话 —— 本层不补第二份判断。 */
+        const shareBtn = screen.querySelector('#music-share-track');
+        if (shareBtn) {
+            shareBtn.onclick = () => {
+                let ok = false;
+                try { ok = this.app.shareCurrentTrackToWechat() === true; }
+                catch (_e) { ok = false; }
+                this.app.phoneShell?.showNotification?.('音乐',
+                    ok ? '已把当前这首发到微信' : '没发出去（没有正在播放的歌，或微信还没就绪）', ok ? '🎵' : '⚠️');
+            };
+        }
         /* [v3.24.0 · L0-2] 场景环境音：切 key（容器上绑一个监听器覆盖全部 chip）＋音量滑块。
          *   切换时 `resume` 保持为真：若此刻歌曲正在播，环境音立刻跟上；
          *   被浏览器自动播放策略挡住的那次会在下一次 play 事件里由 _resumeAmbience 补上。 */

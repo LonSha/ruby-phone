@@ -38,14 +38,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/comms/comms-app.js",
-      "cls": "CommsApp",
-      "name": "pointOf",
-      "line": 157,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/darknet/darknet-bizarre-bazaar-engine.js",
       "cls": "DarknetBizarreBazaarEngine",
       "name": "getMarketListing",
@@ -66,22 +58,6 @@
       "cls": "DiagnoseView",
       "name": "resetSilence",
       "line": 2483,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/doujin/doujin-app.js",
-      "cls": "DoujinApp",
-      "name": "gaugeInfo",
-      "line": 560,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/gacha/gacha-data.js",
-      "cls": "GachaData",
-      "name": "addCoins",
-      "line": 153,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -182,30 +158,6 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/memory/memory-app.js",
-      "cls": "MemoryApp",
-      "name": "phoneFactBatch",
-      "line": 1711,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-data.js",
-      "cls": "MemoryCore",
-      "name": "memoryBlockLineNow",
-      "line": 309,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/memory/memory-data.js",
-      "cls": "MemoryCore",
-      "name": "storyAgeLine",
-      "line": 591,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/memory/ruby-phone-lonsha-bidirectional-feedback-hub.js",
       "cls": "RubyPhoneLonShaBidirectionalFeedbackHub",
       "name": "getDirectiveQueueState",
@@ -262,26 +214,10 @@
       "classInstantiated": true
     },
     {
-      "rel": "apps/mofo/mofo-data.js",
-      "cls": "MofoData",
-      "name": "getBootstrapState",
-      "line": 31,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
       "rel": "apps/moments/moments-living-social-ecosystem.js",
       "cls": "MomentsLivingSocialEcosystem",
       "name": "likeMoment",
       "line": 93,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/music/music-app.js",
-      "cls": "MusicApp",
-      "name": "shareCurrentTrackToWechat",
-      "line": 260,
       "isStatic": false,
       "classInstantiated": true
     },
@@ -322,38 +258,6 @@
       "cls": "PhoneCallView",
       "name": "conversationThreadSelfCheck",
       "line": 3865,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/plotline/plotline-app.js",
-      "cls": "PlotlineApp",
-      "name": "boardFocus",
-      "line": 172,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/plotline/plotline-app.js",
-      "cls": "PlotlineApp",
-      "name": "boardKindIds",
-      "line": 199,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/pvdesk/pvdesk-app.js",
-      "cls": "PvdeskApp",
-      "name": "lyricsModeOf",
-      "line": 536,
-      "isStatic": false,
-      "classInstantiated": true
-    },
-    {
-      "rel": "apps/taskentry/taskentry-app.js",
-      "cls": "TaskentryApp",
-      "name": "hiddenCards",
-      "line": 279,
       "isStatic": false,
       "classInstantiated": true
     },
