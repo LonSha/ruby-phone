@@ -1,13 +1,13 @@
 /**
  * tests/apps-diagdesk-coord-desk.test.mjs — [R29-DM6] 子系统协调台：面 / 跑一次 / 视图出口
  *
- * 治的债：config/subsystem-orchestrator.js 有二十四个方法在产品端零调用。本包把其中十二个
+ * 治的债：config/subsystem-orchestrator.js 有二十四个方法在产品端零调用。DM6 接进前十二个，DM7 补完后十二个，本包现在盯全二十四行
  *   接成诊断案头的「协调台」页签。本文件钉的是**接线本身**，不是内核的业务结论：
  *
- *   A 面：十二行的键唯一、方法名真在中枢原型上、默认参数能解析成数组；
- *   B 跑一次：十二行逐行真调到中枢（收到的参数按位置等于模板）、坏参数与无中枢与抛错三种
+ *   A 面：二十四行的键唯一、方法名真在中枢原型上、默认参数能解析成数组；
+ *   B 跑一次：二十四行逐行真调到中枢（收到的参数按位置等于模板）、坏参数与无中枢与抛错三种
  *     失败态各自的文案、结论只认 ok 字段；
- *   C 出口：页签白名单与 TABS 都收了 coord、视图真渲染出十二个按钮与十二个参数框、
+ *   C 出口：页签白名单与 TABS 都收了 coord、视图真渲染出二十四个按钮与二十四个参数框、
  *     静态调用点不许用动态取名字（那会让死方法账本上的条目继续挂着）。
  *
  * 口径：本文件不测真机渲染，只在 node 层跑 app 与 view 的真代码；中枢用桩，
@@ -72,8 +72,8 @@ function makeApp() {
 }
 
 /* ---------------------------------------------------------------- A 面 */
-test('A1 面：十二行、键唯一、每行字段齐全', () => {
-    assert.equal(OPS.length, 12);
+test('A1 面：二十四行、键唯一、每行字段齐全', () => {
+    assert.equal(OPS.length, 24);
     const seen = new Set();
     for (let i = 0; i < OPS.length; i += 1) {
         const op = OPS[i];
@@ -86,7 +86,7 @@ test('A1 面：十二行、键唯一、每行字段齐全', () => {
     }
 });
 
-test('A2 面点名的十二个方法都真在中枢原型上（不许编名字）', () => {
+test('A2 面点名的二十四个方法都真在中枢原型上（不许编名字）', () => {
     for (let i = 0; i < OPS.length; i += 1) {
         const op = OPS[i];
         assert.equal(typeof SubsystemOrchestrator.prototype[op.method], 'function',
@@ -104,7 +104,7 @@ test('A3 默认参数都是能解析的 JSON 数组（坏参数会让「跑一�
 });
 
 /* ---------------------------------------------------------------- B 跑一次 */
-test('B1 十二行逐行真调到中枢，参数按位置等于模板', () => {
+test('B1 二十四行逐行真调到中枢，参数按位置等于模板', () => {
     const hub = makeHub();
     setKernel(hub);
     const app = makeApp();
@@ -114,7 +114,7 @@ test('B1 十二行逐行真调到中枢，参数按位置等于模板', () => {
         assert.equal(r.ok, true, op.key + ' 没跑通：' + r.line);
         assert.equal(r.why, '', op.key + ' 不该带 why：' + r.why);
     }
-    /* 十二行各调一次：桩里记的调用条数必须正好十二条（不多调、不重复调）。 */
+    /* 二十四行各调一次：桩里记的调用条数必须正好二十四条（不多调、不重复调）。 */
     assert.equal(hub.calls.length, OPS.length);
     for (let i = 0; i < OPS.length; i += 1) {
         const op = OPS[i];
@@ -214,7 +214,7 @@ test('C1 页签白名单与 TABS 都收了 coord', () => {
     assert.ok(src.indexOf("else if (tab === 'coord') parts.push(this._coordPanel());") >= 0);
 });
 
-test('C2 视图真渲染：十二个跑一次按钮 + 十二个参数框，未跑过时明说没跑过', () => {
+test('C2 视图真渲染：二十四个跑一次按钮 + 二十四个参数框，未跑过时明说没跑过', () => {
     const hub = makeHub();
     setKernel(hub);
     const app = makeApp();
@@ -236,7 +236,7 @@ test('C3 调用点必须是字面方法名（hub[m] 这种动态取名字会让�
     const src = readFileSync(join(ROOT, APP_REL), 'utf8');
     const start = src.indexOf('coordRun(key) {');
     assert.ok(start > 0, '找不到 coordRun');
-    const body = src.slice(start, start + 4000);
+    const body = src.slice(start, src.indexOf('coordVm() {', start));
     assert.ok(body.indexOf('hub[key]') < 0, 'coordRun 里出现了动态取名字');
     for (let i = 0; i < OPS.length; i += 1) {
         const op = OPS[i];

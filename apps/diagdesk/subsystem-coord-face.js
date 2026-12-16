@@ -103,8 +103,8 @@ export const COORD_OPS = Object.freeze([
         method: 'mergeContextCard',
         mode: 'pure',
         modeText: '纯函数（建卡 + 合一条 + 摘要）',
-        hint: '初始卡 / 进来的一条',
-        args: [{}, {}]
+        hint: '卡片号 / 卡片标题 / 条目类型（todos 等）/ 条目（带 id）',
+        args: ['card_1', '上下文', 'todos', { id: 't1', title: '买菜' }]
     },
     {
         key: 'rhythm',
@@ -123,6 +123,135 @@ export const COORD_OPS = Object.freeze([
         modeText: '演练（评估完建一次邀约，当场撤销并结算待处理）',
         hint: '角色 / 上下文（对象）',
         args: ['char_lin', {}]
+    },
+    /* ---------- [R29-DM7] 后 12 条：中枢剩下那半批包装，台账一律由参数给 ---------- */
+    {
+        key: 'co-built-world',
+        label: '双人共建世界提案',
+        method: 'evolveCoBuiltWorld',
+        mode: 'state',
+        modeText: '台账由参数给（提案 → 裁决 accepted → 读纪要，跑完不回写）',
+        hint: '共建世界台账 / 提案（proposer + summary）',
+        args: [{}, { proposer: 'me', summary: '加一间书房' }]
+    },
+    {
+        key: 'creator-bundle',
+        label: '创作者生态包',
+        method: 'manageCreatorBundle',
+        mode: 'demo',
+        modeText: '演练（装完当场卸，不留装态）',
+        hint: '生态包台账 / 包定义（title）',
+        args: [{}, { title: '周末包' }]
+    },
+    {
+        key: 'relay-intent',
+        label: '意图接力台',
+        method: 'relayIntent',
+        mode: 'write',
+        modeText: '真写（写进意图台账；内核 upsertIntent 是 async，台面不等它）',
+        hint: '意图定义（title + goal + steps）',
+        args: [{ title: '买灯', goal: '把灯装上', steps: [{ id: 's1', title: '下单' }] }]
+    },
+    {
+        key: 'media-project',
+        label: '联合媒体制作',
+        method: 'manageMediaProject',
+        mode: 'state',
+        modeText: '台账由参数给（建项目 → 交提案 → 批准 → 发布，一路传 state）',
+        hint: '媒体台账 / 项目定义（title）/ 提案（content）',
+        args: [{}, { title: '合拍短片' }, { content: '第一稿' }]
+    },
+    {
+        key: 'mentorship',
+        label: '师徒实践暂停',
+        method: 'pauseMentorship',
+        mode: 'pure',
+        modeText: '纯函数（给一份实践项目，回一份冻结副本）',
+        hint: '实践项目对象（skillName 等）',
+        args: [{ skillName: '修灯' }]
+    },
+    {
+        key: 'anchor-resume',
+        label: '原位续办锚点',
+        method: 'anchorWorkspaceResume',
+        mode: 'state',
+        modeText: '台账由参数给（建锚 → 排进列表 → 记台账 → 迁到 visited）',
+        hint: '锚点台账 / 锚点（app + targetId）',
+        args: [{}, { app: 'notes', targetId: 't1', anchorId: 'anc_1' }]
+    },
+    {
+        key: 'scenario',
+        label: '生活剧本推进',
+        method: 'advanceScenario',
+        mode: 'pure',
+        modeText: '纯函数（剧本对象由参数给：节点 + 分支 + 目标节点）',
+        hint: '剧本对象 / 当前节点号 / 选的分支号',
+        args: [
+            {
+                id: 'sc_1',
+                nodes: [
+                    { id: 'n1', branches: [{ id: 'b1', targetNodeId: 'n2', label: '走' }] },
+                    { id: 'n2', branches: [] }
+                ]
+            },
+            'n1',
+            'b1'
+        ]
+    },
+    {
+        key: 'response-cadence',
+        label: '回应节奏与漏接包裹',
+        method: 'checkResponseCadence',
+        mode: 'state',
+        modeText: '台账由参数给（评节奏 → 建漏接包裹 → 当场消费掉）',
+        hint: '节奏台账 / 角色 / 角色元信息 / 上下文（topic）',
+        args: [{}, 'char_lin', {}, { topic: '晚饭' }]
+    },
+    {
+        key: 'proposal-verdict',
+        label: '主动提案裁决',
+        method: 'adjudicateProposal',
+        mode: 'state',
+        modeText: '裁决由参数给（approve / modify / reject），台账状态由内核回',
+        hint: '提案（带 id）/ 裁决（verdict）',
+        args: [{ id: 'prop_1', title: '提案' }, { verdict: 'approve' }]
+    },
+    {
+        key: 'diff-desk',
+        label: '差异编辑台',
+        method: 'handleDiffEditing',
+        mode: 'state',
+        modeText: '台账由参数给（按决策合并段落 + 锁住第 0 段）',
+        hint: '差异结果 / 决策 / 台账 / 文档号',
+        args: [
+            {
+                diffs: [
+                    { index: 0, type: 'modified', original: '第一段', modified: '第一段（改）', defaultDecision: 'accept', isLocked: false },
+                    { index: 1, type: 'unchanged', original: '第二段', modified: '第二段', defaultDecision: 'keep', isLocked: false }
+                ]
+            },
+            {},
+            {},
+            'doc_1'
+        ]
+    },
+    {
+        key: 'opportunities',
+        label: '街区机会与节庆缺席',
+        method: 'checkDistrictOpportunities',
+        mode: 'pure',
+        modeText: '纯函数（评估机会 + 记一条节庆缺席）',
+        hint: '上下文（对象）',
+        args: [{}]
+    },
+    {
+        key: 'sharing',
+        label: '共享草稿与撤销',
+        method: 'controlSharing',
+        mode: 'pure',
+        modeText: '纯函数（建草稿 → 预览 → 标已读 → 当场撤销）',
+        hint: '草稿（snippet + recipients）/ 接收人',
+        args: [{ snippet: '一段', recipients: ['char_lin'] }, 'char_lin']
     }
 ]);
 /**

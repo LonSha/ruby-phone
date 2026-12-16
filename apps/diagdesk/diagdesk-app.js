@@ -1501,14 +1501,14 @@ Object.assign(DiagdeskApp.prototype, {
  *
  * 治的债：config/subsystem-orchestrator.js 有二十四个方法在产品端零调用。它们各自包着
  *   一件内核，而那些内核全仓没有 App 消费者 —— 于是「发一张授权 / 摆件进房 / 存工作包」
- *   这些动作在界面上从来没有入口。这里把其中十二个接成一张能跑的台面。
+ *   这些动作在界面上从来没有入口。DM6 接进前十二个，DM7 补完后十二个，现在二十四条全在这张台上。
  *
  * 三条纪律（与 permission-centre 那一族同源）：
  *   ① 取数只走 window.VirtualPhone.subsystems，本件不另建第二个中枢；
  *   ② 参数是用户给的（参数框里的文本原样 JSON 解析成数组），台面不替你猜一个默认值顶上；
  *   ③ 结论只信内核的 ok 字段与它的抛错，台面不加一句「应该成功了」。
  *
- * 为什么十二条都写成逐条点名而不是 hub[key]：本仓的死方法判据按「方法名在真代码里出现过」
+ * 为什么二十四条都写成逐条点名而不是 hub[key]：本仓的死方法判据按「方法名在真代码里出现过」
  *   算活，动态取名字会让这些方法继续挂在冻结账本上 —— 那等于把「接上了」写成注释里的谎。
  * ============================================================ */
 Object.assign(DiagdeskApp.prototype, {
@@ -1565,7 +1565,7 @@ Object.assign(DiagdeskApp.prototype, {
         this._coordLast[out.key] = { at: this.now(), ok: out.ok === true, why: out.why, line: out.line };
         return out;
     },
-    /* ---------- 跑一次：十二条逐条点名 ---------- */
+    /* ---------- 跑一次：二十四条逐条点名 ---------- */
     coordRun(key) {
         const k = toStr(key);
         const out = { key: k, ok: false, why: '', line: '', argsText: this.coordArgsText(k) };
@@ -1606,9 +1606,22 @@ Object.assign(DiagdeskApp.prototype, {
                 case 'incident': res = hub.advanceIncident(a[0], a[1], a[2]); break;
                 case 'work-package': res = hub.manageWorkPackage(a[0]); break;
                 case 'offline-import': res = hub.planOfflineBundleImport(a[0]); break;
-                case 'context-card': res = hub.mergeContextCard(a[0], a[1]); break;
+                case 'context-card': res = hub.mergeContextCard(a[0], a[1], a[2], a[3]); break;
                 case 'rhythm': res = hub.manageDailyRhythm(a[0]); break;
                 case 'presence': res = hub.coordinatePresence(a[0], a[1]); break;
+                /* ---------- [R29-DM7] 后 12 条：接收参数的形状已按真内核签名改过，逐条点名 ---------- */
+                case 'co-built-world': res = hub.evolveCoBuiltWorld(a[0], a[1]); break;
+                case 'creator-bundle': res = hub.manageCreatorBundle(a[0], a[1]); break;
+                case 'relay-intent': res = hub.relayIntent(a[0]); break;
+                case 'media-project': res = hub.manageMediaProject(a[0], a[1], a[2]); break;
+                case 'mentorship': res = hub.pauseMentorship(a[0]); break;
+                case 'anchor-resume': res = hub.anchorWorkspaceResume(a[0], a[1]); break;
+                case 'scenario': res = hub.advanceScenario(a[0], a[1], a[2]); break;
+                case 'response-cadence': res = hub.checkResponseCadence(a[0], a[1], a[2], a[3]); break;
+                case 'proposal-verdict': res = hub.adjudicateProposal(a[0], a[1]); break;
+                case 'diff-desk': res = hub.handleDiffEditing(a[0], a[1], a[2], a[3]); break;
+                case 'opportunities': res = hub.checkDistrictOpportunities(a[0]); break;
+                case 'sharing': res = hub.controlSharing(a[0], a[1]); break;
                 default:
                     out.why = 'unknown-op';
                     out.line = '台面没有这一行（' + k + '）';

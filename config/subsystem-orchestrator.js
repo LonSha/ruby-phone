@@ -419,27 +419,45 @@ export class SubsystemOrchestrator {
         return { presence, invite, cancel, resolved };
     }
 
-    /**
+/**
      * 双人共建世界演化
+     *
+     * 【R29-DM7 修正：本方法此前是**错参假驱动**】三条调用都少传了台账状态：
+     *   proposeWorldChange(state, spec) 只给了 spec ⇒ 状态被当成提案、spec 落空 ⇒ 恒
+     *   proposer-and-summary-required；adjudicateWorldProposal(state, id, decision) 又只给了
+     *   id 与布尔 true（内核认的是状态枚举，不是布尔）；getCoBuiltWorldChronicle(state) 无参。
+     *   净效果是「每次调用都成功返回、每一项都空」—— 本仓最贵的那个形态。
+     *   现在按真签名重写：台账由调用方显式给（本方法不再自己编一份），
+     *   裁决用内核自己的枚举 accepted，纪要读裁决之后的那份状态。
      */
-    evolveCoBuiltWorld(proposal) {
-        const prop = proposeWorldChange(proposal);
-        const adj = adjudicateWorldProposal(prop.id, true);
-        const chronicle = getCoBuiltWorldChronicle();
+    evolveCoBuiltWorld(state, proposal) {
+        const prop = proposeWorldChange(state, proposal);
+        if (!prop || prop.success !== true) {
+            return { prop, adj: null, chronicle: getCoBuiltWorldChronicle(state) };
+        }
+        const adj = adjudicateWorldProposal(prop.state, prop.proposal.id, 'accepted');
+        const chronicle = getCoBuiltWorldChronicle((adj && adj.state) || prop.state);
         return { prop, adj, chronicle };
     }
-
     /**
      * 创作者生态包管理
+     *
+     * 【R29-DM7 修正】此前 buildCreatorBundle 的**信封**被当成 bundle 传下去
+     *   （inspectBundleDependencies 读不到 id ⇒ valid=false），installBundleSelective 少 state，
+     *   uninstallBundle 少 state 且 id 取的是信封上的 undefined。
+     *   现在：先看 build 成没成，再拿真 bundle 查依赖，装与卸都走内核返回的 state。
+     *   装完即卸是**演练**口径（不留装态）—— 与日程序列那两行同族，界面照抄，不写成「已装」。
      */
-    manageCreatorBundle(bundleDef) {
-        const bundle = buildCreatorBundle(bundleDef);
-        const deps = inspectBundleDependencies(bundle);
-        const install = installBundleSelective(bundle, deps.valid || []);
-        const uninstall = uninstallBundle(bundle.id);
-        return { bundle, deps, install, uninstall };
+    manageCreatorBundle(state, bundleDef) {
+        const built = buildCreatorBundle(bundleDef);
+        if (!built || built.success !== true) {
+            return { built, deps: null, install: null, uninstall: null };
+        }
+        const deps = inspectBundleDependencies(built.bundle, []);
+        const install = installBundleSelective(state, built.bundle);
+        const uninstall = uninstallBundle((install && install.state) || state, built.bundle.id);
+        return { built, deps, install, uninstall };
     }
-
     /**
      * 节奏日程与编排
      */
@@ -451,10 +469,15 @@ export class SubsystemOrchestrator {
 
     /**
      * 差异编辑台决策
+     *
+     * 【R29-DM7 修正】此前把 draft（文本）当 diffResult、把 applied（结果对象）当 state 传，
+     *   两处都是「形状不对 ⇒ 静默返回空」（mergedText 空、locked 报 invalid-params）。
+     *   现在 diffResult 由调用方给（computeParagraphDiff 的产物），
+     *   锁定那一步的台账与文档号也由调用方给 —— 本方法不再替内核编一份形状。
      */
-    handleDiffEditing(draft, decisions) {
-        const applied = applyParagraphDecisions(draft, decisions);
-        const locked = lockParagraphIndex(applied, 0);
+    handleDiffEditing(diffResult, decisions, state, docId) {
+        const applied = applyParagraphDecisions(diffResult, decisions || {});
+        const locked = lockParagraphIndex(state, docId, 0);
         return { applied, locked };
     }
 
@@ -479,6 +502,11 @@ export class SubsystemOrchestrator {
 
     /**
      * 意图接力台推进
+     *
+     * 【R29-DM7 修正】upsertIntent(storage, intent) 收两件（此前只给了 intent，storage 是 undefined
+     *   ⇒ 恒 invalid-intent，什么也没落盘）。这里补上中枢自己的 storage。
+     *   upsertIntent 是 async，函数体里没有 await（写盘是同步的），所以调用当下就写完；
+     *   回执里把它摊开成 saved，不留一个没人等的 Promise。
      */
     relayIntent(intentData) {
         const intent = createIntent(intentData);
@@ -487,20 +515,35 @@ export class SubsystemOrchestrator {
         const answered = resolvePendingQuestion(intent.id, 'confirmed');
         const nextAction = dispatchNextAction(intent.id);
         const filtered = filterIntents({ status: 'active' });
-        const upserted = upsertIntent(intent);
+        const pending = upsertIntent(this.storage, intent);
+        const upserted = (pending && typeof pending.then === 'function')
+            ? { queued: true, note: '内核的 upsertIntent 是 async，这里不等它（写盘同步发生）' }
+            : pending;
         return { intent, advanced, rolled, answered, nextAction, filtered, upserted };
     }
 
     /**
      * 联合媒体制作
+     *
+     * 【R29-DM7 修正】此前四条调用全少 state（createMediaProject(state, spec) 只给了 spec ⇒ 恒
+     *   title-required），后面三条又拿 project.id / prop.id 去当 state 传 ⇒ 恒 project-not-found；
+     *   processSerialIssueState 那一步把 project.id 当「期刊对象」传 ⇒ 恒 invalid_issue。
+     *   现在一路把内核返回的 state 传下去，期刊那一步给一份最小期刊对象（阶段 proposal → published）。
      */
-    manageMediaProject(projectMeta, proposal) {
-        const project = createMediaProject(projectMeta);
-        const prop = submitMediaProposal(project.id, proposal);
-        const reviewed = reviewMediaProposal(project.id, prop.id, 'approved');
-        const published = publishMediaProject(project.id);
-        const serialState = processSerialIssueState(project.id, 1);
-        return { project, prop, reviewed, published, serialState };
+    manageMediaProject(state, projectMeta, proposal) {
+        const created = createMediaProject(state, projectMeta);
+        if (!created || created.success !== true) {
+            return { created, prop: null, reviewed: null, published: null, serialState: null };
+        }
+        const pid = created.project.id;
+        const prop = submitMediaProposal(created.state, pid, proposal);
+        if (!prop || prop.success !== true) {
+            return { created, prop, reviewed: null, published: null, serialState: null };
+        }
+        const reviewed = reviewMediaProposal(prop.state, pid, prop.proposal.id, true);
+        const published = publishMediaProject((reviewed && reviewed.state) || prop.state, pid);
+        const serialState = processSerialIssueState({ id: pid, stage: 'proposal' }, { targetStage: 'published' });
+        return { created, prop, reviewed, published, serialState };
     }
 
     /**
@@ -558,19 +601,31 @@ export class SubsystemOrchestrator {
 
     /**
      * 师徒与生活技能实践
+     *
+     * 【R29-DM7 修正】此前把一个字符串 id 当 project 传给 setPracticePaused ⇒ 内核
+     *   normalizeMentorshipProject 挡掉、恒返回 null（不报错、只是空）。现在由调用方给一份
+     *   真的实践项目对象（内核会按它自己的白名单归一化后返回冻结副本）。
      */
-    pauseMentorship(practiceId) {
-        return setPracticePaused(practiceId, true);
+    pauseMentorship(project) {
+        return setPracticePaused(project, true);
     }
 
     /**
      * 原位续办与工作区锚点
+     *
+     * 【R29-DM7 修正】此前把 workspaceId 当 raw、把 state 当 targetId 传给 createResumeAnchor(raw)；
+     *   recordAnchor(state, spec) 只给了一个字符串（恒 missing-app-or-target-id）；
+     *   transitionAnchorStatus(state, id, status) 少 state，且 'resumed' 不在内核状态枚举里。
+     *   现在：raw 与台账都由调用方给，状态迁移用内核返回的 state 与 anchor.id，
+     *   状态取内核自己的枚举 visited（原来那个 resumed 根本不是合法状态）。
      */
-    anchorWorkspaceResume(workspaceId, state) {
-        const anchor = createResumeAnchor(workspaceId, state);
-        const synced = syncWorkspaceAnchors([anchor]);
-        const recAnchor = recordAnchor(workspaceId, state);
-        const transAnchor = transitionAnchorStatus(recAnchor.id || workspaceId, 'resumed');
+    anchorWorkspaceResume(state, spec) {
+        const anchor = createResumeAnchor(spec);
+        const synced = syncWorkspaceAnchors([], anchor);
+        const recAnchor = recordAnchor(state, spec);
+        const transAnchor = (recAnchor && recAnchor.success === true)
+            ? transitionAnchorStatus(recAnchor.state, recAnchor.anchor.id, 'visited')
+            : { success: false, reason: 'anchor-not-recorded' };
         return { anchor, synced, recAnchor, transAnchor };
     }
 
@@ -583,9 +638,13 @@ export class SubsystemOrchestrator {
 
     /**
      * 生活剧本推进
+     *
+     * 【R29-DM7 修正】advanceScenarioNode(scenario, currentNodeId, chosenBranchId) 要三件，
+     *   此前只传了两件（scenarioId 当 scenario、choice 当 currentNodeId）⇒ 恒 invalid_scenario。
+     *   现在三件都由调用方给：剧本对象、当前节点号、选的分支号。
      */
-    advanceScenario(scenarioId, choice) {
-        return advanceScenarioNode(scenarioId, choice);
+    advanceScenario(scenario, currentNodeId, chosenBranchId) {
+        return advanceScenarioNode(scenario, currentNodeId, chosenBranchId);
     }
 
     /**
@@ -616,11 +675,22 @@ export class SubsystemOrchestrator {
 
     /**
      * 回应节奏与未读包裹
+     *
+     * 【R29-DM7 修正】此前 evaluateCadence(charId, now) 把时间戳当「角色元信息」传；
+     *   createMissedPacket(state, spec) 只给了 charId 与一段固定文本 ⇒ 恒 missing-character-id；
+     *   consumeMissedPacket(state, id) 又少了 state。现在四件都由调用方给：
+     *   节奏台账、角色、角色元信息、上下文；漏接包裹按内核的 spec 形状建，消费走内核返回的 state。
      */
-    checkResponseCadence(charId, now) {
-        const cadence = evaluateCadence(charId, now);
-        const packet = createMissedPacket(charId, { text: 'Hello' });
-        const consumed = consumeMissedPacket(packet.id);
+    checkResponseCadence(state, charId, meta, context) {
+        const cadence = evaluateCadence(charId, meta || {}, context || {});
+        const packet = createMissedPacket(state, {
+            characterId: charId,
+            topic: (context && context.topic) || '漏接的问候',
+            lastMessageSnippet: (context && context.snippet) || '在吗'
+        });
+        const consumed = (packet && packet.success === true)
+            ? consumeMissedPacket(packet.state, packet.packet.id)
+            : { success: false, reason: 'packet-not-created' };
         return { cadence, packet, consumed };
     }
 
@@ -633,12 +703,16 @@ export class SubsystemOrchestrator {
 
     /**
      * 共享控制与草稿
+     *
+     * 【R29-DM7 修正】previewRecipientView / markRecipientRead / revokeShare 三件内核收的都是
+     *   **草稿对象**，此前传的是 draft.id 字符串 ⇒ 预览恒 unauthorized、标记恒原样返回、
+     *   撤销恒 null。现在三件都传草稿对象，撤销理由也如实写「用户撤销」。
      */
     controlSharing(draftMeta, recipient) {
         const draft = buildShareDraft(draftMeta);
-        const preview = previewRecipientView(draft.id, recipient);
-        const marked = markRecipientRead(draft.id, recipient);
-        const revoked = revokeShare(draft.id);
+        const preview = previewRecipientView(draft, recipient);
+        const marked = markRecipientRead(draft, recipient);
+        const revoked = revokeShare(draft, 'user-revoked');
         return { draft, preview, marked, revoked };
     }
 
@@ -661,11 +735,17 @@ export class SubsystemOrchestrator {
 
     /**
      * 上下文合流卡片
+     *
+     * 【R29-DM7 修正】三条内核签名是 createContextCard(cardId, title, options) /
+     *   mergeContextItem(card, itemType, item) / summarizeContextCard(card)。
+     *   此前只给了两件（把整张卡当 cardId、把条目当 itemType），合并恒 invalid-item，
+     *   而摘要那一步又把「失败回执」当卡片读 .notifications.length ⇒ 直接抛。
+     *   现在四件照真签名给下去，摘要只读成功的合并结果（失败就读原卡）。
      */
-    mergeContextCard(initial, incoming) {
-        const card = createContextCard(initial);
-        const merged = mergeContextItem(card, incoming);
-        const summary = summarizeContextCard(merged);
+    mergeContextCard(cardId, title, itemType, item) {
+        const card = createContextCard(cardId, title);
+        const merged = mergeContextItem(card, itemType, item);
+        const summary = summarizeContextCard((merged && merged.ok === true && merged.card) ? merged.card : card);
         return { card, merged, summary };
     }
 
@@ -692,11 +772,16 @@ export class SubsystemOrchestrator {
 
     /**
      * 主动提案与共同世界裁决
+     *
+     * 【R29-DM7 修正】adjudicateCharacterProposal(proposal, userVerdict) 收的是**提案对象与裁决**，
+     *   此前把 charId 当提案、把提案当裁决传 ⇒ 恒 invalid_proposal（而提案自己那条 status
+     *   永远停在 pending）。现在两件都由调用方给；rejectProposal 只在内核真给了提案号时才调。
      */
-    adjudicateProposal(charId, proposal) {
-        const rejected = rejectProposal(proposal.id);
+    adjudicateProposal(proposal, userVerdict) {
+        const pid = (proposal && proposal.id) ? proposal.id : '';
+        const rejected = pid ? rejectProposal(pid) : { success: false, reason: 'proposal-id-required' };
         const resumed = resumeProactiveScheduler();
-        const adjudicated = adjudicateCharacterProposal(charId, proposal);
+        const adjudicated = adjudicateCharacterProposal(proposal, userVerdict || {});
         return { rejected, resumed, adjudicated };
     }
 

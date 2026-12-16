@@ -534,7 +534,7 @@
     {
       "dir": "diagdesk",
       "js_files": 7,
-      "js_lines": 4885,
+      "js_lines": 5027,
       "core_files": [
         "diagdesk-data.js"
       ],
