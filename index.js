@@ -466,6 +466,10 @@ import { MOTION_STORAGE_KEY, applyMotionLevel, applyMotionGate, bindVisibilityGa
  *   环形缓冲有界保存、可 arm/disarm。 */
 import { createPerfSampler } from './config/perf-sampler.js';
 import { APP_LAZY_ROUTES, APP_LAZY_ROUTE_INDEX } from './config/app-lazy-routes.js';   // [v3.61.0 · 计划 O6] 表驱动懒加载路由
+/* [R30 · 合并第 1 组] 入口收敛后的**旧入口别名重定向**真源：被并进宿主的 App
+ *   （comms / callscene）仍有旧派发点（全局搜索、通知中心、跨 App 靶心）。
+ *   在咽喉处改写为「宿主 App + 宿主页签」，而不是让它落进「没有这个 App」的空路。 */
+import { mergedHostOf, mergedTabOf } from './config/app-merge-aliases.js';
 /* [R25-X1]崩溃边界：一个 App抛错只挂它自己。内核零依赖，宿主只提供重启动作。 */
 import { createCrashBoundary, crashLine } from './config/app-crash-boundary.js';
 /* [R25-O9]错误可读化：用户侧只看得懂人话，看不到控制台原文。 */
@@ -538,6 +542,11 @@ const WECHAT_MESSAGE_SOUND_URL = new URL('./assets/sounds/iphone-message-notific
 //   「清数据后内存仍持有已清数据」的静默串味（v2.23/v2.24/v2.46/v2.53 四处新增 App
 //   都靠人手补三份才没出漏）。表驱动 + 统一入口，从根上杜绝三份漂移。
 const ST_PHONE_REBIND_APP_KEYS = [
+    /* [R30 · 合并第 1 组] 被并进 phone 的两个 App（comms / callscene）不再有独立入口，
+     *   但它们的类仍有 onChatChanged：实例由 phone 视图挂在 VirtualPhone.commsApp /
+     *   .callApp 上（apps/phone/phone-view.js 的 _ensureSubApps），故键仍留在这张表里 ——
+     *   换会话时由同一条重绑路清，语义与合并前一致。 */
+    'commsApp', 'callApp',
     'tiebaApp', 'xhsApp', 'gachaApp', 'readingApp', 'tarotApp',
     'healthApp', 'achievementApp', 'playbookApp',
     'bilibiliApp', 'theaterApp',
@@ -556,7 +565,6 @@ const ST_PHONE_REBIND_APP_KEYS = [
     'blockApp',       // [v3.27.0] 拉黑：读数现取，但仍进表（下帧现取，防将来加缓存时漏重绑）
     'iotApp',         // [v4.186.0] 智能家居：有 destroy 出口且读数随会话走，必须进表
     'shareApp',       // [v4.187.0] 近场快传：有 destroy 出口且读数随会话走，必须进表
-    'callApp',        // [v4.188.0] 情境通话：有 destroy 出口且读数随会话走，必须进表
     'socialApp',      // [v4.188.0] 朋友圈：有 destroy 出口且读数随会话走，必须进表
     'dailyApp',       // [v4.188.0] 生活织机：有 destroy 出口且读数随会话走，必须进表
     'keyboardApp',    // [v4.188.0] 口癖联想：有 destroy 出口且读数随会话走，必须进表
@@ -679,9 +687,6 @@ const ST_PHONE_REBIND_APP_KEYS = [
                       //             换会话必须丢（那是旧会话的判定：留着会把「上一段被拒的操作」
                       //             贴到新会话的事务台上）；事务本体在 affairs_v1 那一格（前缀 ^aff_），
                       //             随会话隔离，下一次 render 现取。
-    'commsApp',   // [v4.49.0 · 第六期 R6-O2] 会话台：上一次动作归因（_lastAction）与页签是**实例态** ——
-                      //             换会话必须丢（否则旧会话的「刚标记过已回」会贴到新会话的会话台上）；
-                      //             交流本体在 comm_threads_v1 那一格（前缀 ^comm），随会话隔离。
     'searchApp',      // [v3.58.0] 全局搜索：持本轮扫描代际（_scanGen）与指向当前会话的宿主源表 ——
                       //             换会话必须作废旧扫描并重新对齐源表（旧源表的 chatContext 还指着
                       //             上一段对话的 history 数组）。此前它不在表里：换会话后旧扫描仍算
@@ -12663,7 +12668,18 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
             } catch (_e) { appStyleLoader = null; }
             // 监听打开APP
             window.addEventListener('phone:openApp', (e) => {
-                const { appId } = e.detail;
+                let { appId } = e.detail;
+                /* [R30 · 合并第 1 组] 别名重定向：被并进宿主的 App 仍有旧派发点。
+                 *   改写 detail 本身（下游读的是 e.detail，不是这个局部变量），
+                 *   这样 normalizeOpenDetail / applyOpenDetail 那条链一行都不用改。
+                 *   没有登记页签时只改 appId（只到宿主首屏，不假装投过页签）。 */
+                const _mergedHost = mergedHostOf(appId);
+                if (_mergedHost) {
+                    const _mergedTab = mergedTabOf(appId);
+                    e.detail.appId = _mergedHost;
+                    if (_mergedTab) e.detail.tab = _mergedTab;
+                    appId = _mergedHost;
+                }
                 const homeGuardUntil = Number.parseInt(String(window.VirtualPhone?._homeReturnGuardUntil || '0'), 10) || 0;
                 if (Date.now() < homeGuardUntil) {
                     return;

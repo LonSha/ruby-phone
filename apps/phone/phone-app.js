@@ -42,6 +42,16 @@ export class PhoneApp {
         }
     }
 
+    /* [R30 · 合并第 1 组] 旧入口的页签投递口：`index.js` 会把被并进来的 App（comms / callscene）
+     *   重定向成 `{ appId: 'phone', tab: 'comms' }`（真源 config/app-merge-aliases.js）。
+     *   口径按 config/app-open-detail.js：**先 setTab 再 render**；本处只把页签落到
+     *   `phoneCallView.currentView`，真正的分发在 PhoneCallView.render() 的 switch 里。
+     *   收不下的页签名直接忽略（宁可不跳，不许假装跳过）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        if (!['call', 'sms', 'comms', 'callscene'].includes(t)) return;
+        this.phoneCallView.currentView = t;
+    }
     render() {
         this.phoneCallView.render();
     }
@@ -55,6 +65,7 @@ export class PhoneApp {
         // 2. 领地保护：确认当前视图属于通话APP
         const domCurrentView = document.querySelector('.phone-view-current');
         if (!domCurrentView || (!domCurrentView.querySelector('.phone-call-main') &&
+            !domCurrentView.querySelector('.call-root') && /* [R30 · 第 1 组] 声场页（被并进来的 callscene）也算本 App 领地 */
             !domCurrentView.querySelector('.phone-sms-main') &&
             !domCurrentView.querySelector('.phone-sms-thread') &&
             !domCurrentView.querySelector('.phone-call-contacts') &&
@@ -119,6 +130,18 @@ export class PhoneApp {
         }
         this.phoneCallView.clearTtsCache?.();
         this.phoneCallView.clearPersistedTtsCache?.();
+        /* [R30 · 合并第 1 组] 换会话要丢被并进来的两个 App 的实例态（原先进 index.js 的
+         *   REBIND 表就是为了这件事）：这里改由宿主自己丢，语义不变。 */
+        this.phoneCallView._commsApp = null;
+        this.phoneCallView._callSceneApp = null;
+        /* 连同 VirtualPhone 上的挂载点一起丢：那两个键在换会话重绑表里，
+         *   留着旧实例会让「清过的心跳」又被下一次重绑找回来。 */
+        try {
+            if (window.VirtualPhone) {
+                window.VirtualPhone.commsApp = null;
+                window.VirtualPhone.callApp = null;
+            }
+        } catch (_e) { /* 无 window（测试环境）时无事可做 */ }
         this.phoneCallView.chatMessages = [];
     }
 

@@ -1307,14 +1307,8 @@ export const APPS = [
         badge: 0,
         data: {},
     },
-    {
-        id: 'comms',
-        name: '会话台',
-        icon: '💬',
-        color: '#5c8f9e',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 合并第 1 组] comms（会话台）不再单独注册：入口收进 phone 的「会话」页签，
+     *   index.js 侧由 phone 直接实例化 CommsApp；模块与测试原地保留。 */
     {
         // [v4.186.0] 智能家居中枢：重构自 apps/iot/smart-home-ambient-iot-hub.js 的 40 行内核。
         //   源把状态放在类字段、自己产叙事与 prompt 指令 —— 本件改为纯函数内核 + PhoneStorage，
@@ -1337,18 +1331,8 @@ export const APPS = [
         badge: 0,
         data: {},
     },
-    {
-        // [v4.188.0] 情境通话声场：重构自 apps/call/ 两个死内核（environment.includes 拼场景
-        //   + 类持 activeCall 自己 Date.now + 认不出场景兜成暴雨 + 叙事写死进 subtext）。
-        //   本件改为纯函数内核 + PhoneStorage，注入只给声学数值；会话键走 ^call_scene_。
-        id: 'callscene',
-        name: '情境通话',
-        icon: '📞',
-        color: '#a78bfa',
-        badge: 0,
-        data: {},
-    },
-    {
+            // [v4.188.0] 情境通话声场：入口已并入 phone 的「声场」页签（R30 合并第 1 组），不再占注册项。
+        {
         // [v4.188.0] 自主朋友圈：重构自 npc-autonomous-social-feed-engine.js 的 95 行内核。
         //   源把认不出的时段兜成 night、moodTag 收任何字面量、自己 Date.now+Math.random 造 id。
         //   本件改为纯函数内核 + PhoneStorage，注入只给计数；会话键走 ^social_ 前缀。

@@ -282,20 +282,23 @@ test('C3 通话记录文本时间能进交流读数（漏接这一格的真入�
 /* ============================================================
  * D 面：接线（四处注册 / 键 / 样式 / 消费矩阵）
  * ========================================================== */
-test('D1 四处注册齐备：APPS / 懒加载路由表 / 页签真源表 / REBIND 表', () => {
+test('D1 入口已收进 phone（R30 合并第 1 组）：APPS/路由表不再单列，phone 的「会话」页签挂的就是本件', () => {
     const apps = read('config/apps.js');
-    assert.ok(apps.indexOf("id: 'comms'") >= 0, 'APPS 必须登记 comms');
-    assert.ok(apps.indexOf("name: '会话台'") >= 0, 'APPS 必须有中文名');
+    assert.equal(apps.indexOf("id: 'comms'"), -1, 'APPS 不得再单列 comms（已并入 phone，单列就是又长出一个入口）');
     const lazy = read('config/app-lazy-routes.js');
-    assert.ok(lazy.indexOf('id: "comms"') >= 0, '懒加载路由表必须登记');
-    assert.ok(lazy.indexOf('key: "commsApp"') >= 0, 'key 必须与 REBIND 表同名');
-    assert.ok(lazy.indexOf('cls: "CommsApp"') >= 0, 'cls 必须与 App 导出类同名');
-    assert.ok(lazy.indexOf('module: "./apps/comms/comms-app.js"') >= 0, 'module 路径必须指向真文件');
+    assert.equal(lazy.indexOf('id: "comms"'), -1, '懒加载路由表不得再单列 comms');
+    /* 模块本体一行未删：入口收敛不等于功能少 */
+    const moduleSrc = read(APP_REL);
+    assert.ok(moduleSrc.indexOf('export class CommsApp') > 0, '模块本体必须仍在原处');
+    /* 宿主：phone 必须真挂它（import + 页签 + 页签分支），否则「合并」就变成「删功能」 */
+    const phoneView = read('apps/phone/phone-view.js');
+    assert.ok(phoneView.indexOf("from '../comms/comms-app.js'") > 0, 'phone-view 必须导入 CommsApp');
+    assert.ok(phoneView.indexOf('new CommsApp(') > 0, 'phone-view 必须真实例化 CommsApp');
+    assert.ok(phoneView.indexOf('id="phone-call-mode-comms"') > 0, '电话页签必须多出「会话」一档');
+    assert.ok(phoneView.indexOf("case 'comms'") > 0, '视图分支必须能到达 comms');
+    /* 页签真源表仍描述该文件（它描述的是源码里的页签形态，与是否单列 App 无关） */
     const tabs = read('config/tab-source.js');
-    assert.ok(tabs.indexOf('comms: Object.freeze') >= 0, '页签真源表必须登记');
-    assert.ok(tabs.indexOf("file: 'apps/comms/comms-app.js', shape: 'single'") >= 0, '必须是 single 形态');
-    const idx = read(INDEX_REL);
-    assert.ok(idx.indexOf("'commsApp'") >= 0, '★ REBIND 表必须登记（否则换会话串实例态）');
+    assert.ok(tabs.indexOf('comms: Object.freeze') >= 0, '页签真源表仍须描述 comms 的 single 形态');
 });
 
 test('D2 键与隔离：comm_threads_v1 进 keys-audit，^comm 进 storage 会话前缀族', () => {
@@ -327,22 +330,14 @@ test('D3 样式双侧：源面 comms.css 与运行时投递面 phone.css 类前�
     assert.ok(bundled.indexOf('@media (max-width: 340px)') >= 0, '运行时面也必须带窄屏段');
 });
 
-test('D4 消费矩阵：comms 行在场，且声明与磁盘真源同源', () => {
+test('D4 入口收敛后：消费矩阵不再单列 comms，F1 钩子本体仍在（功能未减）', () => {
     const mx = read('config/app-consumption-matrix.js');
-    assert.ok(mx.indexOf('appId: "comms"') >= 0, '消费矩阵必须登记 comms 行');
-    const row = mx.slice(mx.indexOf('appId: "comms"'));
-    const seg = row.slice(0, row.indexOf('})'));
-    assert.ok(seg.indexOf('F1_inject: true') >= 0, '★ F1 必须为真（App 自己挂了生成前钩子）');
-    assert.ok(seg.indexOf('F6_lifecycle: true') >= 0, '★ F6 必须为真（已进 REBIND 表）');
-    /* 与磁盘真源对账（不信矩阵自述） */
+    assert.equal(mx.indexOf('appId: "comms"'), -1, '消费矩阵不得再单列 comms 行');
     const appSrc = read(APP_REL);
-    assert.ok(appSrc.indexOf('GENERATE_BEFORE_COMBINE_PROMPTS') >= 0, 'F1 真源：App 内必须出现主钩子常量');
-    const idx = read(INDEX_REL);
-    const ri = idx.indexOf('ST_PHONE_REBIND_APP_KEYS = [');
-    const blk = idx.slice(ri, idx.indexOf('\n];', ri));
-    assert.ok(blk.indexOf('commsApp') >= 0, 'F6 真源：REBIND 表内必须出现 commsApp');
+    assert.ok(appSrc.indexOf('GENERATE_BEFORE_COMBINE_PROMPTS') >= 0, 'F1 真源：App 内必须仍出现主钩子常量');
+    const phoneView = read('apps/phone/phone-view.js');
+    assert.ok(phoneView.indexOf('this._commsApp.render(') > 0, 'phone 挂载时必须调它的 render（钩子在 render 里挂）');
 });
-
 /* ============================================================
  * E 面：负控制三向自证
  * ========================================================== */

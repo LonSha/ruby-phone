@@ -222,15 +222,31 @@ test('D3 草稿超长拒收，不静默截断', () => {
 });
 
 /* ══════════ E 接线（四件共用一套判法） ══════════ */
-test('E1 四件的五处接线都在', () => {
+/* [R30 · 合并第 1 组] callscene 的入口已收进 phone（通话 / 短信 / 会话 / 声场 四档页签），
+ *   判据跟着换成「入口不单列、但模块本体在且被 phone 真挂载」——与 system-v4490 的 D1 同规格。
+ *   social / daily / keyboard 三件未动，判据保持原样（一处没少）。 */
+test('E1 五处接线都在（callscene 入口并进 phone，本体与挂载都在）', () => {
     const apps = read('config/apps.js');
-    for (const id of ['callscene', 'social', 'daily', 'keyboard']) {
+    for (const id of ['social', 'daily', 'keyboard']) {
         assert.ok(apps.indexOf("id: '" + id + "'") > 0, 'config/apps.js 缺 ' + id);
     }
+    assert.equal(apps.indexOf("id: 'callscene'"), -1, 'R30：callscene 入口已收进 phone，不得再单列注册');
     const routes = read('config/app-lazy-routes.js');
-    for (const m of ['apps/call/call-app.js', 'apps/social/social-app.js', 'apps/daily/daily-app.js', 'apps/keyboard/keyboard-app.js']) {
+    for (const m of ['apps/social/social-app.js', 'apps/daily/daily-app.js', 'apps/keyboard/keyboard-app.js']) {
         assert.ok(routes.indexOf(m) > 0, '懒加载路由缺 ' + m);
     }
+    assert.equal(routes.indexOf('apps/call/call-app.js'), -1, 'R30：call 不再有独立懒加载入口');
+    /* 模块本体一行不删（「功能最好不要少」的硬约束）。 */
+    for (const f of ['apps/call/call-app.js', 'apps/call/call-view.js', 'apps/call/call-data.js']) {
+        assert.ok(fs.existsSync(path.join(ROOT, f)), '模块本体不得删：' + f);
+        assert.ok(read(f).length > 200, '模块本体不得清空：' + f);
+    }
+    /* 挂载点：phone 视图必须真导入 + 真 new + 真有那一档页签与分支。 */
+    const pv = read('apps/phone/phone-view.js');
+    assert.ok(pv.indexOf("from '../call/call-app.js'") > 0, 'phone-view 必须导入 CallApp');
+    assert.ok(pv.indexOf('new CallApp(') > 0, 'phone-view 必须真 new CallApp');
+    assert.ok(pv.indexOf("case 'callscene'") > 0, 'phone-view 必须有 callscene 分支');
+    assert.ok(pv.indexOf('phone-call-mode-scene') > 0, 'phone-view 必须有声场页签');
     const storage = read('config/storage.js');
     for (const p of ['/^call_scene_/', '/^social_/', '/^daily_/', '/^ime_/']) {
         assert.ok(storage.indexOf(p) > 0, '会话前缀缺 ' + p);
@@ -240,11 +256,15 @@ test('E1 四件的五处接线都在', () => {
         assert.ok(keys.indexOf(k) > 0, '键未登记：' + k);
     }
     const index = read('index.js');
-    for (const k of ['callApp', 'socialApp', 'dailyApp', 'keyboardApp']) {
+    for (const k of ['socialApp', 'dailyApp', 'keyboardApp']) {
         assert.ok(index.indexOf("'" + k + "'") > 0, '重绑表缺 ' + k);
     }
+    /* [R30] 两个被并 App 的类仍有 onChatChanged ⇒ 键必须留在换会话重绑表里（C 面判据），
+     *   实例由 phone 视图挂在 VirtualPhone.callApp / .commsApp 上，不是幽灵条目。 */
+    assert.ok(index.indexOf("'callApp'") > 0, 'R30：callApp 仍须在换会话重绑表里');
+    assert.ok(index.indexOf("'commsApp'") > 0, 'R30：commsApp 仍须在换会话重绑表里');
+    assert.ok(pv.indexOf('window.VirtualPhone.callApp = new CallApp(') > 0, 'phone 视图必须把 CallApp 实例挂到 VirtualPhone.callApp（重绑表才找得到）');
 });
-
 test('E2 四个控制器都走 writeReceipt，零定时器零网络', () => {
     for (const f of ['apps/call/call-app.js', 'apps/social/social-app.js', 'apps/daily/daily-app.js', 'apps/keyboard/keyboard-app.js']) {
         const s = read(f);

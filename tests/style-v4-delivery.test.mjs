@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APPS } from '../config/apps.js';
+import { mergedHostOf, mergedHomeDirOf, MERGED_APP_ALIASES } from '../config/app-merge-aliases.js';
 
 import {
     V4_SHEETS, v4PlanFor, deliverV4, deliverV4All, v4DeliverySelfCheck,
@@ -161,7 +162,14 @@ test('D8. 每条 v4 文件真的在盘上（登记表与磁盘同源）', () => 
     }
     assert.deepEqual(missing, [], '登记了但磁盘上没有：' + JSON.stringify(missing.slice(0, 5)));
     const ids = new Set(APPS.map(({ id }) => id));
-    assert.deepEqual(V4_SHEETS.filter(({ appId }) => !ids.has(appId)).map(({ appId }) => appId), []);
+    /* [R30] 「有入口」的两种合法形态：自己注册，或已被并进某个**已注册**的宿主
+     *   （见 config/app-merge-aliases.js）。宿主自己必须是注册 App —— 不许链式并。 */
+    const hasEntry = (appId) => {
+        if (ids.has(appId)) return true;
+        const host = mergedHostOf(appId);
+        return Boolean(host && ids.has(host));
+    };
+    assert.deepEqual(V4_SHEETS.filter(({ appId }) => !hasEntry(appId)).map(({ appId }) => appId), []);
     assert.equal(v4PlanFor('callscene')?.css, './apps/call/callscene.v4.css');
     assert.equal(v4PlanFor('call'), null);
 
@@ -170,11 +178,25 @@ test('D8. 每条 v4 文件真的在盘上（登记表与磁盘同源）', () => 
     const files = fs.readdirSync(appsDir, { recursive: true });
     for (const file of files.filter((name) => name.endsWith('.v4.css'))) {
         const appId = path.basename(file, '.v4.css');
-        assert.ok(ids.has(appId), `${file}: has no App route`);
+        assert.ok(hasEntry(appId), `${file}: has no App route`);
         const dir = path.dirname(file);
         const localOwners = files.filter((name) => path.dirname(name) === dir && name.endsWith('.js'))
             .filter((name) => fs.readFileSync(path.join(appsDir, name), 'utf8').includes(`new URL('./${path.basename(file)}', import.meta.url)`));
         assert.equal(Number(central.has(file)) + localOwners.length, 1, `${file}: expected one direct stylesheet owner`);
+    }
+});
+
+test('D8b. 合并别名表不许当豁免漏洞（宿主必须已注册、被并的不得再自己注册）', () => {
+    const ids = new Set(APPS.map(({ id }) => id));
+    const entries = Object.entries(MERGED_APP_ALIASES);
+    assert.ok(entries.length > 0, 'R30 第 1 组已并入 comms/callscene，表不该是空的');
+    for (const [id, host] of entries) {
+        assert.ok(host && typeof host === 'string', id + ' 的宿主必须是单个 appId 字符串（不许数组/链式）');
+        assert.notEqual(host, id, id + ' 不许自指');
+        assert.ok(ids.has(host), id + ' 的宿主 ' + host + ' 必须是已注册的 App（别处判据会查）');
+        assert.equal(ids.has(id), false, id + ' 已被并进 ' + host + '，不得再自己注册（入口数只许降）');
+        /* 模块本体与样式必须还在：「功能最好不要少」。 */
+        assert.ok(fs.existsSync(path.join(ROOT, mergedHomeDirOf(id))), id + ' 的模块本体目录不得删：' + mergedHomeDirOf(id));
     }
 });
 

@@ -51,6 +51,15 @@ import {
 } from './phone-text-core.js';
 /* 消息侧剧情时刻走全仓唯一出口（`storyAt` 优先 / 老字段 `timestamp` 兼容；墙钟不回退）。 */
 import { storyTsOf } from '../../config/time-source.js';
+/* [R30 · 合并第 1 组 · 通讯] 会话台（comms）与情境通话（callscene）不再各自占一个 App 入口，
+ *   收进本 App 的「通话 / 短信 / 会话 / 声场」四档页签：模块本体原地保留、不删一行，
+ *   只是入口收敛到电话一个图标上（功能不减、桌面少两个图标）。 */
+import { CommsApp } from '../comms/comms-app.js';
+import { CallApp } from '../call/call-app.js';
+/* [R30 · 合并第 1 组] 被并进来的两个 App 不再走 index.js 的 openApp 通路，
+ *   而它们的 v4 样式表/皮肤原本正是靠那条通路投递的（index.js:2216 的 ensureApp）。
+ *   入口并了、外观丢了就是「功能少了」，故这里显式补投一次（同一条真源，不另写一份表）。 */
+import { v4PlanFor as _v4PlanFor, deliverV4 as _deliverV4 } from '../../config/style-v4-delivery.js';
 
 export class PhoneCallView {
     constructor(app) {
@@ -105,6 +114,12 @@ export class PhoneCallView {
                 break;
             case 'settings':
                 this.renderSettings();
+                break;
+            case 'comms':
+                this.renderCommsBoard();
+                break;
+            case 'callscene':
+                this.renderCallScene();
                 break;
             case 'transcript':
                 // transcript 需要 record 参数，从 main 重新渲染
@@ -191,9 +206,72 @@ export class PhoneCallView {
         });
     }
 
+    /* [R30 · 合并第 1 组] 会话台 / 情境通话：作为电话 App 的第 3、4 档页签挂载。
+     *   两个模块本体**原地保留**（apps/comms、apps/call 一行未删），只是不再各占一个桌面入口；
+     *   容器走宿主 getContentContainer()（phone-shell 的唯一合法取法，不直接写 .phone-screen）。 */
+    _ensureSubApps() {
+        /* [R30 · 合并第 1 组] 两个被并进来的 App 仍要挂在 `window.VirtualPhone.<key>` 上：
+         *   换会话重绑表（index.js 的 ST_PHONE_REBIND_APP_KEYS）按 key 找它们并调
+         *   onChatChanged() —— 这两个类都有那个方法，只放在 view 的私有字段里等于漏清。 */
+        if (!this._commsApp) {
+            this._commsApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.commsApp = new CommsApp(this.app.phoneShell, this.app.storage))
+                : new CommsApp(this.app.phoneShell, this.app.storage);
+        }
+        if (!this._callSceneApp) {
+            this._callSceneApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.callApp = new CallApp(this.app.phoneShell, this.app.storage))
+                : new CallApp(this.app.phoneShell, this.app.storage);
+        }
+        this._ensureSubAppAssets('comms');
+        this._ensureSubAppAssets('callscene');
+    }
+    /* [R30 · 合并第 1 组] 补投皮肤（v3）+ v4 样式表：与 index.js 的 openApp 通路同源同表，
+     *   失败只缺外观、不阻断挂载（与 index.js 那条 try/catch 同口径）。 */
+    _ensureSubAppAssets(appId = '') {
+        const id = String(appId || '');
+        if (!id) return;
+        try {
+            if (typeof window !== 'undefined') window.VirtualPhone?.theme?.ensureAppSkin?.(id);
+        } catch (_e) { /* 单 App 皮肤失败只缺皮 */ }
+        try {
+            if (typeof document !== 'undefined') _deliverV4(_v4PlanFor(id));
+        } catch (_e) { /* 单 App v4 投递失败只缺 v4 样式 */ }
+    }
+    renderCommsBoard() {
+        this.currentView = 'comms';
+        this._ensureSubApps();
+        const container = this.app.phoneShell?.getContentContainer?.() || this.app.phoneShell?.screen || null;
+        if (!container) return;
+        container.innerHTML = `
+            <div class="phone-call-main phone-comms-host">
+                ${this._renderPhoneHubHeader('comms')}
+                <div class="phone-comms-host-body" data-owner="comms"></div>
+            </div>
+        `;
+        this._bindPhoneHubHeader('comms');
+        const body = container.querySelector('.phone-comms-host-body');
+        if (body) this._commsApp.render(body);
+    }
+    renderCallScene() {
+        this.currentView = 'callscene';
+        this._ensureSubApps();
+        this._callSceneApp.render();
+        const root = document.querySelector('.phone-view-current');
+        const bar = document.createElement('div');
+        bar.className = 'phone-call-mode-switch phone-call-mode-switch-sub';
+        bar.innerHTML = `
+            <button class="phone-call-mode-tab" id="phone-call-mode-call" role="tab">通话</button>
+            <button class="phone-call-mode-tab" id="phone-call-mode-sms" role="tab">短信</button>
+            <button class="phone-call-mode-tab" id="phone-call-mode-comms" role="tab">会话</button>
+        `;
+        if (root) { root.prepend(bar); this._bindPhoneHubHeader('callscene'); }
+    }
     _renderPhoneHubHeader(activeMode = 'call') {
         const callActive = activeMode === 'call';
         const smsActive = activeMode === 'sms';
+        const commsActive = activeMode === 'comms';
+        const sceneActive = activeMode === 'callscene';
         return `
             <div class="phone-call-main-header phone-call-hub-header">
                 <button class="phone-call-settings-btn phone-call-hub-action" id="phone-call-open-contacts" title="联系人" aria-label="联系人">
@@ -204,9 +282,11 @@ export class PhoneCallView {
                     <i class="fa-solid fa-gear"></i>
                 </button>
             </div>
-            <div class="phone-call-mode-switch" role="tablist" aria-label="通话与短信">
+            <div class="phone-call-mode-switch" role="tablist" aria-label="通话、短信与会话">
                 <button class="phone-call-mode-tab ${callActive ? 'is-active' : ''}" id="phone-call-mode-call" role="tab" aria-selected="${callActive}">通话</button>
                 <button class="phone-call-mode-tab ${smsActive ? 'is-active' : ''}" id="phone-call-mode-sms" role="tab" aria-selected="${smsActive}">短信</button>
+                <button class="phone-call-mode-tab ${commsActive ? 'is-active' : ''}" id="phone-call-mode-comms" role="tab" aria-selected="${commsActive}">会话</button>
+                <button class="phone-call-mode-tab ${sceneActive ? 'is-active' : ''}" id="phone-call-mode-scene" role="tab" aria-selected="${sceneActive}">声场</button>
             </div>
         `;
     }
@@ -228,6 +308,13 @@ export class PhoneCallView {
         });
         root.querySelector('#phone-call-mode-sms')?.addEventListener('click', () => {
             if (activeMode !== 'sms') this.renderSmsList();
+        });
+        /* [R30 · 合并第 1 组] 会话 / 声场两档：被并进来的两个 App 的原生视图，从这里进出。 */
+        root.querySelector('#phone-call-mode-comms')?.addEventListener('click', () => {
+            if (activeMode !== 'comms') this.renderCommsBoard();
+        });
+        root.querySelector('#phone-call-mode-scene')?.addEventListener('click', () => {
+            if (activeMode !== 'callscene') this.renderCallScene();
         });
     }
 

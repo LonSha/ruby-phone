@@ -35,8 +35,12 @@ config/app-library.js、config/app-surfaces.js、index.js 的懒加载表）＋ 
 
 ## 二、两步走（顺序不可换）
 
-- **第 A 步「合并」**：同族只保留**一个入口**，被并的 App 目录删除，能力挂进保留者的页签/子视图。
+- **第 A 步「合并」**：同族只保留**一个入口**，被并的 App 能力挂进保留者的页签/子视图。
   合并期间入口数下降但**能力不减**。
+  > 【2026-12-17 修订 · 用户硬约束「功能最好不要少」】第 1 组执行时定形为
+  > **「入口收敛、模块本体一行不删」**：`apps/<id>/`、它的 CSS、键前缀、专属测试全部留在盘上，
+  > 只是不再各自占一个桌面图标。所以上表「可删行数」在**第 A 步不兑现**（那是第 B 步的事）。
+  > 被并关系登记在 `config/app-merge-aliases.js`（唯一真源），判据按「自己注册 或 宿主已注册」两种形态对账。
 - **第 B 步「精简」**：合并没有价值的薄壳（500～600 行却挂 5～13 个测试文件的那些）直接删。
 
 ## 三、第 A 步：合并表（五组）
@@ -84,3 +88,39 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
 
 - 不重写 wechat —— 它是唯一的核心资产（80,217 行，71 处产品引用）。
 - 不用「冻结账本」掩护红点：合并过程中出现的门红必须当次修掉或写进本文的欠账段。
+
+## 八、执行记录
+
+### 第 1 组·通讯（phone ← comms / callscene）【已完成】
+- **入口**：`config/apps.js` / `config/app-lazy-routes.js` / `config/app-consumption-matrix.js` /
+  `config/app-library.js` / `config/app-surfaces.js` / `index.js` 的 REBIND 表里删 `comms`、`callscene` 两项
+  （注册数 106 → 104）。
+- **能力挂载点**：`apps/phone/phone-view.js` 顶部 import `CommsApp` / `CallApp`，hub 切条从
+  「通话 / 短信」扩为「通话 / 短信 / 会话 / 声场」四档页签；`_ensureSubApps()` 懒建两个实例，
+  `renderCommsBoard()` / `renderCallScene()` 分别挂载。
+- **外观不丢**（`功能最好不要少`）：被并的两个 App 不再走 `index.js` 的 `phone:openApp` 通路，
+  而它们的 **v3 皮肤 + v4 样式表** 原本正是那条通路投递的；故新增 `_ensureSubAppAssets(id)`
+  补投 `theme.ensureAppSkin(id)` 与 `deliverV4(v4PlanFor(id))`（同源同表，失败只缺外观）。
+- **实例态**：`apps/phone/phone-app.js` 的 `clearCache()` 里补丢 `_commsApp` / `_callSceneApp`
+  （原先进 `index.js` 的 REBIND 表就是为了换会话丢实例态，现在由宿主自己丢，语义不变）。
+- **旧入口不失效**（另一条「功能不减」）：`index.js` 的 `phone:openApp` 咽喉里加**别名重定向** ——
+  `{appId:'comms'}` / `{appId:'callscene'}` 改写成 `{appId:'phone', tab:'comms'|'callscene'}`
+  （真源 `config/app-merge-aliases.js` 的 `mergedHostOf` / `mergedTabOf`），
+  `apps/phone/phone-app.js` 新增 `setTab()` 接住这个页签（按 `config/app-open-detail.js` 的
+  「先 setTab 再 render」口径）。全局搜索 / 通知中心 / 跨 App 靶心指向旧 appId 时仍然落在对的页签上。
+- **换会话重绑不断**：两个被并的类都有 `onChatChanged`，故 `'commsApp'` / `'callApp'` 两个键
+  **留在** `index.js` 的 `ST_PHONE_REBIND_APP_KEYS` 里；实例由 phone 视图挂在
+  `window.VirtualPhone.commsApp` / `.callApp` 上（`_ensureSubApps`），`clearCache()` 连挂载点一起丢。
+  声场页（`.call-root`）也补进了 `handleSwipeBack` 的领地判据。
+- **入口数有门**：新增 `scripts/app-entry-ratchet.mjs` + 基线 `tests/audit/app-entry-ratchet.json`
+  （ceiling 104），已串进 `npm run check`（29 → 30 道）。
+- **对账真源**：新增 `config/app-merge-aliases.js`（`comms → phone`、`callscene → phone`），
+  判据改成「自己注册 **或** 被并且宿主已注册」两种合法形态。
+- **改过的判据**（不删只换规格）：`tests/system-v4490.test.mjs` D1/D4、
+  `tests/system-v4188.test.mjs` E1、`tests/style-v4-delivery.test.mjs` D8（+新增 D8b 防「别名表当漏洞」）、
+  `tests/system-v3650_task_entry.test.mjs` 的 B1（页签真源：允许「被并且宿主已注册」，页签仍逐条对源码）。
+- **定向验证**：syntax 2076 文件 · registry（APPS 104 / 懒加载 104 / 样式未覆盖 0）·
+  import-resolve 1121 文件 2473 条 · style-v4-delivery 10/10 · v4188 19/19 · v4490 22/22 ·
+  v4194 11/11 · r14_x1_reply_board 27/27 · v255 13/13 · v4153 13/13 · v3550 18/18 ·
+  v3650 24/24 · v4940 22/22 · v3730 16/16 · v4107 15/15 · v4980 11/11 ·
+  r23_o1 14/14 · config-engine-ledger 9/9 · 浏览器场景 o1-app-enumeration 21/21（104/104 图标可达）。

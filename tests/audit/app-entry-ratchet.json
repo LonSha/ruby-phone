@@ -1,0 +1,12 @@
+{
+  "ceiling": 104,
+  "updatedAt": "2026-12-17",
+  "note": "R30 入口数 ratchet 基线。初始实测 106（comms / callscene 已并入 phone 后为 104）。只许往下改：第 1 组 106→104；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由。",
+  "history": [
+    {
+      "at": "2026-12-17",
+      "ceiling": 104,
+      "why": "第 1 组·通讯：comms / callscene 并进 phone 的四档页签"
+    }
+  ]
+}

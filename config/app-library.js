@@ -74,7 +74,6 @@ export const APP_CATEGORY = Object.freeze({
     stickerdesk: 'social',
     peek: 'social',
     line: 'social',
-    comms: 'social',
     affairs: 'social',
 
     /* —— 内容与阅读 —— */
@@ -175,7 +174,6 @@ export const APP_CATEGORY = Object.freeze({
     /* —— 社交与形象 —— */
     social: 'social',
     keyboard: 'social',
-    callscene: 'social',
     /* —— 系统与诊断（真系统能力）—— */
     share: 'system',
     /* [v4.201.0] 试算台/协议解析/诊断归因的子 App 必须有真实类目，不能静默落入 system。 */

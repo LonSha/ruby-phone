@@ -57,6 +57,7 @@
       "method-consuming",
       "lifecycle",
       "registry",
+      "app-entry-ratchet",
       "keys",
       "source-derivation",
       "bridge-contract",
@@ -74,12 +75,12 @@
       "browser",
       "upstream-face"
     ],
-    "check_chain_len": 26
+    "check_chain_len": 27
   },
   "tests": {
     "test_files": 724,
     "audit_dir_exists": true,
-    "audit_files": 82
+    "audit_files": 83
   },
   "browser": {
     "scenarios": [
@@ -133,8 +134,8 @@
   },
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 106,
-    "index_lines": 15947,
+    "apps_ids": 104,
+    "index_lines": 15963,
     "css_bytes": 679130,
     "crossrepo": {
       "produced_faces": 30
@@ -185,7 +186,7 @@
       "manifest.json",
       "update-log.json"
     ],
-    "sha256_16": "3e569b0d11d0d26f"
+    "sha256_16": "9c1724f75476d1ed"
   },
   "unknown": [
     "静态门枚举口径分叉：按命名约定多出 3 件未被 config/gate-tiers.json 声明（back-semantics-audit.mjs,css-brace-check.mjs,path-portability-check.mjs）—— 它们像门却不是门，或者该登记而未登记"

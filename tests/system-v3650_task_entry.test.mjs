@@ -168,11 +168,18 @@ const sameSet = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 async function tabSourceJudge(dir) {
     const problems = [];
     const mod = await loadMod(dir, TABSRC_REL);
+    /* [R30] 入口收敛后「有入口」有两种合法形态：自己注册，或被并进一个已注册的宿主
+     *   （真源 config/app-merge-aliases.js）。被并的 App 源文件仍在，故页签声明
+     *   照样与源码逐条对账 —— 只是不再要求它自己出现在 APPS 里。 */
+    const aliasMod = await loadMod(dir, 'config/app-merge-aliases.js');
     const appsSrc = readFrom(dir, APPS_REL);
     const appIds = new Set([...appsSrc.matchAll(new RegExp('^ {8}id: ' + Q + '([' + BS + 'w-]+)' + Q, 'gm'))].map((m) => m[1]));
     for (const id of mod.TAB_SOURCE_APPS) {
         const row = mod.TABS_BY_APP[id];
-        if (!appIds.has(id)) { problems.push('表项不在 APPS 里：' + id); continue; }
+        if (!appIds.has(id)) {
+            const host = (aliasMod && typeof aliasMod.mergedHostOf === 'function') ? aliasMod.mergedHostOf(id) : null;
+            if (!(host && appIds.has(host))) { problems.push('表项不在 APPS 里：' + id); continue; }
+        }
         const got = extractFromSource(dir, id, row);
         if (!got.tabs) { problems.push('抽取器没抽到：' + id + '（' + row.shape + '）'); continue; }
         const declared = uniqSorted(row.tabs);

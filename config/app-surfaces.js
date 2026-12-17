@@ -29,7 +29,7 @@ export const DARK_SURFACE_APP_IDS = Object.freeze([
     'chars', 'clock', 'ledger', 'asset', 'usage', 'diagnose', 'focus', 'accounting',
     'piggy', 'regexfilter', 'punchcard', 'avatarframe', 'shop', 'block', 'weather',
     'taobao', 'loverspace', 'date', 'lofter', 'pixiv', 'sourcebook', 'widget',
-    'affairs', 'comms'
+    'affairs'
 ]);
 
 /** 两种表面色（与 phone.css 的 `--phone-app-bg-*` 保持同一字面量）。 */

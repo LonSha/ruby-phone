@@ -1,0 +1,85 @@
+/* ============================================================
+ * config/app-merge-aliases.js — [R30 · App 入口收敛] 被并进宿主的 App 别名表
+ * ------------------------------------------------------------
+ * 【为什么要有这张表（不写在注释里、写成可判据的真源）】
+ *   用户口径（2026-12-17）：**先合并同类，再精简薄壳，目标是十几个 App**，且
+ *   **「功能最好不要少」**。故合并形态不是删目录，而是「入口收敛、模块本体一行不删」：
+ *   `apps/<id>/` 全留、样式文件全留、键与测试全留，只是不再各自占一个桌面图标，
+ *   改由宿主 App 的页签挂载。
+ *
+ *   代价是：仓库里有一批「按 appId 对账」的判据会两头打红 ——
+ *     · `tests/style-v4-delivery.test.mjs` D8：登记表里的每个 appId 必须在
+ *       `config/apps.js` 注册，且每个 `.v4.css` 必须有一个 App 路由；
+ *     · 浏览器场景 `o1-app-enumeration.scen.js`：按注册表枚举每个 App 的 v4 投递。
+ *   这些判据**不能删**（它们治的正是「样式登记了没生效」那类真 bug，
+ *   2026-12-17 截图报障里的「点进文件夹裸样式」就是同族）。故改为：
+ *   「要么自己是注册 App，要么能在这张表里查到它的宿主 App」。
+ *
+ * 【纪律】
+ *   · 一条 App 只许有一个宿主（值是单个 appId 字符串，不是数组）；
+ *   · 宿主自己必须是**已注册**的 App（别处判据会查，别形成链）；
+ *   · 被并的 App 的模块本体、CSS、键前缀、专属测试**都必须还在**（只降入口数，不降功能）；
+ *   · 第 A 步（五组合并）做完前不许新增 App（见 AGENTS.md · R30）。
+ * ============================================================ */
+/** 被并进宿主的 App：`被并的 appId` → `宿主 appId`（单值，禁止链式）。 */
+export const MERGED_APP_ALIASES = Object.freeze({
+    /* 第 1 组 · 通讯（宿主：phone 的四档页签 通话/短信/会话/声场） */
+    comms: 'phone',
+    callscene: 'phone',
+});
+
+/** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
+export const MERGED_APP_HOME_DIRS = Object.freeze({
+    /* callscene 的模块本体与 phone 同在 apps/call/ 一带（call-app / call-view / call-data） */
+    callscene: 'apps/call',
+});
+
+/** 被并 App 的模块本体目录（判据查「本体不得删」用这个，别按 appId 硬拼）。 */
+export function mergedHomeDirOf(appId) {
+    const id = String(appId || '');
+    if (!id) return null;
+    return MERGED_APP_HOME_DIRS[id] || ('apps/' + id);
+}
+
+/** 宿主 appId；不是被并的 App 时返回 null。 */
+export function mergedHostOf(appId) {
+    const id = String(appId || '');
+    if (!id) return null;
+    const hit = MERGED_APP_ALIASES[id];
+    return hit ? String(hit) : null;
+}
+
+/** 这个 appId 是否已经被并进别的 App（入口不单列）。 */
+export function isMergedApp(appId) {
+    return mergedHostOf(appId) !== null;
+}
+
+/** 所有被并的 appId（顺序即登记顺序，便于判据稳定比较）。 */
+export function mergedAppIds() {
+    return Object.keys(MERGED_APP_ALIASES);
+}
+
+/** 某个宿主下挂了哪些被并的 App。 */
+export function mergedChildrenOf(hostId) {
+    const host = String(hostId || '');
+    if (!host) return [];
+    return mergedAppIds().filter((id) => MERGED_APP_ALIASES[id] === host);
+}
+
+
+/** 被并 App 落到宿主上的**页签 id**（旧入口重定向时投给宿主的 setTab）。
+ *  宿主没有这个页签时别写进来 —— 写了就是「投了但没到」。 */
+export const MERGED_APP_TABS = Object.freeze({
+    comms: 'comms',
+    callscene: 'callscene',
+});
+
+/** 被并 App 的宿主页签；没有则 null。 */
+export function mergedTabOf(appId) {
+    const id = String(appId || '');
+    if (!id) return null;
+    const hit = MERGED_APP_TABS[id];
+    return hit ? String(hit) : null;
+}
+
+export default { MERGED_APP_ALIASES, MERGED_APP_HOME_DIRS, MERGED_APP_TABS, mergedHostOf, mergedHomeDirOf, mergedTabOf, isMergedApp, mergedAppIds, mergedChildrenOf };
