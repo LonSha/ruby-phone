@@ -26,8 +26,15 @@
   不得以「跑个全量看看」代替定向复核。
 - 违反本条的代价（实测）：全量套件耗时数分钟、反复打断实施节奏；
   且多套件并发会让与改动无关的既有红互相串味，制造假红与误判。
+## App 入口数上限（R30 · 只许降不许升）
+- 当前读数：App 目录 102 个、`config/apps.js` 注册项 106 条（2026-12-17 实测）。
+- **目标：14～16 个入口**。合并/精简计划与分组表见 `docs/app-merge-plan.md`。
+- 合并期每完成一组，注册数上限下调一次；**任何一次提交都不许把注册数往上加**。
+- 第 A 步（合并）做完前**不许新增 App**；确需新能力，先答「能不能挂进已保留 App 的页签」。
+- 删一个 App 必须同步清六张注册表（`config/apps.js` / `config/app-lazy-routes.js` /
+  `config/app-consumption-matrix.js` / `config/app-library.js` / `config/app-surfaces.js` /
+  `index.js` 懒加载表）＋ `phone.css` 皮肤段 ＋ 它自己的 tests，缺一处注册一致性门就红。
 ## 提交前
-
 ```bash
 npm run check    # 一次跑完全部门（语法 / 导入 / 测试 / 死导出 / 生命周期 / …）
 ```
