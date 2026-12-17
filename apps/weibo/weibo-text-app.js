@@ -21,9 +21,11 @@ const STATE_KEY = 'weibo_text_v1';
 
 import { WeiboTextView } from './weibo-text-view.js';
 export class WeiboTextApp {
-    render() {
+    /* [R30 · 合并第 6 组] render(container) 可选宿主容器：宿主 weibo 挂页签体时把 body 传进来
+     *   （口径同第 3 组：render 签名放宽为可选参数，不改调用方那条老路径）。 */
+    render(container) {
         this._view ??= new WeiboTextView(this, this.shell);
-        this._view.render();
+        this._view.render(container || null);
     }
     constructor(shell, storage) {
         this.shell = shell;

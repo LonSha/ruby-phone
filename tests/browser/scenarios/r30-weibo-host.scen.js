@@ -48,7 +48,7 @@ const hubUp = await waitFor(() => {
 report({ name: 'weibo-host-hub', ok: !!hubUp, detail: 'weibo 首屏 .weibo-app 与 .weibo-host-tabbar 同在 = ' + !!hubUp });
 const tabs = hubUp ? [...cur().querySelectorAll('.weibo-host-tabbar [data-host-tab]')] : [];
 const ids = tabs.map((t) => t.getAttribute('data-host-tab'));
-report({ name: 'weibo-host-tab-count', ok: tabs.length === 9, detail: '页签数=' + tabs.length + ' [' + ids.join(',') + ']' });
+report({ name: 'weibo-host-tab-count', ok: tabs.length === 11, detail: '页签数=' + tabs.length + ' [' + ids.join(',') + ']' });
 const labels = tabs.map((t) => String(t.textContent || '').trim());
 report({
   name: 'weibo-host-tab-labels',
@@ -89,8 +89,9 @@ for (const [tab, sel, label] of SUB_ROOTS) {
   });
 }
 
-/* 三、其余四档（小红书 / B站 / 贴吧 / 桃宝）：页签体里真有 DOM（子渲染找不到根类时看子节点数） */
-for (const tab of ['xhs', 'bilibili', 'tieba', 'taobao']) {
+/* 三、其余六档（小红书 / B站 / 贴吧 / 桃宝 / 微博文本 / B站换算）：页签体里真有 DOM（子渲染找不到根类时看子节点数） */
+/* [R30 · 合并第 6 组] 末尾两档（weibotext / bilifmt）是第 6 组新挂进来的文本试算器。 */
+for (const tab of ['xhs', 'bilibili', 'tieba', 'taobao', 'weibotext', 'bilifmt']) {
   const clicked = clickTab(tab);
   const filled = clicked ? await waitFor(() => {
     const body = cur() && cur().querySelector('.weibo-hub-body');

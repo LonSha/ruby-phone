@@ -17,7 +17,7 @@
   "refactor_marker_note": "已重构 = 目录下存在 *-core.js 或 *-data.js **且**该内核剔注释与字符串后不出现 purity_bans 里的任何符号。三态互斥：refactored（内核纯）/ core_impure（内核在场但不纯）/ no_core（无内核文件）；pending = 后两态之和。js_lines 为该目录全部 .js 行数合计，不是单个文件；settings 的 config/phone-color-face.js 属跨 App 复用纯函数族，与 apps/<dir>/*-core.js 不同层，不计入本判据。只证明内核抽出且未直接取时间/随机/碰宿主，不证明行为等价 / 接线完整 / 真机跑对",
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 84,
+    "apps_ids": 82,
     "dir_only": [
       "accounting",
       "audio",
@@ -50,7 +50,6 @@
       "xhs"
     ],
     "id_only": [
-      "weibotext",
       "honeytext",
       "phonetext",
       "gamesprotocol",
@@ -59,7 +58,6 @@
       "pokereval",
       "wwrules",
       "ucrules",
-      "bilifmt",
       "musiccore"
     ]
   },
@@ -368,7 +366,7 @@
     {
       "dir": "bilibili",
       "js_files": 6,
-      "js_lines": 3005,
+      "js_lines": 3012,
       "core_files": [
         "bili-data.js"
       ],
@@ -1570,7 +1568,7 @@
     {
       "dir": "weibo",
       "js_files": 6,
-      "js_lines": 8357,
+      "js_lines": 8379,
       "core_files": [
         "weibo-data.js",
         "weibo-text-core.js"

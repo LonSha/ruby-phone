@@ -1,7 +1,7 @@
 {
-  "ceiling": 84,
+  "ceiling": 82,
   "updatedAt": "2026-12-18",
-  "note": "R30 入口数 ratchet 基线。初始实测 106。只许往下改：第 1 组 106→104（通讯 comms / callscene 并进 phone）；第 2 组 104→101（财务 wallet / ledger / accounting 并进 asset）；第 3 组 101→93（信息流 xhs / bilibili / pixiv / lofter / tieba / taobao / social / socialguard 并进 weibo 的九档页签）；第 4 组 93→89（健康 uterus / caphealth / periodmath / needsim 并进 health 的五档页签）；第 5 组 89→84（知识 sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签）；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由。",
+  "note": "R30 入口数 ratchet 基线。初始实测 106。只许往下改：第 1 组 106→104（通讯 comms / callscene 并进 phone）；第 2 组 104→101（财务 wallet / ledger / accounting 并进 asset）；第 3 组 101→93（信息流 xhs / bilibili / pixiv / lofter / tieba / taobao / social / socialguard 并进 weibo 的九档页签）；第 4 组 93→89（健康 uterus / caphealth / periodmath / needsim 并进 health 的五档页签）；第 5 组 89→84（知识 sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签）；第 6 组 84→82（文本试算器 weibotext / bilifmt 并进 weibo 的十一档页签）；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由。",
   "history": [
     {
       "at": "2026-12-17",
@@ -27,6 +27,11 @@
       "at": "2026-12-18",
       "ceiling": 84,
       "why": "第 5 组·知识：sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签（模块本体一行未删；五个子 App 的 render 签名不变，新增 renderInto(container) 供宿主页签体挂载；lexiscore 的 17 行内联分支随注册一并撤） "
+    },
+    {
+      "at": "2026-12-18",
+      "ceiling": 82,
+      "why": "第 6 组·文本试算器：weibotext（微博文本）/ bilifmt（B站换算）并进 weibo 的十一档页签（模块本体一行未删；两个子 App 的 render 收可选容器 container，与第 3 组同口径）"
     }
   ]
 }

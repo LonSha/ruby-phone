@@ -179,12 +179,12 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1326,
+      "lines": 1332,
       "exports": 4
     },
     "kernel": {
       "files": 4,
-      "lines": 1679,
+      "lines": 1680,
       "exports": 24,
       "unconsumed": [
         "bili-app.js",
@@ -1587,18 +1587,17 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 5328,
+      "lines": 5348,
       "exports": 5
     },
     "kernel": {
       "files": 3,
-      "lines": 3029,
+      "lines": 3031,
       "exports": 16,
       "unconsumed": [
-        "weibo-text-app.js",
         "weibo-text-core.js"
       ],
-      "unconsumedTotal": 2
+      "unconsumedTotal": 1
     }
   },
   "widget": {

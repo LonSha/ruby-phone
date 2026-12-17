@@ -1,14 +1,14 @@
 {
   "schema": "browser-readings@1",
   "why": "R13-O1 第 3 步交付物：浏览器层**真跑一次**的读数台账。本文件由 tools/browser-readings.mjs 从 gate.mjs 的真实输出逐行搬运，不重算任何判据。",
-  "measured_at": "2026-12-17T22:14:09.485Z",
+  "measured_at": "2026-12-17T23:11:05.761Z",
   "version": "4.218.0",
   "browser": "playwright-cache:chromium-1148",
   "mode": "replay",
   "source": {
-    "log": "../../../tmp/bgate5.log",
-    "bytes": 349906,
-    "sha256": "efb35ef1d451453dc7c3d0c9430d1e52a047c897106e6f07534a793ee98ea31c"
+    "log": "../../../tmp/bgate6.log",
+    "bytes": 350719,
+    "sha256": "956fc240ab39cb24837bcef993bc73d91b445affce79fb325653e48b680955af"
   },
   "elapsed_ms": 0,
   "scenes": 39,
@@ -19,7 +19,7 @@
     "768x1024",
     "1280x800"
   ],
-  "total_reads": 1980,
+  "total_reads": 1984,
   "fail_reads": 0,
   "min_reads_per_scene": 12,
   "scene_coverage": {
@@ -51,7 +51,7 @@
       "fail": 0
     },
     "o1-app-enumeration.scen.js": {
-      "reads": 72,
+      "reads": 68,
       "fail": 0
     },
     "o1-chat-switch.scen.js": {
@@ -179,7 +179,7 @@
       "fail": 0
     },
     "r30-weibo-host.scen.js": {
-      "reads": 76,
+      "reads": 84,
       "fail": 0
     },
     "wechat-v4.scen.js": {

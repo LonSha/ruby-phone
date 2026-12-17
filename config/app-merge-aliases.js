@@ -50,12 +50,20 @@ export const MERGED_APP_ALIASES = Object.freeze({
     recall: 'memory',
     lexiscore: 'memory',
     magazine: 'memory',
+    /* 第 6 组 · 文本试算器（宿主：weibo 的十一档页签 微博/小红书/B站/Pixiv/老福特/贴吧/桃宝/朋友圈/熟人案头/微博文本/B站换算） */
+    weibotext: 'weibo',
+    bilifmt: 'weibo',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
 export const MERGED_APP_HOME_DIRS = Object.freeze({
     /* callscene 的模块本体与 phone 同在 apps/call/ 一带（call-app / call-view / call-data） */
     callscene: 'apps/call',
+    /* [R30 · 第 6 组] 两个文本试算器的模块本体就住在宿主那一族目录里（试算台自 v4.190.0 起
+     *   就是「宿主目录下的 *-app.js」这一形态，没有自己的 apps/<id>/ 目录 —— 按 appId 硬拼会把
+     *   「本体不得删」这条判据打成假红）。 */
+    weibotext: 'apps/weibo',
+    bilifmt: 'apps/bilibili',
 });
 
 /** 被并 App 的模块本体目录（判据查「本体不得删」用这个，别按 appId 硬拼）。 */
@@ -119,6 +127,9 @@ export const MERGED_APP_TABS = Object.freeze({
     recall: 'recall',
     lexiscore: 'lexiscore',
     magazine: 'magazine',
+    /* 第 6 组 · 文本试算器（宿主页签 id 即被并的 appId） */
+    weibotext: 'weibotext',
+    bilifmt: 'bilifmt',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

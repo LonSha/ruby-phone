@@ -320,3 +320,38 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   全量浏览器门 **39 场景 / 4 视口 / 1980 条读数 / 0 FAIL**（`tests/audit/browser_readings.json`
   按真跑 `/tmp/bgate5.log` 回放重落：场景 38 → 39、读数 1912 → 1980、`scene_coverage complete=true`）。
 
+### 第 6 组·文本试算器（weibo ← weibotext / bilifmt）【已完成】
+- **入口**：`config/apps.js` 删两条注册（注册数 84 → **82**，各留一行 R30 占位注释；ratchet 基线下调到
+  82 + history 追加第 6 组）；`config/app-lazy-routes.js` 删 2 行（`APP_LAZY_ROUTES` 72 → 70，
+  registry 懒加载分支 82）；`config/app-consumption-matrix.js` 删 2 行；`config/app-library.js` 删 2 键。
+  **模块本体一行未删**（两个试算台本来就住在宿主那一族目录里：`apps/weibo/weibo-text-app.js`、
+  `apps/bilibili/bili-format-app.js`）。
+- **能力挂载点**：`apps/weibo/weibo-app.js` —— `WEIBO_HOST_TABS` 九档 → **十一档**
+  （末尾两档 `weibotext` 微博文本 / `bilifmt` B站换算）、`setTab()` 白名单（内联数组，v3650 B 组按
+  shape `array` 对账）补两档 —— **不补就是「点了没反应」**：白名单拒收 ⇒ `_hostTab` 不变 ⇒ 点第十、
+  十一档仍停在上一档页面（本轮真浏览器场景当场抓到的形态：首跑 `tab-mount-bilifmt | 子节点=57 文本=154`
+  正是 taobao 那一档的内容）、`_ensureSubApps()` 懒建两个子实例并挂
+  `window.VirtualPhone.weiboTextApp / biliFmtApp`（换会话重绑表按 key 找它们）。
+- **子 App 接宿主容器**：`weibo-text-app.js` / `bili-format-app.js` 的 `render(container)` 收**可选**容器
+  （口径同第 3 组）；两个 view 的 `render(target)` 记下 `_container`（refresh 重绘仍画在宿主页签体），
+  没传容器时退回 `shell.getContentContainer()` —— 独立打开那条老路不受影响。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增两条别名 + 两个页签 id，并在
+  `MERGED_APP_HOME_DIRS` 登记两条例外（`weibotext → apps/weibo`、`bilifmt → apps/bilibili`：
+  试算台自 v4.190.0 起**没有自己的 `apps/<id>/` 目录**，按 appId 硬拼会把「本体不得删」这条判据
+  打成假红 —— `tests/style-v4-delivery.test.mjs` D8b 当场报了）；`config/tab-source.js` 的 weibo 行
+  九档 → 十一档。
+- **改过的判据**（不删只换规格）：`tests/system-v4190.test.mjs` E1 / E2 —— bilifmt 那条改查
+  「别名表 → 宿主 weibo 已注册 → weibo 真 import 并挂 `BiliFormatApp` → 换会话重绑槽位在册」；
+  路由指向的盘上文件改查宿主 import 的落点真在盘；`tests/r14_o1_app_reachability.test.mjs` 硬下限
+  84 → 82；`tests/browser/scenarios/r30-weibo-host.scen.js` 页签数 9 → 11，并把两档新页签纳入
+  「页签体真有 DOM」那组（21/21）。
+- **定向验证**：registry（APPS 82 / 懒加载分支 82 / 样式未覆盖 0）· `r30-weibo-host` **21/21**
+  （十一档页签 + 十一档标签 `微博|小红书|B站|Pixiv|老福特|贴吧|桃宝|朋友圈|熟人案头|微博文本|B站换算`
+  / `tab-mount-weibotext` 子节点 17 · `tab-mount-bilifmt` 子节点 12）· 147 个相关套件全绿（复跑后）·
+  25 道非测试门全 PASS · 全量浏览器门 **39 场景 / 4 视口 / 1984 条读数 / 0 FAIL**（`browser_readings.json`
+  按 `/tmp/bgate6.log` 回放重落，读数 1980 → 1984 = weibo 宿主多出来的两档）。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 82）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑨段）、`tests/audit/status-ledger.json`、
+  `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
+  `dead-method / dead-module` 基线。
+

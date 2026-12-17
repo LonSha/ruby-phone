@@ -168,9 +168,9 @@ export const TABS_BY_APP = Object.freeze({
      *   （array 形），本行逐条对账。被并的 8 个 App 源文件仍在（功能不少），它们的页签声明
      *   各自留在本表（lofter / pixiv / socialguard 等行）。 */
     weibo: Object.freeze({
-        tabs: Object.freeze(['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard']),
+        tabs: Object.freeze(['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard', 'weibotext', 'bilifmt']),
         file: 'apps/weibo/weibo-app.js', shape: 'array',
-        note: '信息流宿主九档：微博 / 小红书 / B站 / Pixiv / 老福特 / 贴吧 / 桃宝 / 朋友圈 / 熟人案头（R30 合并第 3 组）'
+        note: '信息流宿主十一档：微博 / 小红书 / B站 / Pixiv / 老福特 / 贴吧 / 桃宝 / 朋友圈 / 熟人案头 / 微博文本 / B站换算（R30 合并第 3 组 + 第 6 组）'
     }),
     asset: Object.freeze({
         tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting']),

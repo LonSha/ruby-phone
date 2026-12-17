@@ -14,6 +14,8 @@ export class WeiboTextView {
         this._root = null;
         this._boundRoot = null;
         this._flash = '';
+        /* [R30 · 合并第 6 组] 宿主页签体容器（宿主 weibo 传进来时记下，refresh 重绘仍画在那儿）。 */
+        this._container = null;
     }
 
     _ensureCss() {
@@ -28,9 +30,13 @@ export class WeiboTextView {
         } catch (_e) { /* 无头如实不注入 */ }
     }
 
-    render() {
+    render(target) {
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        /* [R30 · 合并第 6 组] 可选宿主容器（口径同第 3 组的 xhs-view）：宿主 weibo 把页签体传进来就画在那，
+         *   没传就退回 shell 的内容容器 —— 独立打开时仍是原来那条路。 */
+        if (target) this._container = target;
+        const container = this._container
+            || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');

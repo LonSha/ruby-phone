@@ -22,9 +22,10 @@ const DEMO_NOW = 1763808000000;
 
 import { BiliFormatView } from './bili-format-view.js';
 export class BiliFormatApp {
-    render() {
+    render(container) {
         this._view ??= new BiliFormatView(this, this.shell);
-        this._view.render();
+        /* [R30 · 合并第 6 组] 可选宿主容器：宿主 weibo 挂页签体时把 body 传进来（口径同第 3 组）。 */
+        this._view.render(container || null);
     }
     constructor(shell, storage) {
         this.shell = shell;

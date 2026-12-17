@@ -32,7 +32,6 @@ export const APP_LAZY_ROUTES = [
      *   `applyOpenDetail`（投页签）与 `applyOpenRef`（跨 App 靶心）。它原来是内联分支，
      *   内联分支两样都不做 ⇒ `weibo#lofter` 这类靶心会被悄悄降级成「微博首屏」。 */
     { id: "weibo", module: "./apps/weibo/weibo-app.js", key: "weiboApp", cls: "WeiboApp", errTitle: "微博App" },
-    { id: "weibotext", module: "./apps/weibo/weibo-text-app.js", key: "weiboTextApp", cls: "WeiboTextApp", errTitle: "微博文本解析" },
     { id: "honeytext", module: "./apps/honey/honey-text-app.js", key: "honeyTextApp", cls: "HoneyTextApp", errTitle: "蜜语文本清洗" },
     { id: "phonetext", module: "./apps/phone/phone-text-app.js", key: "phoneTextApp", cls: "PhoneTextApp", errTitle: "通话文本归一" },
     { id: "gamesprotocol", module: "./apps/games/games-protocol-app.js", key: "gamesProtocolApp", cls: "GamesProtocolApp", errTitle: "游戏协议解析" },
@@ -102,7 +101,6 @@ export const APP_LAZY_ROUTES = [
     { id: "pokereval", module: "./apps/games/poker/poker-eval-app.js", key: "pokerEvalApp", cls: "PokerEvalApp", errTitle: "牌型评估App" },
     { id: "wwrules", module: "./apps/games/werewolf/werewolf-rules-app.js", key: "wwRulesApp", cls: "WerewolfRulesApp", errTitle: "狼人杀规则App" },
     { id: "ucrules", module: "./apps/games/undercover/undercover-rules-app.js", key: "ucRulesApp", cls: "UndercoverRulesApp", errTitle: "谁是卧底规则App" },
-    { id: "bilifmt", module: "./apps/bilibili/bili-format-app.js", key: "biliFmtApp", cls: "BiliFormatApp", errTitle: "B站换算App" },
     { id: "musiccore", module: "./apps/music/music-core-app.js", key: "musicCoreApp", cls: "MusicCoreApp", errTitle: "歌词与模式App" },
     { id: "line", module: "./apps/line/line-app.js", key: "lineApp", cls: "LineApp", errTitle: "LINE App" },
 ];

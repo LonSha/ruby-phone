@@ -58,19 +58,7 @@ export const APPS = [
             cacheTopic: null // 用于记录当前打开的热搜词
         }
     },
-    {
-        // [v4.191.0] 微博文本解析试算器：重构自 weibo-data.js 的相对时间/@人名/
-        //   粉丝数/评论行四族。源类持 storage、点赞缓存与 async 生成面，是有副作用
-        //   的编排；本件改为纯函数内核 + PhoneStorage，注入只给读数。
-        //   会话键走 ^weibo_text_ 前缀，随会话隔离。
-        id: 'weibotext',
-        name: '微博文本',
-        icon: '📝',
-        defaultIcon: DEFAULT_APP_ICONS.weibo,
-        color: '#ff8200',
-        badge: 0,
-        data: {}
-    },
+        /* [R30 · 第 6 组·文本试算器合并] weibotext（微博文本）入口已并进 weibo（十一档页签），此处不再单列。 */
     {
         id: 'honey',
         name: '蜜语',
@@ -1094,18 +1082,7 @@ export const APPS = [
         badge: 0,
         data: {},
     },
-    {
-        // [v4.190.0] B站 换算：从 apps/bilibili/bili-data.js 那 1365 行类里抽出换算面
-        //   （fmtCount/fmtDur/timeAgo/makeBvid/makeMid/parseCount/parseDur/wallStampText/
-        //   compactText/hash32/b62/seededInt/makeLocalBilibiliUrl）。源类持 state 直写
-        //   storage，是有副作用的编排；本件只包纯换算，时间由调用方给。
-        id: 'bilifmt',
-        name: 'B站换算',
-        icon: '📺',
-        color: '#fb7299',
-        badge: 0,
-        data: {},
-    },
+        /* [R30 · 第 6 组·文本试算器合并] bilifmt（B站换算）入口已并进 weibo（十一档页签），此处不再单列。 */
     {
         // [v4.190.0] 音乐 歌词/播放模式：从 apps/music/music-data.js 那 1514 行类里抽出
         //   **可纯化**的两块（_parseLrc 与播放模式闭环）。源类构造器里就 new Audio()，

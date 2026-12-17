@@ -29,6 +29,9 @@ import { TiebaApp } from '../tieba/tieba-app.js';
 import { TaobaoApp } from '../taobao/taobao-app.js';
 import { SocialApp } from '../social/social-app.js';
 import { SocialguardApp } from '../socialguard/socialguard-app.js';
+/* [R30 · 合并第 6 组] 文本试算器同族：微博文本（weibotext）/ B站换算（bilifmt）挂进 weibo 的第十、十一档。 */
+import { WeiboTextApp } from './weibo-text-app.js';
+import { BiliFormatApp } from '../bilibili/bili-format-app.js';
 /** 宿主四档→九档：微博本体 + 8 个被并进来的同族 App（顺序即页签条顺序）。 */
 const WEIBO_HOST_TABS = [
     { id: 'weibo', label: '微博' },
@@ -39,7 +42,10 @@ const WEIBO_HOST_TABS = [
     { id: 'tieba', label: '贴吧' },
     { id: 'taobao', label: '桃宝' },
     { id: 'social', label: '朋友圈' },
-    { id: 'socialguard', label: '熟人案头' }
+    { id: 'socialguard', label: '熟人案头' },
+    /* [R30 · 合并第 6 组] 文本试算器两档：微博文本解析 / B站换算。 */
+    { id: 'weibotext', label: '微博文本' },
+    { id: 'bilifmt', label: 'B站换算' }
 ];
 
 export class WeiboApp {
@@ -57,6 +63,9 @@ export class WeiboApp {
         this._taobaoApp = null;
         this._socialApp = null;
         this._socialguardApp = null;
+        /* [R30 · 合并第 6 组] 文本试算器两个子实例（懒建，见 _ensureSubApps）。 */
+        this._weibotextApp = null;
+        this._bilifmtApp = null;
 
         // 预加载CSS，避免首次打开闪烁
         this._preloadCSS();
@@ -121,7 +130,8 @@ export class WeiboApp {
      *   抽取，与 config/tab-source.js 的 weibo 行逐条对账（投了必须到）。 */
     setTab(tab) {
         const t = String(tab || '');
-        const ok = ['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard'];
+        /* [R30 · 合并第 6 组] 白名单补进 weibotext / bilifmt 两档（内联数组，v3650 B 组按 shape array 对账）。 */
+        const ok = ['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard', 'weibotext', 'bilifmt'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -153,9 +163,13 @@ export class WeiboApp {
         if (!this._taobaoApp) this._taobaoApp = hasVp ? (window.VirtualPhone.taobaoApp = new TaobaoApp(shell, storage)) : new TaobaoApp(shell, storage);
         if (!this._socialApp) this._socialApp = hasVp ? (window.VirtualPhone.socialApp = new SocialApp(shell, storage)) : new SocialApp(shell, storage);
         if (!this._socialguardApp) this._socialguardApp = hasVp ? (window.VirtualPhone.socialguardApp = new SocialguardApp(shell, storage)) : new SocialguardApp(shell, storage);
+        /* [R30 · 合并第 6 组] 文本试算器两个子实例同样挂 VirtualPhone（换会话重绑表按 key 找它们）。 */
+        if (!this._weibotextApp) this._weibotextApp = hasVp ? (window.VirtualPhone.weiboTextApp = new WeiboTextApp(shell, storage)) : new WeiboTextApp(shell, storage);
+        if (!this._bilifmtApp) this._bilifmtApp = hasVp ? (window.VirtualPhone.biliFmtApp = new BiliFormatApp(shell, storage)) : new BiliFormatApp(shell, storage);
         return {
             xhs: this._xhsApp, bilibili: this._bilibiliApp, pixiv: this._pixivApp, lofter: this._lofterApp,
-            tieba: this._tiebaApp, taobao: this._taobaoApp, social: this._socialApp, socialguard: this._socialguardApp
+            tieba: this._tiebaApp, taobao: this._taobaoApp, social: this._socialApp, socialguard: this._socialguardApp,
+            weibotext: this._weibotextApp, bilifmt: this._bilifmtApp
         };
     }
 
