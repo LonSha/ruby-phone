@@ -362,16 +362,29 @@ test('C1 三条会话键随会话隔离：换会话读到的是自己的账', ()
     assert.equal(app.articlesAll().length, 1, '换回 c1 必须还能看到自己的那篇');
     assert.equal(app.articlesAll()[0].theme, 'C1 的稿');
 });
-test('C2 七处接线落点到位：注册 / 前缀 / 重绑 / 懒加载 / 键登记 / 目录映射 / 样式段', () => {
+test('C2 七处接线落点到位：注册 / 前缀 / 重绑 / 懒加载 / 键登记 / 目录映射 / 样式段', async () => {
+    /* [R30 · 合并第 5 组] 入口收敛、模块本体一行不删：`id: 'magazine'` 不再单独占桌面入口，
+     *   改由 memory 宿主的六档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格（口径同 v3410 C2）：查得到宿主 → 宿主自己已注册 →
+     *   宿主真 import 并挂 MagazineApp → 旧入口在 index.js 咽喉处被改写。
+     *   四段都是可证伪的实证，不是注释自述。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('magazine'), 'memory', 'C2a 宿主是 memory（单值，禁链式）');
+    assert.equal(mergedTabOf('magazine'), 'magazine', 'C2b 宿主上确有这一档页签（tab id = 旧 appId）');
     const apps = read(APPS);
-    assert.ok(apps.includes("id: 'magazine',"), 'config/apps.js 必须有注册条目');
-    assert.ok(apps.includes("name: '杂志',"), '注册条目必须有名字');
+    assert.match(apps, /id: 'memory'/, 'C2c 宿主自己必须是注册 App');
+    assert.equal(/id:\s*'magazine'/.test(apps), false, 'C2d 被并的 App 不得再占桌面入口');
+    assert.ok(read(mergedHomeDirOf('magazine') + '/magazine-app.js').includes('export class MagazineApp'), 'C2e 模块本体在盘（功能不少）');
+    const hostApp = read('apps/memory/memory-app.js');
+    assert.match(hostApp, /import \{ MagazineApp \} from '\.\.\/magazine\/magazine-app\.js'/, 'C2f 宿主真 import 杂志');
+    assert.match(hostApp, /window\.VirtualPhone\.magazineApp = new MagazineApp\(/, 'C2g 单例挂 VirtualPhone（换会话重绑表按 key 找它）');
+    assert.ok(hostApp.includes('杂志'), 'C2h 宿主页签条要有可读名（杂志）');
+    assert.match(read('config/tab-source.js'), /memory:\s*Object\.freeze\(/, 'C2i tab-source 必须有 memory 六档行');
     const storage = read(STORAGE);
-    assert.ok(/\/\^magazine_\//.test(storage), 'config/storage.js 必须有会话键前缀');
+    assert.ok(/\/\^magazine_\//.test(storage), 'config/storage.js 必须有 /^magazine_/ 前缀');
     const idx = read(INDEX);
-    assert.ok(idx.includes("'magazineApp'"), 'index.js 重绑表必须登记（有未提交草稿）');
-    assert.ok(idx.includes("appId === 'magazine'"), 'index.js 必须有懒加载分支');
-    assert.ok(idx.includes('./apps/magazine/magazine-app.js'), '懒加载分支必须指对文件');
+    assert.match(idx, /mergedHostOf\(appId\)/, 'index.js 咽喉处把旧入口改写成宿主 + 页签');
+    assert.ok(idx.includes('magazineApp'), 'index.js 重绑表必须登记 magazineApp（换会话才重取）');
     assert.ok(read(KEYS).includes("key: 'magazine_settings'"), 'keys-audit 必须登记设置键');
     assert.ok(read(V255).includes("magazineApp: 'magazine'"), 'v255 目录映射必须在册');
     assert.ok(read('phone.css').includes('v3.36.0] 杂志'), 'phone.css 必须有本版段头');

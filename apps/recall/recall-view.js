@@ -87,8 +87,9 @@ export class RecallView {
         this._narrateTopic = '';
         this._narrate = null;
     }
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    /* [R30 · 合并第 5 组] render(target) 可选宿主容器（memory 的页签体）；不传参时与合并前逐字一致。 */
+    render(target) {
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

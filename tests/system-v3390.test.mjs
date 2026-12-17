@@ -635,16 +635,29 @@ test('C1 三条会话键随会话隔离（换角色后不许读到别人的信�
     }
 });
 
-test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', () => {
+test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', async () => {
+    /* [R30 · 合并第 5 组] 入口收敛、模块本体一行不删：`id: 'sourcebook'` 不再单独占桌面入口，
+     *   改由 memory 宿主的六档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格（口径同 v3410 C2）：查得到宿主 → 宿主自己已注册 →
+     *   宿主真 import 并挂 SourcebookApp → 旧入口在 index.js 咽喉处被改写。
+     *   四段都是可证伪的实证，不是注释自述。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('sourcebook'), 'memory', 'C2a 宿主是 memory（单值，禁链式）');
+    assert.equal(mergedTabOf('sourcebook'), 'sourcebook', 'C2b 宿主上确有这一档页签（tab id = 旧 appId）');
     const apps = read(APPS);
-    /* ① App 注册表：id 必须在册。 */
-    assert.ok(/id: 'sourcebook'/.test(apps), 'config/apps.js 必须有 sourcebook 条目');
+    assert.match(apps, /id: 'memory'/, 'C2c 宿主自己必须是注册 App');
+    assert.equal(/id:\s*'sourcebook'/.test(apps), false, 'C2d 被并的 App 不得再占桌面入口');
+    assert.ok(read(mergedHomeDirOf('sourcebook') + '/sourcebook-app.js').includes('export class SourcebookApp'), 'C2e 模块本体在盘（功能不少）');
+    const hostApp = read('apps/memory/memory-app.js');
+    assert.match(hostApp, /import \{ SourcebookApp \} from '\.\.\/sourcebook\/sourcebook-app\.js'/, 'C2f 宿主真 import 时光胶囊');
+    assert.match(hostApp, /window\.VirtualPhone\.sourcebookApp = new SourcebookApp\(/, 'C2g 单例挂 VirtualPhone（换会话重绑表按 key 找它）');
+    assert.ok(hostApp.includes('时光胶囊'), 'C2h 宿主页签条要有可读名（时光胶囊）');
+    assert.match(read('config/tab-source.js'), /memory:\s*Object\.freeze\(/, 'C2i tab-source 必须有 memory 六档行');
     /* ② 会话键前缀：不登记 ⇒ 三条键走全局存储（串味）。 */
     assert.ok(/\/\^sourcebook_\//.test(read(STORAGE)), 'config/storage.js 必须有 /^sourcebook_/ 前缀');
-    /* ③ 入口：懒加载分支 + 重绑表。 */
+    /* ③ 入口：咽喉改写 + 重绑表。 */
     const idx = read(INDEX);
-    assert.ok(idx.includes("appId === 'sourcebook'"), 'index.js 必须有懒加载分支');
-    assert.ok(idx.includes("import('./apps/sourcebook/sourcebook-app.js')"), 'index.js 必须真 import 本件');
+    assert.match(idx, /mergedHostOf\(appId\)/, 'index.js 咽喉处把旧入口改写成宿主 + 页签');
     assert.ok(idx.includes('sourcebookApp'), 'index.js 重绑表必须有 sourcebookApp（换会话才重取）');
     /* ④ 会话键审计：三条键都要在册。 */
     const keys = read(KEYS);

@@ -44,6 +44,12 @@ export const MERGED_APP_ALIASES = Object.freeze({
     caphealth: 'health',
     periodmath: 'health',
     needsim: 'health',
+    /* 第 5 组 · 知识（宿主：memory 的六档页签 记忆/时光胶囊/灵感工坊/召回治理台/词法评分案头/杂志） */
+    sourcebook: 'memory',
+    playbook: 'memory',
+    recall: 'memory',
+    lexiscore: 'memory',
+    magazine: 'memory',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -107,6 +113,12 @@ export const MERGED_APP_TABS = Object.freeze({
     caphealth: 'caphealth',
     periodmath: 'periodmath',
     needsim: 'needsim',
+    /* 第 5 组 · 知识（宿主页签 id 即被并的 appId） */
+    sourcebook: 'sourcebook',
+    playbook: 'playbook',
+    recall: 'recall',
+    lexiscore: 'lexiscore',
+    magazine: 'magazine',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

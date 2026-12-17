@@ -96,9 +96,10 @@ export class MagazineView {
         document.head.appendChild(link);
     }
 
-    render() {
+    /* [R30 · 合并第 5 组] render(target) 可选宿主容器（memory 的页签体）；不传参时与合并前逐字一致。 */
+    render(target) {
         this._loadV4CSS();
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

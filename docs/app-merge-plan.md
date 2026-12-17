@@ -259,3 +259,64 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   两场景 2 FAIL → 0 FAIL；全量门 **38 场景 / 4 视口 / 1912 条读数 / 0 FAIL**，
   `tests/audit/browser_readings.json` 按这次真跑回放重落（场景 36 → 38、读数 1776 → 1912、
   `scene_coverage complete=true`）。
+
+### 第 5 组·知识（memory ← sourcebook / playbook / recall / lexiscore / magazine）【已完成】
+- **入口**：`config/apps.js` 删五条注册（注册数 89 → **84**，每条原地留一行 R30 占位注释；ratchet 基线同步
+  下调到 84，`tests/audit/app-entry-ratchet.json` history 追加第 5 组一条）；`config/app-lazy-routes.js`
+  删 4 行（playbook / magazine / recall / sourcebook；`APP_LAZY_ROUTES` 89 → 72 条，registry 懒加载分支
+  84）；`config/app-consumption-matrix.js` 删 5 行（矩阵行必须是注册 App，v3550 A1 逐行要求）；
+  `config/app-library.js` 删 5 个类目键（`magazine:'content'` + `playbook/sourcebook/recall/lexiscore:'creative'`）；
+  `index.js` 撤掉 `appId === 'lexiscore'` 的 17 行内联分支（registry 报「有 1 个懒加载分支找不到对应 APPS id：
+  lexiscore」——内联分支是「注册的另一种写法」，注册一撤它就是孤儿）。**模块本体一行未删**
+  （apps/sourcebook、playbook、recall、lexiscore、magazine 全在盘），CSS、键前缀、专属测试全留。
+- **能力挂载点**：`apps/memory/memory-app.js` —— `MEMORY_HOST_TABS` 六档（记忆 / 时光胶囊 / 灵感工坊 /
+  召回治理台 / 词法评分案头 / 杂志）、`setTab()`（白名单写成**内联六档数组**，好让 v3650 B 组按 shape
+  `array` 对账）、`_ensureSubApps()`（静态 import 五个子 App，懒建实例并挂
+  `window.VirtualPhone.sourcebookApp / playbookApp / recallApp / lexiscoreApp / magazineApp`）、
+  `_renderSelf(container)`（原 `render()` 三行原样搬迁：`_maybeShowOnboarding()` + 取容器 + `view.render(screen)`）、
+  `_renderHostShell(tab)`（页签条 + 页签体画在 **`memory-main` 单图层**里，`hostTabBarHtml` 传
+  `{ maxCols: 3 }` 折行；页签体按 `appSurfaceColor(tab)` 铺底；被并的 App 走
+  `ensureMergedAppAssets(tab)` 补投 v3 皮肤 / v4 样式表 / R25-O4 懒加载样式），`render()` 改为
+  `this._renderHostShell(this._hostTab || 'memory')`。memory 本来就在 `config/app-lazy-routes.js` 的表里
+  （走表驱动路由），所以**不需要**搬迁（内联分支名单只减不增）。
+- **子 App 接宿主容器**：五个子 App 的 `render()` **签名保持原样**（仓里有多套判据把
+  `onChatChanged(){…}\n    render() {` 当破坏锚点，改签名会把锚点一起打掉），另加
+  `renderInto(container)`：先记下宿主容器再走原 `render()`；五个 view 的 `render` 收可选容器
+  （`lexiscore-view` 的 `_mount(target)` 改成「同容器复用旧根、换容器重挂」）。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增五条别名 + 五个页签 id；`config/tab-source.js` 增
+  `memory` 六档行（**array 形**：`['memory','sourcebook','playbook','recall','lexiscore','magazine']`）；
+  `config/task-entry.js` 三条靶心改投 `memory#sourcebook` / `memory#magazine` / `memory#recall`，
+  并把 `lexiscore` 从 `TE_INLINE_ROUTED` 移除（它不再是内联分支）。
+- **改过的判据**（不删只换规格）：`tests/system-v3360.test.mjs` C2（杂志）、`tests/system-v3380.test.mjs`
+  C2（召回治理台）、`tests/system-v3390.test.mjs` C2（时光胶囊）—— 三条都是「接线落点」判据，老规格查
+  `config/apps.js` 有 `id: 'xxx'` 与 `index.js` 有 `appId === 'xxx'` 内联分支；换成 v3410 C2 的同款口径：
+  查别名表 → 宿主 `memory` 自己已注册 → 模块本体在盘 → 宿主**真 import 并挂 `<Cls>App`** 到
+  `window.VirtualPhone` → 页签条有可读名 → `tab-source` 有 memory 六档行 → `index.js` 咽喉
+  `mergedHostOf(appId)` 改写 + 重绑槽位在册（键前缀 / keys-audit / v255 dirMap / 样式三查一条未减）。
+  `tests/r14_o1_app_reachability.test.mjs`：`APPS.length >= 89` 硬下限改 `>= 84`（ratchet 随合并下调），
+  `INLINE_BRANCH_APPS` 里去掉 `lexiscore`（内联分支已撤）。
+  `scripts/lifecycle-audit.mjs`：字面槽位扫描面由「只扫 index.js」扩为 `index.js + apps/**/*-app.js`
+  ——被并 App 的 `new` 语句随装配面搬进宿主 `_ensureSubApps()`，**装配面搬家 ⇒ 反查面必须同构跟着搬**
+  （不是放宽：扫描面扩大后「无未接线的生命周期出口」这条断言反而更严，实测 99 个类 / 22 个实例槽位全通）。
+  `tests/audit/schedule_conflict_baseline.json`：`readings.files_scanned` 1065 → 1067（`config/app-merge-aliases.js`
+  与 `config/app-merge-host.js` 进了枚举面），并加 `rebuilds['R30-G1~G5']` 记账。
+  `tests/_mirror_tree.mjs` 新增 `copyMergedHostSiblings(root, dir, hostId)`：**宿主 App 静态 import 了被并
+  App 的 `*-app.js`**，负控制副本树若只拷 `apps/<宿主>` 就是 `ERR_MODULE_NOT_FOUND`（判据根本没跑到却像
+  「破坏没反应」，本仓同一支笔的第四次）；清单从真源 `mergedChildrenOf()` 推、不手抄，顺带补
+  `phone/pass-face-kit.js`（兄弟 `*-face.js` 复用，只依赖已复制的 `config/num-gate.js`）。
+  v4220 / v4230 / v4360 / v4370 / v4460 五个套件的 `makeMirror()` 改调它 —— 12 条失败（1+6+2+1+2）一次性清零。
+- **新增真浏览器场景**：`tests/browser/scenarios/r30-memory-host.scen.js`（Chromium 131 / 390×844）——
+  **17/17**：六档页签条与标签 `记忆|时光胶囊|灵感工坊|召回治理台|词法评分案头|杂志`（首格 95×40）/
+  时光胶囊·灵感工坊·召回治理台·词法评分案头·杂志五个根节点（`.sbr-root` 70 子节点 · `.playbook-root` 31 ·
+  `.rcl-root` 72 · `.ls-root` 29 · `.mgz-root` 19）/ 切回记忆档页签条仍在（`.mem-root` 重画）/
+  旧入口 `sourcebook` 与 `magazine` 重定向落到 `memory#sourcebook` / `memory#magazine` /
+  `window.VirtualPhone` 五个槽位齐。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 84）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（手工补回 `r30_merge_note` + 第 5 组对账段）、
+  `tests/audit/status-ledger.json`、`PLAN.md`（基线表三行）、`tests/audit/event_subscribers.json`、
+  `method-consumption-audit` 基线、`reach-map`、`tests/audit/schedule_conflict_baseline.json`。
+- **定向验证**：registry（APPS 84 / 懒加载分支 84 / 样式未覆盖 0 / 注册三方对账无孤儿）·
+  `r30-memory-host` 17/17 · 134 个相关套件全绿（复跑后）· 25 道非测试门全 PASS ·
+  全量浏览器门 **39 场景 / 4 视口 / 1980 条读数 / 0 FAIL**（`tests/audit/browser_readings.json`
+  按真跑 `/tmp/bgate5.log` 回放重落：场景 38 → 39、读数 1912 → 1980、`scene_coverage complete=true`）。
+

@@ -605,7 +605,13 @@ export class SourcebookApp {
     render() {
         this.probe();
         if (!this._view) this._view = new SourcebookView(this, this.shell, this.storage);
-        this._view.render();
+        this._view.render(this._hostContainer || null);
+    }
+    /* [R30 · 合并第 5 组] 宿主页签体挂载入口：先记下容器再走原 render()（memory 的页签体传进来时
+     *   画在那里）；不传容器时与合并前逐字一致（旧入口、旧测试照旧）。 */
+    renderInto(container) {
+        this._hostContainer = container || null;
+        this.render();
     }
     /* ========== [R29-SB1] 时光胶囊 · 第二遍面（跨度/口吻/分因人话 + 封存计数） ==========
      * 四条曾零调用的公开方法今天真读：spanLabelOf / toneLabelOf / guardLabelOf / capsuleCount。

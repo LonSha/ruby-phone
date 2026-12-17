@@ -11,21 +11,24 @@ import { scoreFace } from './score-face.js';
 const DASH = String.fromCharCode(45, 45);
 
 export class LexiscoreView {
-    constructor(app) { this.app = app; this.root = null; this._reviewText = ''; this._exportText = ''; this._goalNote = ''; }
-    _mount() {
-        if (this.root) return this.root;
+    constructor(app) { this.app = app; this.root = null; this._container = null; this._reviewText = ''; this._exportText = ''; this._goalNote = ''; }
+    /* [R30 · 合并第 5 组] _mount(target)：可选宿主容器（memory 的页签体）。同容器复用旧根、
+     *   换容器重挂（旧根若属于别的容器就不能再当挂载点，否则页签体里会一片空白）。 */
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null;
+        const container = target || (shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null);
         if (!container) return null;
+        if (this.root && this._container === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'ls-root';
         container.appendChild(root);
         this.root = root;
+        this._container = container;
         return this.root;
     }
-    render(vm) {
-        const el = this._mount();
+    render(vm, target) {
+        const el = this._mount(target || null);
         if (!el) return;
         el.innerHTML = this._html(vm);
         this._bind(el);

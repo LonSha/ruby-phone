@@ -38,6 +38,8 @@
  * ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
+/* [R30] 被并 App 的清单从**真源**别名表推，不在测试里手抄第二份。 */
+import { mergedChildrenOf } from '../config/app-merge-aliases.js';
 
 /* 镜像树**默认排除**的目录（与 git 的交付面一致）。
  *   · `.git` / `node_modules`：不是交付物，且体量大；
@@ -89,4 +91,34 @@ export function copyFaceSupportTrees(root, dir) {
         const src = path.join(root, seg);
         if (fs.existsSync(src)) copyTreeSafe(src, path.join(dir, seg));
     }
+}
+
+/** 复制「宿主 App 合并进来的兄弟 App 目录」（R30 · 入口收敛）。
+ * 为什么必须单独一步：R30 起**宿主 App 静态 import 了被并 App 的 *-app.js**
+ *   （health ← uterus / caphealth / periodmath / needsim；
+ *     memory ← sourcebook / playbook / recall / lexiscore / magazine；
+ *     asset / weibo / phone 同理）。负控制副本树若只拷 `apps/<宿主>`，
+ *   副本 import 立刻 `ERR_MODULE_NOT_FOUND: .../apps/sourcebook/sourcebook-app.js` ——
+ *   判据**根本没跑到**，报出来却像「破坏没反应」（本仓同一支笔的第四次）。
+ *   · 清单由真源 `config/app-merge-aliases.js` 的 `mergedChildrenOf(hostId)` 推，
+ *     不在每个测试里手抄一份（抄了就一定会漏）；
+ *   · 兄弟 App 的 *-face.js 复用 `phone/pass-face-kit.js`（它只依赖 config/num-gate.js，
+ *     已在副本树里），故顺带补这一个文件，不搬整棵 phone/；
+ *   · 返回实际复制到的 appId 数组 —— 调用方可断言非空（清单被清空要看得见）。
+ */
+export function copyMergedHostSiblings(root, dir, hostId) {
+    const copied = [];
+    for (const kid of mergedChildrenOf(hostId)) {
+        const src = path.join(root, 'apps', kid);
+        if (!fs.existsSync(src)) continue;
+        copyTreeSafe(src, path.join(dir, 'apps', kid));
+        copied.push(kid);
+    }
+    const kit = path.join(root, 'phone', 'pass-face-kit.js');
+    if (fs.existsSync(kit)) {
+        const destKit = path.join(dir, 'phone', 'pass-face-kit.js');
+        fs.mkdirSync(path.dirname(destKit), { recursive: true });
+        fs.copyFileSync(kit, destKit);
+    }
+    return copied;
 }

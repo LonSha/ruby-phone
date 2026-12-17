@@ -17,7 +17,7 @@
   "refactor_marker_note": "已重构 = 目录下存在 *-core.js 或 *-data.js **且**该内核剔注释与字符串后不出现 purity_bans 里的任何符号。三态互斥：refactored（内核纯）/ core_impure（内核在场但不纯）/ no_core（无内核文件）；pending = 后两态之和。js_lines 为该目录全部 .js 行数合计，不是单个文件；settings 的 config/phone-color-face.js 属跨 App 复用纯函数族，与 apps/<dir>/*-core.js 不同层，不计入本判据。只证明内核抽出且未直接取时间/随机/碰宿主，不证明行为等价 / 接线完整 / 真机跑对",
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 89,
+    "apps_ids": 84,
     "dir_only": [
       "accounting",
       "audio",
@@ -29,15 +29,20 @@
       "hardware",
       "investigation",
       "ledger",
+      "lexiscore",
       "lofter",
+      "magazine",
       "moments",
       "needsim",
       "network",
       "periodmath",
       "pixiv",
+      "playbook",
+      "recall",
       "security",
       "social",
       "socialguard",
+      "sourcebook",
       "taobao",
       "tieba",
       "uterus",
@@ -804,14 +809,14 @@
     {
       "dir": "lexiscore",
       "js_files": 5,
-      "js_lines": 1111,
+      "js_lines": 1120,
       "core_files": [
         "lexiscore-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "line",
@@ -858,7 +863,7 @@
     {
       "dir": "magazine",
       "js_files": 3,
-      "js_lines": 2049,
+      "js_lines": 2056,
       "core_files": [
         "magazine-data.js"
       ],
@@ -869,12 +874,12 @@
           "Date.now": 2
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "memory",
       "js_files": 18,
-      "js_lines": 11284,
+      "js_lines": 11365,
       "core_files": [
         "memory-data.js"
       ],
@@ -1108,7 +1113,7 @@
     {
       "dir": "playbook",
       "js_files": 3,
-      "js_lines": 385,
+      "js_lines": 391,
       "core_files": [
         "playbook-data.js"
       ],
@@ -1121,7 +1126,7 @@
           "fetch": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "plotline",
@@ -1197,14 +1202,14 @@
     {
       "dir": "recall",
       "js_files": 3,
-      "js_lines": 1835,
+      "js_lines": 1842,
       "core_files": [
         "recall-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "regexfilter",
@@ -1323,14 +1328,14 @@
     {
       "dir": "sourcebook",
       "js_files": 4,
-      "js_lines": 1955,
+      "js_lines": 1962,
       "core_files": [
         "sourcebook-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "stickerdesk",

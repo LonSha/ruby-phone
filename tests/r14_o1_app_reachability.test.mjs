@@ -8,16 +8,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test('R14-O1 · 登记 App 路由完整性与装配契约', () => {
-  // [v4.191.0] 原判据把 APPS 总数硬钉在 89，此后每加一个试算台 App 就红一次
-  //   （本轮 weibotext / honeytext 落地后已是 102）。改下限形：只审「不许少于
-  //   已登记的入口数」与「ID 必须唯一」，不再锁死一个会过时的绝对值。
-  assert.ok(APPS.length >= 89, 'APPS 总数不得少于 89（实测 ' + APPS.length + '）');
-
-  // 13 个内联特殊分支名单（[R30·第 3 组] weibo 已进表：宿主必须走装配器才能投页签）
+/* [R30 · 第 5 组·知识合并] 合并把注册入口从 89 收到 84（sourcebook / playbook / recall /
+   *   lexiscore / magazine 五个并进 memory 的六档页签）。这个下限是「不得回退到 84 以下」的
+   *   地板：被并的 App 仍然在（模块本体 + 别名真源），只是不再各占一个桌面入口。 */
+  assert.ok(APPS.length >= 84, 'APPS 总数不得少于 84（实测 ' + APPS.length + '）');
+  /* 内联特殊分支名单（[R30·第 3 组] weibo 已进表；[R30·第 5 组] lexiscore 已并进 memory 页签，
+   *   它的内联分支随之撤掉 —— 旧 appId 在咽喉处就被改写成 memory + 页签）。 */
   const INLINE_BRANCH_APPS = new Set([
     'wechat', 'honey', 'mofo', 'wangxiang', 'phone',
     'diary', 'music', 'album', 'calendar', 'games', 'settings',
-    'graph', 'lexiscore'
+    'graph'
   ]);
 
   const allAppIds = new Set(APPS.map(a => a.id));

@@ -37,7 +37,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { copyTreeSafe } from './_mirror_tree.mjs';
+import { copyTreeSafe, copyMergedHostSiblings } from './_mirror_tree.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -523,6 +523,11 @@ function makeMirror() {
      *   负控制会变成「因缺文件而红」而不是「因破坏而红」
      *   （本仓同一支笔的教训已反复出现，此处是第三次）。 */
     copyTreeSafe(path.join(ROOT, 'apps', 'reading'), path.join(dir, 'apps', 'reading'));
+    /* [R30·第 5 组·知识合并] memory 现在是宿主，静态 import 了五个被并的兄弟 App
+     *   （sourcebook/playbook/recall/lexiscore/magazine）；副本树只拷 apps/memory 时
+     *   副本 import 直接 ERR_MODULE_NOT_FOUND —— 判据没跑到却像「破坏没反应」（第四次）。
+     *   清单从真源别名表推（copyMergedHostSiblings），不在本套件手抄。 */
+    copyMergedHostSiblings(ROOT, dir, 'memory');
     return dir;
 }
 process.on('exit', () => {

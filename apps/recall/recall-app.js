@@ -735,6 +735,12 @@ export class RecallApp {
     render() {
         this.probe();
         if (!this._view) this._view = new RecallView(this, this.shell, this.storage);
-        this._view.render();
+        this._view.render(this._hostContainer || null);
+    }
+    /* [R30 · 合并第 5 组] 宿主页签体挂载入口：先记下容器再走原 render()（memory 的页签体传进来时
+     *   画在那里）；不传容器时与合并前逐字一致（旧入口、旧测试照旧）。 */
+    renderInto(container) {
+        this._hostContainer = container || null;
+        this.render();
     }
 }

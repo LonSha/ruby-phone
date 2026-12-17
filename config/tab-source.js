@@ -185,6 +185,15 @@ export const TABS_BY_APP = Object.freeze({
         tabs: Object.freeze(['health', 'uterus', 'caphealth', 'periodmath', 'needsim']),
         file: 'apps/health/health-app.js', shape: 'array',
         note: '健康宿主五档：健康 / 子宫画板 / 能力体检 / 周期数学 / 需求沙盘（R30 合并第 4 组）'
+    }),
+    /* [R30 · 第 5 组·知识合并] memory 当宿主挂五档被并页签：六档白名单写在 memory-app.js 的
+     *   setTab（array 形），本行逐条对账。被并的 5 个 App 源文件仍在（功能不少），
+     *   它们的页签声明各自留在本表（sourcebook / recall / magazine / lexiscore 行仍在；
+     *   playbook 本就未登记页签表 —— 它的 setTab 不夹取，视图按单页渲染）。 */
+    memory: Object.freeze({
+        tabs: Object.freeze(['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine']),
+        file: 'apps/memory/memory-app.js', shape: 'array',
+        note: '记忆宿主六档：记忆 / 时光胶囊 / 灵感工坊 / 召回治理台 / 词法评分案头 / 杂志（R30 合并第 5 组）'
     })
 });
 

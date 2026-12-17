@@ -167,7 +167,13 @@ export class LexiscoreApp {
     render() {
         this._probe();
         if (!this._view) this._view = new LexiscoreView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), this._hostContainer || null);
+    }
+    /* [R30 · 合并第 5 组] 宿主页签体挂载入口：先记下容器再走原 render()（memory 的页签体传进来时
+     *   画在那里）；不传容器时与合并前逐字一致（旧入口、旧测试照旧）。 */
+    renderInto(container) {
+        this._hostContainer = container || null;
+        this.render();
     }
     _vm() {
         return { tab: this._tab, entries: this._entries, lastQuery: this._lastQuery, readings: this.readings(), ledger: this._ledger, dropped: this._dropped, progressBad: this._progressBad };

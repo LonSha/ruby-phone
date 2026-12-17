@@ -81,7 +81,8 @@ export const TE_CARDS = Object.freeze([
         targets: Object.freeze([
             Object.freeze({ appId: 'memory', tab: null, note: '记忆库总入口' }),
             Object.freeze({ appId: 'search', tab: null, note: '按词跨 App 检索' }),
-            Object.freeze({ appId: 'sourcebook', tab: 'shelf', note: '时光胶囊书架的素材条目' }),
+            /* [R30 · 第 5 组·知识合并] 时光胶囊书架并进 memory 的页签，靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'memory', tab: 'sourcebook', note: '时光胶囊书架的素材条目' }),
             Object.freeze({ appId: 'archive', tab: 'pack', note: '存档台已收下的包' })
         ])
     }),
@@ -141,7 +142,8 @@ export const TE_CARDS = Object.freeze([
         label: '创作与发布',
         hint: '从素材到草稿',
         targets: Object.freeze([
-            Object.freeze({ appId: 'magazine', tab: 'list', note: '杂志排版' }),
+            /* [R30 · 第 5 组·知识合并] 杂志排版并进 memory 的页签，靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'memory', tab: 'magazine', note: '杂志排版' }),
             Object.freeze({ appId: 'weibo', tab: 'lofter', note: '老福特' }),
             Object.freeze({ appId: 'weibo', tab: 'pixiv', note: 'Pixiv 插画页' }),
             Object.freeze({ appId: 'weibo', tab: 'bilibili', note: 'B 站' })
@@ -154,7 +156,7 @@ export const TE_CARDS = Object.freeze([
         targets: Object.freeze([
             Object.freeze({ appId: 'diagnose', tab: null, note: '诊断中心' }),
             Object.freeze({ appId: 'diagdesk', tab: 'overview', note: '诊断案头总览' }),
-            Object.freeze({ appId: 'recall', tab: 'channels', note: '召回治理台' }),
+            Object.freeze({ appId: 'memory', tab: 'recall', note: '召回治理台' }),
             Object.freeze({ appId: 'cotdesk', tab: 'items', note: '思维链案头条目' }),
             /* [R30 · 第 4 组·健康合并] 子宫画板入口并进 health 的页签，靶心改投宿主 + 页签。 */
             Object.freeze({ appId: 'health', tab: 'uterus', note: '子宫画板' })
@@ -169,7 +171,7 @@ function hasOwn(o, k) { return isPlain(o) ? Object.prototype.hasOwnProperty.call
  *  故从本表移除 —— 它现在由 APP_LAZY_ROUTE_INDEX 命中。 */
 export const TE_INLINE_ROUTED = Object.freeze([
     'settings', 'wechat', 'diary', 'phone', 'music', 'honey', 'mofo',
-    'wangxiang', 'games', 'album', 'calendar', 'lexiscore', 'graph'
+    'wangxiang', 'games', 'album', 'calendar', 'graph'
 ]);
 export function isRouted(appId) {
     const id = toStr(appId);

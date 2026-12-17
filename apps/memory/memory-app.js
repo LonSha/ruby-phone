@@ -123,6 +123,25 @@ import {
   SP_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
   exportOf as exportSecondPassOf, selfCheck as secondPassSurfaceCheck
 } from './second-pass-face.js';
+/* [R30 · 合并第 5 组] 知识组的五个同族 App 并入 memory 的六档页签（页签 id = 旧 appId）：
+ *   入口收敛、模块本体一行不删（用户硬约「功能最好不要少」）。
+ *   真源是 config/app-merge-aliases.js（别名 + 页签）；页签白名单写在下方 setTab（内联数组）。 */
+import { SourcebookApp } from '../sourcebook/sourcebook-app.js';
+import { PlaybookApp } from '../playbook/playbook-app.js';
+import { RecallApp } from '../recall/recall-app.js';
+import { LexiscoreApp } from '../lexiscore/lexiscore-app.js';
+import { MagazineApp } from '../magazine/magazine-app.js';
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import { appSurfaceColor } from '../../config/app-surfaces.js';
+/** 宿主六档：记忆本体 + 5 个被并进来的同族 App（顺序即页签条顺序）。 */
+const MEMORY_HOST_TABS = [
+  { id: 'memory', label: '记忆' },
+  { id: 'sourcebook', label: '时光胶囊' },
+  { id: 'playbook', label: '灵感工坊' },
+  { id: 'recall', label: '召回治理台' },
+  { id: 'lexiscore', label: '词法评分案头' },
+  { id: 'magazine', label: '杂志' }
+];
 export class MemoryApp {
   constructor(phoneShell, storage) {
     this.phoneShell = phoneShell;
@@ -136,16 +155,78 @@ export class MemoryApp {
      *   浏览是加法不是开关，自检红了只让页面脚注说实话，别把整屏记忆一起关掉。
      *   本层不持任何浏览状态（条件在视图手里，本层按次取数），故只留这一件读数。 */
     this._browseSurface = browseSelfCheck();
+    /* [R30 · 合并第 5 组] 宿主页签态与 5 个被并子实例（懒建，见 _ensureSubApps）。 */
+    this._hostTab = 'memory';
+    this._sourcebookApp = null;
+    this._playbookApp = null;
+    this._recallApp = null;
+    this._lexiscoreApp = null;
+    this._magazineApp = null;
   }
-
-  render() {
+  /* [R30 · 合并第 5 组] 页签投递口：旧入口（sourcebook / recall / magazine / …）在 index.js 咽喉处
+   *   被改写成 { appId: 'memory', tab: <被并的 appId> }（真源 config/app-merge-aliases.js）。
+   *   白名单写成**内联字符串数组**：tests/system-v3650 B 组按 shape 'array' 从本方法窗口里
+   *   抽取，与 config/tab-source.js 的 memory 行逐条对账（投了必须到）。 */
+  setTab(tab) {
+    const t = String(tab || '');
+    const ok = ['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine'];
+    if (!ok.includes(t)) return;
+    this._hostTab = t;
+  }
+  /* 5 个被并进来的 App 懒建；仍挂在 window.VirtualPhone.<key> 上（换会话重绑表按 key 找它们
+   *   调 onChatChanged，见 index.js 的 ST_PHONE_REBIND_APP_KEYS）。 */
+  _ensureSubApps() {
+    const shell = this.phoneShell;
+    const storage = this.storage;
+    const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+    if (!this._sourcebookApp) this._sourcebookApp = hasVp ? (window.VirtualPhone.sourcebookApp = new SourcebookApp(shell, storage)) : new SourcebookApp(shell, storage);
+    if (!this._playbookApp) this._playbookApp = hasVp ? (window.VirtualPhone.playbookApp = new PlaybookApp(shell, storage)) : new PlaybookApp(shell, storage);
+    if (!this._recallApp) this._recallApp = hasVp ? (window.VirtualPhone.recallApp = new RecallApp(shell, storage)) : new RecallApp(shell, storage);
+    if (!this._lexiscoreApp) this._lexiscoreApp = hasVp ? (window.VirtualPhone.lexiscoreApp = new LexiscoreApp(shell, storage)) : new LexiscoreApp(shell, storage);
+    if (!this._magazineApp) this._magazineApp = hasVp ? (window.VirtualPhone.magazineApp = new MagazineApp(shell, storage)) : new MagazineApp(shell, storage);
+    return {
+      sourcebook: this._sourcebookApp, playbook: this._playbookApp, recall: this._recallApp,
+      lexiscore: this._lexiscoreApp, magazine: this._magazineApp
+    };
+  }
+  /* 记忆本体（页签壳的第 0 档）：原 render() 那三行原样搬进这里 —— 换的是挂载点，不是行为。 */
+  _renderSelf(container) {
     // 首次打开: 引导用户开启自动注入 (功能可见性)
     this._maybeShowOnboarding();
-    const screen = this.phoneShell.layerHost?.('memory-main') || this.phoneShell.screen;
+    const screen = container || this.phoneShell.layerHost?.('memory-main') || this.phoneShell.screen;
     this.view.render(screen);
   }
+  /* 宿主页签壳：六档页签条 + 页签体，全部画在 memory-main 这一个图层里。
+   *   页签体按真源 appSurfaceColor 铺底（各子 App 底色倾向不同）。 */
+  _renderHostShell(tab) {
+    const shell = this.phoneShell;
+    const container = (shell && typeof shell.layerHost === 'function')
+      ? shell.layerHost('memory-main')
+      : (shell ? shell.screen : null);
+    if (!container) return;
+    container.innerHTML = '<div class="memory-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+      + hostTabBarHtml(MEMORY_HOST_TABS, tab, { maxCols: 3 })
+      + '<div class="memory-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+      + '</div>';
+    bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+    const body = container.querySelector('.memory-hub-body');
+    if (!body) return;
+    try { body.style.background = appSurfaceColor(tab); } catch (_e) { /* 无颜色表时保持宿主底 */ }
+    if (tab === 'memory') { this._renderSelf(body); return; }
+    const subs = this._ensureSubApps();
+    const sub = subs[tab];
+    if (!sub) { this._renderSelf(body); return; }
+    /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ v3 皮肤 / v4 样式表 / R25-O4 懒加载样式没人投，这里补投。 */
+    ensureMergedAppAssets(tab);
+    try { sub.renderInto(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+  }
+  render() {
+    /* [R30 · 合并第 5 组] 记忆本体 + 5 个被并页签统一画在 memory-main 这一个图层里
+     *   （页签条 + 页签体）。本体那三行原样搬进 _renderSelf（换的是挂载点，不是行为）。 */
+    this._renderHostShell(this._hostTab || 'memory');
+  }
 
-  /** 换会话/清数据时丢弃取数现场（本 App 不持有数据副本，故只需复位标志） */
+/** 换会话/清数据时丢弃取数现场（本 App 不持有数据副本，故只需复位标志） */
   onChatChanged() {
     this._lastInsightDegraded = false;
     /* [v4.14.0 · R4-O2] 换会话当场作废对话代际:上一段的在飞回信不许写进新会话的问答面。

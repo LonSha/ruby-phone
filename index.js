@@ -13167,23 +13167,9 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                             phoneShell?.showNotification('错误', '日历模块加载失败', '❌');
 
                         });
-                } else if (appId === 'lexiscore') {
-                    // [v3.50.0] 词法评分案头：缝合自 EPhone·xINOVO 向量记忆的词法兜底通道（vector_memory.js 非网络面）。
-                    //   取两块机制：① 切词与命中评分（token≥2 / 置顶与权重加成）；
-                    //   ② 兜底选取（宽容线 / 排序三键 / topK）。嵌入 API 与上下文注入不缝。
-                    //   写盘两条键走 ^ls_ 前缀随会话隔离。★ 零网络、零嵌入、零注入。
-                    bootTiming.instrumentImport(import('./apps/lexiscore/lexiscore-app.js'), './apps/lexiscore/lexiscore-app.js')
-                        .then(module => {
-                            if (!window.VirtualPhone.lexiscoreApp) {
-                                window.VirtualPhone.lexiscoreApp = new module.LexiscoreApp(phoneShell, storage);
-                            }
-                            window.VirtualPhone.lexiscoreApp.render();
-                        })
-                        .catch(err => {
-                            console.error('❌ 加载词法评分案头App失败:', err);
-                            phoneShell?.showNotification('错误', '词法评分案头App加载失败', '❌');
-
-                        });
+                /* [R30 · 第 5 组·知识合并] lexiscore 的内联分支已撤：它的入口并进 memory 的页签，
+                 *   旧 appId 在咽喉处就被重写成 { appId: 'memory', tab: 'lexiscore' }（走表驱动装配器）。
+                 *   留着这段就是只有判据看得见的死代码。 */
                 } else if (appId === 'graph') {
                     bootTiming.instrumentImport(import('./apps/memory/graph-app.js'), './apps/memory/graph-app.js')
                         .then(module => {

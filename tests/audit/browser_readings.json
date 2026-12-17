@@ -1,17 +1,17 @@
 {
   "schema": "browser-readings@1",
   "why": "R13-O1 第 3 步交付物：浏览器层**真跑一次**的读数台账。本文件由 tools/browser-readings.mjs 从 gate.mjs 的真实输出逐行搬运，不重算任何判据。",
-  "measured_at": "2026-12-17T20:48:43.532Z",
+  "measured_at": "2026-12-17T22:14:09.485Z",
   "version": "4.218.0",
   "browser": "playwright-cache:chromium-1148",
   "mode": "replay",
   "source": {
-    "log": "../../../tmp/bgate3.log",
-    "bytes": 337522,
-    "sha256": "9585580b4caeca07aa779073fb983b081370f8fc1aab3ddbe22c510d1009a4ca"
+    "log": "../../../tmp/bgate5.log",
+    "bytes": 349906,
+    "sha256": "efb35ef1d451453dc7c3d0c9430d1e52a047c897106e6f07534a793ee98ea31c"
   },
   "elapsed_ms": 0,
-  "scenes": 38,
+  "scenes": 39,
   "viewports": 4,
   "viewport_list": [
     "320x568",
@@ -19,12 +19,12 @@
     "768x1024",
     "1280x800"
   ],
-  "total_reads": 1912,
+  "total_reads": 1980,
   "fail_reads": 0,
   "min_reads_per_scene": 12,
   "scene_coverage": {
-    "on_disk": 38,
-    "measured": 38,
+    "on_disk": 39,
+    "measured": 39,
     "missing": [],
     "extra": [],
     "complete": true
@@ -172,6 +172,10 @@
     },
     "r30-health-host.scen.js": {
       "reads": 64,
+      "fail": 0
+    },
+    "r30-memory-host.scen.js": {
+      "reads": 68,
       "fail": 0
     },
     "r30-weibo-host.scen.js": {

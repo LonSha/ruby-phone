@@ -181,6 +181,25 @@ if (!LAZY_BY_CLS) {
 }
 
 const EXITS = ['onChatChanged', 'clearCache', 'destroy', 'deactivate', 'reload'];
+/* [R30 · App 入口收敛] 字面槽位扫描面 = index.js **加上** apps/**\/*-app.js。
+ *   为什么必须扩：被并进宿主的 App 不再由 index.js 的表驱动装配器 new，而是由宿主的
+ *   `_ensureSubApps()` 建 `window.VirtualPhone.<key> = new <Class>(…)`。装配面搬了家，
+ *   反查面不同构跟着搬，被并的类就集体掉出射程（第 5 组落地时实测 77/99 掉破 80% 下限，
+ *   门禁自己 fail-closed 拒判 —— 这正是它该做的事）。这里只多认宿主里那一行，口径不变。 */
+const APP_SOURCES = [];
+try {
+  for (const d of fs.readdirSync(path.join(root, 'apps'))) {
+    const abs = path.join(root, 'apps', d);
+    let isDir = false;
+    try { isDir = fs.statSync(abs).isDirectory(); } catch { /* 忽略 */ }
+    if (!isDir) continue;
+    for (const f of fs.readdirSync(abs)) {
+      if (!f.endsWith('-app.js')) continue;
+      try { APP_SOURCES.push(fs.readFileSync(path.join(abs, f), 'utf8')); } catch { /* 忽略 */ }
+    }
+  }
+} catch { /* 忽略：读不到宿主源只是少了那半个射程，下面的下限会照实报 */ }
+const SLOT_TEXT = idx + '\n' + APP_SOURCES.join('\n');
 const appsDir = path.join(root, 'apps');
 if (!fs.existsSync(appsDir)) {
   console.error('[lifecycle] apps/ 目录不存在 —— fail-closed 拒判');
@@ -204,7 +223,7 @@ for (const dir of fs.readdirSync(appsDir)) {
        *   ① 字面写法：`VirtualPhone.X = new (module.)?Class(`
        *   ② 表驱动写法：`window.VirtualPhone[lazyRoute.key] = new module[lazyRoute.cls](`
        *      —— 槽位名在 index.js 里是**变量**，字面反查必然落空，只能由表反查补上。 */
-      const literalKeys = [...idx.matchAll(
+      const literalKeys = [...SLOT_TEXT.matchAll(
         new RegExp('VirtualPhone\\.(\\w+)\\s*=\\s*new\\s+(?:module\\.)?' + cm[1] + '\\b', 'g')
       )].map((m) => m[1]);
       const tableKeys = [...(LAZY_BY_CLS.get(cm[1]) || [])];
