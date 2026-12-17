@@ -44,8 +44,9 @@ export class AccountingView {
             AccountingView._x11Checked = true;
         }
     }
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(hostContainer) {
+        /* [R30 · 第 2 组] 宿主（asset）可以指定容器；不传时仍走 shell 取容器（旧行为）。 */
+        const container = hostContainer || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

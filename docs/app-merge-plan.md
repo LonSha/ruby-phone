@@ -124,3 +124,35 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   v4194 11/11 · r14_x1_reply_board 27/27 · v255 13/13 · v4153 13/13 · v3550 18/18 ·
   v3650 24/24 · v4940 22/22 · v3730 16/16 · v4107 15/15 · v4980 11/11 ·
   r23_o1 14/14 · config-engine-ledger 9/9 · 浏览器场景 o1-app-enumeration 21/21（104/104 图标可达）。
+
+### 第 2 组·财务（asset ← wallet / ledger / accounting）【已完成】
+- **入口**：`config/apps.js` / `config/app-lazy-routes.js` / `config/app-consumption-matrix.js` /
+  `config/app-library.js` / `config/app-surfaces.js` 删 `wallet`、`ledger`、`accounting` 三项
+  （注册数 104 → **101**，ratchet 基线同步下调）。
+- **能力挂载点**：`apps/asset/asset-app.js` 改造成宿主 —— 新增 `ASSET_HOST_TABS` 四档
+  （资产 / 钱袋 / 账本 / 记账）、`setTab()`（白名单写成**内联字符串数组**，好让
+  `tests/system-v3650` B 组按 shape `array` 从源码抽取对账）、`_ensureSubApps()`（懒建三个子实例并挂
+  `window.VirtualPhone.walletApp / .ledgerApp / .accountingApp`）、`_renderHostShell()`（页签条 + 挂载点，
+  点页签「先 setTab 再 render」）、`onChatChanged()` 丢子实例与其挂载点。
+- **子 App 接宿主容器**：`wallet-app.js` / `ledger-app.js`（转发 `ledger-view.js`）/
+  `accounting-app.js`（转发 `accounting-view.js`）的 `render()` 增加**可选** `container` 参数；
+  不传参时与合并前逐字一致（旧入口、旧测试照旧）。
+- **公用件**：新增 `config/app-merge-host.js`（`ensureMergedAppAssets` / `hostTabBarHtml` / `bindHostTabBar`），
+  第 1 组 phone-view.js 的补投逻辑也改调它，所以 phone-view.js 反而从 4245 降到 4239 行。
+- **外观不丢**：被并的三个 App 不再走 `index.js` 的 `phone:openApp` 通路，v3 皮肤与 v4 样式表
+  由宿主 `_renderHostShell` 里 `ensureMergedAppAssets(tab)` 补投（同源同表，失败只缺外观）。
+- **旧入口不失效**：`index.js` 咽喉处的别名重定向自动覆盖（`config/app-merge-aliases.js` 增
+  `wallet / ledger / accounting → asset` 与三个页签 id）；任务入口卡表 `config/task-entry.js` 的
+  `money` 卡靶心改投 `asset#wallet` / `asset#accounting`（不再指向已不单列的 appId）；
+  `config/tab-source.js` 增 `asset` 行（array 形，`['asset','wallet','ledger','accounting']`）。
+- **预装核心**：`config/app-library.js` 的 `CORE_APP_IDS` 去掉 `wallet`（21 → 20）；
+  模块本体与数据仍在盘上（用户硬约「功能最好不要少」），只是不再单独注册 App。
+- **改过的判据**（不删只换规格）：`tests/system-v253.test.mjs` A6/C3、`tests/system-v249.test.mjs` A 组
+  A1/A3/A4、`tests/system-v4990.test.mjs` A2（21 → 20）。
+- **账本重压**：`tests/audit/file_size_ceiling.json`（并手工补回 `r30_merge_note`，两组合并逐项对账）、
+  `config/engine-ledger.js`、`tests/audit/status-ledger.json`、`PLAN.md`、
+  `tests/audit/event_subscribers.json`（扫描面 1122）、`method-consumption-audit` 基线、
+  `reach-map`、`tests/audit/app-entry-ratchet.json`（ceiling 101）。
+- **定向验证**：syntax 2076 · registry（APPS 101 / 懒加载 101 / 样式未覆盖 0）· import-resolve 1122 文件
+  2479 条 · 25 道非测试门全 PASS · 46 个相关套件全绿（v249 11/11 · v253 24/24 · v4148 13/13 ·
+  v3650 24/24 · v4990 19/19 · v4940 · v3730 · v4107 · v4980 · r23_o1 14/14 · config-engine-ledger 9/9）。

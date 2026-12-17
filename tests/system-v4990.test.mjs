@@ -70,8 +70,10 @@ test('A1: APP_CATEGORY 必须覆盖 APPS 全集（缺键会静默 fallback syste
     const extra = Object.keys(APP_CATEGORY).filter(k => ids.indexOf(k) < 0);
     assert.deepEqual(extra, [], 'APP_CATEGORY 不得存在不在 APPS 里的键（那是删 App 后的残留）：' + extra.join(','));
 });
-test('A2: 三层语义各就各位 —— 预装核心(21) ≠ 桌面首屏(8) ≠ 库类目(覆盖 89)', () => {
-    assert.equal(CORE_APP_IDS.length, 21, 'CORE_APP_IDS 是「预装不可删」共 21 个');
+test('A2: 三层语义各就各位 —— 预装核心(20) ≠ 桌面首屏(8) ≠ 库类目(覆盖 APPS 全集)', () => {
+    /* [R30 · 第 2 组·财务合并] 21 → 20：wallet 的入口并进 asset 的四档页签，不再单独占一个
+     *   预装核心位；模块本体与数据仍在盘上（功能不少），只是不再单独注册 App。 */
+    assert.equal(CORE_APP_IDS.length, 20, 'CORE_APP_IDS 是「预装不可删」共 20 个');
     assert.equal(CORE_DESKTOP_IDS.length, 8, 'CORE_DESKTOP_IDS 是「桌面首屏平铺」共 8 个');
     assert.equal(APP_CLUSTERS.length, 7, '聚合壳 7 个（对齐 7 类目）');
     /* 三者**不是**同一件事：桌面 8 是预装 21 的真子集，且必须在预装集合里。 */

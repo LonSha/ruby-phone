@@ -1,7 +1,7 @@
 // system-v253.test.mjs -- [v2.53.0] 世界账本 App
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
@@ -36,9 +36,20 @@ test('A5 phone.css has .lg- segment', () => {
   assert.match(src, /\.lg-root/);
   assert.match(src, /\.lg-face-ok/);
 });
-test('A6 apps.js has ledger', () => {
-  const src = read('config/apps.js');
-  assert.match(src, /id: 'ledger'/);
+test('A6 ledger 入口已并入 asset（宿主已注册 + 本体在盘 + 别名真源可查）', async () => {
+  /* [R30 · 合并第 2 组] 入口收敛、模块本体一行不删：
+   *   `id: 'ledger'` 不再出现在桌面注册表（入口数只许降），改由 asset 宿主挂页签。
+   *   判据不删、只换规格：被并的 App 仍必须能「查得到宿主、宿主自己已注册、本体在盘」。 */
+  const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+  assert.equal(mergedHostOf('ledger'), 'asset', 'ledger 的宿主是 asset（单值，禁链式）');
+  assert.equal(mergedTabOf('ledger'), 'ledger', '宿主上确实有这一档页签（投了必须到）');
+  const appsSrc = read('config/apps.js');
+  assert.match(appsSrc, /id: 'asset'/);
+  assert.doesNotMatch(appsSrc, /id: 'ledger'/);
+  const dir = mergedHomeDirOf('ledger');
+  assert.equal(dir, 'apps/ledger');
+  assert.ok(existsSync(resolve(root, dir, 'ledger-app.js')), '模块本体不得删（功能不少）');
+  assert.ok(existsSync(resolve(root, dir, 'ledger-view.js')));
 });
 test('A7 storage has ledger pattern', () => {
   const src = read('config/storage.js');
@@ -112,9 +123,18 @@ test('C2 index.js 3 onChatChanged', () => {
   assert.ok(tbl.includes("'ledgerApp'"));
   assert.equal((src.match(/rebindLazyApps\(\);/g) || []).length, 3);
 });
-test('C3 index.js ledger route', () => {
-  const src = read('index.js');
-  assert.match(src, /appId === 'ledger'/);
+test('C3 ledger 旧入口仍可达（index.js 别名重定向 → asset 宿主真挂载）', () => {
+  /* [R30 · 合并第 2 组] 原判据查 `index.js` 有 `appId === 'ledger'` 的懒加载分支。
+   *   合并后它不再有独立路由，改在咽喉处被改写成 `{ appId: 'asset', tab: 'ledger' }`；
+   *   规格换成两段实证：① index.js 真做了改写（不是注释自述）；② asset 宿主真 import
+   *   并挂 LedgerApp、页签表里真有 ledger 档 —— 「投了必须到」，不靠声明。 */
+  const idx = read('index.js');
+  assert.match(idx, /mergedHostOf\(appId\)/);
+  assert.match(idx, /e\.detail\.appId = _mergedHost/);
+  const assetSrc = read('apps/asset/asset-app.js');
+  assert.match(assetSrc, /import \{ LedgerApp \} from '\.\.\/ledger\/ledger-app\.js'/);
+  assert.match(assetSrc, /\{ id: 'ledger', label:/);
+  assert.match(assetSrc, /sub\.render\(body\)/);
 });
 
 test('D1 version format (latest pinned by newest suite)', () => {

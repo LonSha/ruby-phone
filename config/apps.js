@@ -384,14 +384,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'wallet',
-        name: '钱袋',
-        icon: '💰',
-        color: '#eab308',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 2 组·财务合并] wallet 入口已并进 asset（四档页签），此处不再单列。 */
     {
         id: 'profile',
         name: '档案',
@@ -424,14 +417,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'ledger',
-        name: '账本',
-        icon: '🧾',
-        color: '#c084fc',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 2 组·财务合并] ledger 入口已并进 asset（四档页签），此处不再单列。 */
     {
         id: 'asset',
         name: '资产',
@@ -489,16 +475,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.22.0] 记账：账户树 + 余额 + 收支流水 + 月度投影（缝合自 EPhone·xintuk tukey-accounting）。
-        //   只缝本地账本那一半；源里那个「AI 群聊记账」本仓无对应结构。会话键走 ^accounting_ 前缀。
-        id: 'accounting',
-        name: '记账',
-        icon: '📒',
-        color: '#10b981',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 2 组·财务合并] accounting（记账）入口已并进 asset（四档页签），此处不再单列。 */
     {
         // [v3.25.0] 存钱罐：余额 / 收支流水 / 亲属卡额度周期（缝合自 EPhone·xINOVO piggy_bank）。
         //   只缝本地储值那一半；源里那套商品下单结算与角色家人卡事件流不缝

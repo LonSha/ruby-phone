@@ -14,7 +14,7 @@
  *   （体检、周期数学、纪念日……）。故一层不动数据，只改**呈现**。
  *
  * 三层语义（[v4.98.0 · R11-O6] 一次说清；三者关系与优先级不许再混 —— v4.92.0 就是混出来的）：
- *   ① `CORE_APP_IDS`（**21** 个）= **预装不可删** —— 只表达「用户侧卸不掉」，不表达呈现；
+ *   ① `CORE_APP_IDS`（**20** 个；R30 第 2 组后 wallet 并入 asset）= **预装不可删** —— 只表达「用户侧卸不掉」，不表达呈现；
  *   ② `CORE_DESKTOP_IDS`（**8** 个，定义在 `app-clusters.js`）= **桌面首屏平铺** —— 纯呈现策略；
  *   ③ `APP_CATEGORY`（**89** 键）= **库类目** —— 必须覆盖 `APPS` 全集；聚合壳 / 应用库 /
  *      搜索 / 使用范式全部按它取类目。
@@ -27,7 +27,7 @@
  *   壳成员上限与上述三层语义（新增 App 必须显式归类，否则门禁红灯）。
  * ============================================================ */
 
-/** 预装不可删的核心 App（**21** 个）。顺序沿用 v2.x 桌面原序，供库 / 搜索兜底排序。
+/** 预装不可删的核心 App（**20** 个；R30 第 2 组后 wallet 并入 asset 的页签）。顺序沿用 v2.x 桌面原序，供库 / 搜索兜底排序。
  *  ★ 它**不是**「桌面上铺几个」的真源 —— 桌面首屏是 `app-clusters.js` 的
  *    `CORE_DESKTOP_IDS`（8 个）；本表只表达「用户侧不可卸载」。
  *  ★ 与 `APP_CATEGORY` 的关系：本表任一 id 都**必须**在类目表里有登记（判据看守）。 */
@@ -35,7 +35,8 @@
 export const CORE_APP_IDS = Object.freeze([
     'wechat', 'weibo', 'honey', 'mofo', 'wangxiang', 'phone',
     'diary', 'album', 'music', 'calendar',
-    'games', 'health', 'wallet', 'memory',
+    'games', 'health', /* [R30 第 2 组] wallet 已并进 asset 的页签，不再单独占预装核心位 */
+    'memory',
     'xhs', 'tieba', 'bilibili', 'worldpulse',
     'search', 'notifications', 'settings'
 ]);
@@ -130,10 +131,7 @@ export const APP_CATEGORY = Object.freeze({
     workflow: 'life',
 
     /* —— 财务 —— */
-    wallet: 'money',
-    ledger: 'money',
     asset: 'money',
-    accounting: 'money',
     piggy: 'money',
     traveldesk: 'money',
 

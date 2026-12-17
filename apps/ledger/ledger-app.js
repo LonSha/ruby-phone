@@ -70,11 +70,12 @@ export class LedgerApp {
     if (this._view) this._view.refresh();
   }
 
-  render() {
+  render(container) {
     this.probeBridge();
     this._initHook();
     if (!this._view) this._view = new LedgerView(this, this.shell, this.storage);
-    this._view.render();
+    /* [R30 · 第 2 组] 可被宿主（asset）指定容器挂载：不传参时行为与合并前逐字一致。 */
+    this._view.render(container);
   }
 
   _loadSettings() {

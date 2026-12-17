@@ -11,14 +11,26 @@ import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } f
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const _readRaw = (p) => readFileSync(join(root, p), 'utf8');
 const read = withRouteSurface(_readRaw, root);
-test('v249 A: 钱袋（wallet）四件套与注册', () => {
+test('v249 A: 钱袋（wallet）四件套与注册', async () => {
     const apps = read('config/apps.js');
     const idx = read('index.js');
     const storage = read('config/storage.js');
     const css = read('phone.css');
-    assert.match(apps, /id:\s*'wallet'[\s\S]{0,200}?#eab308/, 'A1 桌面条目');
-    assert.match(idx, /appId === 'wallet'[\s\S]{0,400}?import\('\.\/apps\/wallet\/wallet-app\.js'\)[\s\S]{0,220}?if \(!window\.VirtualPhone\.walletApp\)[\s\S]{0,120}?new module\.WalletApp\(/, 'A3 路由懒加载单例');
-    assert.match(idx, /加载钱袋App失败/, 'A4 失败兜底');
+    /* [R30 · 合并第 2 组] 入口收敛、模块本体一行不删：`id: 'wallet'` 不再单独占桌面入口，
+     *   改由 asset 宿主的四档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格：查得到宿主 → 宿主自己已注册 → 宿主真 import 并挂 WalletApp →
+     *   旧入口在 index.js 咽喉处被改写。四段都是可证伪的实证，不是注释自述。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('wallet'), 'asset', 'A1 宿主是 asset（单值，禁链式）');
+    assert.equal(mergedTabOf('wallet'), 'wallet', 'A1b 宿主上确有这一档页签');
+    assert.match(apps, /id: 'asset'/, 'A1c 宿主自己必须是注册 App');
+    assert.equal(/id:\s*'wallet'/.test(apps), false, 'A1d 被并的 App 不得再占桌面入口');
+    assert.ok(read(mergedHomeDirOf('wallet') + '/wallet-app.js').includes('export class WalletApp'), 'A1e 模块本体在盘（功能不少）');
+    const assetApp = read('apps/asset/asset-app.js');
+    assert.match(assetApp, /import \{ WalletApp \} from '\.\.\/wallet\/wallet-app\.js'/, 'A3 宿主真 import 钱袋');
+    assert.match(assetApp, /window\.VirtualPhone\.walletApp = new WalletApp\(/, 'A3b 单例挂 VirtualPhone（换会话重绑表按 key 找它）');
+    assert.match(idx, /mergedHostOf\(appId\)/, 'A3c index.js 咽喉处把旧入口改写成宿主 + 页签');
+    assert.match(assetApp, /页签加载失败/, 'A4 挂载失败兜底（不静默白屏）');
     assert.match(storage, /\/\^wallet_\//, 'A5 会话隔离');
     assert.match(css, /\.wl-root\s*\{/, 'A6 phone.css 合并');
     const app = read('apps/wallet/wallet-app.js');

@@ -30,6 +30,20 @@ import market from './engine/asset-market.js';
 import library from './engine/asset-library.js';
 import core from './engine/asset-core.js';
 import keysApi from './engine/asset-keys.js';
+/* [R30 · 第 2 组·财务合并] 钱袋（wallet）/ 世界账本（ledger）/ 记账（accounting）不再各自占
+ *   一个桌面入口，改为本 App 的四档页签（资产 / 钱袋 / 账本 / 记账）。
+ *   三个模块本体原地保留、一行不删（用户硬约「功能最好不要少」）。 */
+import { WalletApp } from '../wallet/wallet-app.js';
+import { LedgerApp } from '../ledger/ledger-app.js';
+import { AccountingApp } from '../accounting/accounting-app.js';
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+/* 宿主页签表（顺序即界面顺序）。 */
+const ASSET_HOST_TABS = [
+    { id: 'asset', label: '资产' },
+    { id: 'wallet', label: '钱袋' },
+    { id: 'ledger', label: '账本' },
+    { id: 'accounting', label: '记账' }
+];
 
 const SETTINGS_KEY = 'asset_settings_v1';
 const STORE_KEYS = [
@@ -138,6 +152,11 @@ export class AssetApp {
         this.view = new AssetView(this);
         this._store = null;
         this._hooked = false;
+        /* [R30 · 第 2 组] 当前页签（缺省=资产自己）与三个被并进来的 App 实例（懒建）。 */
+        this._hostTab = 'asset';
+        this._walletApp = null;
+        this._ledgerApp = null;
+        this._accountingApp = null;
         /* [R28-BO16] 构造期就把组合面自检跑一遍：面坏了要当场知道，不是等用户点开才怪。 */
         this._portfolioSurface = portfolioSelfCheck();
         this._initHook();
@@ -412,13 +431,78 @@ export class AssetApp {
 
     onChatChanged() {
         this._store = null;
+        /* [R30 · 第 2 组] 三个被并的 App 各有自己的 onChatChanged（重绑表按 key 直接调）；
+         *   这里连实例一起丢，下次点页签重建，防「清过了又被旧实例画回来」。 */
+        this._walletApp = null;
+        this._ledgerApp = null;
+        this._accountingApp = null;
+        try {
+            if (typeof window !== 'undefined' && window.VirtualPhone) {
+                window.VirtualPhone.walletApp = null;
+                window.VirtualPhone.ledgerApp = null;
+                window.VirtualPhone.accountingApp = null;
+            }
+        } catch (_e) { /* 无 window 时无事可做 */ }
     }
 
-    render() {
+    /* [R30 · 第 2 组] 页签投递口：index.js 的别名重定向把 wallet/ledger/accounting 改写成
+     *   { appId: 'asset', tab: <同上> }（真源 config/app-merge-aliases.js）。
+     *   口径按 config/app-open-detail.js：先 setTab 再 render。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        /* [R30 · 第 2 组] 白名单内联成字符串数组：tests/system-v3650 B 组按 shape 'array'
+         *   从 setTab 窗口里抽「第一个带引号的方括号组」，与 config/tab-source.js 的 asset
+         *   行逐条对账（投了必须到）。改这里要同步那张表，判据会看守。 */
+        const ok = ['asset', 'wallet', 'ledger', 'accounting'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 三个被并进来的 App 仍要挂在 window.VirtualPhone.<key> 上：换会话重绑表
+     *   （index.js 的 ST_PHONE_REBIND_APP_KEYS）按 key 找它们并调 onChatChanged()。 */
+    _ensureSubApps() {
+        if (!this._walletApp) {
+            this._walletApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.walletApp = new WalletApp(this.phoneShell, this.storage))
+                : new WalletApp(this.phoneShell, this.storage);
+        }
+        if (!this._ledgerApp) {
+            this._ledgerApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.ledgerApp = new LedgerApp(this.phoneShell, this.storage))
+                : new LedgerApp(this.phoneShell, this.storage);
+        }
+        if (!this._accountingApp) {
+            this._accountingApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.accountingApp = new AccountingApp(this.phoneShell, this.storage))
+                : new AccountingApp(this.phoneShell, this.storage);
+        }
+    }
+    _renderHostShell(container) {
+        const tab = this._hostTab || 'asset';
+        container.innerHTML = '<div class="asset-hub">'
+            + hostTabBarHtml(ASSET_HOST_TABS, tab)
+            + '<div class="asset-hub-body" data-host-body="' + tab + '"></div>'
+            + '</div>';
+        bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+        const body = container.querySelector('.asset-hub-body');
+        if (!body) return;
+        if (tab === 'asset') { this.view.render(body); return; }
+        this._ensureSubApps();
+        /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ v3 皮肤与 v4 样式表没人投，
+         *   这里显式补投（同源同表；失败只缺外观，不拦挂载）。 */
+        ensureMergedAppAssets(tab);
+        const sub = tab === 'wallet' ? this._walletApp
+            : (tab === 'ledger' ? this._ledgerApp : this._accountingApp);
+        if (!sub) { this.view.render(body); return; }
+        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+    }
+
+render() {
         this._initHook();
         const today = this.todayIso();
         if (today) this._advanceMarket(today);
-        this.view.render((this.phoneShell && this.phoneShell.layerHost && this.phoneShell.layerHost('asset-main')) || (this.phoneShell && this.phoneShell.screen));
+        const container = (this.phoneShell && this.phoneShell.layerHost && this.phoneShell.layerHost('asset-main')) || (this.phoneShell && this.phoneShell.screen);
+        if (!container) return;
+        this._renderHostShell(container);
     }
 }
 export default AssetApp;

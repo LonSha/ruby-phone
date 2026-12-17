@@ -25,8 +25,8 @@
 /** 深色表面 App（浅色文字为主色、需要深底才可读）。 */
 export const DARK_SURFACE_APP_IDS = Object.freeze([
     'honey', 'wangxiang', 'calendar', 'playbook', 'achievement', 'tieba', 'health',
-    'bilibili', 'place', 'cheat', 'dirtytalk', 'wallet', 'profile', 'plotline',
-    'chars', 'clock', 'ledger', 'asset', 'usage', 'diagnose', 'focus', 'accounting',
+    'bilibili', 'place', 'cheat', 'dirtytalk', 'profile', 'plotline',
+    'chars', 'clock', 'asset', 'usage', 'diagnose', 'focus', 
     'piggy', 'regexfilter', 'punchcard', 'avatarframe', 'shop', 'block', 'weather',
     'taobao', 'loverspace', 'date', 'lofter', 'pixiv', 'sourcebook', 'widget',
     'affairs'

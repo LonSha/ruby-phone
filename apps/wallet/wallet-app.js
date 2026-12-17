@@ -224,8 +224,9 @@ export class WalletApp {
     }
     /* ★ 不提供 economySaveAll()：发起/提交/撤销三处各自落盘，外部没有「手动存一次」的场景。
      *   留一个零调用的写口正是本仓在治的形态（写了但没人用） —— 死方法门当场会抓。 */
-    render() {
-        this.view.render(this.phoneShell?.layerHost?.('wallet-main') || this.phoneShell?.screen);
+    render(container) {
+        /* [R30 · 第 2 组] 可被宿主（asset）指定容器挂载：不传参时行为与合并前逐字一致。 */
+        this.view.render(container || this.phoneShell?.layerHost?.('wallet-main') || this.phoneShell?.screen);
     }
 }
 export default WalletApp;

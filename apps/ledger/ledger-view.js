@@ -21,8 +21,9 @@ export class LedgerView {
     this.storage = storage;
     this._root = null;
   }
-  render() {
-    const container = this.shell?.getContentContainer?.();
+  render(hostContainer) {
+    /* [R30 · 第 2 组] 宿主（asset）可以指定容器；不传时仍走 shell 取容器（旧行为）。 */
+    const container = hostContainer || this.shell?.getContentContainer?.();
     if (!container) return;
     container.innerHTML = '';
     this._root = document.createElement('div');

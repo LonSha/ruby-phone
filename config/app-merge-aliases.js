@@ -26,6 +26,10 @@ export const MERGED_APP_ALIASES = Object.freeze({
     /* 第 1 组 · 通讯（宿主：phone 的四档页签 通话/短信/会话/声场） */
     comms: 'phone',
     callscene: 'phone',
+    /* 第 2 组 · 财务（宿主：asset 的四档页签 资产/钱袋/账本/记账） */
+    wallet: 'asset',
+    ledger: 'asset',
+    accounting: 'asset',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -72,6 +76,9 @@ export function mergedChildrenOf(hostId) {
 export const MERGED_APP_TABS = Object.freeze({
     comms: 'comms',
     callscene: 'callscene',
+    wallet: 'wallet',
+    ledger: 'ledger',
+    accounting: 'accounting',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

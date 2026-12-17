@@ -160,6 +160,14 @@ export const TABS_BY_APP = Object.freeze({
         tabs: Object.freeze(['board']),
         file: 'apps/comms/comms-app.js', shape: 'single',
         note: '[v4.49.0 · R6-O2] 会话台：单页读数（一段交流的接触点四类含漏接/注意面三态含未读未回/漏接续谈），视图无 tab 分支。',
+    }),
+    /* [R30 · 第 2 组·财务合并] asset 当宿主挂 wallet / ledger / accounting 三档页签：
+     *   四档白名单写在 asset-app.js 的 setTab（array 形），本行逐条对账。
+     *   被并的三个 App 源文件仍在，它们的页签声明各自留在本表（见 ledger / 其它行）。 */
+    asset: Object.freeze({
+        tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting']),
+        file: 'apps/asset/asset-app.js', shape: 'array',
+        note: '资产宿主四档：资产 / 钱袋 / 账本 / 记账（R30 合并第 2 组后 wallet·ledger·accounting 的入口都在这里）'
     })
 });
 

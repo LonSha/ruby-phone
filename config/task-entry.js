@@ -112,9 +112,12 @@ export const TE_CARDS = Object.freeze([
         label: '管理余额',
         hint: '钱在哪、欠谁、花去哪',
         targets: Object.freeze([
-            Object.freeze({ appId: 'wallet', tab: null, note: '钱袋（上游金钱账）' }),
+            /* [R30 · 第 2 组·财务合并] wallet / accounting 的入口已并进 asset 的页签：
+             *   靶心改投宿主 + 页签（资产宿主的四档白名单见 config/tab-source.js 的 asset 行），
+             *   不再指向不再单列的 appId —— 那会让卡片落进「没有这个 App」的空路。 */
+            Object.freeze({ appId: 'asset', tab: 'wallet', note: '钱袋（上游金钱账）' }),
             Object.freeze({ appId: 'asset', tab: null, note: '资产总览' }),
-            Object.freeze({ appId: 'accounting', tab: null, note: '记账' }),
+            Object.freeze({ appId: 'asset', tab: 'accounting', note: '记账' }),
             Object.freeze({ appId: 'piggy', tab: null, note: '存钱罐' }),
             Object.freeze({ appId: 'traveldesk', tab: null, note: '旅行分摊结算' })
         ])

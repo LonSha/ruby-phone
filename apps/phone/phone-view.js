@@ -59,7 +59,7 @@ import { CallApp } from '../call/call-app.js';
 /* [R30 · 合并第 1 组] 被并进来的两个 App 不再走 index.js 的 openApp 通路，
  *   而它们的 v4 样式表/皮肤原本正是靠那条通路投递的（index.js:2216 的 ensureApp）。
  *   入口并了、外观丢了就是「功能少了」，故这里显式补投一次（同一条真源，不另写一份表）。 */
-import { v4PlanFor as _v4PlanFor, deliverV4 as _deliverV4 } from '../../config/style-v4-delivery.js';
+import { ensureMergedAppAssets } from '../../config/app-merge-host.js';
 
 export class PhoneCallView {
     constructor(app) {
@@ -229,14 +229,8 @@ export class PhoneCallView {
     /* [R30 · 合并第 1 组] 补投皮肤（v3）+ v4 样式表：与 index.js 的 openApp 通路同源同表，
      *   失败只缺外观、不阻断挂载（与 index.js 那条 try/catch 同口径）。 */
     _ensureSubAppAssets(appId = '') {
-        const id = String(appId || '');
-        if (!id) return;
-        try {
-            if (typeof window !== 'undefined') window.VirtualPhone?.theme?.ensureAppSkin?.(id);
-        } catch (_e) { /* 单 App 皮肤失败只缺皮 */ }
-        try {
-            if (typeof document !== 'undefined') _deliverV4(_v4PlanFor(id));
-        } catch (_e) { /* 单 App v4 投递失败只缺 v4 样式 */ }
+        /* [R30] 补投的实现搬到 config/app-merge-host.js 一支笔（各宿主共用，不各写一遍）。 */
+        ensureMergedAppAssets(appId);
     }
     renderCommsBoard() {
         this.currentView = 'comms';
