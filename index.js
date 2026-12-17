@@ -12775,10 +12775,10 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                     }
                 }
 
-                // 打开对应的APP：[v3.61.0 · 计划 O6] 表驱动装配器 + 14 个有真实差异逻辑的内联分支。
+                // 打开对应的APP：[v3.61.0 · 计划 O6] 表驱动装配器 + 13 个有真实差异逻辑的内联分支。
                 //   67 个「结构上完全同构」的 App（import → 单例 new → render → catch 五件套）
                 //   收敛到 config/app-lazy-routes.js 的单源表；此处只留一个通用装配器。
-                //   表命不中时才落内联分支（14 个：构造参数 / 缓存同步 / 通话避让 / 双 import
+                //   表命不中时才落内联分支（13 个：构造参数 / 缓存同步 / 通话避让 / 双 import
                 //   兜底 / 按会话状态分流等真实差异，表驱动会抹掉它们 —— 不进表）。
                 const lazyRoute = APP_LAZY_ROUTE_INDEX.get(appId);
                 if (lazyRoute) {
@@ -13018,24 +13018,11 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                             phoneShell?.showNotification('错误', '音乐模块加载失败', '❌');
 
                         });
-                } else if (appId === 'weibo') {
-                    bootTiming.instrumentImport(import('./apps/weibo/weibo-app.js'), './apps/weibo/weibo-app.js')
-                        .then(module => {
-                            try {
-                                if (!window.VirtualPhone.weiboApp) {
-                                    window.VirtualPhone.weiboApp = new module.WeiboApp(phoneShell, storage);
-                                }
-                                window.VirtualPhone.weiboApp.render();
-                            } catch (initError) {
-                                console.error('❌ 微博APP初始化失败:', initError);
-                                phoneShell?.showNotification('错误', '微博加载失败', '❌');
-                            }
-                        })
-                        .catch(importError => {
-                            console.error('❌ 导入 weibo-app.js 失败:', importError);
-                            phoneShell?.showNotification('错误', '微博模块加载失败', '❌');
-
-                        });
+                /* [R30 · 第 3 组·信息流合并] weibo 变成九档宿主后不再走内联分支：
+                 *   它必须走表驱动装配器（config/app-lazy-routes.js 的 weibo 行），
+                 *   因为只有装配器才**投页签（applyOpenDetail）与跨 App 靶心（applyOpenRef）**——
+                 *   内联分支不投页签，会把 weibo#lofter 这类靶心悄悄降级成「微博首屏」
+                 *   （声明与靶心脱钩，本仓最贵的形态）。 */
                 } else if (appId === 'honey') {
                     const honeyCssReady = ensureHoneyCSSPreloaded();
                     const honeyThemeReady = ensureHoneyThemePreloaded();

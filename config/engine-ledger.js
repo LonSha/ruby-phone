@@ -119,7 +119,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 1177,
+      "lines": 1181,
       "exports": 16
     },
     "kernel": {
@@ -184,7 +184,7 @@ export const ENGINE_LEDGER = {
     },
     "kernel": {
       "files": 4,
-      "lines": 1678,
+      "lines": 1679,
       "exports": 24,
       "unconsumed": [
         "bili-app.js",
@@ -744,7 +744,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1485,
+      "lines": 1486,
       "exports": 3
     },
     "kernel": {
@@ -1039,7 +1039,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1956,
+      "lines": 1957,
       "exports": 3
     },
     "kernel": {
@@ -1289,7 +1289,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 205,
+      "lines": 206,
       "exports": 4
     },
     "kernel": {
@@ -1306,7 +1306,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 393,
+      "lines": 396,
       "exports": 6
     },
     "kernel": {
@@ -1396,7 +1396,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1290,
+      "lines": 1291,
       "exports": 3
     },
     "kernel": {
@@ -1441,7 +1441,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 761,
+      "lines": 762,
       "exports": 4
     },
     "kernel": {
@@ -1587,7 +1587,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 5183,
+      "lines": 5328,
       "exports": 5
     },
     "kernel": {
@@ -1652,7 +1652,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 649,
+      "lines": 651,
       "exports": 2
     },
     "kernel": {

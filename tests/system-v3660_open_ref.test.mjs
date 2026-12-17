@@ -20,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyTreeSafe, copyFaceSupportTrees } from './_mirror_tree.mjs';
+import { mergedHostOf } from '../config/app-merge-aliases.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const Q = String.fromCharCode(39);
@@ -438,12 +439,17 @@ function matrixF2Judge(dir) {
     const declared = new Set([...eng.matchAll(new RegExp('appId: ' + Q + '([^' + Q + ']+)' + Q, 'g'))].map((m) => m[1]));
     const mx = readFrom(dir, MATRIX_REL);
     for (const app of EXPECT_APPS) {
-        const at = mx.indexOf('{ appId: ' + DQ + app + DQ);
-        if (at < 0) { problems.push('矩阵缺行：' + app); continue; }
+        /* [R30 · 第 3 组] 消费矩阵是「**已注册 App** 的六面声明」（v3550 A1 逐行要求行即注册 App）。
+         *   被并进宿主的 App（pixiv / lofter → weibo）自己不再占行，声明要改看宿主那一行：
+         *   引擎源表仍按被并 appId 发靶心，咽喉处经别名表改写成「宿主 + 页签」，
+         *   故宿主行必须声明 F2_search: true —— 否则「引擎能搜到」与「矩阵说不能搜」互相打脸。 */
+        const rowApp = mergedHostOf(app) || app;
+        const at = mx.indexOf('{ appId: ' + DQ + rowApp + DQ);
+        if (at < 0) { problems.push('矩阵缺行：' + rowApp + (rowApp === app ? '' : '（' + app + ' 已并进宿主）')); continue; }
         const line = mx.slice(at, mx.indexOf(NL, at));
         const want = declared.has(app);
         const got = line.indexOf('F2_search: true') >= 0;
-        if (want !== got) problems.push('F2 声明与引擎源表不符：' + app + ' 声明=' + got + ' 源表=' + want);
+        if (want !== got) problems.push('F2 声明与引擎源表不符：' + rowApp + ' 声明=' + got + ' 源表=' + want);
     }
     return problems;
 }

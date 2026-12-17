@@ -126,8 +126,8 @@ export class PixivView {
             authorName: '', authorBio: '', authorTags: '', authorType: '', styleName: '', styleRules: '',
         };
     }
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(target) {
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

@@ -245,22 +245,8 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'xhs',
-        name: '小红书',
-        icon: '📕',
-        color: '#ff2442',
-        badge: 0,
-        data: {}
-    },
-    {
-        id: 'tieba',
-        name: '贴吧',
-        icon: '📌',
-        color: '#2563eb',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 3 组·信息流合并] xhs 入口已并进 weibo（九档页签），此处不再单列。 */
+    /* [R30 · 第 3 组·信息流合并] tieba 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         id: 'health',
         name: '健康',
@@ -293,14 +279,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'bilibili',
-        name: 'B站',
-        icon: '📺',
-        color: '#00aeec',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 3 组·信息流合并] bilibili 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         id: 'theater',
         name: '小剧场',
@@ -563,20 +542,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.29.0] 桃宝：商品目录 → 购物车 → 下单 → **物流时间线推演**（缝合自 EPhone·xintuk taobao 四片）。
-        //   源是四合一超级模块（抓娃娃机 + 购物 + 外卖 + 物流），本件取三块。五处不缝：
-        //   商品与评价靠模型生成 / 实时物流定时器 / Dexie / 直改用户钱包与角色银行卡 / 外链素材。
-        //   物流改**惰性补推**：状态由时间推演决定（源挂 setTimeout 且要回查页面是否 active）。
-        //   娃娃机战利品只登记面值不入账（本仓用户钱包的仲裁源是微信零钱）。
-        //   会话键走 ^taobao_ 前缀，随会话隔离。
-        id: 'taobao',
-        name: '桃宝',
-        icon: '🛍️',
-        color: '#f97316',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 3 组·信息流合并] taobao 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         // [v3.30.0] 恋爱空间：天数 / 今日足迹 / 心情日记 + 心情罐子 / 情书 / 提问与回答 五块
         //   （缝合自 EPhone·xintuk lovers-space 四片，174001 字节 / 77 函数）。
@@ -623,61 +589,8 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.34.0] 老福特：中文同人圈创作平台（缝合自 Perigee js/lofter.js，4445 行 / 267370 字节）。
-        //   源是一个挂在全局 AppState.data.lofterData 上、**共用微博粉丝池与 CP 设定**的仿真。
-        //   取五块：① 短文批量 ② 长篇合集（含前文滑窗）③ 评论楼中楼 ④ 关注 / 订阅 / 我的四格
-        //   ⑤ 阅读面（首页 / 分月 / tag / 搜索）。设置面取「文风库」这一块机制（11 款内置 + 自建）。
-        //   四处不缝：① **不直连模型**（源自己读 apiOverride.apiKey、自己拼 systemPrompt、自己发
-        //   POST）—— 生成走两条合法通道：视图摆出可复制的要求文本，用户从对话框拿回结果贴回来；
-        //   ② **不落 Dexie、不碰 db.chats / chat.history**（源整块 lofterData 经 Utils.saveData 回写、
-        //   把卡片往 history 里 push）；③ **不共用别的 App 的池**（源要 weiboData.fanFriends 与 CP
-        //   设定）—— 本件自带原创作者池，零跨 App 读；④ **一张图都不存、一条外链都不收**（源存生图
-        //   URL 与外链封面）—— 只登记「有没有图 / 几张」。
-        //   三条偏离：统计数收成唯一实现 deriveStats(heat, cold)（源三处各掷一次随机、序关系不保证），
-        //   本件同一 (heat, cold) 必得同一读数且「心 >= 收藏 >= 评论」恒成立；前文滑窗提成纯函数
-        //   prevChapterContext（最近 5 章全文、更早给摘要）；评论树深度有上限且上溯带访问集防自指
-        //   （源 _topAncestorId 无保护，数据自指时无限上溯）。写盘三条键走 ^lofter_ 前缀随会话隔离。
-        id: 'lofter',
-        name: '老福特',
-        icon: '🖋',
-        color: '#38bdf8',
-        badge: 0,
-        data: {}
-    },
-    {
-        // [v3.35.0] Pixiv：日文同人平台（缝合自 Perigee js/pixiv-illust.js 1411 行 +
-        //   js/pixiv-novel.js 3888 行 + js/pixiv-comments.js 563 行，共 5862 行 / 324763 字节）。
-        //   源是一个挂在全局 AppState.data.pixivData 上（65 处命中）、以 Utils.saveData 整块回写
-        //   （38 处命中）的仿真：插画生成 / 小说连载 / 文风库 / 评论楼中楼四块齐备，
-        //   且**自带三条生图链路 + 两条正文链路**（NovelAI / OpenAI 兼容 / OpenRouter；
-        //   19 处网络调用）、插画 Blob 落 IndexedDB（IllustGallery）、还要 twitterData.fanFriends
-        //   当作者池、要 broadcast.plotProgress 当题材源、要 forumData.threads 当分享出口。
-        //   取五块：① 作品面（列表 / 分月 / tag / 本地检索）② 阅读器（目录 + 逐章点赞 + 正文渲染）
-        //   ③ 续章滑窗（最近 5 章全文、更早给梗概）④ 评论楼中楼 ⑤ 我的四格 + 插画登记面。
-        //   设置面取「文风库 + 语言模式（日文正文 / 中文折叠译文）」。
-        //   四块不缝：① **不直连任何模型**（源自己读 imageApiConfig.provider 决定走哪条链路）——
-        //   本件一个网络调用都没有：生成走两条合法通道，视图摆出可复制的要求文本、结果由用户贴回来；
-        //   ② **不落 IndexedDB、不碰宿主对象**（源把插画 Blob 落 IllustGallery、把卡片往宿主消息数组
-        //   push）—— 本件零数据库、零宿主写入；③ **不共用别的 App 的池**（源要推特粉丝池 / 广播题材
-        //   源 / 论坛分享出口）—— 本件自带 9 位原创写手，零跨 App 读；④ **一张图都不存、一条外链
-        //   都不收**（源存生图 URL 与外链封面、把 Blob 转 base64 data URL 塞帖）—— 插画面是
-        //   **登记面**，只存「提示词 / 尺寸 / 张数 / 收藏 / 谁画的」，没有任何地址字段，视图不渲染 img。
-        //   三条偏离：① 心数模型收成唯一确定性实现 deriveHeatBase / deriveChapterHearts
-        //   （源 _rollHeatBase 掷随机、_rollChapterHearts 再乘一次随机，同一作品每次读数不同且
-        //   缓存与逐章永久不一致）—— 本件同一 (fc, cold) 必得同一读数、hearts 恒等于逐章最高；
-        //   ② 评论树深度有显式上限、上溯带访问集（源 _topAncestorId 只靠 guard < 50 步数上限，
-        //   数据自指时停但**不报告**）—— 本件把 truncated / orphans 分开报；
-        //   ③ 译文折叠块走**白名单**不走转义器耦合（源 _sanitizeDetailsBlock 靠 [^&] 匹配，
-        //   自己注释里写明「勿收编 Utils.escapeHtml」）—— 本件扫字符流逐标签判白名单。
-        //   写盘三条键走 ^pixiv_ 前缀随会话隔离。
-        id: 'pixiv',
-        name: 'Pixiv',
-        icon: '🎨',
-        color: '#818cf8',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 3 组·信息流合并] lofter 入口已并进 weibo（九档页签），此处不再单列。 */
+    /* [R30 · 第 3 组·信息流合并] pixiv 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         // [v3.36.0] 杂志：动画杂志（缝合自 Perigee js/magazine.js 1971 行 / 118212 字节 + magazine.css 20050 字节）。
         //   源是一个挂在全局 AppState.data.magazineData 上（切角色串味）、以 Utils.saveData 整块回写
@@ -1070,20 +983,7 @@ export const APPS = [
         data: {}
     },
 
-    {
-        // [v3.50.0] 熟人可见性案头（socialguard）：缝合自 EPhone·xINOVO 熟人动态知情治理一族（moments.js 237647 字节）。
-        // 取两块：① 可见性判定（受众名单 audienceIds / 互动可见五分支 canSeeInteraction / persona 分身隔离）；
-        // ② 知情账与人脉闭包（seenBy 首看记账 / 未看不许互动 / linked 人脉反向镜像与三权）；
-        // 四处不缝：不拼 AI 提示词（源 promptDefaults 全家桶）/ 不录音频（源 MediaRecorder）/ 不出图不收图 / 不挂宿主 db.moments；
-        // 三条偏离：受众认不出逐条报不硬留 / 通知收件人失权剔除并报数 / story 过期另立一格不进 feed；
-        // ★ 零网络、零 AI、零录音、零出图。
-        id: 'socialguard',
-        name: '熟人可见性案头',
-        icon: '🛡',
-        color: '#5a4a78',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 3 组·信息流合并] socialguard 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         // [v3.50.0] 自由桌面布局案头（freehome）：缝合自 EPhone·xINOVO 自由主屏幕布局治理一族（free-home.js 1558 行 / 70 函数）。
         // 取两块：① 两套合法性门（显式坐标逐件验位 / 无坐标按序试装配）与占位三算（面积 / 标记 / 首个空位）；
@@ -1309,17 +1209,7 @@ export const APPS = [
         data: {},
     },
             // [v4.188.0] 情境通话声场：入口已并入 phone 的「声场」页签（R30 合并第 1 组），不再占注册项。
-        {
-        // [v4.188.0] 自主朋友圈：重构自 npc-autonomous-social-feed-engine.js 的 95 行内核。
-        //   源把认不出的时段兜成 night、moodTag 收任何字面量、自己 Date.now+Math.random 造 id。
-        //   本件改为纯函数内核 + PhoneStorage，注入只给计数；会话键走 ^social_ 前缀。
-        id: 'social',
-        name: '朋友圈',
-        icon: '👥',
-        color: '#f472b6',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 3 组·信息流合并] social 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         // [v4.188.0] 生活织机：重构自 cross-app-daily-life-fabric.js 的 100 行内核。
         //   源用四条正则猜事件、命中就编一段推介清单叙事、自己造 id。

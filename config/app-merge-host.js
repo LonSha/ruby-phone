@@ -29,10 +29,19 @@ export function ensureMergedAppAssets(appId) {
     } catch (_e) { /* 单 App v4 投递失败只缺 v4 样式 */ }
 }
 
-/** 宿主页签条的 HTML（按钮共用 phone.css 里既有的切条样式，不新增一套视觉语言）。 */
-export function hostTabBarHtml(tabs, active) {
+/** 宿主页签条的 HTML（按钮共用 phone.css 里既有的切条样式，不新增一套视觉语言）。
+ *  opts.maxCols：一行最多几格。页签多到一行放不下时按「行数最少、列均分」折行
+ *  （九档宿主：maxCols=4 → 3 列 × 3 行，每格 ~110px，四字标签「熟人案头」不挤）。
+ *  不传时与合并前逐字一致（列数 = 页签数，一行放完）。 */
+export function hostTabBarHtml(tabs, active, opts) {
     const list = Array.isArray(tabs) ? tabs : [];
     const cur = String(active || '');
+    const o = (opts && typeof opts === 'object') ? opts : {};
+    let maxCols = Number(o.maxCols);
+    if (!Number.isFinite(maxCols) || maxCols < 1) maxCols = Math.max(list.length, 1);
+    maxCols = Math.floor(maxCols);
+    const rows = Math.max(1, Math.ceil(list.length / maxCols));
+    const cols = Math.max(1, Math.ceil(list.length / rows));
     const btns = list.map((t) => {
         const id = String((t && t.id) || '');
         const label = String((t && t.label) || id);
@@ -42,9 +51,9 @@ export function hostTabBarHtml(tabs, active) {
             + label + '</button>';
     }).join('');
     /* 列数按页签数内联给：它复用 phone.css 里那条切条样式，而那条写死了 repeat(2)
-     *   （两档时正对）。四档时靠内联列数盖住，不去改已经打包的 phone.css。 */
-    const cols = 'style="grid-template-columns:repeat(' + Math.max(list.length, 1) + ',minmax(0,1fr))"';
-    return '<div class="phone-call-mode-switch host-tab-bar" role="tablist" ' + cols + '>' + btns + '</div>';
+     *   （两档时正对）。多档时靠内联列数盖住，不去改已经打包的 phone.css。 */
+    const style = 'grid-template-columns:repeat(' + cols + ',minmax(0,1fr))';
+    return '<div class="phone-call-mode-switch host-tab-bar" role="tablist" style="' + style + '">' + btns + '</div>';
 }
 
 /** 绑定页签条的点击（宿主只负责「点了要换哪一档」，怎么画是宿主自己的事）。 */

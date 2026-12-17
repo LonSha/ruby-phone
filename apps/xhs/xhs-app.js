@@ -51,8 +51,10 @@ export class XhsApp {
     this.data = new XhsData(this.storage);
   }
 
-  render() {
-    const screen = this.phoneShell.layerHost?.('xhs-main') || this.phoneShell.screen;
+  /* [R30 · 合并第 3 组] render(container) 可选宿主容器：宿主 weibo 挂载时把页签体传进来；
+   *   不传参时与合并前逐字一致（旧入口 / 旧测试照旧）。 */
+  render(container) {
+    const screen = container || this.phoneShell.layerHost?.('xhs-main') || this.phoneShell.screen;
     this.view.render(screen);
     if (this.view.tab === 'feed' && !this.discovery.attempted && globalThis.window?.VirtualPhone?.apiManager?.callAI
       && !this.data.getNotes().some(row => row.source === 'discovery')) this.loadDiscovery();

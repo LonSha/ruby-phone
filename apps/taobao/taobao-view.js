@@ -123,11 +123,11 @@ export class TaobaoView {
     }
 
     /* ================= 1. 生命周期 ================= */
-    render() {
+    render(target) {
         this._loadV4CSS();
-        const c = (this.shell && typeof this.shell.getContentContainer === 'function')
+        const c = target || ((this.shell && typeof this.shell.getContentContainer === 'function')
             ? this.shell.getContentContainer()
-            : null;
+            : null);
         if (!c) return;
         this.container = c;
         this._syncBinding(c);

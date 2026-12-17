@@ -13,9 +13,9 @@ test('R14-O1 · 登记 App 路由完整性与装配契约', () => {
   //   已登记的入口数」与「ID 必须唯一」，不再锁死一个会过时的绝对值。
   assert.ok(APPS.length >= 89, 'APPS 总数不得少于 89（实测 ' + APPS.length + '）');
 
-  // 14 个内联特殊分支名单
+  // 13 个内联特殊分支名单（[R30·第 3 组] weibo 已进表：宿主必须走装配器才能投页签）
   const INLINE_BRANCH_APPS = new Set([
-    'wechat', 'weibo', 'honey', 'mofo', 'wangxiang', 'phone',
+    'wechat', 'honey', 'mofo', 'wangxiang', 'phone',
     'diary', 'music', 'album', 'calendar', 'games', 'settings',
     'graph', 'lexiscore'
   ]);

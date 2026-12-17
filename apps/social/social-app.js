@@ -15,9 +15,10 @@ const STATE_KEY = 'social_feed_v1';
 
 import { SocialView } from './social-view.js';
 export class SocialApp {
-    render() {
+    /* [R30 · 合并第 3 组] render(container) 可选宿主容器（不传参时与合并前一致）。 */
+    render(container) {
         this._view ??= new SocialView(this, this.shell);
-        this._view.render();
+        this._view.render(container);
     }
     constructor(shell, storage) {
         this.shell = shell; this.storage = storage;

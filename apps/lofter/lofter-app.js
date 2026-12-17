@@ -664,10 +664,11 @@ export class LofterApp {
         this.probe();
         if (this._view) this._view.refresh();
     }
-    render() {
+    /* [R30 · 合并第 3 组] render(container) 可选宿主容器（不传参时与合并前一致）。 */
+    render(container) {
         this.probe();
         if (!this._view) this._view = new LofterView(this, this.shell, this.storage);
-        this._view.render();
+        this._view.render(container);
     }
 }
 const LABEL_OF_POS = { opening: '开篇', ongoing: '连载中', ending: '收尾', extra: '番外' };

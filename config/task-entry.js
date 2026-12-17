@@ -129,7 +129,9 @@ export const TE_CARDS = Object.freeze([
         targets: Object.freeze([
             Object.freeze({ appId: 'kettle', tab: 'notes', note: '对话水壶笔记' }),
             Object.freeze({ appId: 'needsim', tab: 'needs', note: '需求沙盘' }),
-            Object.freeze({ appId: 'socialguard', tab: null, note: '熟人可见性' })
+            /* [R30 · 第 3 组·信息流合并] 这四条靶心的原 appId 已并进 weibo 的页签（真源
+             *   config/app-merge-aliases.js）：改投宿主 + 页签，不指向已不单列的 appId。 */
+            Object.freeze({ appId: 'weibo', tab: 'socialguard', note: '熟人可见性' })
         ])
     }),
     Object.freeze({
@@ -138,9 +140,9 @@ export const TE_CARDS = Object.freeze([
         hint: '从素材到草稿',
         targets: Object.freeze([
             Object.freeze({ appId: 'magazine', tab: 'list', note: '杂志排版' }),
-            Object.freeze({ appId: 'lofter', tab: 'home', note: '老福特' }),
-            Object.freeze({ appId: 'pixiv', tab: 'illust', note: 'Pixiv 插画页' }),
-            Object.freeze({ appId: 'bilibili', tab: null, note: 'B 站' })
+            Object.freeze({ appId: 'weibo', tab: 'lofter', note: '老福特' }),
+            Object.freeze({ appId: 'weibo', tab: 'pixiv', note: 'Pixiv 插画页' }),
+            Object.freeze({ appId: 'weibo', tab: 'bilibili', note: 'B 站' })
         ])
     }),
     Object.freeze({
@@ -159,9 +161,11 @@ export const TE_CARDS = Object.freeze([
 
 function hasOwn(o, k) { return isPlain(o) ? Object.prototype.hasOwnProperty.call(o, k) : false; }
 
-/** 路由在场判定：该 appId 是否有懒加载路由（14 个内联分支按既有事实登记为在场）。 */
+/** 路由在场判定：该 appId 是否有懒加载路由（13 个内联分支按既有事实登记为在场）。
+ *  [R30 · 第 3 组] weibo 已进表（它是九档宿主，必须走装配器才能投页签 / 跨 App 靶心），
+ *  故从本表移除 —— 它现在由 APP_LAZY_ROUTE_INDEX 命中。 */
 export const TE_INLINE_ROUTED = Object.freeze([
-    'settings', 'wechat', 'diary', 'phone', 'music', 'weibo', 'honey', 'mofo',
+    'settings', 'wechat', 'diary', 'phone', 'music', 'honey', 'mofo',
     'wangxiang', 'games', 'album', 'calendar', 'lexiscore', 'graph'
 ]);
 export function isRouted(appId) {

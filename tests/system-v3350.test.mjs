@@ -446,20 +446,32 @@ test('C1 三条会话键随会话隔离：换会话后读不到上一段的账',
     a3.probe();
     assert.equal(a3.novelsAll().length, 1, '换回来必须还在');
 });
-test('C2 六处接线落点到位（apps / storage / index / keys-audit / v255 / phone.css）', () => {
+test('C2 六处接线落点到位（R30 第 3 组后：pixiv 入口并进 weibo 九档页签）', async () => {
+    /* [R30 · 合并第 3 组] 与 v3340 E1 同口径：入口收敛、模块本体一行不删。
+     *   `id: 'pixiv'` 不再单独占桌面入口，改由 weibo 宿主的九档页签之一承载；
+     *   判据不删、只换规格（宿主可查 → 宿主已注册 → 宿主真 import 并挂 PixivApp → 咽喉改写）。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('pixiv'), 'weibo', 'C2a 宿主是 weibo（单值，禁链式）');
+    assert.equal(mergedTabOf('pixiv'), 'pixiv', 'C2b 宿主上确有这一档页签（tab id = 旧 appId）');
     const apps = read(APPS);
-    assert.ok(apps.includes("id: 'pixiv'"), 'config/apps.js 必须有 Pixiv 条目');
+    assert.match(apps, /id: 'weibo'/, 'C2c 宿主自己必须是注册 App');
+    assert.equal(/id:\s*'pixiv'/.test(apps), false, 'C2d 被并的 App 不得再占桌面入口');
+    assert.ok(read(mergedHomeDirOf('pixiv') + '/pixiv-app.js').includes('export class PixivApp'), 'C2e 模块本体在盘（功能不少）');
+    const hostApp = read('apps/weibo/weibo-app.js');
+    assert.match(hostApp, /import \{ PixivApp \} from '\.\.\/pixiv\/pixiv-app\.js'/, 'C2f 宿主真 import Pixiv');
+    assert.match(hostApp, /window\.VirtualPhone\.pixivApp = new PixivApp\(/, 'C2g 单例挂 VirtualPhone（换会话重绑表按 key 找它）');
     const storage = read(STORAGE);
     assert.ok(/\/\^pixiv_\//.test(storage), 'config/storage.js 必须有 /^pixiv_/ 前缀（三条键共用）');
     const index = read(INDEX);
     assert.ok(index.includes("'pixivApp'"), 'index.js 重绑表必须有 pixivApp');
-    assert.ok(index.includes("appId === 'pixiv'"), 'index.js 必须有 pixiv 懒加载分支');
-    assert.ok(index.includes('apps/pixiv/pixiv-app.js'), '懒加载必须指向真路径');
+    assert.match(index, /mergedHostOf\(appId\)/, 'index.js 咽喉处把旧入口改写成宿主 + 页签');
     const keys = read(KEYS);
     for (const k of ['pixiv_settings', 'pixiv_content', 'pixiv_store']) {
         assert.ok(keys.includes(k), 'keys-audit 必须登记 ' + k);
     }
     assert.ok(read(V255).includes("pixivApp: 'pixiv'"), 'v255 目录映射必须有 pixivApp → pixiv');
+    const tabSrc = read('config/tab-source.js');
+    assert.match(tabSrc, /pixiv/, 'config/tab-source.js 必须有 weibo 九档行（含 pixiv），否则白名单与真源对不上');
     const css = read('phone.css');
     assert.ok(css.includes('Pixiv App（.pxv-*）'), 'phone.css 必须有 Pixiv 段头');
     assert.ok(css.includes('.pxv-root'), '段内必须有真规则（段头孤零零不算投递）');

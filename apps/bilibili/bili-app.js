@@ -102,10 +102,11 @@ export class BiliApp {
     }
 
     /** 渲染到本 App 的图层（壳里没有栈时退回 screen —— 这是门禁认可的显式写法）。 */
-    render() {
-        const host = this.phoneShell && typeof this.phoneShell.layerHost === 'function'
+    /* [R30 · 合并第 3 组] render(container) 可选宿主容器（不传参时与合并前一致）。 */
+    render(target) {
+        const host = target || (this.phoneShell && typeof this.phoneShell.layerHost === 'function'
             ? this.phoneShell.layerHost('bilibili-main')
-            : null;
+            : null);
         const container = host || (this.phoneShell ? this.phoneShell.screen : null);
         if (!container) return;
         this.view.render(container);

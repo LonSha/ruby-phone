@@ -164,6 +164,14 @@ export const TABS_BY_APP = Object.freeze({
     /* [R30 · 第 2 组·财务合并] asset 当宿主挂 wallet / ledger / accounting 三档页签：
      *   四档白名单写在 asset-app.js 的 setTab（array 形），本行逐条对账。
      *   被并的三个 App 源文件仍在，它们的页签声明各自留在本表（见 ledger / 其它行）。 */
+    /* [R30 · 第 3 组·信息流合并] weibo 当宿主挂八档页签：九档白名单写在 weibo-app.js 的 setTab
+     *   （array 形），本行逐条对账。被并的 8 个 App 源文件仍在（功能不少），它们的页签声明
+     *   各自留在本表（lofter / pixiv / socialguard 等行）。 */
+    weibo: Object.freeze({
+        tabs: Object.freeze(['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard']),
+        file: 'apps/weibo/weibo-app.js', shape: 'array',
+        note: '信息流宿主九档：微博 / 小红书 / B站 / Pixiv / 老福特 / 贴吧 / 桃宝 / 朋友圈 / 熟人案头（R30 合并第 3 组）'
+    }),
     asset: Object.freeze({
         tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting']),
         file: 'apps/asset/asset-app.js', shape: 'array',

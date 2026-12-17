@@ -23,11 +23,13 @@ export class SocialguardView {
     /* [R29-DM4] _note：本层动作（删帖 / 清通知）的返回包只在这里报一句话，
      *   不用台账冒充用户可见反馈（台账是给复盘看的，不是给操作的）。 */
     constructor(app) { this.app = app; this.root = null; this._note = ''; }
-    _mount() {
-        if (this.root) return this.root;
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null;
+        const container = target || (shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null);
         if (!container) return null;
+        /* [R30 · 合并第 3 组] 容器可能换成宿主页签体（每次宿主 render 都重建）：
+         *   同一容器就复用旧根（原行为），换了容器就重挂 —— 否则会返回一个已经脱落的旧节点。 */
+        if (this.root && this.root.parentNode === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'sg-root';
@@ -35,8 +37,8 @@ export class SocialguardView {
         this.root = root;
         return this.root;
     }
-    render(vm) {
-        const el = this._mount();
+    render(vm, target) {
+        const el = this._mount(target);
         if (!el) return;
         el.innerHTML = this._html(vm);
         this._bind(el, vm);

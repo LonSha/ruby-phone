@@ -37,7 +37,7 @@ export const CORE_APP_IDS = Object.freeze([
     'diary', 'album', 'music', 'calendar',
     'games', 'health', /* [R30 第 2 组] wallet 已并进 asset 的页签，不再单独占预装核心位 */
     'memory',
-    'xhs', 'tieba', 'bilibili', 'worldpulse',
+    'worldpulse',
     'search', 'notifications', 'settings'
 ]);
 
@@ -69,9 +69,7 @@ export const APP_CATEGORY = Object.freeze({
     date: 'social',
     avatarframe: 'social',
     shop: 'social',
-    taobao: 'social',
     block: 'social',
-    socialguard: 'social',
     stickerdesk: 'social',
     peek: 'social',
     line: 'social',
@@ -82,14 +80,9 @@ export const APP_CATEGORY = Object.freeze({
     album: 'content',
     music: 'content',
     games: 'content',
-    xhs: 'content',
-    tieba: 'content',
-    bilibili: 'content',
     worldpulse: 'content',
     theater: 'content',
     reading: 'content',
-    lofter: 'content',
-    pixiv: 'content',
     magazine: 'content',
     doujin: 'content',
     soundkit: 'content',
@@ -170,7 +163,6 @@ export const APP_CATEGORY = Object.freeze({
     iot: 'life',
     daily: 'life',
     /* —— 社交与形象 —— */
-    social: 'social',
     keyboard: 'social',
     /* —— 系统与诊断（真系统能力）—— */
     share: 'system',

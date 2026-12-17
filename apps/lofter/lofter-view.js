@@ -108,12 +108,12 @@ export class LofterView {
             chapterText: '', commentText: '', styleName: '', styleRules: '', search: '', tag: '',
         };
     }
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(target) {
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');
-        this._root.className = 'lof-root';
+this._root.className = 'lof-root';
         this._root.innerHTML = this._buildHTML();
         container.appendChild(this._root);
         this._bindEvents();

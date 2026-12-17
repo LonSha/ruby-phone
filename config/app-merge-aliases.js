@@ -30,6 +30,15 @@ export const MERGED_APP_ALIASES = Object.freeze({
     wallet: 'asset',
     ledger: 'asset',
     accounting: 'asset',
+    /* 第 3 组 · 信息流（宿主：weibo 的九档页签 微博/小红书/B站/Pixiv/老福特/贴吧/桃宝/朋友圈/熟人案头） */
+    xhs: 'weibo',
+    bilibili: 'weibo',
+    pixiv: 'weibo',
+    lofter: 'weibo',
+    tieba: 'weibo',
+    taobao: 'weibo',
+    social: 'weibo',
+    socialguard: 'weibo',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -79,6 +88,15 @@ export const MERGED_APP_TABS = Object.freeze({
     wallet: 'wallet',
     ledger: 'ledger',
     accounting: 'accounting',
+    /* 第 3 组 · 信息流（宿主页签 id 即被并的 appId） */
+    xhs: 'xhs',
+    bilibili: 'bilibili',
+    pixiv: 'pixiv',
+    lofter: 'lofter',
+    tieba: 'tieba',
+    taobao: 'taobao',
+    social: 'social',
+    socialguard: 'socialguard',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

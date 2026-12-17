@@ -9,8 +9,8 @@
  * 本表把五件套收敛成数据行；index.js 只留一个通用装配器。
  *   结构相同、文案不同 ⇒ 文案进表字段（errTitle），不进代码分支。
  *
- * 不进表的 14 个分支（见 index.js 内联保留）：settings / wechat / diary /
- *   phone / music / weibo / honey / mofo / wangxiang / games / album /
+ * 不进表的 13 个分支（见 index.js 内联保留）：settings / wechat / diary /
+ *   phone / music / honey / mofo / wangxiang / games / album /
  *   calendar / lexiscore / graph —— 它们在五件套之外还有**真实差异逻辑**
  *   （构造参数不同、缓存同步、通话界面避让、双 import 兜底、按会话
  *   状态分流等），表驱动会把差异抹掉（把差异代码写进表反而是倒退）。
@@ -27,6 +27,11 @@
 
 /** @type {ReadonlyArray<{id:string,module:string,key:string,cls:string,errTitle:string}>} */
 export const APP_LAZY_ROUTES = [
+    /* [R30 · 第 3 组·信息流合并] weibo 成了九档宿主（微博/小红书/B站/Pixiv/老福特/贴吧/
+     *   桃宝/朋友圈/熟人案头）后**必须进表**：只有表驱动装配器才会在 render 之前
+     *   `applyOpenDetail`（投页签）与 `applyOpenRef`（跨 App 靶心）。它原来是内联分支，
+     *   内联分支两样都不做 ⇒ `weibo#lofter` 这类靶心会被悄悄降级成「微博首屏」。 */
+    { id: "weibo", module: "./apps/weibo/weibo-app.js", key: "weiboApp", cls: "WeiboApp", errTitle: "微博App" },
     { id: "weibotext", module: "./apps/weibo/weibo-text-app.js", key: "weiboTextApp", cls: "WeiboTextApp", errTitle: "微博文本解析" },
     { id: "honeytext", module: "./apps/honey/honey-text-app.js", key: "honeyTextApp", cls: "HoneyTextApp", errTitle: "蜜语文本清洗" },
     { id: "phonetext", module: "./apps/phone/phone-text-app.js", key: "phoneTextApp", cls: "PhoneTextApp", errTitle: "通话文本归一" },
@@ -36,8 +41,6 @@ export const APP_LAZY_ROUTES = [
     { id: "search", module: "./apps/search/search-app.js", key: "searchApp", cls: "SearchApp", errTitle: "全局搜索" },
     { id: "playbook", module: "./apps/playbook/playbook-app.js", key: "playbookApp", cls: "PlaybookApp", errTitle: "灵感工坊" },
     { id: "achievement", module: "./apps/achievement/achievement-app.js", key: "achievementApp", cls: "AchievementApp", errTitle: "成就簿" },
-    { id: "xhs", module: "./apps/xhs/xhs-app.js", key: "xhsApp", cls: "XhsApp", errTitle: "小红书" },
-    { id: "tieba", module: "./apps/tieba/tieba-app.js", key: "tiebaApp", cls: "TiebaApp", errTitle: "贴吧" },
     { id: "health", module: "./apps/health/health-app.js", key: "healthApp", cls: "HealthApp", errTitle: "健康App" },
     { id: "memory", module: "./apps/memory/memory-app.js", key: "memoryApp", cls: "MemoryApp", errTitle: "记忆App" },
     { id: "mood", module: "./apps/mood/mood-app.js", key: "moodApp", cls: "MoodApp", errTitle: "心境App" },
@@ -57,11 +60,8 @@ export const APP_LAZY_ROUTES = [
     { id: "block", module: "./apps/block/block-app.js", key: "blockApp", cls: "BlockApp", errTitle: "拉黑App" },
         { id: "iot", module: "./apps/iot/iot-app.js", key: "iotApp", cls: "IotApp", errTitle: "智能家居" },
     { id: "weather", module: "./apps/weather/weather-app.js", key: "weatherApp", cls: "WeatherApp", errTitle: "天气App" },
-    { id: "taobao", module: "./apps/taobao/taobao-app.js", key: "taobaoApp", cls: "TaobaoApp", errTitle: "桃宝App" },
     { id: "loverspace", module: "./apps/loverspace/loverspace-app.js", key: "loverApp", cls: "LoverSpaceApp", errTitle: "恋爱空间App" },
     { id: "date", module: "./apps/date/date-app.js", key: "dateApp", cls: "DateApp", errTitle: "约会大作战App" },
-    { id: "lofter", module: "./apps/lofter/lofter-app.js", key: "lofterApp", cls: "LofterApp", errTitle: "老福特App" },
-    { id: "pixiv", module: "./apps/pixiv/pixiv-app.js", key: "pixivApp", cls: "PixivApp", errTitle: "PixivApp" },
     { id: "magazine", module: "./apps/magazine/magazine-app.js", key: "magazineApp", cls: "MagazineApp", errTitle: "MagazineApp" },
     { id: "soundkit", module: "./apps/soundkit/soundkit-app.js", key: "soundkitApp", cls: "SoundkitApp", errTitle: "音效盒App" },
     { id: "recall", module: "./apps/recall/recall-app.js", key: "recallApp", cls: "RecallApp", errTitle: "召回治理台App" },
@@ -74,7 +74,6 @@ export const APP_LAZY_ROUTES = [
     { id: "uterus", module: "./apps/uterus/uterus-app.js", key: "uterusApp", cls: "UterusApp", errTitle: "子宫画板App" },
     { id: "musicdesk", module: "./apps/musicdesk/musicdesk-app.js", key: "musicdeskApp", cls: "MusicdeskApp", errTitle: "曲库案头App" },
     { id: "memtable", module: "./apps/memtable/memtable-app.js", key: "memtableApp", cls: "MemtableApp", errTitle: "结构化记忆案头App" },
-    { id: "socialguard", module: "./apps/socialguard/socialguard-app.js", key: "socialguardApp", cls: "SocialguardApp", errTitle: "熟人可见性案头App" },
     { id: "freehome", module: "./apps/freehome/freehome-app.js", key: "freehomeApp", cls: "FreehomeApp", errTitle: "自由桌面布局案头App" },
     { id: "stickerdesk", module: "./apps/stickerdesk/stickerdesk-app.js", key: "stickerdeskApp", cls: "StickerdeskApp", errTitle: "表情包册案头App" },
     { id: "periodmath", module: "./apps/periodmath/periodmath-app.js", key: "periodmathApp", cls: "PeriodmathApp", errTitle: "周期数学案头App" },
@@ -101,13 +100,11 @@ export const APP_LAZY_ROUTES = [
     { id: "clock", module: "./apps/clock/clock-app.js", key: "clockApp", cls: "ClockApp", errTitle: "时计App" },
     { id: "asset", module: "./apps/asset/asset-app.js", key: "assetApp", cls: "AssetApp", errTitle: "资产App" },
     { id: "peek", module: "./apps/peek/peek-app.js", key: "peekApp", cls: "PeekApp", errTitle: "查手机App" },
-    { id: "bilibili", module: "./apps/bilibili/bili-app.js", key: "bilibiliApp", cls: "BiliApp", errTitle: "B站App" },
     { id: "theater", module: "./apps/theater/theater-app.js", key: "theaterApp", cls: "TheaterApp", errTitle: "小剧场App" },
     /* [v4.48.0 · 第六期 R6-O1] 事务台：结构上与其他行完全同构（无额外构造参数/缓存同步），
      *   故走表驱动装配器；生成侧注入由 App 自己挂 GENERATE_BEFORE_COMBINE_PROMPTS（F1 面）。 */
     { id: "affairs", module: "./apps/affairs/affairs-app.js", key: "affairsApp", cls: "AffairsApp", errTitle: "事务台App" },
     { id: "share", module: "./apps/share/share-app.js", key: "shareApp", cls: "ShareApp", errTitle: "近场快传App" },
-    { id: "social", module: "./apps/social/social-app.js", key: "socialApp", cls: "SocialApp", errTitle: "朋友圈App" },
     { id: "daily", module: "./apps/daily/daily-app.js", key: "dailyApp", cls: "DailyApp", errTitle: "生活织机App" },
     { id: "keyboard", module: "./apps/keyboard/keyboard-app.js", key: "keyboardApp", cls: "KeyboardApp", errTitle: "口癖联想App" },
     { id: "pokereval", module: "./apps/games/poker/poker-eval-app.js", key: "pokerEvalApp", cls: "PokerEvalApp", errTitle: "牌型评估App" },

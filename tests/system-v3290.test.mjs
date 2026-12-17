@@ -705,27 +705,39 @@ const APP_CLS = 'TaobaoApp';
 const CSS_PFX = '.tbo-';
 const KEY_PFX = 'taobao';
 
-test('F1 四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前缀（槽位名是驼峰）', () => {
+test('F1 四处注册齐备（R30 第 3 组后：taobao 入口并进 weibo 九档页签，本体与挂载都在）', async () => {
+    /* [R30 · 合并第 3 组] 入口收敛、模块本体一行不删：`id: 'taobao'` 不再单独占桌面入口，
+     *   改由 weibo 宿主的九档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格：查得到宿主 → 宿主已注册 → 宿主真 import 并挂 TaobaoApp →
+     *   旧入口在 index.js 咽喉处被改写 → 重绑槽位/会话前缀/定位凭据都还在。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf(APP_ID), 'weibo', 'F1a 宿主是 weibo（单值，禁链式）');
+    assert.equal(mergedTabOf(APP_ID), APP_ID, 'F1b 宿主上确有这一档页签（tab id = 旧 appId）');
     const idx = read('index.js');
     const apps = read('config/apps.js');
     const storage = read('config/storage.js');
     const tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(tbl.length > 0, 'index.js 必须有 ST_PHONE_REBIND_APP_KEYS 表');
-    assert.ok(apps.includes("id: '" + APP_ID + "'"), 'config/apps.js 必须登记 id: ' + APP_ID);
-    assert.equal(apps.split("id: '" + APP_ID + "'").length - 1, 1, 'APPS 里同 id 只许登记一次');
-    assert.ok(idx.includes("appId === '" + APP_ID + "'"), 'index.js 必须有懒加载分支 ' + APP_ID);
-    assert.ok(idx.includes("import('./apps/" + APP_ID + "/" + APP_ID + "-app.js')"), '分支必须指向真实路径 apps/' + APP_ID);
-    assert.ok(idx.includes('new module.' + APP_CLS + '('), APP_CLS + ' 必须被构造');
+    assert.ok(apps.includes("id: 'weibo'"), 'config/apps.js 必须有宿主 weibo 条目');
+    assert.equal(apps.includes("id: '" + APP_ID + "'"), false, 'R30：' + APP_ID + ' 入口已收进 weibo，不得再单列注册');
+    assert.ok(idx.includes('mergedHostOf(appId)'), 'index.js 咽喉处必须把旧入口改写成宿主 + 页签');
+    const hostApp = read('apps/weibo/weibo-app.js');
+    assert.ok(hostApp.includes("from '../" + APP_ID + '/' + APP_ID + "-app.js'"), '宿主必须真 import ' + APP_CLS);
     /* ★ 槽位名是**驼峰**（window.VirtualPhone.taobaoApp），不是 `<前缀>App`（前缀全小写）。
      *   REBIND 表与三处清理按的就是这个**槽位**，名字对不上时换会话不会重绑，而门禁不报错。 */
     const slot = 'taobaoApp';
-    assert.ok(idx.includes('window.VirtualPhone.' + slot + ' = new module.' + APP_CLS + '('),
-        'index.js 必须把 ' + APP_CLS + ' 留在 window.VirtualPhone.' + slot);
+    assert.ok(hostApp.includes('window.VirtualPhone.' + slot + ' = new ' + APP_CLS + '('),
+        '宿主必须把 ' + APP_CLS + ' 留在 window.VirtualPhone.' + slot);
     assert.ok(tbl.includes("'" + slot + "'"), 'REBIND 表必须含 ' + slot + ' 槽位');
     assert.ok(storage.includes('/^' + KEY_PFX + '_/'), '会话隔离表必须有 /^' + KEY_PFX + '_/');
-    /* 条目注释里必须写明「哪些不缝」——那几行的存在本身是这一件的定位凭据。 */
-    assert.ok(apps.includes('五处不缝'), 'config/apps.js 的桃宝条目必须写明不缝清单');
-    assert.ok(apps.includes('[v3.29.0]'), '条目必须带本版标记');
+    /* 模块本体一行不删（「功能最好不要少」的硬约束），定位凭据跟着留在本体里。 */
+    assert.ok(read(mergedHomeDirOf(APP_ID) + '/' + APP_ID + '-app.js').includes('export class ' + APP_CLS),
+        '模块本体在盘（功能不少）');
+    /* 条目注释里必须写明「哪些不缝」——那几行的存在本身是这一件的定位凭据。
+     *   入口并走后该凭据仍在 taobao-data.js 文件头（taobao-app.js 文件头指向它）。 */
+    assert.ok(read('apps/taobao/taobao-data.js').includes('不缝什么'),
+        '桃宝内核文件头必须写明不缝清单（定位凭据不随入口消失）');
+    assert.ok(read('apps/taobao/taobao-data.js').includes('[v3.29.0]'), '内核必须带本版标记');
 });
 
 test('F2 视图调用面必须闭合在 App 上：视图调了 App 上不存在的方法＝静默断裂', () => {

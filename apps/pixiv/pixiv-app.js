@@ -887,10 +887,11 @@ export class PixivApp {
         this._chapter = 1;
         return { ok: true };
     }
-    render() {
+    /* [R30 · 合并第 3 组] render(container) 可选宿主容器（不传参时与合并前一致）。 */
+    render(container) {
         this.probe();
         if (!this._view) this._view = new PixivView(this, this.shell, this.storage);
-        this._view.render();
+        this._view.render(container);
     }
 }
 function toStrArr(v) {

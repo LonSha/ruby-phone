@@ -224,18 +224,26 @@ test('D3 草稿超长拒收，不静默截断', () => {
 /* ══════════ E 接线（四件共用一套判法） ══════════ */
 /* [R30 · 合并第 1 组] callscene 的入口已收进 phone（通话 / 短信 / 会话 / 声场 四档页签），
  *   判据跟着换成「入口不单列、但模块本体在且被 phone 真挂载」——与 system-v4490 的 D1 同规格。
- *   social / daily / keyboard 三件未动，判据保持原样（一处没少）。 */
-test('E1 五处接线都在（callscene 入口并进 phone，本体与挂载都在）', () => {
+ *   [R30 · 第 3 组] social 随后也收进 weibo（朋友圈档），判据同样换成「入口不单列、本体与挂载都在」。
+ *   daily / keyboard 两件未动，判据保持原样（一处没少）。 */
+test('E1 五处接线都在（callscene 入口并进 phone、social 入口并进 weibo，本体与挂载都在）', async () => {
     const apps = read('config/apps.js');
-    for (const id of ['social', 'daily', 'keyboard']) {
+    /* [R30 · 第 3 组] social 也收进 weibo 的九档页签（朋友圈档），入口不再单列。 */
+    for (const id of ['daily', 'keyboard']) {
         assert.ok(apps.indexOf("id: '" + id + "'") > 0, 'config/apps.js 缺 ' + id);
     }
     assert.equal(apps.indexOf("id: 'callscene'"), -1, 'R30：callscene 入口已收进 phone，不得再单列注册');
+    assert.equal(apps.indexOf("id: 'social'"), -1, 'R30：social 入口已收进 weibo，不得再单列注册');
     const routes = read('config/app-lazy-routes.js');
-    for (const m of ['apps/social/social-app.js', 'apps/daily/daily-app.js', 'apps/keyboard/keyboard-app.js']) {
+    for (const m of ['apps/daily/daily-app.js', 'apps/keyboard/keyboard-app.js']) {
         assert.ok(routes.indexOf(m) > 0, '懒加载路由缺 ' + m);
     }
     assert.equal(routes.indexOf('apps/call/call-app.js'), -1, 'R30：call 不再有独立懒加载入口');
+    assert.equal(routes.indexOf('apps/social/social-app.js'), -1, 'R30：social 不再有独立懒加载入口');
+    /* social 的挂载点搬到了宿主 weibo：真 import + 真 new + 挂在 VirtualPhone.socialApp。 */
+    const wb = read('apps/weibo/weibo-app.js');
+    assert.ok(wb.indexOf("from '../social/social-app.js'") > 0, 'weibo 宿主必须导入 SocialApp');
+    assert.ok(wb.indexOf('window.VirtualPhone.socialApp = new SocialApp(') > 0, 'weibo 宿主必须真 new SocialApp 并挂槽位');
     /* 模块本体一行不删（「功能最好不要少」的硬约束）。 */
     for (const f of ['apps/call/call-app.js', 'apps/call/call-view.js', 'apps/call/call-data.js']) {
         assert.ok(fs.existsSync(path.join(ROOT, f)), '模块本体不得删：' + f);

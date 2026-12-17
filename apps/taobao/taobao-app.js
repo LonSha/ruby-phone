@@ -344,13 +344,14 @@ export class TaobaoApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    /* [R30 · 合并第 3 组] render(container) 可选宿主容器（不传参时与合并前一致）。 */
+    render(container) {
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new TaobaoView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(container);
     }
 }
 

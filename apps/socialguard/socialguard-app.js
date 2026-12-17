@@ -160,10 +160,11 @@ export class SocialguardApp {
         this._now = this._nowMs();
         this._face = this._posts.length ? 'ok' : 'empty';
     }
-    render() {
+    /* [R30 · 合并第 3 组] render(container) 可选宿主容器（不传参时与合并前一致）。 */
+    render(container) {
         this._refresh();
         if (!this._view) this._view = new SocialguardView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), container);
     }
     _vm() {
         const postsFeed = this.feed();

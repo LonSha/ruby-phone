@@ -31,9 +31,9 @@ export class SocialView {
         } catch (_e) { /* 无头如实不注入 */ }
     }
 
-    render() {
+    render(target) {
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        const container = target || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');

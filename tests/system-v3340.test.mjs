@@ -744,22 +744,33 @@ test('D5 phone.css 的老福特段必须**独立成行**（cat 追加粘连不�
     }
 });
 /* ══════════════════════ E — 接线面 ══════════════════════ */
-test('E1 六处接线落点齐备且计数正确', () => {
+test('E1 六处接线落点齐备且计数正确（R30 第 3 组后：lofter 入口并进 weibo 九档页签）', async () => {
+    /* [R30 · 合并第 3 组] 入口收敛、模块本体一行不删：`id: 'lofter'` 不再单独占桌面入口，
+     *   改由 weibo 宿主的九档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格：查得到宿主 → 宿主自己已注册 → 宿主真 import 并挂 LofterApp →
+     *   旧入口在 index.js 咽喉处被改写。四段都是可证伪的实证，不是注释自述。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('lofter'), 'weibo', 'E1a 宿主是 weibo（单值，禁链式）');
+    assert.equal(mergedTabOf('lofter'), 'lofter', 'E1b 宿主上确有这一档页签（tab id = 旧 appId）');
     const apps = read(APPS);
-    assert.equal(apps.split("id: 'lofter'").length - 1, 1, 'config/apps.js 必须恰有一条老福特条目');
-    assert.ok(apps.includes("name: '老福特'"), '条目名字必须是老福特');
+    assert.match(apps, /id: 'weibo'/, 'E1c 宿主自己必须是注册 App');
+    assert.equal(/id:\s*'lofter'/.test(apps), false, 'E1d 被并的 App 不得再占桌面入口');
+    assert.ok(read(mergedHomeDirOf('lofter') + '/lofter-app.js').includes('export class LofterApp'), 'E1e 模块本体在盘（功能不少）');
+    const hostApp = read('apps/weibo/weibo-app.js');
+    assert.match(hostApp, /import \{ LofterApp \} from '\.\.\/lofter\/lofter-app\.js'/, 'E1f 宿主真 import 老福特');
+    assert.match(hostApp, /window\.VirtualPhone\.lofterApp = new LofterApp\(/, 'E1g 单例挂 VirtualPhone（换会话重绑表按 key 找它）');
     const storage = read(STORAGE);
     assert.equal(storage.split('/^lofter_/,').length - 1, 1, '存储前缀 /^lofter_/ 必须恰好一条');
     const idx = read(INDEX);
-    assert.equal(idx.split("appId === 'lofter'").length - 1, 1, 'index.js 必须有懒加载分支');
-    assert.ok(idx.includes("import('./apps/lofter/lofter-app.js')"), '分支必须真导入本件 App');
-    assert.ok(idx.includes('window.VirtualPhone.lofterApp = new module.LofterApp('), '分支必须挂到 lofterApp');
+    assert.match(idx, /mergedHostOf\(appId\)/, 'index.js 咽喉处把旧入口改写成宿主 + 页签');
     assert.equal(idx.split("'lofterApp'").length - 1, 1, '重绑表必须恰有 lofterApp 槽位一次');
     const keys = read(KEYS);
     for (const k of ['lofter_settings', 'lofter_content', 'lofter_store']) {
         assert.equal(keys.split("key: '" + k + "'").length - 1, 1, '键 ' + k + ' 必须恰登记一次');
     }
     assert.equal(read(V255).split("lofterApp: 'lofter'").length - 1, 1, 'dirMap 必须恰一条 lofterApp');
+    const tabSrc = read('config/tab-source.js');
+    assert.match(tabSrc, /lofter/, 'config/tab-source.js 必须有 weibo 九档行（含 lofter），否则白名单与真源对不上');
 });
 test('E2 生命周期：换会话全量重取、视图级联刷新、页签收回首页', () => {
     const app = read(LF_APP);

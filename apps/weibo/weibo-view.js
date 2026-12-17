@@ -276,6 +276,10 @@ export class WeiboView {
         `;
 
         this.app.phoneShell.setContent(html, 'weibo-home');
+        /* [R30 · 合并第 3 组] 微博首页是宿主 weibo 的第一档页签：每次首页重绘后把宿主页签条
+         *   重新贴回当前层（setContent 整层换 innerHTML 会把上次贴的条冲掉）。
+         *   可选调用：不挂宿主（旧路径）时什么都不到。 */
+        this.app._mountHostBar?.();
         this.bindHomeEvents();
         this._bindWeiboSearchEvents();
         if (this._isSearchOpen) {
