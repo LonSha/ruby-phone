@@ -81,7 +81,7 @@
     `setTimeout` 驱动、不押帧；这也解释了为什么 `o6m` 这类「读当下状态」的判据会比通常更容易受时序影响。
 - 【第十一道门的「最强档」第一次真跑：`upstream-face --upstream` 通过】该门默认只做「仓内闭链对账」，并在结尾如实打印
   「R9 上游实时复核：未复核（未给 --upstream）」「R12 反向面未复核」。今天把上游目录真接进去跑了：
-  `node scripts/upstream-face-audit.mjs --upstream /home/user/lonsha-memory-plugin-fresh` ——
+  `node scripts/upstream-face-audit.mjs --upstream /home/user/lonsha-memory-plugin` ——
   · **R9**：冻读取 `tableSha1=21fca4aa51d7` 与上游**提交态**（`3e70d89`，版本 3.490.0）逐字一致 ⇒ 冻读取仍然有效；
     冻的时候上游还是 `06ff173 / 3.347.0`，中间涨了 140 多个版本而这张登记表**一个字没动**。
   · **R12**：反向面 `ruby.lonshaBridge` 的消费面 `index.js` 在**上游分发面**里复核到（474 个文件名）。
