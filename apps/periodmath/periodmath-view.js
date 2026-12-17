@@ -54,11 +54,14 @@ export class PeriodmathView {
 
     /* ---------- 1. 挂载 ---------- */
 
-    _mount() {
-        if (this.root && this.root.parentNode) return this.root;
+    /* [R30 · 合并第 4 组] _mount(target) / render(vm, target) 可选宿主容器（health 的页签体）：
+     *   同一容器复用旧根、换容器重挂（宿主每切一次页签都会给一个新 body）。
+     *   不传参时走 shell.getContentContainer()，与合并前同一形态。 */
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = (shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null;
+        const container = target || ((shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null);
         if (!container) return null;
+        if (this.root && this.root.parentNode === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'pm-root';
@@ -81,10 +84,11 @@ export class PeriodmathView {
         document.head.appendChild(link);
     }
 
-    render(vm) {
+    render(vm, target) {
+        if (target) this._container = target;
         this._lastVm = vm || {};
         this._loadV4CSS();
-        const el = this._mount();
+        const el = this._mount(this._container || null);
         if (!el) return;
         el.innerHTML = this._html(this._lastVm);
     }

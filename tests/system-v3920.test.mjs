@@ -182,10 +182,16 @@ test('v3920 A1 kernel shape: four states, six capabilities, fallbacks, registry 
     /* 四态文案互不相同（同形即压平） */
     assert.equal(new Set(CH.CAP_STATE_KEYS.map((k) => CH.CAP_STATE_TEXT[k])).size, 4, '四态文案出现重复（压平了两态）');
     /* 三处注册面 + 咽喉 + 诊断面（新增模块必进这些扫描面） */
-    assert.ok(read('config/apps.js').indexOf("id: 'caphealth'") >= 0, 'APPS 必须登记');
-    assert.ok(read('config/app-lazy-routes.js').indexOf('"caphealth"') >= 0, '懒加载路由必须登记');
-    assert.ok(read('config/app-lazy-routes.js').indexOf('"caphealthApp"') >= 0, '槽位名必须与目录名同源');
-    assert.ok(read('config/app-consumption-matrix.js').indexOf('"caphealth"') >= 0, '消费矩阵必须登记');
+    /* [R30 · 第 4 组·健康合并] 入口收敛、模块本体一行不删：caphealth 不再单独注册，
+     *   改由 health 宿主的五档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格：别名表查得到宿主 → 宿主自己已注册 → 宿主真 import 并挂 CaphealthApp。 */
+    assert.ok(read('config/app-merge-aliases.js').indexOf("caphealth: 'health'") >= 0, '别名表必须登记宿主 health');
+    assert.ok(read('config/apps.js').indexOf("id: 'health'") >= 0, '宿主 APPS 必须登记');
+    assert.equal(read('config/apps.js').indexOf("id: 'caphealth'"), -1, '被并后不得再占桌面入口');
+    const hostAppSrc = read('apps/health/health-app.js');
+    assert.ok(hostAppSrc.indexOf("import { CaphealthApp } from '../caphealth/caphealth-app.js'") >= 0, '宿主必须真 import 本件');
+    assert.ok(hostAppSrc.indexOf('window.VirtualPhone.caphealthApp = new CaphealthApp(') >= 0, '槽位名必须与目录名同源');
+    assert.equal(read('config/app-consumption-matrix.js').indexOf('"caphealth"'), -1, '消费矩阵逐行要求是注册 App，被并后行随注册一并删');
     assert.ok(IDX.indexOf('refreshCapHealth') >= 0 && IDX.indexOf('applyCaphealthAction') >= 0, '咽喉必须有取数口与动作口');
     assert.ok(DATA.indexOf('capHealthFace') >= 0, '诊断面必须有协议面读数');
     assert.ok(DVIEW.indexOf('_capHealthHtml') >= 0, '诊断视图必须有对应卡片');

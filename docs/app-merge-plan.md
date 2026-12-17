@@ -50,7 +50,7 @@ config/app-library.js、config/app-surfaces.js、index.js 的懒加载表）＋ 
 | 信息流 | weibo | xhs · bilibili · pixiv · lofter · tieba · taobao · social · socialguard | 18,377 | moments 并进 wechat 的朋友圈，不算独立 App |
 | 财务 | asset | wallet · ledger · accounting | 4,840 | asset 已有 engine/asset-ledger.js，账本内核不必重写 |
 | 通讯 | phone | comms · call | 1,459 | phone 已有 phone-text-app / sms-popup，短信/通话各一页签 |
-| 健康 | health | uterus · caphealth · periodmath · needsim | 8,257 | 四个子面折成 health 的四张卡片 |
+| 健康 | health | uterus · caphealth · periodmath · needsim | 8,257 | R30 第 4 组已执行：挂 health 的五档页签（健康 / 子宫画板 / 能力体检 / 周期数学 / 需求沙盘） |
 | 知识 | memory | sourcebook · playbook · recall · lexiscore · magazine | 10,148 | 记忆/设定/检索同族，挂 memory 的子页签 |
 
 合计 **43,081 行**（未计 test 与皮肤段的连带删除，实际删量更大）。
@@ -201,3 +201,61 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
 - **定向验证**：25 道非测试门全 PASS · registry（APPS 93 / 懒加载分支 93 / 样式投递 266 · 未覆盖 0）·
   app-entry-ratchet（注册入口 93 / 基线 93 / 已并入宿主的 App 13）· 56 个相关套件全绿 ·
   浏览器 `o1-app-enumeration` 18/18（93/93 图标可达）＋ `r30-weibo-host` 19/19。
+### 第 4 组·健康（health ← uterus / caphealth / periodmath / needsim）【已完成】
+- **入口**：`config/apps.js` 删四条注册（注册数 93 → **89**，ratchet 基线同步下调到 89，history 追加一条）；
+  `config/app-lazy-routes.js` 删 4 行；`config/app-consumption-matrix.js` 删 4 行
+  （矩阵行必须是注册 App，v3550 A1 逐行要求）；`config/app-library.js` 删 4 个类目键
+  （`CORE_APP_IDS` 17 不变 —— 被并的四个从来不在预装核心位，health 本身在）。**模块本体一行未删**
+  （apps/uterus、caphealth、periodmath、needsim 全部在盘），CSS、键前缀、专属测试全留。
+- **能力挂载点**：`apps/health/health-app.js` 254 → 328 行 —— `HEALTH_HOST_TABS` 五档
+  （健康 / 子宫画板 / 能力体检 / 周期数学 / 需求沙盘）、`setTab()`（白名单写成**内联五档数组**，
+  好让 v3650 B 组按 shape `array` 对账）、`_ensureSubApps()`（懒建 4 个子实例并挂
+  `window.VirtualPhone.uterusApp / caphealthApp / periodmathApp / needsimApp`）、
+  `_renderHostShell(tab)`（页签条 + 页签体画在 **`health-main` 单图层**里，`hostTabBarHtml` 传
+  `{ maxCols: 4 }` 折行；页签体按 `appSurfaceColor(tab)` 铺底；被并的 App 走 `ensureMergedAppAssets(tab)`
+  补投 v3 皮肤与 v4 样式表）。health 本来就在 `config/app-lazy-routes.js` 的表里（走表驱动路由），
+  所以**不需要**像第 3 组的 weibo 那样搬迁（内联 13 个分支名单不动）。
+- **子 App 接宿主容器**：四个子 App 的 `render()` **签名保持原样**（仓里有多套判据把
+  `onChatChanged(){…}\n    render() {` 当破坏锚点，改签名会把锚点一起打掉），另加
+  `renderInto(container)`：先记下宿主容器再走原 `render()`；四个 view 的 `render` 收可选容器
+  （`caphealth` / `periodmath` 的 `_mount(target)` 改成「同容器复用旧根、换容器重挂」）。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增四条别名 + 四个页签 id；
+  `config/tab-source.js` 增 `health` 五档行（array 形）；`config/task-entry.js` 两条靶心改投
+  `health#needsim`（people 卡）与 `health#uterus`（clinic 卡）。
+- **改过的判据**（不删只换规格）：`tests/system-v3410.test.mjs` C2（需求沙盘 → 查别名表 / 宿主已注册 /
+  宿主真 import 并挂 `NeedsimApp` / index.js 咽喉改写）、`tests/system-v3480.test.mjs` 接线面
+  （子宫画板 → 同上规格；index.js 三处扫描面换成 `mergedHostOf` 咽喉 / 宿主 `health` 路由 / `uterusApp`
+  重绑槽位）、`tests/system-v3920.test.mjs` A1（能力体检 → 同上规格，并要求消费矩阵行随注册一并删）、
+  `tests/system-v3650_task_entry.test.mjs` C1 面的夹具（第二项由 `needsim` 换成仍在位的 `kettle`，
+  判据治的是「按次数降序」不是「needsim 必须在位」）、`tests/system-v4105.test.mjs` A1/A2
+  （撤销声明面 = APPS ∪ 被并 App，反向也查；被并的 App 不占桌面名只守非空）、
+  `tests/r24_x6_i18n.test.mjs`（i18n 名键允许落在别名真源上）。
+  顺带补正两处**既有漂移**：`CONTEXT.md` 门数口径 26 → 27（R30 第 1 组把 `app-entry-ratchet`
+  接进 check 链时漏改，v4100 B2 与 v3190 C4 都在盯这行）；`tests/audit/app-refactor-ledger.json`
+  重压（`apps_ids` 漂移，v4199 C2）。
+- **新增真浏览器场景**：`tests/browser/scenarios/r30-health-host.scen.js`（Chromium 131 / 390×844）
+  —— 16/16：五档页签条与标签（首格 95×40）/ 子宫画板·能力体检·周期数学·需求沙盘四个根节点
+  （`.ud-root` 75 子节点 · `.cph-root` 107 · `.pm-root` 25 · `.nsm-root` 68）/ 切回健康档页签条仍在
+  （`.hl-root` 重画）/ 旧入口 `uterus` 与 `needsim` 重定向落到 `health#uterus` / `health#needsim` /
+  `window.VirtualPhone` 四个槽位齐。
+- **账本重压**：`tests/audit/file_size_ceiling.json`（并手工补回 `r30_merge_note`，四组合并逐项对账）、
+  `config/engine-ledger.js`、`tests/audit/status-ledger.json`、`PLAN.md`（基线表三行）、
+  `tests/audit/event_subscribers.json`（扫描面 1122）、`method-consumption-audit` 基线、
+  `reach-map`、`tests/audit/app-refactor-ledger.json`、`tests/audit/app-entry-ratchet.json`（ceiling 89）。
+- **定向验证**：25 道非测试门全 PASS · registry（APPS 89 / 懒加载分支 89 / 样式未覆盖 0）·
+  app-entry-ratchet（注册入口 89 / 基线 89 / 已并入宿主的 App 17）· 98 个相关套件全绿（复跑后）·
+  浏览器 `r30-health-host` 16/16 · `o1-app-enumeration` 89/89 图标可达。
+- **全量浏览器门跑出来的两处真缺陷（本组补正，2026-12-18）**：
+  ① `config/app-merge-host.js` 的 `ensureMergedAppAssets` 原来只补两件（v3 皮肤 + v4 样式表），
+  **漏了 R25-O4 的懒加载样式**（`config/style-lazy.js` 的 `STYLE_LAZY` 表：`needsim`、`sourcebook`
+  正躺在上面）。被并的 App 不再走 `phone:openApp` 的表驱动分支 ⇒ `appStyleLoader.ensure(appId)`
+  没人调 ⇒ `link#app-style-needsim` 根本不注入，探针 `--nsm-bg` 空串（「写了 CSS 但没生效」那一族）。
+  现在第三件补投调 index.js 装配的同一个执行器 `window.VirtualPhone._r25O4.loader.ensure(id)`
+  （不另建加载器，避免同一 App 两份 `<link>`）；实测 `o4-style-lazy` loaded 1 → 2。
+  ② `tests/browser/scenarios/o4-style-lazy.scen.js` 从未真打开手机面板（`phoneShell` 为 null ⇒ 宿主页签壳
+  画不出来 ⇒ 补投一次都不会发生，属「没走到那条路」不是「样式没到」），补上点抽屉入口这一步；
+  `tests/browser/scenarios/o1-app-data-states.scen.js` 的夹具目标 `ledger` 早在第 2 组就并入 `asset`，
+  改为走真用户路径（点宿主 `asset` 图标 → 点 `[data-host-tab="ledger"]`），断言一条未减。
+  两场景 2 FAIL → 0 FAIL；全量门 **38 场景 / 4 视口 / 1912 条读数 / 0 FAIL**，
+  `tests/audit/browser_readings.json` 按这次真跑回放重落（场景 36 → 38、读数 1776 → 1912、
+  `scene_coverage complete=true`）。

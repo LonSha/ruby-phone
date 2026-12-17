@@ -101,8 +101,9 @@ export class UterusView {
         this._P = {};
         this._faceCount = 0;
     }
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    /* [R30 · 合并第 4 组] render(target) 可选宿主容器（health 的页签体）；不传参时与合并前逐字一致。 */
+    render(target) {
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

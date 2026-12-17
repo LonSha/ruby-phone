@@ -165,19 +165,27 @@ function backToHome() {
 /* ---------- 逐 App 开屏（只跑夹具覆盖到的那些 App，其余归空态组） ---------- */
 const mod = await import('/config/apps.js');
 const byId = new Map(mod.APPS.map((a) => [a.id, a]));
-/** 夹具组 → 目标 App id（按产品源码的读取点归属；一组可能对应多入口）。 */
+/** 夹具组 → 目标 App id（按产品源码的读取点归属；一组可能对应多入口）。
+ *  【R30 · App 入口收敛】被并进宿主的 App（真源 config/app-merge-aliases.js）不再有桌面图标，
+ *  但它**仍然是真入口**：旧 appId 经 index.js 咽喉改写成「宿主 + 页签」。故这里对这类
+ *  App 改走同一条真路径：点宿主的图标 → 落到宿主页签壳 → 点被并 App 的那个页签。
+ *  这不叫「放松判据」：断言（图层可见、可点、文本非空、外壳完整）一条没少，只是
+ *  打开方式跟着产品形态走。否则就是拿一份**与产品已脱节**的夹具去报红。 */
 const TARGETS = [
   { id: 'diary', group: 'diary' },
   { id: 'music', group: 'music' },
   { id: 'clock', group: 'clock' },
-  { id: 'ledger', group: 'ledger' },
+  /* 第 2 组 · 财务合并：ledger 的入口已收进 asset（四档页签 资产/钱袋/账本/记账）。 */
+  { id: 'ledger', group: 'ledger', host: 'asset', tab: 'ledger' },
   { id: 'games', group: 'gamehall' },
 ];
 let opened = 0;
 let failures = 0;
 for (const t of TARGETS) {
-  if (!byId.has(t.id)) {
-    report({ name: 'data-open:' + t.id, ok: false, detail: 'config/apps.js 里没有这个 id（夹具与入口表脱节）' });
+  /* 被并 App 没有自己的图标：要点的那个入口是**宿主**的（t.host）；没有宿主就是自己。 */
+  const wantId = t.host || t.id;
+  if (!byId.has(wantId)) {
+    report({ name: 'data-open:' + t.id, ok: false, detail: 'config/apps.js 里没有这个 id（夹具与入口表脱节）：' + wantId });
     failures += 1;
     continue;
   }
@@ -190,7 +198,7 @@ for (const t of TARGETS) {
    *   2. 非核心 App 聚合在像素文件夹（.app-cluster-tile）或应用库（入口 = 主屏搜索胶囊 #rp-home-search）。
    *   故先在本页找；找不到翻页；仍找不到则打开对应的聚合文件夹或应用库取入口。 */
   const findTile = () => {
-    const all = [...document.querySelectorAll('.home-screen [data-app="' + t.id + '"]')];
+    const all = [...document.querySelectorAll('.home-screen [data-app="' + wantId + '"]')];
     return all.find((el) => {
       const p = el.closest('.app-grid-page');
       return !p || p.getAttribute('aria-hidden') !== 'true';
@@ -214,13 +222,13 @@ for (const t of TARGETS) {
   }
   // [R14-O1] 聚合文件夹与应用库入口级联查找：未平铺在桌面的非核心 App 沿真实用户入口打开
   if (!tile) {
-    const appData = byId.get(t.id);
+    const appData = byId.get(wantId);
     const cat = appData?.libraryCategory || 'system';
     const clusterTile = document.querySelector(`.home-screen [data-cluster="${cat}"]`);
     if (clusterTile) {
       realClick(clusterTile);
       await window.__sleep(200);
-      tile = document.querySelector(`.cluster-overlay [data-app="${t.id}"], .cluster-sheet [data-app="${t.id}"], [data-app="${t.id}"]`);
+      tile = document.querySelector(`.cluster-overlay [data-app="${wantId}"], .cluster-sheet [data-app="${wantId}"], [data-app="${wantId}"]`);
     }
   }
   if (!tile) {
@@ -230,7 +238,7 @@ for (const t of TARGETS) {
     if (libEntry) {
       realClick(libEntry);
       await window.__sleep(200);
-      tile = document.querySelector(`.app-library-app-item[data-app="${t.id}"]`);
+      tile = document.querySelector(`.app-library-app-item[data-app="${wantId}"]`);
     }
   }
   if (!tile) {
@@ -241,6 +249,23 @@ for (const t of TARGETS) {
   realClick(tile);
   const arrived = await waitFor(() => viewIdNow() && viewIdNow() !== 'home', { timeoutMs: 8000 });
   await window.__sleep(220);
+  /* 被并 App：落到宿主页签壳后点开属于它的那一档（宿主页签条是宿主画的真按钮，
+   *   data-host-tab=页签 id —— 与 config/app-merge-aliases.js 的 MERGED_APP_TABS 同源）。
+   *   按钮不在场 = 旧入口投不进页签（「投了但没到」），照样算红。 */
+  let tabNote = '';
+  if (t.tab) {
+    const sel = '[data-host-tab="' + t.tab + '"]';
+    await waitFor(() => !!document.querySelector(sel), { timeoutMs: 6000 });
+    const btn = document.querySelector(sel);
+    if (!btn) {
+      report({ name: 'data-open:' + t.id, ok: false, detail: '宿主 ' + t.host + ' 的页签条里没有 ' + t.tab + ' 这一档（旧入口投不进页签）' });
+      failures += 1;
+      continue;
+    }
+    realClick(btn);
+    await window.__sleep(260);
+    tabNote = ' host=' + t.host + ' tab=' + t.tab + ' tabClicked=true';
+  }
   const vid = viewIdNow();
   const layer = vid ? document.querySelector('.view-stack-container [data-view-id="' + vid + '"]') : null;
   const box = boxOf(layer);
@@ -253,7 +278,7 @@ for (const t of TARGETS) {
   report({
     name: 'data-open:' + t.id,
     ok,
-    detail: 'fixture=data-injected group=' + t.group
+    detail: 'fixture=data-injected group=' + t.group + tabNote
       + ' vid=' + (vid || '(none)')
       + ' box=' + (box ? box.w + 'x' + box.h : 'none')
       + ' hit=' + hit.why

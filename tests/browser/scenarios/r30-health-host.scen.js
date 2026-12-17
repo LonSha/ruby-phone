@@ -1,0 +1,141 @@
+/* ============================================================
+ * tests/browser/scenarios/r30-health-host.scen.js — R30 第 4 组：health 五档宿主的真运行时读数
+ * ------------------------------------------------------------
+ * 本场景回答的问题（静态判据答不了的）：
+ *   ① 合并后的 health 在真排版引擎下**真的有五档页签条**，且页签体真有内容（不是空壳）；
+ *   ② 点页签能真换档并挂上对应子 App 的根节点（子宫画板 / 能力体检 / 周期数学 / 需求沙盘）；
+ *   ③ 切回「健康」档时页签条**还在**（整层换 innerHTML 会冲掉它，靠 _renderHostShell 重画）；
+ *   ④ 旧入口（uterus / needsim …）真能经 index.js 咽喉的别名重定向落到「health + 那一档」；
+ *   ⑤ 四个子实例真挂到 window.VirtualPhone.<id>App（换会话重绑表按 key 找它们）。
+ * 为什么必须真跑：这五件事都是「写对了但只在真 DOM 里才成立」的形态
+ *   （页签条被 innerHTML 重写冲掉 / 子 view 取不到容器就退回自带图层 / 重定向只改 appId 不改 tab）。
+ * ============================================================ */
+import { installBrowserHost, waitFor } from '/tests/browser/host-stub.mjs';
+report({ name: 'scenario-source', ok: true, detail: 'r30-health-host' });
+installBrowserHost({
+  chat: Array.from({ length: 3 }, (_, i) => ({ mes: '楼层' + i, is_user: i % 2 === 0, swipes: ['x'], swipe_id: 0 })),
+});
+try { await import('/index.js'); } catch (_e) { /* 由下面读数判定 */ }
+const up = await waitFor(() => !!(window.VirtualPhone && window.VirtualPhone.version), { timeoutMs: 25000 });
+report({ name: 'entry-version', ok: up, detail: up ? String(window.VirtualPhone.version) : '未挂上' });
+const panelUp = await waitFor(() => document.getElementById('phone-panel'), { timeoutMs: 15000 });
+if (panelUp) {
+  const trig = document.getElementById('phoneDrawerToolEntry') || document.getElementById('phoneDrawerIcon');
+  if (trig) trig.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+}
+const homeUp = await waitFor(() => document.querySelector('.home-screen'), { timeoutMs: 15000 });
+report({ name: 'shell-ready', ok: !!(panelUp && homeUp), detail: 'panel=' + !!panelUp + ' home=' + !!homeUp });
+/* 关实例弹窗（否则每一步的命中测试都会命中弹窗）。 */
+const modalShown = await waitFor(() => !!document.getElementById('st-phone-update-modal'), { timeoutMs: 6000 });
+if (modalShown) {
+  const m = document.getElementById('st-phone-update-modal');
+  const btn = m && m.querySelector('.st-phone-update-btn-primary');
+  if (btn) btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  await waitFor(() => !document.getElementById('st-phone-update-modal'), { timeoutMs: 5000 });
+}
+const cur = () => document.querySelector('.view-stack-container .phone-view-current');
+const openApp = (detail) => window.dispatchEvent(new CustomEvent('phone:openApp', { detail }));
+
+/* 一、打开 health：首屏是健康本体（`.hl-root`），页签条 `.health-hub` + `[data-host-tab]` 五档。 */
+openApp({ appId: 'health' });
+const hubUp = await waitFor(() => {
+  const v = cur();
+  return !!(v && v.querySelector('.health-hub') && v.querySelector('.health-hub-body') && v.querySelector('.host-tab-bar'));
+}, { timeoutMs: 8000 });
+report({ name: 'health-host-hub', ok: !!hubUp, detail: 'health 首屏 .health-hub / .health-hub-body / .host-tab-bar 同在 = ' + !!hubUp });
+const tabs = hubUp ? [...cur().querySelectorAll('.health-hub [data-host-tab]')] : [];
+const ids = tabs.map((t) => t.getAttribute('data-host-tab'));
+report({ name: 'health-host-tab-count', ok: tabs.length === 5, detail: '页签数=' + tabs.length + ' [' + ids.join(',') + ']' });
+const labels = tabs.map((t) => String(t.textContent || '').trim());
+report({
+  name: 'health-host-tab-labels',
+  ok: labels.includes('健康') && labels.includes('子宫画板') && labels.includes('能力体检')
+    && labels.includes('周期数学') && labels.includes('需求沙盘'),
+  detail: labels.join('|'),
+});
+const barBox = tabs.length ? tabs[0].getBoundingClientRect() : null;
+report({
+  name: 'health-host-tab-box',
+  ok: !!(barBox && barBox.width > 20 && barBox.height > 10),
+  detail: barBox ? ('首格 ' + Math.round(barBox.width) + 'x' + Math.round(barBox.height)) : '无页签',
+});
+/* 二、点页签真换档 + 子 App 根节点真挂上（每档一个可辨认根类） */
+const clickTab = (id) => {
+  const b = cur() && cur().querySelector('[data-host-tab="' + id + '"]');
+  if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  return !!b;
+};
+const SUB_ROOTS = [
+  ['uterus', '.ud-root', '子宫画板'],
+  ['caphealth', '.cph-root', '能力体检'],
+  ['periodmath', '.pm-root', '周期数学'],
+  ['needsim', '.nsm-root', '需求沙盘'],
+];
+for (const [tab, sel, label] of SUB_ROOTS) {
+  const clicked = clickTab(tab);
+  const mounted = clicked ? await waitFor(() => {
+    const body = cur() && cur().querySelector('.health-hub-body');
+    if (!body) return false;
+    if (body.getAttribute('data-host-body') !== tab) return false;
+    return !!body.querySelector(sel);
+  }, { timeoutMs: 6000, stepMs: 50 }) : false;
+  report({
+    name: 'tab-mount-' + tab,
+    ok: !!mounted,
+    detail: label + '：点页签=' + clicked + ' / 根 ' + sel + ' 挂上=' + !!mounted
+      + ' / 子节点=' + (cur() && cur().querySelector('.health-hub-body') ? cur().querySelector('.health-hub-body').querySelectorAll('*').length : 0),
+  });
+}
+/* 三、切回健康档：整层换 innerHTML 后页签条必须还在，健康本体重新画出来 */
+const backClicked = clickTab('health');
+const barBack = backClicked ? await waitFor(() => {
+  const v = cur();
+  return !!(v && v.querySelector('.health-hub') && v.querySelector('.health-hub-body')
+    && v.querySelector('.health-hub-body').getAttribute('data-host-body') === 'health'
+    && v.querySelector('.hl-root') && v.querySelector('.host-tab-bar'));
+}, { timeoutMs: 8000, stepMs: 50 }) : false;
+report({
+  name: 'bar-restored-on-health',
+  ok: !!barBack,
+  detail: '切回健康档后 .health-hub / .host-tab-bar / .hl-root 同在=' + !!barBack,
+});
+/* 四、旧入口重定向：派发 uterus（已并入 health）必须落到 health 的那一档 */
+await new Promise((res) => setTimeout(res, 500));
+openApp({ appId: 'uterus' });
+const redirected = await waitFor(() => {
+  const body = cur() && cur().querySelector('.health-hub-body');
+  if (!body) return false;
+  if (body.getAttribute('data-host-body') !== 'uterus') return false;
+  return !!body.querySelector('.ud-root');
+}, { timeoutMs: 8000, stepMs: 50 });
+report({
+  name: 'legacy-entry-redirect-uterus',
+  ok: !!redirected,
+  detail: 'appId=uterus 重定向到 health#uterus 并挂上页签体=' + !!redirected
+    + ' | hostTab=' + (window.VirtualPhone && window.VirtualPhone.healthApp ? window.VirtualPhone.healthApp._hostTab : 'n/a')
+    + ' | body=' + (cur() && cur().querySelector('.health-hub-body') ? cur().querySelector('.health-hub-body').getAttribute('data-host-body') : 'no-body')
+    + ' | app=' + !!(cur() && cur().querySelector('.hl-root'))
+    + ' | hub=' + !!(cur() && cur().querySelector('.health-hub')),
+});
+/* 五、四个子实例真挂在 window.VirtualPhone.<id>App（换会话重绑表按 key 找它们） */
+const slots = ['uterusApp', 'caphealthApp', 'periodmathApp', 'needsimApp'];
+const missing = slots.filter((k) => !(window.VirtualPhone && window.VirtualPhone[k]));
+report({
+  name: 'merged-instance-slots',
+  ok: missing.length === 0,
+  detail: 'VirtualPhone 槽位齐=' + (missing.length === 0) + ' 缺：' + (missing.join(',') || '无'),
+});
+/* 六、旧入口 needsim 也走同一条咽喉（再验一条，防「只对一条别名生效」） */
+await new Promise((res) => setTimeout(res, 500));
+openApp({ appId: 'needsim' });
+const redirected2 = await waitFor(() => {
+  const body = cur() && cur().querySelector('.health-hub-body');
+  if (!body) return false;
+  if (body.getAttribute('data-host-body') !== 'needsim') return false;
+  return !!body.querySelector('.nsm-root');
+}, { timeoutMs: 8000, stepMs: 50 });
+report({
+  name: 'legacy-entry-redirect-needsim',
+  ok: !!redirected2,
+  detail: 'appId=needsim 重定向到 health#needsim 并挂上页签体=' + !!redirected2,
+});

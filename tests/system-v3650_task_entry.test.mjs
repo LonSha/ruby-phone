@@ -363,7 +363,7 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     const usage = {
         version: 1,
         days: {
-            '2026-10-01': { apps: { musicdesk: { count: 5, ms: 60000 }, needsim: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
+            '2026-10-01': { apps: { musicdesk: { count: 5, ms: 60000 }, kettle: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
             '2026-10-02': { apps: { musicdesk: { count: 1, ms: 10000 }, retired_app_xyz: { count: 9, ms: 90000 } }, hours: {}, ms: 100000, count: 10 }
         },
         open: null
@@ -377,7 +377,10 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     assert.equal(byId.retired_app_xyz.routed, false, '★ 去不了的单列 routed:false（点了没反应是本仓最贵的形态）');
     /* 顺序与计数必须来自 usage-tracker 的 topApps（不在这里抄第二份聚合）：按 count 降序。 */
     const routedIds = r.items.filter((x) => x.routed).map((x) => x.appId);
-    assert.deepEqual(routedIds, ['musicdesk', 'needsim'], '按次数降序：' + JSON.stringify(routedIds));
+    /* [R30 · 第 4 组·健康合并] 夹具第二项原为 needsim —— 它已并进 health 的页签（不再
+     *   自己注册），routed 会如实变 false。夹具改用仍在位的 kettle：判据治的是「按次数降序」，
+     *   不是「needsim 必须在位」。 */
+    assert.deepEqual(routedIds, ['musicdesk', 'kettle'], '按次数降序：' + JSON.stringify(routedIds));
     assert.equal(byId.musicdesk.count, 6, '同一 App 跨天计数须合并（5 + 1）');
     /* 出口自证：委托面必须真指向 usage-tracker 的两个出口。 */
     const src = readRel(TE_REL);

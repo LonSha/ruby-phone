@@ -17,13 +17,27 @@
  * ============================================================ */
 import { v4PlanFor, deliverV4 } from './style-v4-delivery.js';
 
-/** 给被并进宿主的 App 补投 v3 皮肤 + v4 样式表。同源同表，幂等由投递层保证。 */
+/** 给被并进宿主的 App 补投 v3 皮肤 + v4 样式表。同源同表，幂等由投递层保证。
+ *  【R30 · 补投第三件：R25-O4 懒加载样式】被并的 App 不再走 index.js 的 `phone:openApp`
+ *  表驱动分支，而那条分支里还有一次 `appStyleLoader.ensure(appId)`（config/style-lazy.js 的
+ *  STYLE_LAZY 表：cotdesk / needsim / sourcebook / soundkit …）。被并的 App 里
+ *  `needsim`、`sourcebook` 正在那张表上 ⇒ 不补这一投，页签能打开但样式表根本不载入
+ *  （2026-12-18 浏览器门 `o4-style-lazy` 实测：`link#app-style-needsim` 载入=false、
+ *  探针 `--nsm-bg` 为空串 —— 这正是本文件头写的「写了 CSS 但没生效」那一族）。
+ *  故这里顺手调同一个执行器（`window.VirtualPhone._r25O4.loader`，由 index.js 装配），
+ *  不另建第二个加载器（两个加载器会给同一个 App 注入两份 <link>，规则翻倍）。
+ *  它返回 Promise 但**不 await**：样式晚到只是晚一点上色，不该把整屏渲染挂住；
+ *  失败也只缺外观（执行器自己吞异常，回执记 degraded）。 */
 export function ensureMergedAppAssets(appId) {
     const id = String(appId || '');
     if (!id) return;
     try {
         if (typeof window !== 'undefined') window.VirtualPhone?.theme?.ensureAppSkin?.(id);
     } catch (_e) { /* 单 App 皮肤失败只缺皮 */ }
+    try {
+        const loader = (typeof window !== 'undefined') ? window.VirtualPhone?._r25O4?.loader : null;
+        if (loader && typeof loader.ensure === 'function') loader.ensure(id);
+    } catch (_e) { /* 懒加载样式失败只缺那一张表（回执由执行器自己记） */ }
     try {
         if (typeof document !== 'undefined') deliverV4(v4PlanFor(id));
     } catch (_e) { /* 单 App v4 投递失败只缺 v4 样式 */ }

@@ -13,6 +13,24 @@ import {
   HP_DEFAULTS, collectOf, rowsOf, filterOf, groupOf, sliceOf, receiptOf,
   exportOf as exportHpPassOf, selfCheck as hpPassSurfaceCheck
 } from './hp-face.js';
+/* [R30 · 合并第 4 组] 健康组的四个同族 App 并入 health 的五档页签（页签 id = 旧 appId）：
+ *   入口收敛、模块本体一行不删（用户硬约「功能最好不要少」）。
+ *   真源是 config/app-merge-aliases.js（别名 + 页签）；页签白名单写在下方 setTab（内联数组）。 */
+import { UterusApp } from '../uterus/uterus-app.js';
+import { CaphealthApp } from '../caphealth/caphealth-app.js';
+import { PeriodmathApp } from '../periodmath/periodmath-app.js';
+import { NeedsimApp } from '../needsim/needsim-app.js';
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import { appSurfaceColor } from '../../config/app-surfaces.js';
+
+/** 宿主五档：健康本体 + 4 个被并进来的同族 App（顺序即页签条顺序）。 */
+const HEALTH_HOST_TABS = [
+  { id: 'health', label: '健康' },
+  { id: 'uterus', label: '子宫画板' },
+  { id: 'caphealth', label: '能力体检' },
+  { id: 'periodmath', label: '周期数学' },
+  { id: 'needsim', label: '需求沙盘' }
+];
 
 export class HealthApp {
   constructor(phoneShell, storage) {
@@ -20,6 +38,12 @@ export class HealthApp {
     this.storage = storage;
     this.data = new HealthData(storage);
     this.view = new HealthView(this);
+    /* [R30 · 合并第 4 组] 宿主页签态与 4 个被并子实例（懒建，见 _ensureSubApps）。 */
+    this._hostTab = 'health';
+    this._uterusApp = null;
+    this._caphealthApp = null;
+    this._periodmathApp = null;
+    this._needsimApp = null;
     this._hooked = false;
     this._handoffHooked = false;
     this._initHooks();
@@ -116,6 +140,55 @@ export class HealthApp {
       return rt.onBiometricSample(state, false);
     } catch (_e) { return 0; }
   }
+  /* [R30 · 合并第 4 组] 页签投递口：旧入口（uterus / needsim / …）在 index.js 咽喉处被改写成
+   *   { appId: 'health', tab: <被并的 appId> }（真源 config/app-merge-aliases.js）。
+   *   白名单写成**内联字符串数组**：tests/system-v3650 B 组按 shape 'array' 从本方法窗口里
+   *   抽取，与 config/tab-source.js 的 health 行逐条对账（投了必须到）。 */
+  setTab(tab) {
+    const t = String(tab || '');
+    const ok = ['health', 'uterus', 'caphealth', 'periodmath', 'needsim'];
+    if (!ok.includes(t)) return;
+    this._hostTab = t;
+  }
+  /* 4 个被并进来的 App 懒建；仍挂在 window.VirtualPhone.<key> 上（换会话重绑表按 key 找它们
+   *   调 onChatChanged，见 index.js 的 ST_PHONE_REBIND_APP_KEYS）。 */
+  _ensureSubApps() {
+    const shell = this.phoneShell;
+    const storage = this.storage;
+    const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+    if (!this._uterusApp) this._uterusApp = hasVp ? (window.VirtualPhone.uterusApp = new UterusApp(shell, storage)) : new UterusApp(shell, storage);
+    if (!this._caphealthApp) this._caphealthApp = hasVp ? (window.VirtualPhone.caphealthApp = new CaphealthApp(shell, storage)) : new CaphealthApp(shell, storage);
+    if (!this._periodmathApp) this._periodmathApp = hasVp ? (window.VirtualPhone.periodmathApp = new PeriodmathApp(shell, storage)) : new PeriodmathApp(shell, storage);
+    if (!this._needsimApp) this._needsimApp = hasVp ? (window.VirtualPhone.needsimApp = new NeedsimApp(shell, storage)) : new NeedsimApp(shell, storage);
+    return {
+      uterus: this._uterusApp, caphealth: this._caphealthApp,
+      periodmath: this._periodmathApp, needsim: this._needsimApp
+    };
+  }
+  /* 宿主页签壳：五档页签条 + 页签体，全部画在 health-main 这一个图层里。
+   *   页签体按真源 appSurfaceColor 铺底（各子 App 底色倾向不同）。 */
+  _renderHostShell(tab) {
+    const shell = this.phoneShell;
+    const container = (shell && typeof shell.layerHost === 'function')
+      ? shell.layerHost('health-main')
+      : (shell ? shell.screen : null);
+    if (!container) return;
+    container.innerHTML = '<div class="health-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+      + hostTabBarHtml(HEALTH_HOST_TABS, tab, { maxCols: 4 })
+      + '<div class="health-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+      + '</div>';
+    bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+    const body = container.querySelector('.health-hub-body');
+    if (!body) return;
+    try { body.style.background = appSurfaceColor(tab); } catch (_e) { /* 无颜色表时保持宿主底 */ }
+    if (tab === 'health') { this.view.render(body); return; }
+    const subs = this._ensureSubApps();
+    const sub = subs[tab];
+    if (!sub) { this.view.render(body); return; }
+    /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ v3 皮肤与 v4 样式表没人投，这里补投。 */
+    ensureMergedAppAssets(tab);
+    try { sub.renderInto(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+  }
   render() {
     // [v2.56.0] 渲染是 App 首次真正被用户打开的时刻，宿主必然已就绪；此处重试一次
     //   _initHooks（内部幂等），覆盖构造期 SillyTavern context 尚未就绪、
@@ -125,7 +198,8 @@ export class HealthApp {
      *   顺手采一次手环样本交给演化管线。偷懒但真实：不造假定时器，
      *   只在真实发生的行为点采样（和微信发送时上报打字犹豫同一纪律）。 */
     this.sampleWearableIntoEvolution();
-    this.view.render(this.phoneShell.layerHost?.('health-main') || this.phoneShell.screen);
+    const tab = this._hostTab || 'health';
+    this._renderHostShell(tab);
   }
     /* ========== [R29-HP1] 健康 · 第二遍面（四源） ==========
      * 曾零调用的 7 条公开方法今天真读：HealthData.recordIntimacy / upsertSire /

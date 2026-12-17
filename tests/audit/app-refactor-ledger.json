@@ -17,16 +17,32 @@
   "refactor_marker_note": "已重构 = 目录下存在 *-core.js 或 *-data.js **且**该内核剔注释与字符串后不出现 purity_bans 里的任何符号。三态互斥：refactored（内核纯）/ core_impure（内核在场但不纯）/ no_core（无内核文件）；pending = 后两态之和。js_lines 为该目录全部 .js 行数合计，不是单个文件；settings 的 config/phone-color-face.js 属跨 App 复用纯函数族，与 apps/<dir>/*-core.js 不同层，不计入本判据。只证明内核抽出且未直接取时间/随机/碰宿主，不证明行为等价 / 接线完整 / 真机跑对",
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 106,
+    "apps_ids": 89,
     "dir_only": [
+      "accounting",
       "audio",
+      "bilibili",
       "call",
+      "caphealth",
+      "comms",
       "darknet",
       "hardware",
       "investigation",
+      "ledger",
+      "lofter",
       "moments",
+      "needsim",
       "network",
-      "security"
+      "periodmath",
+      "pixiv",
+      "security",
+      "social",
+      "socialguard",
+      "taobao",
+      "tieba",
+      "uterus",
+      "wallet",
+      "xhs"
     ],
     "id_only": [
       "weibotext",
@@ -35,7 +51,6 @@
       "gamesprotocol",
       "diagnosereason",
       "graph",
-      "callscene",
       "pokereval",
       "wwrules",
       "ucrules",
@@ -214,7 +229,7 @@
     {
       "dir": "accounting",
       "js_files": 6,
-      "js_lines": 1926,
+      "js_lines": 1928,
       "core_files": [
         "accounting-data.js"
       ],
@@ -227,7 +242,7 @@
           "Math.random": 2
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "achievement",
@@ -302,7 +317,7 @@
     {
       "dir": "asset",
       "js_files": 17,
-      "js_lines": 9881,
+      "js_lines": 9965,
       "core_files": [
         "asset-data.js"
       ],
@@ -348,14 +363,14 @@
     {
       "dir": "bilibili",
       "js_files": 6,
-      "js_lines": 3004,
+      "js_lines": 3005,
       "core_files": [
         "bili-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "block",
@@ -405,14 +420,14 @@
     {
       "dir": "caphealth",
       "js_files": 5,
-      "js_lines": 1072,
+      "js_lines": 1082,
       "core_files": [
         "caphealth-core.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "cardtable",
@@ -471,7 +486,7 @@
       "state": "no_core",
       "refactored": false,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "cotdesk",
@@ -678,7 +693,7 @@
     {
       "dir": "health",
       "js_files": 24,
-      "js_lines": 8536,
+      "js_lines": 8610,
       "core_files": [
         "descriptions-core.js",
         "family-core.js",
@@ -777,14 +792,14 @@
     {
       "dir": "ledger",
       "js_files": 3,
-      "js_lines": 365,
+      "js_lines": 367,
       "core_files": [
         "ledger-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "lexiscore",
@@ -813,14 +828,14 @@
     {
       "dir": "lofter",
       "js_files": 3,
-      "js_lines": 2336,
+      "js_lines": 2337,
       "core_files": [
         "lofter-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "loverspace",
@@ -962,7 +977,7 @@
     {
       "dir": "needsim",
       "js_files": 4,
-      "js_lines": 2398,
+      "js_lines": 2405,
       "core_files": [
         "needsim-data.js"
       ],
@@ -974,7 +989,7 @@
           "new Date": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "network",
@@ -1021,19 +1036,19 @@
     {
       "dir": "periodmath",
       "js_files": 3,
-      "js_lines": 488,
+      "js_lines": 498,
       "core_files": [
         "periodmath-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "phone",
       "js_files": 10,
-      "js_lines": 6242,
+      "js_lines": 6346,
       "core_files": [
         "phone-data.js",
         "phone-text-core.js"
@@ -1069,14 +1084,14 @@
     {
       "dir": "pixiv",
       "js_files": 4,
-      "js_lines": 3105,
+      "js_lines": 3106,
       "core_files": [
         "pixiv-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "place",
@@ -1272,26 +1287,26 @@
     {
       "dir": "social",
       "js_files": 4,
-      "js_lines": 413,
+      "js_lines": 414,
       "core_files": [
         "social-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "socialguard",
       "js_files": 3,
-      "js_lines": 748,
+      "js_lines": 751,
       "core_files": [
         "socialguard-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "soundkit",
@@ -1356,7 +1371,7 @@
     {
       "dir": "taobao",
       "js_files": 3,
-      "js_lines": 1916,
+      "js_lines": 1917,
       "core_files": [
         "taobao-data.js"
       ],
@@ -1367,7 +1382,7 @@
           "Date.now": 5
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "tarot",
@@ -1411,14 +1426,14 @@
     {
       "dir": "tieba",
       "js_files": 3,
-      "js_lines": 1065,
+      "js_lines": 1066,
       "core_files": [
         "tieba-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "timeweaver",
@@ -1459,26 +1474,26 @@
     {
       "dir": "uterus",
       "js_files": 3,
-      "js_lines": 2894,
+      "js_lines": 2901,
       "core_files": [
         "uterus-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "wallet",
       "js_files": 4,
-      "js_lines": 1371,
+      "js_lines": 1372,
       "core_files": [
         "wallet-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "wangxiang",
@@ -1550,7 +1565,7 @@
     {
       "dir": "weibo",
       "js_files": 6,
-      "js_lines": 8212,
+      "js_lines": 8357,
       "core_files": [
         "weibo-data.js",
         "weibo-text-core.js"
@@ -1612,7 +1627,7 @@
     {
       "dir": "xhs",
       "js_files": 3,
-      "js_lines": 794,
+      "js_lines": 796,
       "core_files": [
         "xhs-data.js"
       ],
@@ -1623,7 +1638,7 @@
           "Date.now": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     }
   ],
   "unknown": [],

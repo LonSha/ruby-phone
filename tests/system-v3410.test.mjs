@@ -630,14 +630,26 @@ test('C1 四条会话键随会话隔离（换角色后不许读到别人的需�
     }
 });
 
-test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', () => {
+test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', async () => {
+    /* [R30 · 合并第 4 组] 入口收敛、模块本体一行不删：`id: 'needsim'` 不再单独占桌面入口，
+     *   改由 health 宿主的五档页签之一承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格：查得到宿主 → 宿主自己已注册 → 宿主真 import 并挂 NeedsimApp →
+     *   旧入口在 index.js 咽喉处被改写。四段都是可证伪的实证，不是注释自述。 */
+    const { mergedHostOf, mergedTabOf, mergedHomeDirOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('needsim'), 'health', 'C2a 宿主是 health（单值，禁链式）');
+    assert.equal(mergedTabOf('needsim'), 'needsim', 'C2b 宿主上确有这一档页签（tab id = 旧 appId）');
     const apps = read(APPS);
-    assert.ok(apps.includes("id: 'needsim'"), 'config/apps.js 必须有 needsim 条目');
-    assert.ok(apps.includes('需求沙盘'), '注册条目要有可读名');
+    assert.match(apps, /id: 'health'/, 'C2c 宿主自己必须是注册 App');
+    assert.equal(/id:\s*'needsim'/.test(apps), false, 'C2d 被并的 App 不得再占桌面入口');
+    assert.ok(read(mergedHomeDirOf('needsim') + '/needsim-app.js').includes('export class NeedsimApp'), 'C2e 模块本体在盘（功能不少）');
+    const hostApp = read('apps/health/health-app.js');
+    assert.match(hostApp, /import \{ NeedsimApp \} from '\.\.\/needsim\/needsim-app\.js'/, 'C2f 宿主真 import 需求沙盘');
+    assert.match(hostApp, /window\.VirtualPhone\.needsimApp = new NeedsimApp\(/, 'C2g 单例挂 VirtualPhone（换会话重绑表按 key 找它）');
+    assert.ok(hostApp.includes('需求沙盘'), 'C2h 宿主页签条要有可读名（需求沙盘）');
+    assert.match(read('config/tab-source.js'), /health:\s*Object\.freeze\(/, 'C2i tab-source 必须有 health 五档行');
     assert.ok(read(STORAGE).includes('/^needsim_/'), 'config/storage.js 必须有 /^needsim_/ 前缀');
     const idx = read(INDEX);
-    assert.ok(idx.includes("appId === 'needsim'"), 'index.js 必须有懒加载分支');
-    assert.ok(idx.includes("import('./apps/needsim/needsim-app.js')"), 'index.js 必须真 import 本件');
+    assert.match(idx, /mergedHostOf\(appId\)/, 'index.js 咽喉处把旧入口改写成宿主 + 页签');
     assert.ok(idx.includes('needsimApp'), 'index.js 重绑表必须有 needsimApp（换会话才重取）');
     const keys = read(KEYS);
     for (const k of ['needsim_needs', 'needsim_pool', 'needsim_journal', 'needsim_ledger']) {

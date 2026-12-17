@@ -85,6 +85,27 @@ report({
 });
 
 /* ② 打开 needsim：样式必须真到 */
+/* 【R30 · 入口收敛后的前置：先把手机面板真打开】
+ *   needsim 已并进 health 的页签（config/app-merge-aliases.js）。旧入口仍然可达，但它走的是
+ *   「宿主页签壳」那条路：宿主画页签体时给被并 App 补投样式（ensureMergedAppAssets）。
+ *   而宿主壳只有在 **phoneShell 真存在** 时才画得出来 —— 手机面板没打开时 phoneShell 是 null，
+ *   于是补投一次都不会发生（本场景 2026-12-18 实测：link#app-style-needsim 不在场，
+ *   而这不是「样式没到」而是「根本没走到那条路」）。
+ *   故这里照 r30-health-host 的同一条真用户路径：点抽屉入口 → 等 .home-screen 出来。 */
+{
+  const panelUp = await waitFor(function () { return !!document.getElementById('phone-panel'); }, { timeoutMs: 15000 });
+  if (panelUp) {
+    const trig = document.getElementById('phoneDrawerToolEntry') || document.getElementById('phoneDrawerIcon');
+    if (trig) trig.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+  await waitFor(function () { return !!document.querySelector('.home-screen'); }, { timeoutMs: 15000 });
+  const modal2 = await waitFor(function () { return !!document.getElementById('st-phone-update-modal'); }, { timeoutMs: 6000 });
+  if (modal2) {
+    const b2 = document.getElementById('st-phone-update-modal').querySelector('.st-phone-update-btn-primary');
+    if (b2) realClick(b2);
+    await waitFor(function () { return !document.getElementById('st-phone-update-modal'); }, { timeoutMs: 5000 });
+  }
+}
 window.dispatchEvent(new CustomEvent('phone:openApp', { detail: { appId: 'needsim' } }));
 /* 【口径修正 · v4.201.0】原判据只认 `link.sheet.cssRules.length > 0`，
  *   在本门的真环境下**恒假**：场景页从 127.0.0.1:<随机端口> 取样式表，

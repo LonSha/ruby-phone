@@ -119,11 +119,12 @@
       "r14-shared-chore.scen.js",
       "r14-travel-progress.scen.js",
       "r21-windowed-stream.scen.js",
+      "r30-health-host.scen.js",
       "r30-weibo-host.scen.js",
       "wechat-v4.scen.js"
     ],
-    "scenario_count": 37,
-    "probe_scenarios": 36,
+    "scenario_count": 38,
+    "probe_scenarios": 35,
     "infra": {
       "runner": true,
       "driver": true,
@@ -135,7 +136,7 @@
   },
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 93,
+    "apps_ids": 89,
     "index_lines": 15950,
     "css_bytes": 679130,
     "crossrepo": {

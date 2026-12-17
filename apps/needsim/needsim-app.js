@@ -840,6 +840,12 @@ export class NeedsimApp {
     render() {
         this.probe();
         if (!this._view) this._view = new NeedsimView(this, this.shell, this.storage);
-        this._view.render();
+        this._view.render(this._hostContainer || null);
+    }
+    /* [R30 · 合并第 4 组] 宿主页签体挂载入口：先记下容器再走原 render()；
+     *   不传容器时与合并前逐字一致（旧入口、旧测试照旧）。 */
+    renderInto(container) {
+        this._hostContainer = container || null;
+        this.render();
     }
 }

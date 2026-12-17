@@ -75,29 +75,39 @@ function dirCount(dirId, needle) {
  * A 面 声明面自洽
  * ============================================================ */
 
-test('A1 声明条数 = APPS 条数，id 集合双向相等，无重复无占位', () => {
+test('A1 声明条数 = APPS ∪ 被并 App（别名真源），id 集合双向相等，无重复无占位', async () => {
     /* ★ [v4.200.0 修既有] 本条原来写死 89。v4.191.0 起 APPS 真源已长到 105（试算内核形态的
      *   16 件并入），声明表却停在 89 ⇒ 这条判据连红多版，且看着像「本版引入的新红」。
-     *   教训与 v4105 守的正是同一件事：**判据不许写死一个会随仓增长的量**。故这里改成
-     *   「声明表必须与真源等长」，条数只在断言消息里出现。 */
-    const DECL_EXPECT = 106;
-    assert.equal(APPS.length, UNDO.UNDO_DECLARATIONS.length, '★ APPS 真源与声明表必须等长（真源 ' + String(APPS.length) + ' / 声明 ' + String(UNDO.UNDO_DECLARATIONS.length) + '）');
-    assert.equal(DECL_EXPECT, 106, '本版基线：106 件 App（变了要同步这条基线注释与 A4 的三档读数）');
+     *   教训与 v4105 守的正是同一件事：**判据不许写死一个会随仓增长的量**。
+     *   [R30 · App 入口收敛] 桌面注册表只留宿主，被并的 App 模块本体一行未删（撤销能力照旧
+     *   适用），故对账面是「APPS ∪ 被并的 App」而不是「APPS」：集合双向相等仍然逐条可证伪。 */
+    const { mergedAppIds } = await import('../config/app-merge-aliases.js');
+    const MERGED = mergedAppIds();
+    const EXPECT_IDS = [...new Set([...APP_IDS, ...MERGED])];
+    assert.equal(UNDO.UNDO_DECLARATIONS.length, EXPECT_IDS.length,
+        '★ 声明条数必须 = APPS ∪ 被并 App（APPS ' + String(APPS.length) + ' + 被并 ' + String(MERGED.length)
+        + ' / 声明 ' + String(UNDO.UNDO_DECLARATIONS.length) + '）');
     const decl = UNDO.UNDO_DECLARATIONS;
-    assert.equal(decl.length, 106, '★ 声明必须一条一 App（目录数 ≠ App 数：apps/memory 承载 memory + graph，apps/<父>/ 还承载试算内核）');
     const ids = decl.map((d) => String(d.appId));
-    assert.equal(new Set(ids).size, 106, 'appId 不许重复（重复会让 undoModeCounts 多算一件）');
-    const missing = APP_IDS.filter((id) => !ids.includes(id));
-    const extra = ids.filter((id) => !APP_IDS.includes(id));
-    assert.deepEqual(missing, [], '★ APPS 里有而声明里没有的 App：' + missing.join(' / '));
-    assert.deepEqual(extra, [], '★ 声明里有而 APPS 里没有的 id（含占位条）：' + extra.join(' / '));
+    assert.equal(new Set(ids).size, ids.length, 'appId 不许重复（重复会让 undoModeCounts 多算一件）');
+    const missing = EXPECT_IDS.filter((id) => !ids.includes(id));
+    const extra = ids.filter((id) => !EXPECT_IDS.includes(id));
+    assert.deepEqual(missing, [], '★ APPS/别名里有而声明里没有的 App：' + missing.join(' / '));
+    assert.deepEqual(extra, [], '★ 声明里有而注册面没有的 id（含占位条）：' + extra.join(' / '));
 });
-
-test('A2 中文名与 APPS 逐字一致（声明面不许自造一套名字）', () => {
+test('A2 中文名与 APPS 逐字一致（被并的 App 不占桌面名：只守非空）', async () => {
+    const { mergedHostOf } = await import('../config/app-merge-aliases.js');
     for (const d of UNDO.UNDO_DECLARATIONS) {
-        assert.equal(String(d.name), APP_NAME.get(String(d.appId)),
-            '★ ' + String(d.appId) + ' 的 name 与 APPS 不一致：声明「' + String(d.name)
-            + '」vs 真源「' + String(APP_NAME.get(String(d.appId))) + '」');
+        const id = String(d.appId);
+        if (mergedHostOf(id)) {
+            /* [R30] 被并的 App 已不占桌面入口 ⇒ APPS 里没有它的 name；宿主页签条上的标签是宿主的
+             *   短名（如「周期数学」vs 声明「周期数学案头」），不是同一份口径。这里只守「真有名字」。 */
+            assert.ok(String(d.name || '').trim().length > 0, '★ ' + id + ' 被并后声明 name 仍不得为空');
+            continue;
+        }
+        assert.equal(String(d.name), APP_NAME.get(id),
+            '★ ' + id + ' 的 name 与 APPS 不一致：声明「' + String(d.name)
+            + '」vs 真源「' + String(APP_NAME.get(id)) + '」');
     }
 });
 

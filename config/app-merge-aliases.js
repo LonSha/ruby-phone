@@ -39,6 +39,11 @@ export const MERGED_APP_ALIASES = Object.freeze({
     taobao: 'weibo',
     social: 'weibo',
     socialguard: 'weibo',
+    /* 第 4 组 · 健康（宿主：health 的五档页签 健康/子宫画板/能力体检/周期数学/需求沙盘） */
+    uterus: 'health',
+    caphealth: 'health',
+    periodmath: 'health',
+    needsim: 'health',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -97,6 +102,11 @@ export const MERGED_APP_TABS = Object.freeze({
     taobao: 'taobao',
     social: 'social',
     socialguard: 'socialguard',
+    /* 第 4 组 · 健康（宿主页签 id 即被并的 appId） */
+    uterus: 'uterus',
+    caphealth: 'caphealth',
+    periodmath: 'periodmath',
+    needsim: 'needsim',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

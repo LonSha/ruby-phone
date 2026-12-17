@@ -118,7 +118,6 @@ export const APP_CATEGORY = Object.freeze({
     weather: 'life',
     place: 'life',
     timeweaver: 'life',
-    needsim: 'life',
     kettle: 'life',
     taskentry: 'life',
     workflow: 'life',
@@ -130,10 +129,7 @@ export const APP_CATEGORY = Object.freeze({
 
     /* —— 身体与亲密 —— */
     health: 'body',
-    uterus: 'body',
-    periodmath: 'body',
     annidate: 'body',
-    caphealth: 'body',
     diagnose: 'body',
     diagdesk: 'body',
 

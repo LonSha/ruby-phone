@@ -13,6 +13,8 @@ function ok(name, cond) { if (cond) { pass += 1; } else { fail += 1; console.log
 const zh = JSON.parse(fs.readFileSync(path.join(root, 'i18n/zh-CN.json'), 'utf8'));
 const en = JSON.parse(fs.readFileSync(path.join(root, 'i18n/en-US.json'), 'utf8'));
 const appsSrc = fs.readFileSync(path.join(root, 'config/apps.js'), 'utf8');
+/* [R30 · App 入口收敛] 别名真源：被并进宿主的 App 不再注册，但仍占 i18n 名键（模块本体未删）。 */
+const aliasSrc = fs.readFileSync(path.join(root, 'config/app-merge-aliases.js'), 'utf8');
 
 const diff = keyDiff(zh, en);
 ok('两包键集合完全相等（zh 侧无缺）', diff.missingInA.length === 0);
@@ -22,7 +24,13 @@ ok('英文包无中文残留（可扫）', !/[\u4e00-\u9fff]/.test(Object.values
 
 const nameKeys = Object.keys(zh).filter((k) => /^app\.[^.]+\.name$/.test(k));
 ok('App 名走同一出口（键齐）', nameKeys.length >= 10);
-ok('每个 App 名键都有对应真实 App', nameKeys.every((k) => appsSrc.includes("id: '" + k.split('.')[1] + "'")));
+ok('每个 App 名键都有对应真实 App（R30 后被并进宿主的走别名表）', nameKeys.every((k) => {
+    const id = k.split('.')[1];
+    if (appsSrc.includes("id: '" + id + "'")) return true;
+    /* [R30 · App 入口收敛] 被并进宿主的 App 不再占桌面入口，但 i18n 名键仍要留（模块本体一行未删）：
+     *   此时必须能在别名真源 config/app-merge-aliases.js 里查到这个 id，否则就是「键指向不存在的 App」。 */
+    return new RegExp('(^|[\\s,{])' + id + "\\s*:\\s*'").test(aliasSrc);
+}));
 
 const warns = [];
 const t = createI18n({ packs: { 'zh-CN': zh, 'en-US': en }, warn: (m) => warns.push(m) });

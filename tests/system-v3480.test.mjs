@@ -38,6 +38,9 @@ const TEXT_FACE = 'config/text-face.js';
 const ARRAY_FACE = 'config/array-face.js';
 const RECEIPT = 'config/write-receipt.js';
 const APPS = 'config/apps.js';
+/* [R30 · 合并第 4 组] 入口收敛判据面：别名真源 + 宿主 App（副本树必须带上，破坏表要读） */
+const ALIAS = 'config/app-merge-aliases.js';
+const HEALTH_APP = 'apps/health/health-app.js';
 const STORAGE = 'config/storage.js';
 const INDEX = 'index.js';
 const KEYS = 'scripts/keys-audit.mjs';
@@ -128,6 +131,9 @@ const WS_FILES = [
     'apps/uterus/uterus.css',
     'config/bodycord-bridge.js',
     APPS,
+    /* [R30 · 合并第 4 组] 接线判据改为查别名表 + 宿主 App（被并后入口不再单列） */
+    ALIAS,
+    HEALTH_APP,
     STORAGE,
     INDEX,
     KEYS,
@@ -651,11 +657,21 @@ function wiringProblems(root) {
     const keys = read(KEYS, root);
     const css = read(PHONE_CSS, root);
     const v255 = read(V255, root);
-    /* ① config/apps.js：id 注册（且带不缝清单与偏离清单注释） */
-    if (apps.indexOf("id: 'uterus'") < 0) bad.push('wiring-apps-id');
-    if (apps.indexOf('子宫画板') < 0) bad.push('wiring-apps-name');
-    if (apps.indexOf('不读宿主界面元素') < 0) bad.push('wiring-apps-seam-note');
-    if (apps.indexOf('推挤不动即停') < 0) bad.push('wiring-apps-deviation-note');
+    /* ① [R30 · 第 4 组·健康合并] 入口收敛、模块本体一行不删：uterus 不再单独占桌面入口，
+     *   改由 health 宿主的五档页签承载（真源 config/app-merge-aliases.js）。
+     *   判据不删、只换规格：别名表查得到宿主 → 宿主自己已注册 → 宿主真 import 并挂 UterusApp
+     *   → 模块本体在盘（不缝/偏离的说明随本体走，不随入口注册走）。 */
+    const alias = read(ALIAS, root);
+    if (alias.indexOf("uterus: 'health'") < 0) bad.push('wiring-alias-host');
+    if (apps.indexOf("id: 'health'") < 0) bad.push('wiring-apps-host-id');
+    if (apps.indexOf("id: 'uterus'") >= 0) bad.push('wiring-apps-id');
+    const hostApp = read(HEALTH_APP, root);
+    if (hostApp.indexOf("import { UterusApp } from '../uterus/uterus-app.js'") < 0) bad.push('wiring-host-import');
+    if (hostApp.indexOf('window.VirtualPhone.uterusApp = new UterusApp(') < 0) bad.push('wiring-host-mount');
+    if (hostApp.indexOf('子宫画板') < 0) bad.push('wiring-apps-name');
+    const appSrc = read(UD_APP, root);
+    if (appSrc.indexOf('不读宿主界面元素') < 0) bad.push('wiring-apps-seam-note');
+    if (read(UD_DATA, root).indexOf('推挤到轮数上限仍重叠') < 0) bad.push('wiring-apps-deviation-note');
     /* ② config/storage.js：一条宽前缀覆盖两条键 */
     if (stor.indexOf('/^uterus_/') < 0) bad.push('wiring-storage-prefix');
     /* ③ scripts/keys-audit.mjs：两条键登记且 scope 为会话 */
@@ -663,11 +679,12 @@ function wiringProblems(root) {
     if (keys.indexOf('uterus_ledger') < 0) bad.push('wiring-keys-ledger');
     const kSeg = keys.slice(keys.indexOf('uterus_subject'), keys.indexOf('uterus_subject') + 400);
     if (kSeg.indexOf("scope: 'chat'") < 0) bad.push('wiring-keys-scope');
-    /* ④ index.js：懒加载分支 + 挂载 + 表单字段表 */
-    if (idx.indexOf("appId === 'uterus'") < 0) bad.push('wiring-index-branch');
-    if (idx.indexOf('new module.UterusApp(') < 0) bad.push('wiring-index-mount');
-    if (idx.indexOf('window.VirtualPhone.uterusApp.render()') < 0) bad.push('wiring-index-render');
-    if (idx.indexOf("'uterusApp',") < 0) bad.push('wiring-index-field-table');
+    /* ④ index.js（[R30 · 第 4 组] 入口并进 health 的页签后扫描面换了三处，判据跟着换）：
+     *   旧入口在咽喉处被 mergedHostOf 改写成「宿主 + 页签」；宿主 health 自己走表驱动路由；
+     *   换会话重绑表仍留 uterusApp 槽位（两格全量重取）。 */
+    if (idx.indexOf('mergedHostOf(appId)') < 0) bad.push('wiring-index-alias-gate');
+    if (idx.indexOf("appId === 'health'") < 0) bad.push('wiring-index-host-branch');
+    if (idx.indexOf("'uterusApp',") < 0) bad.push('wiring-index-rebind');
     /* ⑤ phone.css 本版段与 uterus.css 逐字同源 */
     const srcCss = read(UD_CSS, root);
     if (css.indexOf(srcCss) < 0) bad.push('wiring-phone-css-not-verbatim');

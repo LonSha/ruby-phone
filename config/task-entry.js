@@ -128,7 +128,9 @@ export const TE_CARDS = Object.freeze([
         hint: '把人和事串起来看',
         targets: Object.freeze([
             Object.freeze({ appId: 'kettle', tab: 'notes', note: '对话水壶笔记' }),
-            Object.freeze({ appId: 'needsim', tab: 'needs', note: '需求沙盘' }),
+            /* [R30 · 第 4 组·健康合并] needsim / uterus 的入口已并进 health 的页签（真源
+             *   config/app-merge-aliases.js）：靶心改投宿主 + 页签，不指向已不单列的 appId。 */
+            Object.freeze({ appId: 'health', tab: 'needsim', note: '需求沙盘' }),
             /* [R30 · 第 3 组·信息流合并] 这四条靶心的原 appId 已并进 weibo 的页签（真源
              *   config/app-merge-aliases.js）：改投宿主 + 页签，不指向已不单列的 appId。 */
             Object.freeze({ appId: 'weibo', tab: 'socialguard', note: '熟人可见性' })
@@ -154,7 +156,8 @@ export const TE_CARDS = Object.freeze([
             Object.freeze({ appId: 'diagdesk', tab: 'overview', note: '诊断案头总览' }),
             Object.freeze({ appId: 'recall', tab: 'channels', note: '召回治理台' }),
             Object.freeze({ appId: 'cotdesk', tab: 'items', note: '思维链案头条目' }),
-            Object.freeze({ appId: 'uterus', tab: 'board', note: '子宫画板' })
+            /* [R30 · 第 4 组·健康合并] 子宫画板入口并进 health 的页签，靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'health', tab: 'uterus', note: '子宫画板' })
         ])
     })
 ]);

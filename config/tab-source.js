@@ -176,6 +176,15 @@ export const TABS_BY_APP = Object.freeze({
         tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting']),
         file: 'apps/asset/asset-app.js', shape: 'array',
         note: '资产宿主四档：资产 / 钱袋 / 账本 / 记账（R30 合并第 2 组后 wallet·ledger·accounting 的入口都在这里）'
+    }),
+    /* [R30 · 第 4 组·健康合并] health 当宿主挂四档被并页签：五档白名单写在 health-app.js 的
+     *   setTab（array 形），本行逐条对账。被并的 4 个 App 源文件仍在（功能不少），
+     *   它们的页签声明各自留在本表（needsim / uterus 行仍在；caphealth / periodmath
+     *   本就未登记页签表 —— 它们的 setTab 不夹取，视图按单页渲染）。 */
+    health: Object.freeze({
+        tabs: Object.freeze(['health', 'uterus', 'caphealth', 'periodmath', 'needsim']),
+        file: 'apps/health/health-app.js', shape: 'array',
+        note: '健康宿主五档：健康 / 子宫画板 / 能力体检 / 周期数学 / 需求沙盘（R30 合并第 4 组）'
     })
 });
 

@@ -26,11 +26,14 @@ const clsOf = (s) => STATE_CLS[s] || 'cph-un';
 
 export class CaphealthView {
     constructor(app) { this.app = app; this.root = null; }
-    _mount() {
-        if (this.root && this.root.isConnected) return this.root;
+    /* [R30 · 合并第 4 组] _mount(target) / render(vm, target) 可选宿主容器（health 的页签体）：
+     *   同一容器复用旧根、换容器重挂（宿主每切一次页签都会给一个新 body）。
+     *   不传参时走 shell.getContentContainer()，与合并前同一形态。 */
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null;
+        const container = target || (shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null);
         if (!container) return null;
+        if (this.root && this.root.parentNode === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'cph-root';
@@ -38,8 +41,9 @@ export class CaphealthView {
         this.root = root;
         return this.root;
     }
-    render(vm) {
-        const el = this._mount();
+    render(vm, target) {
+        if (target) this._container = target;
+        const el = this._mount(this._container || null);
         if (!el) return;
         this._vmLast = vm;
         el.innerHTML = this._html(vm);
