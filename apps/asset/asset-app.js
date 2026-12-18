@@ -36,13 +36,21 @@ import keysApi from './engine/asset-keys.js';
 import { WalletApp } from '../wallet/wallet-app.js';
 import { LedgerApp } from '../ledger/ledger-app.js';
 import { AccountingApp } from '../accounting/accounting-app.js';
+/* [R30 · 第 9 组·财务续篇] 商城（shop）与存钱罐（piggy）同样不再各占一个桌面入口，
+ *   改挂本 App 的后两档页签（资产 / 钱袋 / 账本 / 记账 / 商城 / 存钱罐）。
+ *   两个模块本体原地保留、一行不删（用户硬约「功能最好不要少」）。 */
+import { ShopApp } from '../shop/shop-app.js';
+import { PiggyApp } from '../piggy/piggy-app.js';
 import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
-/* 宿主页签表（顺序即界面顺序）。 */
+/* 宿主页签表（顺序即界面顺序）。
+ * [R30 · 第 9 组] 财务续篇：第二组之后又收了两档（商城 / 存钱罐），六档一行。 */
 const ASSET_HOST_TABS = [
     { id: 'asset', label: '资产' },
     { id: 'wallet', label: '钱袋' },
     { id: 'ledger', label: '账本' },
-    { id: 'accounting', label: '记账' }
+    { id: 'accounting', label: '记账' },
+    { id: 'shop', label: '商城' },
+    { id: 'piggy', label: '存钱罐' }
 ];
 
 const SETTINGS_KEY = 'asset_settings_v1';
@@ -157,6 +165,9 @@ export class AssetApp {
         this._walletApp = null;
         this._ledgerApp = null;
         this._accountingApp = null;
+        /* [R30 · 第 9 组] 财务续篇：商城 / 存钱罐两档的懒建槽位。 */
+        this._shopApp = null;
+        this._piggyApp = null;
         /* [R28-BO16] 构造期就把组合面自检跑一遍：面坏了要当场知道，不是等用户点开才怪。 */
         this._portfolioSurface = portfolioSelfCheck();
         this._initHook();
@@ -436,11 +447,16 @@ export class AssetApp {
         this._walletApp = null;
         this._ledgerApp = null;
         this._accountingApp = null;
+        /* [R30 · 第 9 组] 财务续篇：商城 / 存钱罐两档的懒建槽位。 */
+        this._shopApp = null;
+        this._piggyApp = null;
         try {
             if (typeof window !== 'undefined' && window.VirtualPhone) {
                 window.VirtualPhone.walletApp = null;
                 window.VirtualPhone.ledgerApp = null;
                 window.VirtualPhone.accountingApp = null;
+                window.VirtualPhone.shopApp = null;
+                window.VirtualPhone.piggyApp = null;
             }
         } catch (_e) { /* 无 window 时无事可做 */ }
     }
@@ -453,7 +469,7 @@ export class AssetApp {
         /* [R30 · 第 2 组] 白名单内联成字符串数组：tests/system-v3650 B 组按 shape 'array'
          *   从 setTab 窗口里抽「第一个带引号的方括号组」，与 config/tab-source.js 的 asset
          *   行逐条对账（投了必须到）。改这里要同步那张表，判据会看守。 */
-        const ok = ['asset', 'wallet', 'ledger', 'accounting'];
+        const ok = ['asset', 'wallet', 'ledger', 'accounting', 'shop', 'piggy'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -475,6 +491,17 @@ export class AssetApp {
                 ? (window.VirtualPhone.accountingApp = new AccountingApp(this.phoneShell, this.storage))
                 : new AccountingApp(this.phoneShell, this.storage);
         }
+        /* [R30 · 第 9 组] 商城 / 存钱罐：键名与换会话重绑表一致（shopApp / piggyApp）。 */
+        if (!this._shopApp) {
+            this._shopApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.shopApp = new ShopApp(this.phoneShell, this.storage))
+                : new ShopApp(this.phoneShell, this.storage);
+        }
+        if (!this._piggyApp) {
+            this._piggyApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.piggyApp = new PiggyApp(this.phoneShell, this.storage))
+                : new PiggyApp(this.phoneShell, this.storage);
+        }
     }
     _renderHostShell(container) {
         const tab = this._hostTab || 'asset';
@@ -491,7 +518,9 @@ export class AssetApp {
          *   这里显式补投（同源同表；失败只缺外观，不拦挂载）。 */
         ensureMergedAppAssets(tab);
         const sub = tab === 'wallet' ? this._walletApp
-            : (tab === 'ledger' ? this._ledgerApp : this._accountingApp);
+            : (tab === 'ledger' ? this._ledgerApp
+                : (tab === 'accounting' ? this._accountingApp
+                    : (tab === 'shop' ? this._shopApp : this._piggyApp)));
         if (!sub) { this.view.render(body); return; }
         try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
     }

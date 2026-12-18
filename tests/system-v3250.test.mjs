@@ -262,10 +262,16 @@ test('B1 四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前
     const idx = read('index.js');
     const apps = read('config/apps.js');
     const storage = read('config/storage.js');
-    assert.ok(apps.includes("id: 'piggy'"), 'config/apps.js 必须登记 id: piggy');
-    assert.ok(idx.includes("appId === 'piggy'"), 'index.js 必须有懒加载分支');
-    assert.ok(idx.includes("import('./apps/piggy/piggy-app.js')"), '分支必须指向真实路径');
-    assert.match(idx, /window\.VirtualPhone\.piggyApp\s*=\s*new\s+module\.PiggyApp\(/, '必须构造单例');
+    /* [R30 · 第 9 组·财务续篇] piggy 不再单独占桌面入口，改由 asset 的六档页签承载
+     *   （别名真源 config/app-merge-aliases.js）。判据换规格不删：查「别名 → 宿主已注册 →
+     *   宿主真 import 并挂 window 单例」。 */
+    assert.equal(/id:\s*'piggy'/.test(apps), false, '被并的 piggy 不得再占桌面入口');
+    assert.notEqual(read('config/app-merge-aliases.js').indexOf("piggy: 'asset'"), -1,
+        '别名真源须登记 piggy → asset');
+    assert.ok(apps.includes("id: 'asset'"), '宿主 asset 必须已注册');
+    const assetApp = read('apps/asset/asset-app.js');
+    assert.ok(assetApp.includes("import { PiggyApp } from '../piggy/piggy-app.js'"), '宿主必须真 import 子 App');
+    assert.match(assetApp, /window\.VirtualPhone\.piggyApp\s*=\s*new\s+PiggyApp\(/, '必须构造单例并挂 window 槽位');
     const tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(/'piggyApp'/.test(tbl), 'REBIND 表必须含 piggyApp（换会话重取）');
     assert.ok(/\/\^piggy_\//.test(storage), '会话隔离表必须有 /^piggy_/ 前缀');

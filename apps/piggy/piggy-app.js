@@ -348,12 +348,13 @@ export class PiggyApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    render(container) {
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new PiggyView(this, this.shell, this.storage);
         }
-        this._view.render();
+        /* [R30 · 第 9 组] 收可选容器（宿主页签体）并转发；不传与合并前一致。 */
+        this._view.render(container);
     }
 }

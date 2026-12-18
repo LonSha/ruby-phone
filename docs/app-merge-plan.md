@@ -415,4 +415,29 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑪段）、`tests/audit/status-ledger.json`（场景 41）、
   `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
   `dead-method / dead-module` 基线。
-
+### 第 9 组·财务续篇（asset ← shop / piggy）【已完成】
+- **入口**：`config/apps.js` 删 2 条注册（注册数 79 → **77**，各留一行 R30 占位注释；ratchet 基线下调到
+  77 + history 追加第 9 组）；`config/app-lazy-routes.js` 删 2 行（`APP_LAZY_ROUTES` 67 → 65）；
+  `config/app-consumption-matrix.js` 删 2 行；`config/app-library.js` 删 2 键。
+  **模块本体一行未删**（`apps/shop/`、`apps/piggy/` 全留，它们的目录就是本体目录 ⇒ 不需要
+  `MERGED_APP_HOME_DIRS` 例外）。
+- **能力挂载点**：`apps/asset/asset-app.js` —— `ASSET_HOST_TABS` 四档 → 六档（资产 / 钱袋 / 账本 /
+  记账 / **商城** / **存钱罐**）、`setTab()` 白名单补 `shop` / `piggy`（不补就是「点了没反应」）、
+  `_ensureSubApps()` 懒建并挂 `window.VirtualPhone.shopApp` / `piggyApp`、`_renderHostShell()` 的
+  子实例选择加两支、`onChatChanged()` 连 window 槽位一起丢。`config/tab-source.js` 的 asset 行同步四档 → 六档。
+- **子 App 接宿主容器**：`shop-app.js` / `piggy-app.js` 的 `render(container)` 收**可选**容器转发，
+  `shop-view.js` / `piggy-view.js` 的 `render(target)` 首记 `_container`（无参重绘靠它回画，
+  不传时与合并前逐字一致）。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增 2 别名 + 2 页签；`config/task-entry.js` 的
+  `money` 卡片靶心 `piggy` → `asset#piggy`（不再指向不再单列的 appId）。
+- **改过的判据**（不删只换规格）：`tests/system-v3250` B1 改查「别名真源 → 宿主 asset 已注册 →
+  宿主真 import 并挂 `PiggyApp`」（18/0）；`tests/r14_o1_app_reachability` 硬下限 79 → 77；
+  `tests/config-engine-ledger` 的 asset 内核占比阈值 88 → 87（实测 87.9，页签壳与两只子 App 计入面层）。
+- **定向验证**：新增 `tests/browser/scenarios/r30-asset-host.scen.js` **14/14**（页签条六档 /
+  标签 `资产|钱袋|账本|记账|商城|存钱罐` / 首档 `.as-root` / 点「商城」真挂 `.shp-root` 92 节点 /
+  点「存钱罐」真挂 `.pg-root` 31 节点 / 点回「资产」本体照旧 / `shop` 与 `piggy` 两条旧入口重定向到
+  `asset#那一档`（hostTab=shop|piggy）/ 两个 VirtualPhone 槽位齐）；相关套件定向复跑全绿。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 77）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑫段，458251 行）、`tests/audit/status-ledger.json`（场景 42）、
+  `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
+  `dead-method / dead-module` 基线。

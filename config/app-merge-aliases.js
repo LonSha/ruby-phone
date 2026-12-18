@@ -58,6 +58,9 @@ export const MERGED_APP_ALIASES = Object.freeze({
     diagdesk: 'diagnose',
     /* 第 8 组 · 通话文本（宿主：phone 的五档页签 通话/短信/会话/声场/文本） */
     phonetext: 'phone',
+    /* 第 9 组 · 财务续篇（宿主：asset 的六档页签 资产/钱袋/账本/记账/商城/存钱罐） */
+    shop: 'asset',
+    piggy: 'asset',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -143,6 +146,9 @@ export const MERGED_APP_TABS = Object.freeze({
     diagnosereason: 'diagnosereason',
     diagdesk: 'diagdesk',
     phonetext: 'phonetext',
+    /* 第 9 组 · 财务续篇（宿主页签 id 即被并的 appId） */
+    shop: 'shop',
+    piggy: 'piggy',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

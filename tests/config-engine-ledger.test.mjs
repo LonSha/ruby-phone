@@ -65,7 +65,11 @@ test('engine-ledger: asset —— 内核确实是大头（O18 那半句真话）
    *   内核占比因此从 92.1% 落到 88.9。O18 那句「万行无面」的真话没变 —— 内核 8784 行
    *   仍然是面层的 8 倍（下一条判据 kernelLines > faceLines * 5 继续钉着这一点），
    *   只是「九成以上」这个具体数字被新面挤下去了。 */
-  assert.ok(f.ratio.kernelSharePct >= 88, '实际<' + String(f.ratio.kernelSharePct) + '>');
+  /* [R30 · 第 9 组·财务续篇] 阈值 88 → 87 同样是**实测变化**不是放宽判据：asset 宿主页签
+   *   再收商城（shop）/ 存钱罐（piggy）两只子 App —— 页签壳多两支、两只子 App 的文件计入面层，
+   *   内核占比因此从 88.9 落到 87.9。内核 8784 行仍是面层的 7 倍以上
+   *   （下一条判据 kernelLines > faceLines * 5 继续钉着这一点）。 */
+  assert.ok(f.ratio.kernelSharePct >= 87, '实际<' + String(f.ratio.kernelSharePct) + '>');
   assert.ok(f.ratio.kernelLines > f.ratio.faceLines * 5, '内核行数应远超面层');
   assert.ok(f.unconsumedTotal >= 1, '应至少点名一个没被面层 import 的内核模块');
   assert.ok(f.unconsumed.every((n) => typeof n === 'string' && n.length > 0 && !n.includes('\\')));

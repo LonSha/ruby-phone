@@ -341,13 +341,14 @@ export class ShopApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    render(container) {
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new ShopView(this, this.shell, this.storage);
         }
-        this._view.render();
+        /* [R30 · 第 9 组] 收可选容器（宿主页签体）并转发；不传与合并前一致。 */
+        this._view.render(container);
     }
     /* ========== [R29-SH1] 商城 · 外卖履约第二遍面（建单/推进/配送提示词/预设分类） ==========
      * 四条曾零调用的公开方法今天真读：createOrder / advanceDeliveryStep / formatDeliveryPrompt / presetCategories。

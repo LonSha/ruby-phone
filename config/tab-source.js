@@ -173,9 +173,9 @@ export const TABS_BY_APP = Object.freeze({
         note: '信息流宿主十一档：微博 / 小红书 / B站 / Pixiv / 老福特 / 贴吧 / 桃宝 / 朋友圈 / 熟人案头 / 微博文本 / B站换算（R30 合并第 3 组 + 第 6 组）'
     }),
     asset: Object.freeze({
-        tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting']),
+        tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting', 'shop', 'piggy']),
         file: 'apps/asset/asset-app.js', shape: 'array',
-        note: '资产宿主四档：资产 / 钱袋 / 账本 / 记账（R30 合并第 2 组后 wallet·ledger·accounting 的入口都在这里）'
+        note: '资产宿主六档：资产 / 钱袋 / 账本 / 记账 / 商城 / 存钱罐（R30 合并第 2 组 + 第 9 组）'
     }),
     /* [R30 · 第 4 组·健康合并] health 当宿主挂四档被并页签：五档白名单写在 health-app.js 的
      *   setTab（array 形），本行逐条对账。被并的 4 个 App 源文件仍在（功能不少），

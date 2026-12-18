@@ -119,7 +119,9 @@ export const TE_CARDS = Object.freeze([
             Object.freeze({ appId: 'asset', tab: 'wallet', note: '钱袋（上游金钱账）' }),
             Object.freeze({ appId: 'asset', tab: null, note: '资产总览' }),
             Object.freeze({ appId: 'asset', tab: 'accounting', note: '记账' }),
-            Object.freeze({ appId: 'piggy', tab: null, note: '存钱罐' }),
+            /* [R30 · 第 9 组·财务续篇] 存钱罐已并进 asset 的第六档页签：
+             *   靶心改投宿主 + 页签（asset 的六档白名单见 config/tab-source.js 的 asset 行）。 */
+            Object.freeze({ appId: 'asset', tab: 'piggy', note: '存钱罐' }),
             Object.freeze({ appId: 'traveldesk', tab: null, note: '旅行分摊结算' })
         ])
     }),

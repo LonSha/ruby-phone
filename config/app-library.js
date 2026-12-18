@@ -68,7 +68,6 @@ export const APP_CATEGORY = Object.freeze({
     loverspace: 'social',
     date: 'social',
     avatarframe: 'social',
-    shop: 'social',
     block: 'social',
     stickerdesk: 'social',
     peek: 'social',
@@ -119,7 +118,6 @@ export const APP_CATEGORY = Object.freeze({
 
     /* —— 财务 —— */
     asset: 'money',
-    piggy: 'money',
     traveldesk: 'money',
 
     /* —— 身体与亲密 —— */
