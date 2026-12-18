@@ -545,3 +545,57 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
 - **与文档的分歧（如实记下）**：第四节原建议桌面小件「并入 settings 的二级页或直接删」，本轮选了 `daily` 当宿主；
   这是执行口径上的偏离，理由是宿主可用性与体积（见上）。若后续坚持并入 `settings`，需先给 `settings` 造页签白名单
   与 `config/tab-source.js` 行，再按同一支笔迁移。
+
+### 第 12 组·外观自定义（widget ← avatarframe / keyboard / stickerdesk）【已完成】
+- **入口**：`config/apps.js` 删 3 条注册（注册数 70 → **67**，各留一行 R30 占位注释；ratchet 基线下调到 67 +
+  history 追加第 12 组）；`config/app-lazy-routes.js` 删 3 行（`APP_LAZY_ROUTES` 58 → 55）；
+  `config/app-consumption-matrix.js` 删 3 行；`config/app-library.js` 删 3 键。
+  **模块本体一行未删**（`apps/avatarframe/`、`apps/keyboard/`、`apps/stickerdesk/` 全留，
+  它们的目录就是本体目录 ⇒ 不需要 `MERGED_APP_HOME_DIRS` 例外）。
+- **宿主选型**：三只同属「外观自定义」族（头像框 / 口癖联想 / 表情包册），宿主取 `widget`（自定义组件）——
+  它自身早就有页签语义（`APPS` 引用 + `home-widget-face.js` 读数面）且体量可控（`widget-app.js` 337 行）；
+  `clock` 虽然自带四档底栏，但那条底栏是它自己的路由（`cl-tabbar`），不能当宿主。沿用前 11 组「先选活着的宿主」。
+- **能力挂载点**：`apps/widget/widget-app.js` 337 → 425（+88）—— `WIDGET_HOST_TABS` 四档
+  （自定义组件 / 头像框 / 口癖联想 / 表情包册）、`setTab()` 白名单写成内联四档数组、
+  `_ensureSubApps()` 懒建三只子实例并挂 `window.VirtualPhone.avatarFrameApp` / `keyboardApp` / `stickerdeskApp`、
+  `_renderSelf(body)`、`_renderHostShell(tab)`（`hostTabBarHtml(..., { maxCols: 2 })`，页签体 `.wgt-hub-body`，
+  `ensureMergedAppAssets(tab)` 补投子 App 样式，异常写「页签加载失败：<tab>」）、`render(container)` 改走宿主壳、
+  构造期 `_hostTab='widget'` 与三个子槽位全部置 null、`onChatChanged()` 连 `window.VirtualPhone.*` 槽位一起丢。
+  `config/tab-source.js` 新增 `widget` 四档 array 行（与 `setTab` 逐条对账）。
+- **子 App 接宿主容器**：`avatarframe-view` / `keyboard-view` 的 `render(target)` 记 `_container`、
+  `avatarframe-app` / `keyboard-app` 的 `render(container)` 记 `_mountTarget` 再转发；
+  `widget-view` 的 `render(target)` 记 `_container` 且 `_bindEvents` 事件根改为
+  `this._container || shell.getContentContainer()`；`stickerdesk-view` 的 `_mount(target)` 改成
+  「同容器复用旧根、换容器重建 root」（`this._container === container` 判断）。
+- **旧入口不失效**：`config/app-merge-aliases.js` +3 别名 +3 页签（`avatarframe` / `keyboard` / `stickerdesk` → `widget`，
+  页签同名）；`config/task-entry.js` 的 `materials` 卡片靶心 `{ appId:'stickerdesk', tab:'board' }` →
+  `{ appId:'widget', tab:'stickerdesk' }`。本组三只**没有** `OPEN_REF_KINDS` 靶心，故宿主未加 `openRef`。
+- **踩到的坑（写在账上）**：宿主自身**不能**被自己的合并删掉 —— 删条目脚本按 id 列表误删了 `widget`，
+  `config/apps.js` / `config/app-lazy-routes.js` / `config/app-consumption-matrix.js` 三处都得从 HEAD 取回原行才恢复
+  （registry 报「R1 有 1 个 App 定义了桌面图标却没有懒加载分支：widget」、`system-v3550` 报 `row-missing:widget`）。
+- **改过的判据**（不删只换规格）：`tests/system-v3270` E1（`avatarframe` 已并 ⇒ 改按
+  「别名真源 → 宿主已注册 → 宿主真 import 并挂 `<Cls>App` → 懒加载行不得再占」；`shop` 第 9 组并进 `asset`
+  后同型，一并换口径）；`tests/system-v3270` E4 / `tests/system-v3280` E4 的「前缀全仓唯一」给
+  「浏览器只读探针场景（一个写样式动作都没有）」开窄豁免（与 `_probe-bazaar` 同规格，源码与 `index.js` **不**豁免）；
+  `tests/system-v4188` E1（`keyboard` 不再单列，改查 `widget` 的真 import / new / 槽位）；
+  `tests/audit/app-entry-ratchet.json` ceiling 70 → 67 + history；`tests/r14_o1_app_reachability` 硬下限 70 → 67。
+- **定向验证**：新增 `tests/browser/scenarios/r30-widget-host.scen.js`，四视口 **64 条读数、fail=0**：
+  四档页签条与标签 `自定义组件|头像框|口癖联想|表情包册` / 首档真挂 `.wgt-root` /
+  点「头像框」真挂 `.avf-root`（71 子节点）/「口癖联想」`.kb-root`（52）/「表情包册」`.sd-root`（66）/
+  点回「自定义组件」本体与页签条同在 / 三条旧入口重定向到 `widget#那一档`
+  （`hostTab=avatarframe|keyboard|stickerdesk`）/ `VirtualPhone` 三个槽位齐。
+  定向套件：21 个相关套件 **345/0**（重压台账后 `r23_o1_file_size_ceiling` 转绿）；
+  全量浏览器门分 8 批重跑（**45 场景 / 2336 条读数 / FAIL 0**）并回放落盘 `tests/audit/browser_readings.json`
+  （mode=replay，`system-v4100` C2 转绿 43/0）；
+  权门 `syntax`（2087 文件）/ `registry`（APPS 67 · 懒加载分支 67 · 未覆盖 0）/ `import-resolve`（2524 条）/ `keys` /
+  `app-entry-ratchet`（注册 67 · ceiling 67 · 已并入 39）全绿。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 67）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑮段，**458505 行 / 51 个大文件**，比第 11 组 +87；
+  注：`scan_file_size_ceiling --write` 不保留 `r30_merge_note`，需像前几组一样手工补回并追加新段）、
+  `tests/audit/status-ledger.json`（场景 44 → 45）、`PLAN.md`（`apps_id` **67 条 id**）、
+  `tests/audit/app-refactor-ledger.json`（目录 102 / 已重构 64 / 内核不纯 32 / 无内核 6 / unknown=0）、
+  `tests/audit/lifecycle_declarative_baseline.json`（`rebuilds.R30-收尾-12`：`slots 80 → 77` / `app_slots 65 → 62` /
+  `app_slot_share 81.25% → 80.52%`，接线点 59、App 出口 47、非 App 12、P1/P2/P3 16/20/23、签名 89/1/1/8、
+  App 类 99 一字未动，`criteria_pass_count 0`，verdict 仍 `not_done`）、`reach-map`、`event_subscribers`。
+- **与文档的分歧**：无分组偏离 —— 外观自定义三只未在第四节单列，本轮按「先合并同类」自选成组；
+  若后续想把 `widget` 本体再并进 `settings`，需先给它造页签白名单与 `config/tab-source.js` 行，再按同一支笔迁移。

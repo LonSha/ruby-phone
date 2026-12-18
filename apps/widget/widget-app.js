@@ -40,7 +40,20 @@ import {
     tapOf
 } from './home-widget-face.js';
 import { APPS } from '../../config/apps.js';
-
+/* [R30 · 第 12 组·外观自定义合并] 头像框（avatarframe）/ 口癖联想（keyboard）/ 表情包册案头（stickerdesk）
+ *   三只同族小件不再各占桌面入口，改挂本 App 的四档页签。
+ *   模块本体一行未删；被并关系真源 config/app-merge-aliases.js，页签条 / 补投公用件 config/app-merge-host.js。 */
+import { AvatarFrameApp } from '../avatarframe/avatarframe-app.js';
+import { KeyboardApp } from '../keyboard/keyboard-app.js';
+import { StickerdeskApp } from '../stickerdesk/stickerdesk-app.js';
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+/** 宿主四档：自定义组件本体 + 三只被并进来的外观小件（顺序即页签条顺序）。 */
+const WIDGET_HOST_TABS = [
+    { id: 'widget', label: '自定义组件' },
+    { id: 'avatarframe', label: '头像框' },
+    { id: 'keyboard', label: '口癖联想' },
+    { id: 'stickerdesk', label: '表情包册' }
+];
 /* 会话键：必须匹配 config/storage.js 的 CHAT_DATA_PATTERNS 中 `/^widget_/`，否则跨会话串味 */
 const SETTINGS_KEY = 'widget_settings';
 const TEMPLATES_KEY = 'widget_templates';
@@ -60,6 +73,12 @@ export class WidgetApp {
         this._proj = null;
         this._view = null;
         this._hookBound = false;
+        /* [R30 · 第 12 组] 宿主页签态 / 页签体落点 / 三只被并子实例（懒建，见 _ensureSubApps）。 */
+        this._hostTab = 'widget';
+        this._mountTarget = null;
+        this._avatarframeApp = null;
+        this._keyboardApp = null;
+        this._stickerdeskApp = null;
         this._loadSettings();
     }
 
@@ -324,15 +343,84 @@ export class WidgetApp {
     onChatChanged() {
         this._loadSettings();
         this.probe();
+        /* [R30 · 第 12 组] 三只被并子 App 各带 onChatChanged（重绑表按 key 直接调）；
+         *   这里连实例一起丢，下次点页签重建，防「清过了又被旧实例画回来」。 */
+        this._avatarframeApp = null;
+        this._keyboardApp = null;
+        this._stickerdeskApp = null;
+        try {
+            if (typeof window !== 'undefined' && window.VirtualPhone) {
+                window.VirtualPhone.avatarFrameApp = null;
+                window.VirtualPhone.keyboardApp = null;
+                window.VirtualPhone.stickerdeskApp = null;
+            }
+        } catch (_e) { /* 无 window 时无事可做 */ }
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    /* [R30 · 第 12 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'widget', tab }。
+     *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['widget', 'avatarframe', 'keyboard', 'stickerdesk'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 三只被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
+    _ensureSubApps() {
+        const shell = this.shell;
+        const storage = this.storage;
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._avatarframeApp) {
+            this._avatarframeApp = hasVp
+                ? (window.VirtualPhone.avatarFrameApp = new AvatarFrameApp(shell, storage))
+                : new AvatarFrameApp(shell, storage);
+        }
+        if (!this._keyboardApp) {
+            this._keyboardApp = hasVp
+                ? (window.VirtualPhone.keyboardApp = new KeyboardApp(shell, storage))
+                : new KeyboardApp(shell, storage);
+        }
+        if (!this._stickerdeskApp) {
+            this._stickerdeskApp = hasVp
+                ? (window.VirtualPhone.stickerdeskApp = new StickerdeskApp(shell, storage))
+                : new StickerdeskApp(shell, storage);
+        }
+        return { avatarframe: this._avatarframeApp, keyboard: this._keyboardApp, stickerdesk: this._stickerdeskApp };
+    }
+    /* 第一档 = 自定义组件本体：原 render 那几行搬进页签体（传容器走就地渲染，不整屏换页）。 */
+    _renderSelf(body) {
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new WidgetView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(body || undefined);
+    }
+    /* 宿主页签壳：四档页签条 + 页签体，统一画在自定义组件这一个图层里。 */
+    _renderHostShell(tab) {
+        const shell = this.shell;
+        const container = (shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null;
+        if (!container) { if (tab === 'widget') this._renderSelf(null); return; }
+        container.innerHTML = '<div class="wgt-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+            + hostTabBarHtml(WIDGET_HOST_TABS, tab, { maxCols: 2 })
+            + '<div class="wgt-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+            + '</div>';
+        bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+        const body = container.querySelector ? container.querySelector('.wgt-hub-body') : null;
+        if (!body) return;
+        if (tab === 'widget') { this._renderSelf(body); return; }
+        const subs = this._ensureSubApps();
+        const sub = subs[tab];
+        if (!sub) { this._renderSelf(body); return; }
+        /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
+        ensureMergedAppAssets(tab);
+        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+    }
+    render(container) {
+        /* [R30 · 第 12 组] 自定义组件当宿主：第一档是本体，后三档是被并进来的外观小件。 */
+        if (container) this._mountTarget = container;
+        if (this._mountTarget) { this._hostTab = this._hostTab || 'widget'; }
+        this._renderHostShell(this._hostTab || 'widget');
     }
 }

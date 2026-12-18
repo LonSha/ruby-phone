@@ -127,9 +127,10 @@
       "r30-music-host.scen.js",
       "r30-phone-host.scen.js",
       "r30-weibo-host.scen.js",
+      "r30-widget-host.scen.js",
       "wechat-v4.scen.js"
     ],
-    "scenario_count": 44,
+    "scenario_count": 45,
     "probe_scenarios": 36,
     "infra": {
       "runner": true,
@@ -142,7 +143,7 @@
   },
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 70,
+    "apps_ids": 67,
     "index_lines": 15948,
     "css_bytes": 679130,
     "crossrepo": {

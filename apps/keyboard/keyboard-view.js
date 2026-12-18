@@ -18,6 +18,8 @@ export class KeyboardView {
     constructor(app, shell) {
         this.app = app; this.shell = shell;
         this._root = null; this._boundRoot = null; this._flash = ''; this._q = '';
+        /* [R30 · 第 12 组] 宿主页签体落点（有它就地渲染；无它时回落到 phoneShell.getContentContainer） */
+        this._container = null;
         /* [R28-BO15] 导出文本只在点了导出之后才有：不许默认就显示一份看似最新的摘要。 */
         this._export = '';
         /* [R27-O15] 「没试过」与「试了没命中」必须分开：前者不显示对照表，后者显示。*/
@@ -35,9 +37,11 @@ export class KeyboardView {
         } catch (_e) { /* 无头如实不注入 */ }
     }
 
-    render() {
+    render(target) {
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来就地渲染（不传时与合并前逐字一致）。 */
+        if (target) this._container = target;
+        const container = this._container || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');

@@ -83,6 +83,7 @@ import {
     clearAllObservations, readWeatherFace, slotReading, projectWeather, weatherPromptBlock,
 } from '../apps/weather/weather-data.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { mergedHostOf, mergedTabOf } from '../config/app-merge-aliases.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -820,6 +821,26 @@ test('E1 四件各四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会
     const tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(tbl.length > 0, 'index.js 必须有 ST_PHONE_REBIND_APP_KEYS 表');
     for (const [id, cls, , pref] of FOUR) {
+        /* ★ [R30 · 入口收敛] shop（第 9 组并进 asset）/ avatarframe（第 12 组并进 widget）不再各占
+         *   一个桌面入口 —— 判据换成同规格的「别名真源 → 宿主已注册 → 宿主真挂载 → 懒加载行不得再占」，
+         *   模块本体一行不删（E2/E5 仍按 id 直查 apps/<id>/，一个字没放宽）。 */
+        const host = mergedHostOf(id);
+        if (host) {
+            const slotM = cls.slice(0, 1).toLowerCase() + cls.slice(1);
+            assert.equal(apps.includes("id: '" + id + "'"), false, 'R30：' + id + ' 入口已并进 ' + host + '，不得再单列注册');
+            assert.ok(apps.includes("id: '" + host + "'"), 'config/apps.js 必须登记宿主 id: ' + host);
+            assert.ok(mergedTabOf(id).length > 0, '别名表必须给出 ' + id + ' 的宿主页签');
+            assert.ok(idx.includes("appId === '" + host + "'"), '懒加载分支必须在宿主上：' + host);
+            const routes = read('config/app-lazy-routes.js');
+            assert.equal(routes.includes("apps/" + id + "/" + id + "-app.js"), false, 'R30：' + id + ' 的独立懒加载行不得再占');
+            const hostSrc = read('apps/' + host + '/' + host + '-app.js') + read('apps/' + host + '/' + host + '-view.js');
+            assert.ok(hostSrc.includes("from '../" + id + "/" + id + "-app.js'"), host + ' 宿主必须真 import ' + cls);
+            assert.ok(hostSrc.includes('new ' + cls + '('), host + ' 宿主必须真 new ' + cls);
+            assert.ok(hostSrc.includes('window.VirtualPhone.' + slotM), host + ' 宿主必须把 ' + cls + ' 留在 window.VirtualPhone.' + slotM);
+            assert.ok(tbl.includes("'" + slotM + "'"), 'REBIND 表必须含 ' + slotM + ' 槽位');
+            assert.ok(storage.includes('/^' + pref + '_/'), '会话隔离表必须有 /^' + pref + '_/');
+            continue;
+        }
         assert.ok(apps.includes("id: '" + id + "'"), 'config/apps.js 必须登记 id: ' + id);
         assert.ok(idx.includes("appId === '" + id + "'"), 'index.js 必须有懒加载分支 ' + id);
         assert.ok(idx.includes("import('./apps/" + id + "/" + id + "-app.js')"), '分支必须指向真实路径 apps/' + id);
@@ -954,7 +975,11 @@ test('E4 前缀不与他人撞：.avf- / .shp- / .blk- / .wth- 全仓唯一（�
             // 商城浏览器探针只读 DOM，仍禁止写入样式或生成同前缀节点。
             const probe = id === 'shop' && f === path.join(ROOT, 'tests/browser/scenarios/_probe-bazaar.scen.js')
                 && !/style|className|classList(?![.]contains[(])|innerHTML|insertRule|adoptedStyleSheets|createElement|setAttribute|[.]shp-[a-z-]+ *[{]/.test(fs.readFileSync(f, 'utf8'));
-            assert.ok(probe || f.includes(owner) || f.endsWith('phone.css') || isGlyphSites,
+            /* ★ [R30 · 第 12 组] 合并后的真运行时探针场景要按类名找「宿主页签里的挂载点」（只读 DOM 不写样式），
+             *   与 _probe-bazaar 同规格：只有「一个写样式的动作都没有」才豁免，扫描强度一点不降。 */
+            const roProbe = (f) => f.replace(/\\/g, '/').includes('/tests/browser/scenarios/') && f.endsWith('.scen.js')
+                && !/style|className|classList(?![.]contains[(])|innerHTML|insertRule|adoptedStyleSheets|createElement|setAttribute|[.](?:avf|shp|blk|wth|wgt|kb|sd)-[a-z-]+ *[{]/.test(fs.readFileSync(f, 'utf8'));
+            assert.ok(probe || roProbe || f.includes(owner) || f.endsWith('phone.css') || isGlyphSites,
                 prefix + ' 只应出现在 ' + owner + ' 与 phone.css，实测还有：' + f.replace(ROOT, ''));
         }
     }

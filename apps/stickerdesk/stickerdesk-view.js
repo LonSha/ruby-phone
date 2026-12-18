@@ -9,21 +9,24 @@ import { numeralText } from '../../config/num-face.js';
 const DASH = String.fromCharCode(45, 45);
 
 export class StickerdeskView {
-    constructor(app) { this.app = app; this.root = null; }
-    _mount() {
-        if (this.root) return this.root;
+    constructor(app) { this.app = app; this.root = null; this._container = null; }
+    _mount(target) {
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来就地渲染；
+         *   换容器时重挂 root（旧写法缓存 this.root 且只认 shell 容器 —— 宿主换屏会画到整机上）。 */
         const shell = this.app && this.app.shell;
-        const container = shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null;
+        const container = target || (shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null);
         if (!container) return null;
+        if (this.root && this._container === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'sd-root';
         container.appendChild(root);
         this.root = root;
+        this._container = container;
         return this.root;
     }
-    render(vm) {
-        const el = this._mount();
+    render(vm, target) {
+        const el = this._mount(target);
         if (!el) return;
         el.innerHTML = this._html(vm);
         this._bind(el);

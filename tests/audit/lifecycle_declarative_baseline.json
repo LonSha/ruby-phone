@@ -982,6 +982,36 @@
     "criteria_pass_count"
    ],
    "not_done": "本版仍未实施「声明式生命周期出口」（四条判据的结论一字未动）。"
+  },
+  "R30-收尾-12": {
+   "what": "R30 · App 入口收敛（第 12 组：avatarframe / keyboard / stickerdesk 并入 widget 四档页签，70 → 67 个注册入口）后的枚举面复校",
+   "why": "第 12 组把头像框（avatarframe）/ 口癖联想（keyboard）/ 表情包册（stickerdesk）收进 widget 宿主的四档页签（自定义组件 / 头像框 / 口癖联想 / 表情包册），三只不再各占独立 VirtualPhone 槽位（改由 widget._ensureSubApps 懒建）⇒ 探针真数出来的槽位跟着变：slots 80 → 77、app_slots 65 → 62、app_slot_share 81.25% → 80.52%。接线点 / 三条路径 / 语义面 / App 类数一字未动（app_classes 99、wiring_points 59、app_exit_points 47、non_app_points 12、P1/P2/P3 16/20/23、sig_empty 89 / def 1 / required 1 / none 8）。四条判据的结论一字未动（criteria_pass_count 0，verdict 仍 not_done）。读数零手抄：直接取 tests/audit/lifecycle_declarative_probe.cjs --json 的输出。",
+   "readings": {
+    "slots": 77,
+    "app_slots": 62,
+    "app_slot_share_pct": 80.52
+   },
+   "unchanged": [
+    "app_classes",
+    "wiring_points",
+    "app_exit_points",
+    "non_app_points",
+    "coverage_pct",
+    "non_app_share_pct",
+    "points_p1",
+    "points_p2",
+    "points_p3",
+    "sig_empty",
+    "sig_default",
+    "sig_required",
+    "sig_none",
+    "semantic_slots",
+    "semantic_same",
+    "semantic_diff",
+    "semantic_consistency_pct",
+    "criteria_pass_count"
+   ],
+   "not_done": "本版仍未实施「声明式生命周期出口」（四条判据的结论一字未动）。"
   }
  },
  "caliber": [
@@ -994,9 +1024,9 @@
  ],
  "readings": {
   "app_classes": 99,
-  "slots": 80,
-  "app_slots": 65,
-  "app_slot_share_pct": 81.25,
+  "slots": 77,
+  "app_slots": 62,
+  "app_slot_share_pct": 80.52,
   "wiring_points": 59,
   "app_exit_points": 47,
   "non_app_points": 12,

@@ -24,6 +24,8 @@ export class StickerdeskApp {
         this.shell = shell || null;
         this.storage = storage || null;
         this._view = null;
+        /* [R30 · 第 12 组] 宿主页签体落点（被并发到 widget 后由宿主传入）。 */
+        this._mountTarget = null;
         this._tab = 'board';
         this._stickers = [];
         this._categories = [];
@@ -130,10 +132,12 @@ export class StickerdeskApp {
     clearAll() { this._stickers = []; this._writeRaw(SD_STICKERS_KEY, []); this._categories = []; this._writeRaw(SD_CATEGORIES_KEY, []); this._log('clear_all', ''); this.render(); }
     clearLedger() { this._ledger = []; this._writeRaw(SD_LEDGER_KEY, []); this.render(); }
     onChatChanged() { this._probe(); this._dropped = 0; this.render(); }
-    render() {
+    render(container) {
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来（不传时与合并前逐字一致）。 */
+        if (container) this._mountTarget = container;
         this._probe();
         if (!this._view) this._view = new StickerdeskView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), this._mountTarget || undefined);
     }
     _vm() {
         return { tab: this._tab, stickers: this._stickers, categories: this._categories, lastIntake: this._lastIntake, readings: this.readings(), ledger: this._ledger, dropped: this._dropped };

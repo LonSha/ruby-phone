@@ -24,9 +24,11 @@ const USAGE_KEY = 'ime_usage_v1';
 
 import { KeyboardView } from './keyboard-view.js';
 export class KeyboardApp {
-    render() {
+    render(container) {
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来（不传时与合并前逐字一致）。 */
+        if (container) this._mountTarget = container;
         this._view ??= new KeyboardView(this, this.shell);
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
     constructor(shell, storage) {
         this.shell = shell; this.storage = storage;
@@ -34,6 +36,8 @@ export class KeyboardApp {
         this.draft = '';
         this.lastCandidates = [];
         this.storageOk = true; this._view = null;
+        /* [R30 · 第 12 组] 宿主页签体落点（被并发到 widget 后由宿主传入）。 */
+        this._mountTarget = null;
         /* [R28-BO15] 设置与命中表：先在内存里给默认值，再由 _load 取盘上的。 */
         this.setup = SETUP_DEFAULTS;
         this.setupRejected = [];

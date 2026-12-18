@@ -90,6 +90,7 @@ export const NA = Object.freeze({
 
 /** 矩阵本体：每个 App 一行（faces 为磁盘真读数，由判据复算对账）。 */
 export const MATRIX = Object.freeze([
+    Object.freeze({ appId: "widget", name: "自定义组件", dir: "widget", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "wechat", name: "微信", dir: "wechat", faces: Object.freeze({ F1_inject: true, F2_search: true, F3_notify: true, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: false }) }),
     Object.freeze({ appId: "weibo", name: "微博", dir: "weibo", faces: Object.freeze({ F1_inject: false, F2_search: true, F3_notify: true, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: false }) }),
     Object.freeze({ appId: "honey", name: "蜜语", dir: "honey", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: true, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: false }) }),
@@ -138,12 +139,10 @@ export const MATRIX = Object.freeze([
     Object.freeze({ appId: "focus", name: "番茄钟", dir: "focus", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "regexfilter", name: "正则过滤", dir: "regexfilter", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "punchcard", name: "打卡", dir: "punchcard", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
-    Object.freeze({ appId: "avatarframe", name: "头像框", dir: "avatarframe", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "block", name: "拉黑", dir: "block", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "weather", name: "天气", dir: "weather", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "loverspace", name: "恋爱空间", dir: "loverspace", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "date", name: "约会大作战", dir: "date", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
-    Object.freeze({ appId: "widget", name: "自定义组件", dir: "widget", faces: Object.freeze({ F1_inject: true, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "kettle", name: "对话水壶", dir: "kettle", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "pvdesk", name: "PV 案头", dir: "pvdesk", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "doujin", name: "同人商店", dir: "doujin", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
@@ -151,7 +150,6 @@ export const MATRIX = Object.freeze([
     Object.freeze({ appId: "cotdesk", name: "思维链案头", dir: "cotdesk", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "memtable", name: "结构化记忆案头", dir: "memtable", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "freehome", name: "自由桌面布局案头", dir: "freehome", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
-    Object.freeze({ appId: "stickerdesk", name: "表情包册案头", dir: "stickerdesk", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "cardtable", name: "牌桌案头", dir: "cardtable", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "sullydesk", name: "SullyOS 治理案头", dir: "sullydesk", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "traveldesk", name: "旅行记账案头", dir: "traveldesk", faces: Object.freeze({ F1_inject: false, F2_search: true, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
@@ -176,7 +174,6 @@ export const MATRIX = Object.freeze([
     Object.freeze({ appId: "iot", name: "智能家居", dir: "iot", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "share", name: "近场快传", dir: "share", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "daily", name: "生活织机", dir: "daily", faces: Object.freeze({ F1_inject: false, F2_search: true, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
-    Object.freeze({ appId: "keyboard", name: "口癖联想", dir: "keyboard", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "pokereval", name: "牌型评估", dir: "games/poker", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "wwrules", name: "狼人杀规则", dir: "games/werewolf", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "ucrules", name: "谁是卧底规则", dir: "games/undercover", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),

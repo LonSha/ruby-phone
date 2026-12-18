@@ -421,19 +421,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.27.0] 头像框：框清单 → 两个挂载点（我 / 本会话角色）挂什么（缝合自 EPhone·xintuk）。
-        //   源那 364 条框全是 postimg 外链、自定义框进 Dexie、六个挂载点一锅端 —— 三块都不缝
-        //   （外链违零外部请求审计，Dexie 违零数据库铁律，六挂载点在本仓没有对应对象）。
-        //   挂载点走**草稿 + 显式保存**，把源「角色设置暂存、主屏/微博即时写」的两套语义收成一套。
-        //   会话键走 ^avatarframe_ 前缀，随会话隔离。
-        id: 'avatarframe',
-        name: '头像框',
-        icon: '🖼️',
-        color: '#0ea5e9',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 12 组·外观自定义合并] avatarframe 入口已并进 widget（四档页签），此处不再单列。 */
     /* [R30 · 第 9 组·财务续篇] shop（商城）入口已并进 asset（六档页签），此处不再单列。 */
     {
         // [v3.27.0] 拉黑：双向两本账（你拉黑它 / 它拉黑你）+ 各自的申请流（缝合自 EPhone·xINOVO block_system）。
@@ -529,6 +517,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
+
     {
         // [v3.40.0] 对话水壶：把模型已经说过的话收拾好（缝合自 SullyOS·小鼠机
         //   xiaoshuji.html 的 Tandan 探店一族，实测 32 个函数 / 754 处命中）。
@@ -724,20 +713,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.50.0] 表情包册案头（stickerdesk）：缝合自 EPhone·xINOVO 表情包管理解析与治理一族（sticker.js 1499 行）。
-        // 取两块：① 宽泛格式解析（名称:URL 全半角分隔 / 尾部标点剥离 / 注释行跳过 / URL 幂等去重逐行报）；
-        // ② 分类册治理（重命名查重 / 解散须空 / 移动须在册，逐因拒）；
-        // 不缝：AI 识别 / 下载上传 / 图片预览（源 img 出图面）一律不进；
-        // 偏离：重命名先验在册（源可给幽灵分类改名）；
-        // ★ 零网络、零 AI、零图片处理。
-        id: 'stickerdesk',
-        name: '表情包册案头',
-        icon: '🗂',
-        color: '#4a6a78',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 12 组·外观自定义合并] stickerdesk 入口已并进 widget（四档页签），此处不再单列。 */
         /* [R30 · 第 5 组·知识合并] lexiscore（词法评分案头）入口已并进 memory（六档页签），此处不再单列。 */
     /* [R30 · 第 4 组·健康合并] periodmath 入口已并进 health（五档页签），此处不再单列。 */
     /* [R30 · 第 11 组·日常小件合并] annidate（纪念日数学案头）入口已并进 daily（五档页签），此处不再单列。 */
@@ -892,17 +868,7 @@ export const APPS = [
         badge: 0,
         data: {},
     },
-    {
-        // [v4.188.0] 口癖联想：重构自 pixel-ime-character-slang-predictor.js 的 30 行内核。
-        //   源把没匹配也当候选（等于输入法自说自话）、散拼 ime_draft_ 键。
-        //   本件改成封闭口癖表 + 单一草稿键，没联想上就如实说没联想上。
-        id: 'keyboard',
-        name: '口癖联想',
-        icon: '⌨',
-        color: '#fbbf24',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 12 组·外观自定义合并] keyboard 入口已并进 widget（四档页签），此处不再单列。 */
     {
         // [v4.189.0] 牌型评估：从 apps/games/poker/poker-data.js 那 1038 行类里抽出
         //   **唯一可纯化**的评估面（_createDeck/_shuffle/_rankFive/_compareHands/...

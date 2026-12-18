@@ -70,6 +70,10 @@ export const MERGED_APP_ALIASES = Object.freeze({
     annidate: 'daily',
     mood: 'daily',
     achievement: 'daily',
+    /* 第 12 组 · 外观自定义（宿主：widget 的四档页签 自定义组件/头像框/口癖联想/表情包册） */
+    avatarframe: 'widget',
+    keyboard: 'widget',
+    stickerdesk: 'widget',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -169,6 +173,10 @@ export const MERGED_APP_TABS = Object.freeze({
     annidate: 'annidate',
     mood: 'mood',
     achievement: 'achievement',
+    /* 第 12 组 · 外观自定义（宿主页签 id 即被并的 appId） */
+    avatarframe: 'avatarframe',
+    keyboard: 'keyboard',
+    stickerdesk: 'stickerdesk',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

@@ -67,9 +67,7 @@ export const APP_CATEGORY = Object.freeze({
     chars: 'social',
     loverspace: 'social',
     date: 'social',
-    avatarframe: 'social',
     block: 'social',
-    stickerdesk: 'social',
     peek: 'social',
     line: 'social',
     affairs: 'social',
@@ -127,7 +125,6 @@ export const APP_CATEGORY = Object.freeze({
     usage: 'system',
     regexfilter: 'system',
     freehome: 'system',
-    widget: 'system',
     backupdesk: 'system',
     sullydesk: 'system',
     accessdesk: 'system',
@@ -143,7 +140,6 @@ export const APP_CATEGORY = Object.freeze({
     iot: 'life',
     daily: 'life',
     /* —— 社交与形象 —— */
-    keyboard: 'social',
     /* —— 系统与诊断（真系统能力）—— */
     share: 'system',
     /* [v4.201.0] 试算台/协议解析/诊断归因的子 App 必须有真实类目，不能静默落入 system。 */

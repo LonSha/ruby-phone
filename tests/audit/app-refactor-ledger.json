@@ -17,12 +17,13 @@
   "refactor_marker_note": "已重构 = 目录下存在 *-core.js 或 *-data.js **且**该内核剔注释与字符串后不出现 purity_bans 里的任何符号。三态互斥：refactored（内核纯）/ core_impure（内核在场但不纯）/ no_core（无内核文件）；pending = 后两态之和。js_lines 为该目录全部 .js 行数合计，不是单个文件；settings 的 config/phone-color-face.js 属跨 App 复用纯函数族，与 apps/<dir>/*-core.js 不同层，不计入本判据。只证明内核抽出且未直接取时间/随机/碰宿主，不证明行为等价 / 接线完整 / 真机跑对",
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 70,
+    "apps_ids": 67,
     "dir_only": [
       "accounting",
       "achievement",
       "annidate",
       "audio",
+      "avatarframe",
       "bilibili",
       "call",
       "caphealth",
@@ -31,6 +32,7 @@
       "diagdesk",
       "hardware",
       "investigation",
+      "keyboard",
       "ledger",
       "lexiscore",
       "lofter",
@@ -51,6 +53,7 @@
       "socialguard",
       "soundkit",
       "sourcebook",
+      "stickerdesk",
       "summdesk",
       "taobao",
       "tieba",
@@ -350,14 +353,14 @@
     {
       "dir": "avatarframe",
       "js_files": 3,
-      "js_lines": 885,
+      "js_lines": 893,
       "core_files": [
         "avatarframe-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "backupdesk",
@@ -789,14 +792,14 @@
     {
       "dir": "keyboard",
       "js_files": 6,
-      "js_lines": 1065,
+      "js_lines": 1073,
       "core_files": [
         "keyboard-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "ledger",
@@ -1344,14 +1347,14 @@
     {
       "dir": "stickerdesk",
       "js_files": 4,
-      "js_lines": 718,
+      "js_lines": 725,
       "core_files": [
         "stickerdesk-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "sullydesk",
@@ -1595,7 +1598,7 @@
     {
       "dir": "widget",
       "js_files": 4,
-      "js_lines": 1821,
+      "js_lines": 1913,
       "core_files": [
         "widget-data.js"
       ],

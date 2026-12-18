@@ -229,15 +229,25 @@ test('D3 草稿超长拒收，不静默截断', () => {
 test('E1 五处接线都在（callscene 入口并进 phone、social 入口并进 weibo，本体与挂载都在）', async () => {
     const apps = read('config/apps.js');
     /* [R30 · 第 3 组] social 也收进 weibo 的九档页签（朋友圈档），入口不再单列。 */
-    for (const id of ['daily', 'keyboard']) {
-        assert.ok(apps.indexOf("id: '" + id + "'") > 0, 'config/apps.js 缺 ' + id);
-    }
+    /* [R30 · 第 12 组] keyboard 入口也收进宿主 widget 的四档页签（自定义组件/头像框/口癖联想/表情包册），
+     *   判据换成同规格「入口不单列、别名真源在、宿主真挂载在」；daily 未动（只并入过 mood 等页签）。 */
+    assert.ok(apps.indexOf("id: 'daily'") > 0, 'config/apps.js 缺 daily');
+    assert.equal(apps.indexOf("id: 'keyboard'"), -1, 'R30（第 12 组）：keyboard 入口已收进 widget，不得再单列注册');
     assert.equal(apps.indexOf("id: 'callscene'"), -1, 'R30：callscene 入口已收进 phone，不得再单列注册');
     assert.equal(apps.indexOf("id: 'social'"), -1, 'R30：social 入口已收进 weibo，不得再单列注册');
     const routes = read('config/app-lazy-routes.js');
-    for (const m of ['apps/daily/daily-app.js', 'apps/keyboard/keyboard-app.js']) {
+    for (const m of ['apps/daily/daily-app.js']) {
         assert.ok(routes.indexOf(m) > 0, '懒加载路由缺 ' + m);
     }
+    assert.equal(routes.indexOf('apps/keyboard/keyboard-app.js'), -1, 'R30（第 12 组）：keyboard 不再有独立懒加载入口');
+    /* keyboard 的挂载点搬到宿主 widget：别名真源 → 宿主真 import + 真 new + 槽位 + 页签档。 */
+    const { mergedHostOf, mergedTabOf } = await import('../config/app-merge-aliases.js');
+    assert.equal(mergedHostOf('keyboard'), 'widget', 'R30（第 12 组）：keyboard 的真源宿主是 widget');
+    assert.ok(mergedTabOf('keyboard').length > 0, '别名表必须给出 keyboard 的宿主页签');
+    const wg = read('apps/widget/widget-app.js');
+    assert.ok(wg.indexOf("from '../keyboard/keyboard-app.js'") > 0, 'widget 宿主必须导入 KeyboardApp');
+    assert.ok(wg.indexOf('new KeyboardApp(') > 0, 'widget 宿主必须真 new KeyboardApp');
+    assert.ok(wg.indexOf('window.VirtualPhone.keyboardApp') > 0, 'widget 宿主必须挂 keyboardApp 槽位');
     assert.equal(routes.indexOf('apps/call/call-app.js'), -1, 'R30：call 不再有独立懒加载入口');
     assert.equal(routes.indexOf('apps/social/social-app.js'), -1, 'R30：social 不再有独立懒加载入口');
     /* social 的挂载点搬到了宿主 weibo：真 import + 真 new + 挂在 VirtualPhone.socialApp。 */

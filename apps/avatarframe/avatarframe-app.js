@@ -43,6 +43,8 @@ export class AvatarFrameApp {
         this._proj = null;
         this._view = null;
         this._hookBound = false;
+        /* [R30 · 第 12 组] 宿主页签体落点（被并发到 widget 后由宿主传入）。 */
+        this._mountTarget = null;
         this._loadSettings();
     }
 
@@ -288,12 +290,14 @@ export class AvatarFrameApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    render(container) {
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来（不传时与合并前逐字一致）。 */
+        if (container) this._mountTarget = container;
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new AvatarFrameView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
 }

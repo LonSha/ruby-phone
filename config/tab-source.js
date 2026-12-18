@@ -53,6 +53,14 @@ export const TABS_BY_APP = Object.freeze({
         file: 'apps/daily/daily-app.js', shape: 'array',
         note: '生活织机宿主五档：生活织机 / 总结案头 / 纪念日 / 心境 / 成就簿（R30 合并第 11 组）'
     }),
+    /* [R30 · 第 12 组·外观自定义合并] widget 当宿主挂四档页签（自定义组件 / 头像框 / 口癖联想 / 表情包册）：
+     *   四档白名单写在 widget-app.js 的 setTab（array 形），本行逐条对账。
+     *   被并的三个 App 源文件仍在，它们的页签声明各自留在本表（keyboard / stickerdesk 等行）。 */
+    widget: Object.freeze({
+        tabs: Object.freeze(['widget', 'avatarframe', 'keyboard', 'stickerdesk']),
+        file: 'apps/widget/widget-app.js', shape: 'array',
+        note: '自定义组件宿主四档：自定义组件 / 头像框 / 口癖联想 / 表情包册（R30 合并第 12 组）'
+    }),
     doujin: Object.freeze({
         tabs: Object.freeze(['shop', 'market', 'cart', 'shelf']),
         file: 'apps/doujin/doujin-app.js', shape: 'array',

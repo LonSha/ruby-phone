@@ -37,6 +37,8 @@ export class WidgetView {
         this.shell = shell;
         this.storage = storage;
         this._root = null;
+        /** [R30 · 第 12 组] 宿主页签体落点（有它就地渲染；无它时回落到 phoneShell.getContentContainer） */
+        this._container = null;
         /** 编辑器草稿（纯视图态；点「存为草稿」才交给 App 落盘） */
         this._edit = null;
         /** 键盘焦点记到哪个实例的哪个变量（刷新后还回去） */
@@ -48,8 +50,10 @@ export class WidgetView {
         this._hwSize = '2x2';
     }
 
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(target) {
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来就地渲染（不传时与合并前逐字一致）。 */
+        if (target) this._container = target;
+        const container = this._container || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');
@@ -389,7 +393,7 @@ export class WidgetView {
         if (!root) return;
         this._restoreDraft();
 
-        const cont = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+        const cont = this._container || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (cont && !cont.__wgtBound) {
             cont.__wgtBound = true;
             cont.addEventListener('click', (ev) => this._onClick(ev));

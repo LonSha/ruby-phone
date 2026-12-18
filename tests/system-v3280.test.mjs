@@ -484,8 +484,13 @@ test('E4 前缀不与他人撞：.wgt- 全仓唯一（本 App 目录与 phone.cs
      *   「扫到就说」比「提前豁免」更值钱：豁免一旦开了，真正漂进源码的同名前缀也扫不出来了。 */
     const users = files.filter((f) => fs.readFileSync(f, 'utf8').includes(WPREF));
     assert.ok(users.length > 0, WPREF + ' 必须在仓里被用到');
+    /* ★ [R30 · 第 12 组] widget 现在是四档宿主的真运行时探针场景会按类名找页签里的挂载点：
+     *   给「浏览器场景且一个写样式动作都没有」的只读探针开窄豁免（与 v3270 E4 的 _probe-bazaar 同规格），
+     *   源码与 index.js 仍**不**豁免 —— 「扫到就说」的强度不动。 */
+    const isReadOnlyProbe = (f) => f.replace(/\\/g, '/').includes('/tests/browser/scenarios/') && f.endsWith('.scen.js')
+        && !/style|className|classList(?![.]contains[(])|innerHTML|insertRule|adoptedStyleSheets|createElement|setAttribute|[.](?:avf|shp|blk|wth|wgt|kb|sd)-[a-z-]+ *[{]/.test(fs.readFileSync(f, 'utf8'));
     for (const f of users) {
-        assert.ok(f.includes(owner) || f.endsWith('phone.css'),
+        assert.ok(isReadOnlyProbe(f) || f.includes(owner) || f.endsWith('phone.css'),
             WPREF + ' 只应出现在 ' + owner + ' 与 phone.css，实测还有：' + f.replace(ROOT, ''));
     }
 });

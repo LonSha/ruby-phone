@@ -36,6 +36,8 @@ export class AvatarFrameView {
         this.shell = shell;
         this.storage = storage;
         this._root = null;
+        /** [R30 · 第 12 组] 宿主页签体落点（有它就地渲染；无它时回落到 phoneShell.getContentContainer） */
+        this._container = null;
         /** 粘贴框的来源（纯视图态，不落盘） */
         this._pasteSrc = '';
         this._pasteName = '';
@@ -47,8 +49,10 @@ export class AvatarFrameView {
         this._flash = '';
     }
 
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(target) {
+        /* [R30 · 第 12 组] 收可选宿主容器：宿主把页签体节点传进来就地渲染（不传时与合并前逐字一致）。 */
+        if (target) this._container = target;
+        const container = this._container || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');
