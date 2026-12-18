@@ -30,6 +30,7 @@ export class UsageApp {
         this._insight = null;
         this._ambiguity = null;
         this._view = null;
+        this._mountTarget = null;   /* [R30 · 第 13 组] 接宿主页签体容器 */
         this._hookBound = false;
         this._loadSettings();
     }
@@ -139,13 +140,15 @@ export class UsageApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    render(container) {
+        /* [R30 · 第 13 组] 收可选宿主容器：洞察并进 focus 的四档页签后不再整屏换页。 */
+        if (container) this._mountTarget = container;
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new UsageView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
 
     /* ---------- [v4.94.0 · R11-O3] 使用范式：读写口 ----------

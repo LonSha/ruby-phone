@@ -143,9 +143,22 @@ test('C3 叙事词表自证：正常读数一个都不命中', () => {
 });
 
 /* ══════════ E 接线 ══════════ */
-test('E1 五处接线齐备（图标 / 路由 / 会话前缀 / 键登记 / 重绑表）', () => {
-    assert.ok(read('config/apps.js').indexOf("id: 'iot'") >= 0, 'apps.js 未登记');
-    assert.ok(read('config/app-lazy-routes.js').indexOf("id: \"iot\"") >= 0 || read('config/app-lazy-routes.js').indexOf("id: 'iot'") >= 0, '路由未登记');
+test('E1 五处接线齐备（图标 / 路由 / 会话前缀 / 键登记 / 重绑表）', async () => {
+    /* ★ [R30 · 第 14 组] iot 入口已并进 workflow 的四档页签：判据换成同规格
+     *   「别名真源 → 宿主已登记 → 宿主真 import 并挂 IotApp → 懒加载行不得再占」，
+     *   会话前缀 / 键归属 / 重绑表三处一字未放。 */
+    const { mergedHostOf, mergedTabOf } = await import('../config/app-merge-aliases.js');
+    const apps = read('config/apps.js');
+    const routes = read('config/app-lazy-routes.js');
+    const host = mergedHostOf('iot');
+    assert.equal(host, 'workflow', 'R30：iot 入口必须并进 workflow，实测宿主 ' + String(host));
+    assert.equal(apps.indexOf("id: 'iot'"), -1, 'R30：iot 入口已并进 workflow，不得再单列注册');
+    assert.ok(apps.indexOf("id: 'workflow'") >= 0, 'config/apps.js 必须登记宿主 id: workflow');
+    assert.ok(mergedTabOf('iot').length > 0, '别名表必须给出 iot 的宿主页签');
+    assert.equal(routes.indexOf('apps/iot/iot-app.js'), -1, 'R30：iot 的独立懒加载行不得再占');
+    const hostSrc = read('apps/workflow/workflow-app.js');
+    assert.ok(hostSrc.indexOf("from '../iot/iot-app.js'") >= 0, 'workflow 宿主必须真 import IotApp');
+    assert.ok(hostSrc.indexOf('new IotApp(') >= 0, 'workflow 宿主必须真 new IotApp');
     assert.ok(read('config/storage.js').indexOf('/^iot_/') >= 0, '会话前缀未登记');
     assert.ok(read('scripts/keys-audit.mjs').indexOf("'iot_state'") >= 0, '键未登记归属');
     assert.ok(read('index.js').indexOf("'iotApp'") >= 0, '未进重绑表（换会话会串味）');

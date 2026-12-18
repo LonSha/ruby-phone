@@ -74,6 +74,25 @@ export const MERGED_APP_ALIASES = Object.freeze({
     avatarframe: 'widget',
     keyboard: 'widget',
     stickerdesk: 'widget',
+    /* 第 13 组 · 案头小件（宿主：focus 的四档页签 番茄钟/打卡/洞察/牌桌案头） */
+    punchcard: 'focus',
+    usage: 'focus',
+    cardtable: 'focus',
+    /* 第 14 组 · 系统小件（宿主：workflow 的四档页签 工作流/正则过滤/近场快传/智能家居） */
+    regexfilter: 'workflow',
+    share: 'workflow',
+    iot: 'workflow',
+    memtable: 'memory',
+    cotdesk: 'memory',
+    kettle: 'memory',
+    sullydesk: 'diagnose',
+    backupdesk: 'diagnose',
+    accessdesk: 'diagnose',
+    weather: 'daily',
+    timeweaver: 'daily',
+    creationdesk: 'weibo',
+    clock: 'focus',
+    taskentry: 'focus',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -177,6 +196,25 @@ export const MERGED_APP_TABS = Object.freeze({
     avatarframe: 'avatarframe',
     keyboard: 'keyboard',
     stickerdesk: 'stickerdesk',
+    /* 第 13 组 · 案头小件（宿主页签 id 即被并的 appId） */
+    punchcard: 'punchcard',
+    usage: 'usage',
+    cardtable: 'cardtable',
+    /* 第 14 组 · 系统小件（宿主页签 id 即被并的 appId） */
+    regexfilter: 'regexfilter',
+    share: 'share',
+    iot: 'iot',
+    memtable: 'memtable',
+    cotdesk: 'cotdesk',
+    kettle: 'kettle',
+    sullydesk: 'sullydesk',
+    backupdesk: 'backupdesk',
+    accessdesk: 'accessdesk',
+    weather: 'weather',
+    timeweaver: 'timeweaver',
+    creationdesk: 'creationdesk',
+    clock: 'clock',
+    taskentry: 'taskentry',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

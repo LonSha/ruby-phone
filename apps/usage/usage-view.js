@@ -34,8 +34,9 @@ export class UsageView {
         this._lastSwitchFail = null;
     }
 
-    render() {
-        const container = this.shell?.getContentContainer?.();
+    render(target) {
+        /* [R30 · 第 13 组] 收可选宿主容器（同 focus / punchcard 口径）。 */
+        const container = target || this.shell?.getContentContainer?.();
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

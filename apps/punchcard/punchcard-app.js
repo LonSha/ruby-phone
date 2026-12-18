@@ -39,6 +39,7 @@ export class PunchcardApp {
         recycleBin.registerRestorer('punchcard_item', (payload, meta) => this._restoreItemFromBin(payload, meta));
         this._proj = null;
         this._view = null;
+        this._mountTarget = null;   /* [R30 · 第 13 组] 接宿主页签体容器 */
         this._hookBound = false;
         this._loadSettings();
     }
@@ -298,12 +299,14 @@ export class PunchcardApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    render(container) {
+        /* [R30 · 第 13 组] 收可选宿主容器：打卡并进 focus 的四档页签后不再整屏换页。 */
+        if (container) this._mountTarget = container;
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new PunchcardView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
 }

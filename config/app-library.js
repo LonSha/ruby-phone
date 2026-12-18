@@ -57,6 +57,9 @@ export const APP_CATEGORY = Object.freeze({
     /* —— 社交与形象 —— */
     /* [v4.98.0 · R11-O6] 核心 App 的类目也必须登记（不进壳 ≠ 不需类目）——
      *   缺登记会静默 fallback 'system'，正是本轮 13 处错分的成因。 */
+    /* [R30 · 第 12 组追补] widget（自定义组件：头像框 / 口癖联想 / 表情包册）当宿主后自己漏登类目，
+     *   缺键会被 appCategory 静默折成 system（用户可见错分）；按「形象」归 social。 */
+    widget: 'social',
     wechat: 'social',
     honey: 'social',
     phone: 'social',
@@ -82,7 +85,6 @@ export const APP_CATEGORY = Object.freeze({
     reading: 'content',
     doujin: 'content',
     pvdesk: 'content',
-    cardtable: 'content',
     gacha: 'content',
     tarot: 'content',
 
@@ -91,22 +93,13 @@ export const APP_CATEGORY = Object.freeze({
     memory: 'creative',
     mofo: 'creative',
     plotline: 'creative',
-    cotdesk: 'creative',
-    creationdesk: 'creative',
     archive: 'creative',
-    memtable: 'creative',
     graph: 'creative',
 
     /* —— 生活与时间 —— */
     calendar: 'life',
-    clock: 'life',
     focus: 'life',
-    punchcard: 'life',
-    weather: 'life',
     place: 'life',
-    timeweaver: 'life',
-    kettle: 'life',
-    taskentry: 'life',
     workflow: 'life',
 
     /* —— 财务 —— */
@@ -122,12 +115,7 @@ export const APP_CATEGORY = Object.freeze({
     settings: 'system',
     search: 'system',
     notifications: 'system',
-    usage: 'system',
-    regexfilter: 'system',
     freehome: 'system',
-    backupdesk: 'system',
-    sullydesk: 'system',
-    accessdesk: 'system',
 
     /* [v4.190.0] 补齐 11 个从未登记的 App（v4.189.0 与更早遗留的欠账，
      *   缺登记会被 appCategory 静默折成 system，把聚合壳撑破上限 12）。
@@ -137,11 +125,9 @@ export const APP_CATEGORY = Object.freeze({
     wwrules: 'content',
     ucrules: 'content',
     /* —— 生活与时间 —— */
-    iot: 'life',
     daily: 'life',
     /* —— 社交与形象 —— */
     /* —— 系统与诊断（真系统能力）—— */
-    share: 'system',
     /* [v4.201.0] 试算台/协议解析/诊断归因的子 App 必须有真实类目，不能静默落入 system。 */
     honeytext: 'social',
     gamesprotocol: 'content',

@@ -83,3 +83,92 @@ export function bindHostTabBar(root, onPick) {
 }
 
 export default { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar };
+
+/** [R30 · 第 15 组起] 让被并 App **不必改一行**就画进宿主页签体。
+ *  返回一个继承真 shell 的代理：只覆盖三个「挂载点读数口」
+ *  （getContentContainer / layerHost / screen），三者当场都指向 getTarget() 给的容器；
+ *  原型链保留 shell 的其余一切（storage / 事件 / 图层登记 ……）。
+ *  为什么这么做：前 14 组是逐只改子 App 的 render(container) + 视图 render(target)，一只改两处；
+ *  代理把这件事变成**宿主侧一次改完**，被并 App 的模块本体与视图一行不动 ——
+ *  与用户口径「入口收敛、功能最好不要少」一致，也是剩下几十只能够连推的前提。
+ *  用法：host._ensureSubApps 里 new XxxApp(mergedAppShell(this.shell, () => this._proxyTarget), storage)，
+ *        _renderHostShell 里先 this._proxyTarget = body; 再 sub.render()。 */
+export function mergedAppShell(shell, getTarget) {
+    const base = shell || {};
+    const proxy = Object.create(base);
+    const pick = () => {
+        try { return (typeof getTarget === 'function' ? getTarget() : null) || null; } catch (_e) { return null; }
+    };
+    proxy.getContentContainer = () => pick()
+        || (typeof base.getContentContainer === 'function' ? base.getContentContainer() : null);
+    proxy.layerHost = (name) => pick()
+        || (typeof base.layerHost === 'function' ? base.layerHost(name) : null);
+    Object.defineProperty(proxy, 'screen', {
+        configurable: true,
+        get: () => pick() || base.screen || null
+    });
+    return proxy;
+}
+
+/** [R30 · 第 15 组] 宿主壳里的**常驻页签体**：每档一个 div（懒建），只显示当前档，其余 display:none。
+ *  为什么必须常驻（这是实测踩到的坑）：被并 App 的视图常把 root **缓存**在自己的字段里
+ *  （memtable-view._mount 就是 `if (this.root) return this.root`），若宿主每次换档都重建 body，
+ *  它的 root 就落到游离 DOM 上 —— 画面「在」，用户看不见，控制台不报错。
+ *  常驻之后：每档有自己的容器，视图缓存照样命中，切档只是 display 开关。 */
+export function ensureHostBodies(hub, tabs, bodyClass, active) {
+    const out = {};
+    if (!hub || typeof hub.querySelector !== 'function') return out;
+    for (const t of tabs) {
+        const id = String((t && t.id) || '');
+        if (!id) continue;
+        let el = hub.querySelector('[data-host-body="' + id + '"]');
+        if (!el) {
+            el = document.createElement('div');
+            el.className = bodyClass;
+            el.setAttribute('data-host-body', id);
+            el.style.cssText = 'flex:1 1 auto;min-height:0;overflow:auto;';
+            hub.appendChild(el);
+        }
+        const on = id === active;
+        el.style.display = on ? '' : 'none';
+        el.setAttribute('data-host-active', on ? 'true' : 'false');
+        out[id] = el;
+    }
+    return out;
+}
+
+/** [R30 · 第 15 组] 重画页签条并保留页签体：只在壳里替换 .host-tab-bar 这一个节点，
+ *  页签体（ensureHostBodies 造的那些 div）原样留着 —— 缓存 root 的视图不会被打断。 */
+export function refreshHostTabBar(hub, tabs, active, opts, onPick) {
+    if (!hub || typeof hub.insertBefore !== 'function') return null;
+    const html = hostTabBarHtml(tabs, active, opts);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const bar = tmp.firstElementChild;
+    if (!bar) return null;
+    const old = hub.querySelector('.host-tab-bar');
+    if (old && old.parentNode === hub) hub.replaceChild(bar, old); else hub.insertBefore(bar, hub.firstChild);
+    bindHostTabBar(bar, onPick);
+    return bar;
+}
+
+/** [R30 · 第 16 组] 宿主页签体里**每档常驻**的子容器：换档时把这个 div 搬进新的页签体，其余留在外面。
+ *  为什么：老壳每档都是重建 body（`container.innerHTML = ...`），而被并 App 的视图往往把 root 缓存
+ *  在自己的字段里（`if (this.root) return this.root`）—— 重建 body 会让缓存 root 落到游离 DOM，
+ *  画面「在」但用户看不见、控制台也不报错。常驻子容器把这一步兜住：容器身份不变，缓存照样命中。
+ *  用法：宿主分派前 `this._proxyTarget = hostSubBodies(this, body, tab);` 再调 sub.render()。 */
+export function hostSubBodies(host, body, tab) {
+    if (!host || !body || typeof body.appendChild !== 'function') return body;
+    if (!host._subBodies) host._subBodies = Object.create(null);
+    let el = host._subBodies[tab];
+    if (!el) {
+        el = document.createElement('div');
+        el.className = 'host-sub-body';
+        host._subBodies[tab] = el;
+    }
+    if (el.parentNode !== body) {
+        body.innerHTML = '';
+        body.appendChild(el);
+    }
+    return el;
+}

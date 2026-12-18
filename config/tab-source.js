@@ -49,7 +49,7 @@ export const TABS_BY_APP = Object.freeze({
         note: '思维链案头；兜底条目页'
     }),
     daily: Object.freeze({
-        tabs: Object.freeze(['daily', 'summdesk', 'annidate', 'mood', 'achievement']),
+        tabs: Object.freeze(['daily', 'summdesk', 'annidate', 'mood', 'achievement', 'weather', 'timeweaver']),
         file: 'apps/daily/daily-app.js', shape: 'array',
         note: '生活织机宿主五档：生活织机 / 总结案头 / 纪念日 / 心境 / 成就簿（R30 合并第 11 组）'
     }),
@@ -60,6 +60,20 @@ export const TABS_BY_APP = Object.freeze({
         tabs: Object.freeze(['widget', 'avatarframe', 'keyboard', 'stickerdesk']),
         file: 'apps/widget/widget-app.js', shape: 'array',
         note: '自定义组件宿主四档：自定义组件 / 头像框 / 口癖联想 / 表情包册（R30 合并第 12 组）'
+    }),
+    /* [R30 · 第 13 组·案头小件合并] focus 当宿主挂四档页签（番茄钟 / 打卡 / 洞察 / 牌桌案头）：
+     *   四档白名单写在 focus-app.js 的 setTab（array 形），本行逐条对账。 */
+    focus: Object.freeze({
+        tabs: Object.freeze(['focus', 'punchcard', 'usage', 'cardtable', 'clock', 'taskentry']),
+        file: 'apps/focus/focus-app.js', shape: 'array',
+        note: '番茄钟宿主四档：番茄钟 / 打卡 / 洞察 / 牌桌案头（R30 合并第 13 组）'
+    }),
+    /* [R30 · 第 14 组·系统小件合并] workflow 当宿主挂四档页签（工作流 / 正则过滤 / 近场快传 / 智能家居）：
+     *   四档白名单写在 workflow-app.js 的 setTab（array 形），本行逐条对账。 */
+    workflow: Object.freeze({
+        tabs: Object.freeze(['workflow', 'regexfilter', 'share', 'iot']),
+        file: 'apps/workflow/workflow-app.js', shape: 'array',
+        note: '工作流宿主四档：工作流 / 正则过滤 / 近场快传 / 智能家居（R30 合并第 14 组）'
     }),
     doujin: Object.freeze({
         tabs: Object.freeze(['shop', 'market', 'cart', 'shelf']),
@@ -186,7 +200,8 @@ export const TABS_BY_APP = Object.freeze({
      *   （array 形），本行逐条对账。被并的 8 个 App 源文件仍在（功能不少），它们的页签声明
      *   各自留在本表（lofter / pixiv / socialguard 等行）。 */
     weibo: Object.freeze({
-        tabs: Object.freeze(['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard', 'weibotext', 'bilifmt']),
+        tabs: Object.freeze(['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard',
+            'weibotext', 'bilifmt', 'creationdesk']),
         file: 'apps/weibo/weibo-app.js', shape: 'array',
         note: '信息流宿主十一档：微博 / 小红书 / B站 / Pixiv / 老福特 / 贴吧 / 桃宝 / 朋友圈 / 熟人案头 / 微博文本 / B站换算（R30 合并第 3 组 + 第 6 组）'
     }),
@@ -209,14 +224,15 @@ export const TABS_BY_APP = Object.freeze({
      *   它们的页签声明各自留在本表（sourcebook / recall / magazine / lexiscore 行仍在；
      *   playbook 本就未登记页签表 —— 它的 setTab 不夹取，视图按单页渲染）。 */
     memory: Object.freeze({
-        tabs: Object.freeze(['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine']),
+        tabs: Object.freeze(['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine',
+            'memtable', 'cotdesk', 'kettle']),
         file: 'apps/memory/memory-app.js', shape: 'array',
-        note: '记忆宿主六档：记忆 / 时光胶囊 / 灵感工坊 / 召回治理台 / 词法评分案头 / 杂志（R30 合并第 5 组）'
+        note: '记忆宿主九档：记忆 / 时光胶囊 / 灵感工坊 / 召回治理台 / 词法评分案头 / 杂志 / 结构化记忆案头 / 思维链案头 / 对话水壶（R30 合并第 5 组 + 第 15 组）'
     }),
     /* [R30 · 第 7 组·诊断合并] diagnose 当宿主挂三档：诊断本体 / 诊断归因 / 诊断案头。
      *   白名单写在 diagnose-app.js 的 setTab（内联 array 形），本行逐条对账。 */
     diagnose: Object.freeze({
-        tabs: Object.freeze(['diagnose', 'diagnosereason', 'diagdesk']),
+        tabs: Object.freeze(['diagnose', 'diagnosereason', 'diagdesk', 'sullydesk', 'backupdesk', 'accessdesk']),
         file: 'apps/diagnose/diagnose-app.js', shape: 'array',
         note: '诊断宿主三档：诊断 / 诊断归因 / 诊断案头（R30 合并第 7 组）'
     })

@@ -202,11 +202,22 @@ test('C3 词表自证：每个叙事词都能被自己抓到（防词表被害�
 });
 
 /* ══════════ E 接线 ══════════ */
-test('E1 五处接线都在（图标 / 路由 / 会话前缀 / 键登记 / 重绑表）', () => {
+test('E1 五处接线都在（图标 / 路由 / 会话前缀 / 键登记 / 重绑表）', async () => {
+    /* ★ [R30 · 第 14 组] share 入口已并进 workflow 的四档页签：判据换成同规格
+     *   「别名真源 → 宿主已登记 → 宿主真 import 并挂 ShareApp → 懒加载行不得再占」，
+     *   会话前缀 / 键归属 / 重绑表三处一字未放。 */
+    const { mergedHostOf, mergedTabOf } = await import('../config/app-merge-aliases.js');
     const apps = read('config/apps.js');
-    assert.ok(apps.indexOf("id: 'share'") > 0, 'config/apps.js 缺条目');
     const routes = read('config/app-lazy-routes.js');
-    assert.ok(routes.indexOf('apps/share/share-app.js') > 0, '懒加载路由缺行');
+    const host = mergedHostOf('share');
+    assert.equal(host, 'workflow', 'R30：share 入口必须并进 workflow，实测宿主 ' + String(host));
+    assert.equal(apps.indexOf("id: 'share'"), -1, 'R30：share 入口已并进 workflow，不得再单列注册');
+    assert.ok(apps.indexOf("id: 'workflow'") > 0, 'config/apps.js 必须登记宿主 id: workflow');
+    assert.ok(mergedTabOf('share').length > 0, '别名表必须给出 share 的宿主页签');
+    assert.equal(routes.indexOf('apps/share/share-app.js'), -1, 'R30：share 的独立懒加载行不得再占');
+    const hostSrc = read('apps/workflow/workflow-app.js');
+    assert.ok(hostSrc.indexOf("from '../share/share-app.js'") > 0, 'workflow 宿主必须真 import ShareApp');
+    assert.ok(hostSrc.indexOf('new ShareApp(') > 0, 'workflow 宿主必须真 new ShareApp');
     const storage = read('config/storage.js');
     assert.ok(storage.indexOf('/^share_/') > 0, '会话前缀缺 /^share_/');
     const keys = read('scripts/keys-audit.mjs');

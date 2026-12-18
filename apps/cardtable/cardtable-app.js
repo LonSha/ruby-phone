@@ -28,6 +28,7 @@ export class CardtableApp {
         this.shell = shell || null;
         this.storage = storage || null;
         this._view = null;
+        this._mountTarget = null;   /* [R30 · 第 13 组] 接宿主页签体容器 */
         this._settings = {};
         this._deck = [];
         this._order = [];
@@ -127,10 +128,12 @@ export class CardtableApp {
     readings() { return readingsOf(this._deck, this._order); }
     clearAll() { this._deck = []; this._order = []; this._seed = null; this._deckType = ''; this._writeRaw(CT_DECK_KEY, null); this._log('clear', ''); }
     onChatChanged() { this._probe(); this._dropped = 0; this.render(); }
-    render() {
+    render(container) {
+        /* [R30 · 第 13 组] 收可选宿主容器：牌桌案头并进 focus 的四档页签后不再整屏换页。 */
+        if (container) this._mountTarget = container;
         this._probe();
         if (!this._view) this._view = new CardtableView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), this._mountTarget || undefined);
     }
     _vm() { return { deck: this._deck, order: renumber(this._order), lastWhy: this._lastWhy, readings: this.readings(), ledger: this._ledger, dropped: this._dropped, seed: this._seed, deckType: this._deckType }; }
 }

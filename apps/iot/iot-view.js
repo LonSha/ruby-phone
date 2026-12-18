@@ -61,9 +61,11 @@ export class IotView {
         } catch (_e) { /* 无头环境如实不注入 */ }
     }
 
-    render() {
+    render(target) {
+        /* [R30 · 第 14 组] 收可选宿主容器；refresh 回退渲染也认它（防丢容器画到外壳上）。 */
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        const container = target || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
+        this._target = target || this._target || null;
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');
@@ -75,7 +77,7 @@ export class IotView {
     }
 
     refresh() {
-        if (!this._root) { this.render(); return; }
+        if (!this._root) { this.render(this._target || undefined); return; }
         this._root.innerHTML = this._html();
         this._bind(this._root);
     }

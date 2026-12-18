@@ -14,7 +14,19 @@
 import { WF_FLOWS, WF_STATES, wfStateText, wfSummaryLine, wfLevelLine, workflowSelfCheck } from '../../config/workflow.js';
 import { WorkflowView } from './workflow-view.js';
 import { WorkflowDesign } from './workflow-design.js';
+import { RegexFilterApp } from '../regexfilter/regexfilter-app.js';
+import { ShareApp } from '../share/share-app.js';
+import { IotApp } from '../iot/iot-app.js';
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
 
+/* [R30 · 第 14 组·系统小件合并] 工作流当宿主，把正则过滤 / 近场快传 / 智能家居挂成四档页签。
+ *   四档白名单写在 setTab（array 形），config/tab-source.js 逐条对账。 */
+const WORKFLOW_HOST_TABS = [
+    { id: 'workflow', label: '工作流' },
+    { id: 'regexfilter', label: '正则过滤' },
+    { id: 'share', label: '近场快传' },
+    { id: 'iot', label: '智能家居' }
+];
 export class WorkflowApp {
     constructor(shell, storage) {
         this.shell = shell || null;
@@ -26,6 +38,12 @@ export class WorkflowApp {
         this._flash = '';
         this._flashBad = false;
         this._openId = '';
+        /* [R30 · 第 14 组] 宿主页签与三个被并子实例（懒建）：点页签才实例化。 */
+        this._hostTab = 'workflow';
+        this._mountTarget = null;
+        this._regexfilterApp = null;
+        this._shareApp = null;
+        this._iotApp = null;
     }
     /* ---------- 读数（本件只做「取」，判定在内核） ---------- */
     /** 宿主咽喉的只读读数口（不得在本件里再算一次）。 */
@@ -58,9 +76,65 @@ export class WorkflowApp {
         return r;
     }
     /* ---------- 渲染 ---------- */
-    render() {
+    /* [R30 · 第 14 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'workflow', tab }。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['workflow', 'regexfilter', 'share', 'iot'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 三只被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
+    _ensureSubApps() {
+        const shell = this.shell;
+        const storage = this.storage;
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._regexfilterApp) {
+            this._regexfilterApp = hasVp
+                ? (window.VirtualPhone.regexFilterApp = new RegexFilterApp(shell, storage))
+                : new RegexFilterApp(shell, storage);
+        }
+        if (!this._shareApp) {
+            this._shareApp = hasVp
+                ? (window.VirtualPhone.shareApp = new ShareApp(shell, storage))
+                : new ShareApp(shell, storage);
+        }
+        if (!this._iotApp) {
+            this._iotApp = hasVp
+                ? (window.VirtualPhone.iotApp = new IotApp(shell, storage))
+                : new IotApp(shell, storage);
+        }
+        return { regexfilter: this._regexfilterApp, share: this._shareApp, iot: this._iotApp };
+    }
+    /* 第一档 = 工作流本体。 */
+    _renderSelf(body) {
         if (!this._view) this._view = new WorkflowView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), body || undefined);
+    }
+    /* 宿主页签壳：四档页签条 + 页签体，统一画在工作流这一个图层里。 */
+    _renderHostShell(tab) {
+        const shell = this.shell;
+        const container = (shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null;
+        if (!container) { if (tab === 'workflow') this._renderSelf(null); return; }
+        container.innerHTML = '<div class="wfl-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+            + hostTabBarHtml(WORKFLOW_HOST_TABS, tab, { maxCols: 2 })
+            + '<div class="wfl-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+            + '</div>';
+        bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+        const body = container.querySelector ? container.querySelector('.wfl-hub-body') : null;
+        if (!body) return;
+        if (tab === 'workflow') { this._renderSelf(body); return; }
+        const subs = this._ensureSubApps();
+        const sub = subs[tab];
+        if (!sub) { this._renderSelf(body); return; }
+        /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
+        ensureMergedAppAssets(tab);
+        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+    }
+    render(container) {
+        /* [R30 · 第 14 组] 工作流当宿主：第一档是本体，后三档是被并进来的系统小件。 */
+        if (container) this._mountTarget = container;
+        if (this._mountTarget) { this._hostTab = this._hostTab || 'workflow'; }
+        this._renderHostShell(this._hostTab || 'workflow');
     }
     _vm() {
         const host = this.host();
@@ -104,6 +178,17 @@ export class WorkflowApp {
         this._flashBad = false;
         /* caogao sui huihua huan diao: ta bu shi quanju de, shi zhe yi duan li pai de dongxi. */
         this._design = new WorkflowDesign(this);
+        /* [R30 · 第 14 组] 子实例连 window 槽位一起丢，下次点页签重建。 */
+        this._regexfilterApp = null;
+        this._shareApp = null;
+        this._iotApp = null;
+        try {
+            if (typeof window !== 'undefined' && window.VirtualPhone) {
+                window.VirtualPhone.regexFilterApp = null;
+                window.VirtualPhone.shareApp = null;
+                window.VirtualPhone.iotApp = null;
+            }
+        } catch (_e) { /* 无 window 时无事可做 */ }
         this.render();
     }
     destroy() { this._view = null; this._design = null; }

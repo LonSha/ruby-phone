@@ -520,14 +520,30 @@ test('B6 日键与规范化：跨月跨年顺延按本地日期算，空标签�
 });
 
 /* ══════════════════════ C ── 接线（两件各四处 + 调用面 + 样式 + 前缀） ══════════════════════ */
-test('C1 两件各四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前缀', () => {
+test('C1 两件各四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前缀', async () => {
     const idx = read('index.js');
     const apps = read('config/apps.js');
     const storage = read('config/storage.js');
+    const { mergedHostOf, mergedTabOf } = await import('../config/app-merge-aliases.js');
     for (const [id, cls, rel] of [
         ['regexfilter', 'RegexFilterApp', "'./apps/regexfilter/regexfilter-app.js'"],
         ['punchcard', 'PunchcardApp', "'./apps/punchcard/punchcard-app.js'"],
     ]) {
+        /* ★ [R30 · 第 13 组] punchcard 入口已并进 focus 的四档页签：判据换成同规格
+         *   「别名真源 → 宿主已注册 → 宿主真 import 并挂 <Cls>App → 懒加载行不得再占」。 */
+        const host = mergedHostOf(id);
+        if (host) {
+            assert.equal(apps.includes("id: '" + id + "'"), false, 'R30：' + id + ' 入口已并进 ' + host + '，不得再单列注册');
+            assert.ok(apps.includes("id: '" + host + "'"), 'config/apps.js 必须登记宿主 id: ' + host);
+            assert.ok(mergedTabOf(id).length > 0, '别名表必须给出 ' + id + ' 的宿主页签');
+            assert.ok(idx.includes("appId === '" + host + "'"), '懒加载分支必须在宿主上：' + host);
+            const routes = read('config/app-lazy-routes.js');
+            assert.equal(routes.includes('apps/' + id + '/' + id + '-app.js'), false, 'R30：' + id + ' 的独立懒加载行不得再占');
+            const hostSrc = read('apps/' + host + '/' + host + '-app.js');
+            assert.ok(hostSrc.includes("from '../" + id + '/' + id + "-app.js'"), host + ' 宿主必须真 import ' + cls);
+            assert.ok(hostSrc.includes('new ' + cls + '('), host + ' 宿主必须真 new ' + cls);
+            continue;
+        }
         assert.ok(apps.includes("id: '" + id + "'"), 'config/apps.js 必须登记 id: ' + id);
         assert.ok(idx.includes("appId === '" + id + "'"), 'index.js 必须有懒加载分支 ' + id);
         assert.ok(idx.includes('import(' + rel + ')'), '分支必须指向真实路径 ' + rel);

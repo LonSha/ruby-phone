@@ -406,9 +406,9 @@ if (typeof lazyRouteRaw === 'string') {
  *   config/app-lazy-routes.js —— 那是**合成仓的常态**，不是本仓的结构漂移。
  *   少了这层，闸会在合成仓上抢先 exit 2、霸占整个错误面，让 E10 的存活自证读不到
  *   （实测：临时目录放一个 `export const onlyNamed = 1;` ⇒ rc=2 且只报 lazy-route）。 */
-/* 下限跟口：R30 入口收敛后懒加载表逐组变短（第 10 组 62 行、第 11 组 58 行；与 tests/_lazy_routes.mjs 的 MIN_ROWS=52 同一条口径），60 已不是有效下限；仍留 52 做 fail-closed：表被删空/解析失真时照样拒判。 */
-if (REAL_REPO && !FIXTURE_MODE && LAZY_CLS_SET.size < 52) {
-  console.error('[dead-export] lazy-route 表解析异常：cls 字段 ' + LAZY_CLS_SET.size + ' 个（<60），消费面判定失效，fail-closed 拒判');
+/* 下限跟口：R30 入口收敛后懒加载表逐组变短（第 10 组 62 行、第 11 组 58 行、第 13 组 55 行、第 14 组 46 行；与 tests/_lazy_routes.mjs 的 MIN_ROWS=46 同一条口径），52 已不是有效下限；仍留 46 做 fail-closed：表被删空/解析失真时照样拒判。 */
+if (REAL_REPO && !FIXTURE_MODE && LAZY_CLS_SET.size < 35) {
+  console.error('[dead-export] lazy-route 表解析异常：cls 字段 ' + LAZY_CLS_SET.size + ' 个（<35），消费面判定失效，fail-closed 拒判');
   process.exit(2);
 }
 

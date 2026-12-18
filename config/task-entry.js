@@ -108,7 +108,8 @@ export const TE_CARDS = Object.freeze([
             Object.freeze({ appId: 'daily', tab: 'annidate', note: '纪念日数学' }),
             Object.freeze({ appId: 'calendar', tab: null, note: '日历' }),
             Object.freeze({ appId: 'focus', tab: null, note: '番茄钟' }),
-            Object.freeze({ appId: 'punchcard', tab: null, note: '打卡' })
+            /* [R30 · 第 13 组·案头小件合并] 打卡入口已并进 focus 的四档页签：靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'focus', tab: 'punchcard', note: '打卡' })
         ])
     }),
     Object.freeze({
@@ -133,7 +134,8 @@ export const TE_CARDS = Object.freeze([
         label: '记事与人脉',
         hint: '把人和事串起来看',
         targets: Object.freeze([
-            Object.freeze({ appId: 'kettle', tab: 'notes', note: '对话水壶笔记' }),
+            /* [R30 · 第 15 组] 对话水壶已并进 memory 的九档页签：靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'memory', tab: 'kettle', note: '对话水壶笔记' }),
             /* [R30 · 第 4 组·健康合并] needsim / uterus 的入口已并进 health 的页签（真源
              *   config/app-merge-aliases.js）：靶心改投宿主 + 页签，不指向已不单列的 appId。 */
             Object.freeze({ appId: 'health', tab: 'needsim', note: '需求沙盘' }),
@@ -163,7 +165,8 @@ export const TE_CARDS = Object.freeze([
             /* [R30 · 第 7 组·诊断合并] 诊断案头并进 diagnose 的页签，靶心改投宿主 + 页签。 */
             Object.freeze({ appId: 'diagnose', tab: 'diagdesk', note: '诊断案头总览' }),
             Object.freeze({ appId: 'memory', tab: 'recall', note: '召回治理台' }),
-            Object.freeze({ appId: 'cotdesk', tab: 'items', note: '思维链案头条目' }),
+            /* [R30 · 第 15 组] 思维链案头已并进 memory 的九档页签：靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'memory', tab: 'cotdesk', note: '思维链案头条目' }),
             /* [R30 · 第 4 组·健康合并] 子宫画板入口并进 health 的页签，靶心改投宿主 + 页签。 */
             Object.freeze({ appId: 'health', tab: 'uterus', note: '子宫画板' })
         ])

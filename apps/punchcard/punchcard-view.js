@@ -70,9 +70,9 @@ export class PunchcardView {
         document.head.appendChild(link);
     }
 
-    render() {
+    render(target) {
         this._loadV4CSS();
-                const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

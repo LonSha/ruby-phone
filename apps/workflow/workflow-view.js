@@ -16,21 +16,23 @@ import { esc } from '../../config/esc-face.js';
 import { designHtml, bindDesign } from './workflow-design.js';
 const DASH = String.fromCharCode(45, 45);
 export class WorkflowView {
-    constructor(app) { this.app = app; this.root = null; }
-    _mount() {
-        if (this.root && this.root.isConnected) return this.root;
+    constructor(app) { this.app = app; this.root = null; this._container = null; }
+    /* [R30 · 第 14 组] 收可选宿主容器：同容器复用旧根、换容器重建（同 stickerdesk / cardtable 口径）。 */
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null;
+        const container = target || (shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null);
         if (!container) return null;
+        if (this.root && this.root.isConnected && this._container === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'wfl-root';
         container.appendChild(root);
         this.root = root;
+        this._container = container;
         return this.root;
     }
-    render(vm) {
-        const el = this._mount();
+    render(vm, target) {
+        const el = this._mount(target);
         if (!el) return;
         el.innerHTML = this._html(vm);
         this._bind(el);

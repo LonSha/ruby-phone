@@ -371,7 +371,7 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     const usage = {
         version: 1,
         days: {
-            '2026-10-01': { apps: { pvdesk: { count: 5, ms: 60000 }, kettle: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
+            '2026-10-01': { apps: { pvdesk: { count: 5, ms: 60000 }, search: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
             '2026-10-02': { apps: { pvdesk: { count: 1, ms: 10000 }, retired_app_xyz: { count: 9, ms: 90000 } }, hours: {}, ms: 100000, count: 10 }
         },
         open: null
@@ -386,9 +386,10 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     /* 顺序与计数必须来自 usage-tracker 的 topApps（不在这里抄第二份聚合）：按 count 降序。 */
     const routedIds = r.items.filter((x) => x.routed).map((x) => x.appId);
     /* [R30 · 第 4 组·健康合并] 夹具第二项原为 needsim —— 它已并进 health 的页签（不再
-     *   自己注册），routed 会如实变 false。夹具改用仍在位的 kettle：判据治的是「按次数降序」，
-     *   不是「needsim 必须在位」。 */
-    assert.deepEqual(routedIds, ['pvdesk', 'kettle'], '按次数降序：' + JSON.stringify(routedIds));
+     *   自己注册），routed 会如实变 false。
+     *   [R30 · 第 15 组·记忆案头合并] 后来改用的 kettle 也并进了 memory 的九档页签 ⇒
+     *   夹具换成仍在位的 search。判据治的是「按次数降序」，不是「某只 App 必须在位」。 */
+    assert.deepEqual(routedIds, ['pvdesk', 'search'], '按次数降序：' + JSON.stringify(routedIds));
     assert.equal(byId.pvdesk.count, 6, '同一 App 跨天计数须合并（5 + 1）');
     /* 出口自证：委托面必须真指向 usage-tracker 的两个出口。 */
     const src = readRel(TE_REL);
@@ -435,10 +436,13 @@ test('C1 ★★★ 卡 × 路由 × 页签三面交叉：每条靶心都有路�
 
 test('C2 靶心不可达时如实点名：appId 无路由的进 missing、页签坏的进 badTabs，不静默变「没这张卡」', async () => {
     const m = await loadMod(ROOT, TE_REL);
+    /* [R30 · 第 15 组] 夹具原用 kettle —— 它已并进 memory 的九档页签（自己不再有路由），
+     *   于是 y 会先撞「靶心无路由」而不是「页签坏」。判据治的是**页签坏**要如实点名，
+     *   故夹具换成仍在位、且带多档页签的 weibo（真页签 xhs）。 */
     const cards = [
         { id: 'x', label: 'X', hint: '', targets: [{ appId: 'no-such-app-xyz', tab: null, note: '' }] },
-        { id: 'y', label: 'Y', hint: '', targets: [{ appId: 'kettle', tab: 'no-such-tab', note: '' }] },
-        { id: 'z', label: 'Z', hint: '', targets: [{ appId: 'kettle', tab: 'notes', note: '' }] }
+        { id: 'y', label: 'Y', hint: '', targets: [{ appId: 'weibo', tab: 'no-such-tab', note: '' }] },
+        { id: 'z', label: 'Z', hint: '', targets: [{ appId: 'weibo', tab: 'xhs', note: '' }] }
     ];
     const rows = m.availableCards(cards, {});
     const byId = {}; for (const r of rows) byId[r.id] = r;
@@ -447,7 +451,7 @@ test('C2 靶心不可达时如实点名：appId 无路由的进 missing、页签
     assert.deepEqual(byId.x.missing, ['no-such-app-xyz']);
     assert.equal(byId.y.usable, false, '★ 靶心坏掉时连 App 也不可达 —— 送去不存在的页签比不去更坏');
     assert.equal(byId.y.why, m.TE_REASONS.TAB_UNSUPPORTED);
-    assert.deepEqual(byId.y.badTabs, ['kettle#no-such-tab']);
+    assert.deepEqual(byId.y.badTabs, ['weibo#no-such-tab']);
     assert.equal(byId.z.usable, true);
     assert.equal(byId.z.withTab, 1);
 });

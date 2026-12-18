@@ -22,9 +22,11 @@ const STATE_KEY = 'share_nearby_v1';
 
 import { ShareView } from './share-view.js';
 export class ShareApp {
-    render() {
+    render(container) {
+        /* [R30 · 第 14 组] 收可选宿主容器：近场快传并进 workflow 的四档页签后不再整屏换页。 */
+        if (container) this._mountTarget = container;
         this._view ??= new ShareView(this, this.shell);
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
     constructor(shell, storage) {
         this.shell = shell;
@@ -32,6 +34,7 @@ export class ShareApp {
         this.state = defaultShareState();
         this.storageOk = true;
         this._view = null;
+        this._mountTarget = null;   /* [R30 · 第 14 组] 接宿主页签体容器 */
         this._load();
     }
 

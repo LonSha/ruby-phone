@@ -22,9 +22,11 @@ const STATE_KEY = 'iot_state';
 
 import { IotView } from './iot-view.js';
 export class IotApp {
-    render() {
+    render(container) {
+        /* [R30 · 第 14 组] 收可选宿主容器：智能家居并进 workflow 的四档页签后不再整屏换页。 */
+        if (container) this._mountTarget = container;
         this._view ??= new IotView(this, this.shell);
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
     constructor(shell, storage) {
         this.shell = shell;
@@ -33,6 +35,7 @@ export class IotApp {
         this.storageOk = true;
         this.notes = [];
         this._view = null;
+        this._mountTarget = null;   /* [R30 · 第 14 组] 接宿主页签体容器 */
         this._load();
     }
 

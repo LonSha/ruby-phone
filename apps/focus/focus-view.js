@@ -26,8 +26,9 @@ export class FocusView {
         this._page = 'timer';
     }
 
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(target) {
+        /* [R30 · 第 13 组] 收可选宿主容器：被并进 focus 宿主后页签体不是外壳的内容容器。 */
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

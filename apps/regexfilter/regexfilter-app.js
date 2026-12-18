@@ -39,6 +39,7 @@ export class RegexFilterApp {
         this.face = RGX_REASONS.storage_absent;
         this._proj = null;
         this._view = null;
+        this._mountTarget = null;   /* [R30 · 第 14 组] 接宿主页签体容器 */
         this._hookBound = false;
         this._loadSettings();
     }
@@ -224,11 +225,13 @@ export class RegexFilterApp {
         if (this._view) this._view.refresh();
     }
 
-    render() {
+    render(container) {
+        /* [R30 · 第 14 组] 收可选宿主容器：正则过滤并进 workflow 的四档页签后不再整屏换页。 */
+        if (container) this._mountTarget = container;
         this.probe();
         if (!this._view) {
             this._view = new RegexFilterView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(this._mountTarget || undefined);
     }
 }

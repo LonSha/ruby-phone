@@ -17,7 +17,11 @@ import { childRuntime } from '../../config/runtime-lifecycle.js';
 /* [R30 · 合并第 3 组] 信息流组合并：weibo 当宿主，吸收 8 个同族 App 的入口。
  *   模块本体一行未删（各 apps/<id>/ 全留），只是不再各占一个桌面图标；
  *   被并关系真源 config/app-merge-aliases.js，宿主侧补投/页签条公用件 config/app-merge-host.js。 */
-import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import {
+    ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell, hostSubBodies
+} from '../../config/app-merge-host.js';
+/* [R30 · 第 18 组] 创作台并进内容信息流（本体与视图一行未改，走代理 shell）。 */
+import { CreationdeskApp } from '../creationdesk/creationdesk-app.js';
 /* 表面色：被并的 5 个 App（B站/贴吧/桃宝/老福特/Pixiv）是深底设计（浅字），
  *   在宿主 weibo 的浅底图层里必须按各自的表面色铺底，否则浅字压浅底看不见。 */
 import { appSurfaceColor } from '../../config/app-surfaces.js';
@@ -45,7 +49,9 @@ const WEIBO_HOST_TABS = [
     { id: 'socialguard', label: '熟人案头' },
     /* [R30 · 合并第 6 组] 文本试算器两档：微博文本解析 / B站换算。 */
     { id: 'weibotext', label: '微博文本' },
-    { id: 'bilifmt', label: 'B站换算' }
+    { id: 'bilifmt', label: 'B站换算' },
+    /* [R30 · 第 18 组] 创作台 */
+    { id: 'creationdesk', label: '创作台' }
 ];
 
 export class WeiboApp {
@@ -66,6 +72,10 @@ export class WeiboApp {
         /* [R30 · 合并第 6 组] 文本试算器两个子实例（懒建，见 _ensureSubApps）。 */
         this._weibotextApp = null;
         this._bilifmtApp = null;
+        /* [R30 · 第 18 组] 创作台的槽位 + 代理挂载现场。 */
+        this._creationdeskApp = null;
+        this._proxyTarget = null;
+        this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
 
         // 预加载CSS，避免首次打开闪烁
         this._preloadCSS();
@@ -131,7 +141,8 @@ export class WeiboApp {
     setTab(tab) {
         const t = String(tab || '');
         /* [R30 · 合并第 6 组] 白名单补进 weibotext / bilifmt 两档（内联数组，v3650 B 组按 shape array 对账）。 */
-        const ok = ['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard', 'weibotext', 'bilifmt'];
+        const ok = ['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard',
+            'weibotext', 'bilifmt', 'creationdesk'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -166,10 +177,13 @@ export class WeiboApp {
         /* [R30 · 合并第 6 组] 文本试算器两个子实例同样挂 VirtualPhone（换会话重绑表按 key 找它们）。 */
         if (!this._weibotextApp) this._weibotextApp = hasVp ? (window.VirtualPhone.weiboTextApp = new WeiboTextApp(shell, storage)) : new WeiboTextApp(shell, storage);
         if (!this._bilifmtApp) this._bilifmtApp = hasVp ? (window.VirtualPhone.biliFmtApp = new BiliFormatApp(shell, storage)) : new BiliFormatApp(shell, storage);
+        /* [R30 · 第 18 组] 创作台走代理 shell。 */
+        const sub = this._subShell;
+        if (!this._creationdeskApp) this._creationdeskApp = hasVp ? (window.VirtualPhone.creationdeskApp = new CreationdeskApp(sub, storage)) : new CreationdeskApp(sub, storage);
         return {
             xhs: this._xhsApp, bilibili: this._bilibiliApp, pixiv: this._pixivApp, lofter: this._lofterApp,
             tieba: this._tiebaApp, taobao: this._taobaoApp, social: this._socialApp, socialguard: this._socialguardApp,
-            weibotext: this._weibotextApp, bilifmt: this._bilifmtApp
+            weibotext: this._weibotextApp, bilifmt: this._bilifmtApp, creationdesk: this._creationdeskApp
         };
     }
 
@@ -198,7 +212,9 @@ export class WeiboApp {
         if (!sub) { this._renderWeiboHome(); return; }
         /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ v3 皮肤与 v4 样式表没人投，这里补投。 */
         ensureMergedAppAssets(tab);
-        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+        /* [R30 · 第 18 组] 挂载现场指到本档常驻子容器。 */
+        this._proxyTarget = hostSubBodies(this, body, tab);
+        try { sub.render(); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
     }
 
     /* 微博首页（第一档）用 setContent 整层换 innerHTML，会把页签条冲掉 —— 每次首页重绘后

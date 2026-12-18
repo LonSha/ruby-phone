@@ -21,21 +21,29 @@ import { SummdeskApp } from '../summdesk/summdesk-app.js';
 import { AnnidateApp } from '../annidate/annidate-app.js';
 import { MoodApp } from '../mood/mood-app.js';
 import { AchievementApp } from '../achievement/achievement-app.js';
-import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import {
+    ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell, hostSubBodies
+} from '../../config/app-merge-host.js';
+/* [R30 · 第 17 组] 时间与天气两件：天气 / 织光机（本体与视图一行未改，走代理 shell）。 */
+import { WeatherApp } from '../weather/weather-app.js';
+import { TimeweaverApp } from '../timeweaver/timeweaver-app.js';
 /** 宿主五档：生活织机本体 + 四只被并进来的日常小件（顺序即页签条顺序）。 */
 const DAILY_HOST_TABS = [
     { id: 'daily', label: '生活织机' },
     { id: 'summdesk', label: '总结案头' },
     { id: 'annidate', label: '纪念日' },
     { id: 'mood', label: '心境' },
-    { id: 'achievement', label: '成就簿' }
+    { id: 'achievement', label: '成就簿' },
+    /* [R30 · 第 17 组] 时间与天气两件 */
+    { id: 'weather', label: '天气' },
+    { id: 'timeweaver', label: '织光机' }
 ];
 export class DailyApp {
     /* [R30 · 第 11 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'daily', tab }。
      *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
     setTab(tab) {
         const t = String(tab || '');
-        const ok = ['daily', 'summdesk', 'annidate', 'mood', 'achievement'];
+        const ok = ['daily', 'summdesk', 'annidate', 'mood', 'achievement', 'weather', 'timeweaver'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -64,7 +72,14 @@ export class DailyApp {
                 ? (window.VirtualPhone.achievementApp = new AchievementApp(shell, storage))
                 : new AchievementApp(shell, storage);
         }
-        return { summdesk: this._summdeskApp, annidate: this._annidateApp, mood: this._moodApp, achievement: this._achievementApp };
+        /* [R30 · 第 17 组] 两件走代理 shell。 */
+        const sub = this._subShell;
+        if (!this._weatherApp) this._weatherApp = hasVp ? (window.VirtualPhone.weatherApp = new WeatherApp(sub, storage)) : new WeatherApp(sub, storage);
+        if (!this._timeweaverApp) this._timeweaverApp = hasVp ? (window.VirtualPhone.timeweaverApp = new TimeweaverApp(sub, storage)) : new TimeweaverApp(sub, storage);
+        return {
+            summdesk: this._summdeskApp, annidate: this._annidateApp, mood: this._moodApp,
+            achievement: this._achievementApp, weather: this._weatherApp, timeweaver: this._timeweaverApp
+        };
     }
     /* 宿主页签壳：五档页签条 + 页签体，统一画在生活织机这一个图层里。 */
     _renderHostShell(tab) {
@@ -93,7 +108,9 @@ export class DailyApp {
         }
         /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
         ensureMergedAppAssets(tab);
-        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+        /* [R30 · 第 17 组] 挂载现场指到本档常驻子容器。 */
+        this._proxyTarget = hostSubBodies(this, body, tab);
+        try { sub.render(); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
     }
     render() {
         /* [R30 · 第 11 组] 生活织机当宿主：第一档是本体，后四档是被并进来的日常小件。 */
@@ -122,6 +139,11 @@ export class DailyApp {
         this._annidateApp = null;
         this._moodApp = null;
         this._achievementApp = null;
+        /* [R30 · 第 17 组] 天气 / 织光机的槽位 + 代理挂载现场。 */
+        this._weatherApp = null;
+        this._timeweaverApp = null;
+        this._proxyTarget = null;
+        this._subShell = mergedAppShell(this.shell, () => this._proxyTarget);
         this._load();
     }
     _readJSON(key) {

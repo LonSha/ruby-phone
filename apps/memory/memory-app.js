@@ -131,7 +131,14 @@ import { PlaybookApp } from '../playbook/playbook-app.js';
 import { RecallApp } from '../recall/recall-app.js';
 import { LexiscoreApp } from '../lexiscore/lexiscore-app.js';
 import { MagazineApp } from '../magazine/magazine-app.js';
-import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+/* [R30 · 第 15 组] 案头三件：结构化记忆案头 / 思维链案头 / 对话水壶（都不改一行，靠 mergedAppShell 挂进来）。 */
+import { MemtableApp } from '../memtable/memtable-app.js';
+import { CotdeskApp } from '../cotdesk/cotdesk-app.js';
+import { KettleApp } from '../kettle/kettle-app.js';
+import {
+  ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell,
+  ensureHostBodies, refreshHostTabBar
+} from '../../config/app-merge-host.js';
 import { appSurfaceColor } from '../../config/app-surfaces.js';
 /** 宿主六档：记忆本体 + 5 个被并进来的同族 App（顺序即页签条顺序）。 */
 const MEMORY_HOST_TABS = [
@@ -140,7 +147,11 @@ const MEMORY_HOST_TABS = [
   { id: 'playbook', label: '灵感工坊' },
   { id: 'recall', label: '召回治理台' },
   { id: 'lexiscore', label: '词法评分案头' },
-  { id: 'magazine', label: '杂志' }
+  { id: 'magazine', label: '杂志' },
+  /* [R30 · 第 15 组] 案头三件 */
+  { id: 'memtable', label: '结构化记忆案头' },
+  { id: 'cotdesk', label: '思维链案头' },
+  { id: 'kettle', label: '对话水壶' }
 ];
 export class MemoryApp {
   constructor(phoneShell, storage) {
@@ -162,6 +173,12 @@ export class MemoryApp {
     this._recallApp = null;
     this._lexiscoreApp = null;
     this._magazineApp = null;
+    /* [R30 · 第 15 组] 案头三件的懒建槽位 + 挂载代理现场（_proxyTarget 每次渲染时指向页签体）。 */
+    this._memtableApp = null;
+    this._cotdeskApp = null;
+    this._kettleApp = null;
+    this._proxyTarget = null;
+    this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
   }
   /* [R30 · 合并第 5 组] 页签投递口：旧入口（sourcebook / recall / magazine / …）在 index.js 咽喉处
    *   被改写成 { appId: 'memory', tab: <被并的 appId> }（真源 config/app-merge-aliases.js）。
@@ -169,7 +186,8 @@ export class MemoryApp {
    *   抽取，与 config/tab-source.js 的 memory 行逐条对账（投了必须到）。 */
   setTab(tab) {
     const t = String(tab || '');
-    const ok = ['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine'];
+    const ok = ['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine',
+        'memtable', 'cotdesk', 'kettle'];
     if (!ok.includes(t)) return;
     this._hostTab = t;
   }
@@ -184,9 +202,15 @@ export class MemoryApp {
     if (!this._recallApp) this._recallApp = hasVp ? (window.VirtualPhone.recallApp = new RecallApp(shell, storage)) : new RecallApp(shell, storage);
     if (!this._lexiscoreApp) this._lexiscoreApp = hasVp ? (window.VirtualPhone.lexiscoreApp = new LexiscoreApp(shell, storage)) : new LexiscoreApp(shell, storage);
     if (!this._magazineApp) this._magazineApp = hasVp ? (window.VirtualPhone.magazineApp = new MagazineApp(shell, storage)) : new MagazineApp(shell, storage);
+    /* [R30 · 第 15 组] 三只案头走代理 shell：本体与视图一行未改，挂载点由宿主当场指定。 */
+    const sub = this._subShell;
+    if (!this._memtableApp) this._memtableApp = hasVp ? (window.VirtualPhone.memtableApp = new MemtableApp(sub, storage)) : new MemtableApp(sub, storage);
+    if (!this._cotdeskApp) this._cotdeskApp = hasVp ? (window.VirtualPhone.cotdeskApp = new CotdeskApp(sub, storage)) : new CotdeskApp(sub, storage);
+    if (!this._kettleApp) this._kettleApp = hasVp ? (window.VirtualPhone.kettleApp = new KettleApp(sub, storage)) : new KettleApp(sub, storage);
     return {
       sourcebook: this._sourcebookApp, playbook: this._playbookApp, recall: this._recallApp,
-      lexiscore: this._lexiscoreApp, magazine: this._magazineApp
+      lexiscore: this._lexiscoreApp, magazine: this._magazineApp,
+      memtable: this._memtableApp, cotdesk: this._cotdeskApp, kettle: this._kettleApp
     };
   }
   /* 记忆本体（页签壳的第 0 档）：原 render() 那三行原样搬进这里 —— 换的是挂载点，不是行为。 */
@@ -204,21 +228,35 @@ export class MemoryApp {
       ? shell.layerHost('memory-main')
       : (shell ? shell.screen : null);
     if (!container) return;
-    container.innerHTML = '<div class="memory-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
-      + hostTabBarHtml(MEMORY_HOST_TABS, tab, { maxCols: 3 })
-      + '<div class="memory-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
-      + '</div>';
-    bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
-    const body = container.querySelector('.memory-hub-body');
+    /* [R30 · 第 15 组] 壳与页签体**常驻**：页签条每次重画（只换高亮），页签体每档一个 div 只切显示 ——
+     *   被并 App 的视图会把 root 缓存起来，重建 body 会让它落到游离 DOM（画面在、用户看不见）。 */
+    let hub = container.querySelector('.memory-hub');
+    if (!hub) {
+      container.innerHTML = '<div class="memory-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;"></div>';
+      hub = container.querySelector('.memory-hub');
+    }
+    refreshHostTabBar(hub, MEMORY_HOST_TABS, tab, { maxCols: 3 }, (id) => { this.setTab(id); this.render(); });
+    const body = ensureHostBodies(hub, MEMORY_HOST_TABS, 'memory-hub-body', tab)[tab];
     if (!body) return;
     try { body.style.background = appSurfaceColor(tab); } catch (_e) { /* 无颜色表时保持宿主底 */ }
     if (tab === 'memory') { this._renderSelf(body); return; }
     const subs = this._ensureSubApps();
     const sub = subs[tab];
     if (!sub) { this._renderSelf(body); return; }
+    if (body.firstElementChild) {
+      /* 已经挂过：页签体常驻，直接让子 App 重画（视图缓存 root 也照样刷新，不需要重建壳）。 */
+      this._proxyTarget = body;
+      try { if (typeof sub.render === 'function') sub.render(); } catch (_e) { /* 下次再画 */ }
+      return;
+    }
     /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ v3 皮肤 / v4 样式表 / R25-O4 懒加载样式没人投，这里补投。 */
     ensureMergedAppAssets(tab);
-    try { sub.renderInto(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+    /* [R30 · 第 15 组] 前 14 组的子 App 走 renderInto(body)；本组起的三只走代理 shell，
+     *   只需把挂载现场指到页签体再调 render()。两条路都走同一个 try。 */
+    this._proxyTarget = body;
+    try {
+      if (typeof sub.renderInto === 'function') sub.renderInto(body); else sub.render();
+    } catch (_e) { body.textContent = '页签加载失败：' + tab; }
   }
   render() {
     /* [R30 · 合并第 5 组] 记忆本体 + 5 个被并页签统一画在 memory-main 这一个图层里

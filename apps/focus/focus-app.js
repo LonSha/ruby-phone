@@ -18,6 +18,15 @@ import {
     focusRecordLine, focusPromptBlock,
 } from './focus-data.js';
 import { FocusView } from './focus-view.js';
+import { PunchcardApp } from '../punchcard/punchcard-app.js';
+import { UsageApp } from '../usage/usage-app.js';
+import { CardtableApp } from '../cardtable/cardtable-app.js';
+import {
+    ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell, hostSubBodies
+} from '../../config/app-merge-host.js';
+/* [R30 · 第 19 组] 时间管理两件：时计 / 任务入口（本体与视图一行未改，走代理 shell）。 */
+import { ClockApp } from '../clock/clock-app.js';
+import { TaskentryApp } from '../taskentry/taskentry-app.js';
 
 const SETTINGS_KEY = 'focus_settings';
 const TASKS_KEY = 'focus_tasks';
@@ -30,6 +39,17 @@ const SESSION_KEEP = 200;
  *   恢复时 id 逐字回来才能重新对上那些记录 —— 这正是本项「id 原样回来」最实际的用例。 */
 import * as recycleBin from '../../config/recycle-bin.js';
 
+/* [R30 · 第 13 组·案头小件合并] 番茄钟当宿主，把打卡 / 洞察 / 牌桌案头挂成四档页签。
+ *   四档白名单写在 setTab（array 形），config/tab-source.js 逐条对账。 */
+const FOCUS_HOST_TABS = [
+    { id: 'focus', label: '番茄钟' },
+    { id: 'punchcard', label: '打卡' },
+    { id: 'usage', label: '洞察' },
+    { id: 'cardtable', label: '牌桌案头' },
+    /* [R30 · 第 19 组] 时间管理两件 */
+    { id: 'clock', label: '时计' },
+    { id: 'taskentry', label: '任务入口' }
+];
 export class FocusApp {
     constructor(phoneShell, storage) {
         this.shell = phoneShell;
@@ -52,6 +72,17 @@ export class FocusApp {
         this._tickTimer = null;
         this._view = null;
         this._hookBound = false;
+        /* [R30 · 第 13 组] 宿主页签与三个被并子实例（懒建）：点页签才实例化。 */
+        this._hostTab = 'focus';
+        this._mountTarget = null;
+        this._punchcardApp = null;
+        this._usageApp = null;
+        this._cardtableApp = null;
+        /* [R30 · 第 19 组] 时计 / 任务入口的槽位 + 代理挂载现场。 */
+        this._clockApp = null;
+        this._taskentryApp = null;
+        this._proxyTarget = null;
+        this._subShell = mergedAppShell(this.shell, () => this._proxyTarget);
         this._loadSettings();
     }
 
@@ -350,6 +381,22 @@ export class FocusApp {
     /** 换会话：番茄钟是「我的」时间，不随角色走，故只重取读数、不动计时。 */
     onChatChanged() {
         this.probe();
+        /* [R30 · 第 13 组] 三只被并子 App 各带 onChatChanged（重绑表按 key 直接调）；
+         *   这里连实例一起丢，下次点页签重建，防「清过了又被旧实例画回来」。 */
+        this._punchcardApp = null;
+        this._usageApp = null;
+        this._cardtableApp = null;
+        this._clockApp = null;
+        this._taskentryApp = null;
+        try {
+            if (typeof window !== 'undefined' && window.VirtualPhone) {
+                window.VirtualPhone.punchcardApp = null;
+                window.VirtualPhone.usageApp = null;
+                window.VirtualPhone.cardtableApp = null;
+                window.VirtualPhone.clockApp = null;
+                window.VirtualPhone.taskentryApp = null;
+            }
+        } catch (_e) { /* 无 window 时无事可做 */ }
         if (this._view) this._view.refresh();
     }
 
@@ -361,13 +408,87 @@ export class FocusApp {
         if (this._current) this._pausedRemain = this.displaySeconds();
     }
 
-    render() {
+    /* [R30 · 第 13 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'focus', tab }。
+     *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['focus', 'punchcard', 'usage', 'cardtable', 'clock', 'taskentry'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 三只被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
+    _ensureSubApps() {
+        const shell = this.shell;
+        const storage = this.storage;
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._punchcardApp) {
+            this._punchcardApp = hasVp
+                ? (window.VirtualPhone.punchcardApp = new PunchcardApp(shell, storage))
+                : new PunchcardApp(shell, storage);
+        }
+        if (!this._usageApp) {
+            this._usageApp = hasVp
+                ? (window.VirtualPhone.usageApp = new UsageApp(shell, storage))
+                : new UsageApp(shell, storage);
+        }
+        if (!this._cardtableApp) {
+            this._cardtableApp = hasVp
+                ? (window.VirtualPhone.cardtableApp = new CardtableApp(shell, storage))
+                : new CardtableApp(shell, storage);
+        }
+        /* [R30 · 第 19 组] 两件走代理 shell。 */
+        const sub = this._subShell;
+        if (!this._clockApp) {
+            this._clockApp = hasVp
+                ? (window.VirtualPhone.clockApp = new ClockApp(sub, storage))
+                : new ClockApp(sub, storage);
+        }
+        if (!this._taskentryApp) {
+            this._taskentryApp = hasVp
+                ? (window.VirtualPhone.taskentryApp = new TaskentryApp(sub, storage))
+                : new TaskentryApp(sub, storage);
+        }
+        return {
+            punchcard: this._punchcardApp, usage: this._usageApp, cardtable: this._cardtableApp,
+            clock: this._clockApp, taskentry: this._taskentryApp
+        };
+    }
+    /* 第一档 = 番茄钟本体：原 render 那几行搬进页签体（传容器走就地渲染，不整屏换页）。 */
+    _renderSelf(body) {
         this.probe();
         this._initHook();
         if (!this._view) {
             this._view = new FocusView(this, this.shell, this.storage);
         }
-        this._view.render();
+        this._view.render(body || undefined);
+    }
+    /* 宿主页签壳：四档页签条 + 页签体，统一画在番茄钟这一个图层里。 */
+    _renderHostShell(tab) {
+        const shell = this.shell;
+        const container = (shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null;
+        if (!container) { if (tab === 'focus') this._renderSelf(null); return; }
+        container.innerHTML = '<div class="fc-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+            + hostTabBarHtml(FOCUS_HOST_TABS, tab, { maxCols: 2 })
+            + '<div class="fc-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+            + '</div>';
+        bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+        const body = container.querySelector ? container.querySelector('.fc-hub-body') : null;
+        if (!body) return;
+        if (tab === 'focus') { this._renderSelf(body); return; }
+        const subs = this._ensureSubApps();
+        const sub = subs[tab];
+        if (!sub) { this._renderSelf(body); return; }
+        /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
+        ensureMergedAppAssets(tab);
+        /* [R30 · 第 19 组] 挂载现场指到本档常驻子容器（换档时它被搬进新页签体，缓存 root 不会掉）。 */
+        this._proxyTarget = hostSubBodies(this, body, tab);
+        try { sub.render(); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+    }
+    render(container) {
+        /* [R30 · 第 13 组] 番茄钟当宿主：第一档是本体，后三档是被并进来的案头小件。 */
+        if (container) this._mountTarget = container;
+        if (this._mountTarget) { this._hostTab = this._hostTab || 'focus'; }
+        this._renderHostShell(this._hostTab || 'focus');
     }
 
     _loadSettings() {

@@ -30,8 +30,9 @@ export class RegexFilterView {
         this._pendingConfirm = '';
     }
 
-    render() {
-        const container = this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null;
+    render(target) {
+        /* [R30 · 第 14 组] 收可选宿主容器（同 focus / punchcard 口径）。 */
+        const container = target || (this.shell && this.shell.getContentContainer ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         this._root = document.createElement('div');

@@ -599,3 +599,115 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   App 类 99 一字未动，`criteria_pass_count 0`，verdict 仍 `not_done`）、`reach-map`、`event_subscribers`。
 - **与文档的分歧**：无分组偏离 —— 外观自定义三只未在第四节单列，本轮按「先合并同类」自选成组；
   若后续想把 `widget` 本体再并进 `settings`，需先给它造页签白名单与 `config/tab-source.js` 行，再按同一支笔迁移。
+### 第 13 组·案头小件（focus ← punchcard / usage / cardtable）【已完成】
+- **入口**：`config/apps.js` 删 3 条注册（注册数 67 → **64**，各留一行 R30 占位注释；ratchet 基线下调到 64 + history 追加第 13 组）；
+  `config/app-lazy-routes.js` 删 3 行（`APP_LAZY_ROUTES` 55 → 52）；`config/app-consumption-matrix.js` 删 3 行；
+  `config/app-library.js` 删 3 条库条目 + 3 条类目键。**模块本体一行未删**（`apps/punchcard/`、`apps/usage/`、`apps/cardtable/` 全留）。
+- **宿主选型**：三只同属「案头小件」（打卡 / 洞察 / 牌桌案头），宿主取 `focus`（番茄钟）—— 它常驻案头、
+  `focus-app.js` 体量小且没有自己的多档页签；`usage` 自带 `uq-tabs` 两档、`timeweaver` 自带 `tw-tabs` 五档，
+  「已经有页签面」的一律不当宿主（否则套两层页签），这条口径沿用前 12 组。
+- **能力挂载点**：`apps/focus/focus-app.js` **+89/-2** —— `FOCUS_HOST_TABS` 四档（番茄钟 / 打卡 / 洞察 / 牌桌案头）、
+  `setTab()` 白名单写成内联四档数组、`_ensureSubApps()` 懒建三只并挂
+  `window.VirtualPhone.punchcardApp` / `usageApp` / `cardtableApp`、`_renderSelf(body)`、
+  `_renderHostShell(tab)`（`hostTabBarHtml(..., { maxCols: 2 })`，页签体 `.fc-hub-body`，`ensureMergedAppAssets(tab)` 补投子 App 样式）、
+  `render(container)` 改走宿主壳、构造期 `_hostTab='focus'` / `_mountTarget=null` / 三个子槽位全部置 null、
+  `onChatChanged()` 连 `window.VirtualPhone.*` 槽位一起丢。`config/tab-source.js` 新增 `focus` 四档 array 行（与 `setTab` 逐条对账）。
+- **子 App 接宿主容器**：`focus-view` / `punchcard-view` / `usage-view` 的 `render(target)` 改为
+  `const container = target || (…getContentContainer…)`；`punchcard-app` / `usage-app` 的 `render(container)` 记 `_mountTarget` 再转发；
+  `cardtable-app` 的 `render(container)` + `cardtable-view` 的 `_mount(target)` 改成「同容器复用旧根、换容器重建」
+  （`this._container === container` 判断，多一行 `_container` 记账）。
+- **旧入口不失效**：`config/app-merge-aliases.js` +3 别名 +3 页签（`punchcard` / `usage` / `cardtable` → `focus`，页签同名）；
+  `config/task-entry.js` 的 `materials` 卡片靶心 `{ appId:'punchcard', tab:null }` → `{ appId:'focus', tab:'punchcard' }`。
+- **踩到的坑（写在账上）**：① 锚点脚本第一次半途失败（`ANCHOR FAIL focus-ctor 0`）—— 脚本在改 ctor 之前就已经把
+  import / `FOCUS_HOST_TABS` / view 侧改动写盘，重跑必撞锚点；核实 8 个文件改动齐全（`FOCUS_HOST_TABS`、`_ensureSubApps`、
+  `.fc-hub-body` 都在位）后**没有重跑**，直接续接验证。② 新场景里「根节点 className 以 `-root` 结尾」的断言在焦点本体上会红 ——
+  `focus-view` 的根节点是 `fc-root fc-app`（多类名串，`endsWith('-root')` 为假），改 `includes('-root')` 才成立。
+- **改过的判据**（不删只换规格）：`tests/system-v3260` C1 改 `async () =>` 并按 `mergedHostOf(id)` 分叉 ——
+  `punchcard` 走「别名真源 → 宿主已登记 → 别名页签非空 → 宿主懒加载分支在场 → 该 appId 不得再占独立懒加载行 →
+  宿主真 import / new `PunchcardApp`」，`regexfilter` 未并，原断言一字未动；
+  `tests/audit/app-entry-ratchet.json` ceiling 67 → 64 + history；`tests/r14_o1_app_reachability` 地板 67 → 64；
+  `tests/_lazy_routes.mjs` `MIN_ROWS` 52 → 49。
+- **定向验证**：新增 `tests/browser/scenarios/r30-focus-host.scen.js`（四视口 **64 条读数、fail=0**）：四档页签条与标签
+  `番茄钟|打卡|洞察|牌桌案头` / 首档本体根节点挂上 / 点三档各挂子根（`.pc-root` / `.uq-root` / `.ct-root`）/
+  点回「番茄钟」本体与页签条同在 / 三条旧入口重定向到 `focus#那一档`（`hostTab=punchcard|usage|cardtable`）/
+  `VirtualPhone` 三槽位齐。定向套件：19 个相关套件 **285/1**（唯一红是 C1），改判据后 **30/0**，再补跑 7 套 **118/0**；
+  权门 `syntax`（2087 文件）/ `registry`（APPS 64 · 懒加载分支 64 · 未覆盖 0）/ `app-entry-ratchet`（超基线 0）全绿。
+- **与文档的分歧**：第四节未单列「案头小件」这一组，本轮按「先合并同类」自选成组；宿主取 `focus` 而非主屏壳，与第 12 组同一支笔。
+
+### 第 14 组·系统小件（workflow ← regexfilter / share / iot）【已完成】
+- **入口**：`config/apps.js` 删 3 条注册（注册数 64 → **61**，各留一行 R30 占位注释；ratchet 基线下调到 61 + history 追加第 14 组）；
+  `config/app-lazy-routes.js` 删 3 行（`APP_LAZY_ROUTES` 52 → 46）；`config/app-consumption-matrix.js` 删 3 行；
+  `config/app-library.js` 删 3 条库条目。**模块本体一行未删**（`apps/regexfilter/`、`apps/share/`、`apps/iot/` 全留）。
+- **宿主选型**：三只都是「系统小件」（正则过滤 / 近场快传 / 智能家居），宿主取 `workflow`（工作流）——
+  它自己本来就有设计段与运行台账，是这一族里唯一带「宿主面」的；`share` / `iot` 都是单页案头，没有自己的页签。
+- **能力挂载点**：`apps/workflow/workflow-app.js` **+87/-2** —— `WORKFLOW_HOST_TABS` 四档（工作流 / 正则过滤 / 近场快传 / 智能家居）、
+  `setTab()` 白名单内联四档数组、`_ensureSubApps()` 懒建三只并挂
+  `window.VirtualPhone.regexFilterApp` / `shareApp` / `iotApp`、`_renderSelf(body)`、
+  `_renderHostShell(tab)`（`hostTabBarHtml(..., { maxCols: 2 })`，页签体 `.wfl-hub-body`，`ensureMergedAppAssets(tab)` 补投样式、
+  异常写「页签加载失败：<tab>」）、`render(container)` 走宿主壳、构造期 `_hostTab='workflow'` / `_mountTarget=null` / 三个子槽位置 null；
+  换会话清理写进**原有的** `onChatChanged()`。`config/tab-source.js` 新增 `workflow` 四档 array 行。
+- **子 App 接宿主容器**：`regexfilter-app` / `share-app` / `iot-app` 的 `render(container)` 记 `_mountTarget` 再转发；
+  `regexfilter-view` / `share-view` / `iot-view` 的 `render(target)` 记 `_target`（`this._target = target || this._target || null`），
+  并把 `refresh()` 里的回退调用改成 `this.render(this._target || undefined)` —— 否则子页签一刷新就把自己画到外壳上；
+  `workflow-view` 的 `_mount(target)` 加 `this._container` 判断（`this.root.isConnected` 判断保留）。
+- **旧入口不失效**：`config/app-merge-aliases.js` +3 别名 +3 页签（`regexfilter` / `share` / `iot` → `workflow`，页签同名）。
+  本组三只**没有** `task-entry` 靶心，故 `config/task-entry.js` 一字未动。
+- **踩到的坑（写在账上）**：① `workflow-app.js` 原本就有一个 `onChatChanged()`（里面有 `this._design = new WorkflowDesign(this); this.render();`），
+  合并脚本在 ctor 之后又插了一个同名方法 —— `tests/system-v4040` C7 的 `app.indexOf('onChatChanged()')` 命中到**假的那个**，
+  前 400 字符里找不到 `new WorkflowDesign(this)` 就报红。处置：删掉新增的方法，把清理语句并入原有 `onChatChanged()`，
+  且**必须放在 `this._design = new WorkflowDesign(this);` 之后**（放在前面会把设计段挤出 400 字符窗口，实测距离 289 字符才安全）。
+  教训：宿主已有同名方法时先 grep 再决定插入位置。② `apps.js` 的块删除脚本在 `share-app.js` 上撞 `ANCHOR FAIL 2`（
+  `this._view = null;` + `this._load();` 在构造函数与 `onChatChanged` 各出现一次），改用含
+  `this.state = defaultShareState();` 的唯一上下文才定位成功。
+  ③ 顺带发现第 12 组漏账：`config/app-library.js` 的 `APP_CATEGORY` 没有 `widget`（`tests/system-v4990` A1 红），
+  本轮补 `widget: 'social'`（自定义组件＝形象族）并删掉第 14 组三只被并 App 残留的类目键（`regexfilter` / `iot` / `share`）——
+  该套件 19/0 转绿。
+- **改过的判据**（不删只换规格）：`tests/system-v4186` E1（`iot` 已并 ⇒ `async () =>` + `mergedHostOf('iot')==='workflow'`、
+  `apps.js` 不得再有 `id: 'iot'`、别名页签非空、`app-lazy-routes` 不得再有 `apps/iot/iot-app.js`、宿主真 import / new `IotApp`，
+  会话前缀 / 键归属 / 重绑表三处一字未放）；`tests/system-v4187` E1（`share` 同型，断言 `ShareApp`）；
+  `tests/system-v4040` C7 未改判据，产品侧按「只留一个 `onChatChanged`」修正；
+  `scripts/dead-export-check.mjs` 的 lazy-route `cls` 下限 52 → 46（与 `tests/_lazy_routes.mjs` 的 `MIN_ROWS=46` 同一口径，仍 fail-closed）；
+  `tests/audit/app-entry-ratchet.json` ceiling 64 → 61 + history；`tests/r14_o1_app_reachability` 地板 64 → 61；
+  `tests/_lazy_routes.mjs` `MIN_ROWS` 49 → 46。
+- **定向验证**：新增 `tests/browser/scenarios/r30-workflow-host.scen.js`（四视口 **64 条读数、fail=0**）：四档页签条与标签
+  `工作流|正则过滤|近场快传|智能家居` / 首档真挂 `.wfl-root` / 点三档真挂 `.rgx-root`（50 子节点）· `.share-root`（14）· `.iot-root`（56）/
+  点回「工作流」本体与页签条同在 / 三条旧入口重定向到 `workflow#那一档`（`hostTab=regexfilter|share|iot`）/
+  `VirtualPhone` 三槽位齐。定向套件：11 个相关套件 **201/3**（`v4040` C7、`v4186` E1、`v4187` E1）→ 三红全消后
+  18 套 **372/1**（唯一红是 `v4100` C2 台账未重压）；权门 18 道全绿（`syntax` 2089 文件 / `registry`（APPS 61 · 样式投递 266 · 未覆盖 0）/
+  `dead-exports`（下限 46）/ `keys` 582 / `named-import` 2470 / `bind-consuming` 新增 0 / `method-consuming` 新增 0 /
+  `screen-host` 直接写外壳 0 / `app-entry-ratchet` 超基线 0）。
+- **与文档的分歧**：第四节未单列「系统小件」，本轮按「先合并同类」自选成组；宿主取 `workflow` 而非 `settings`
+  （`settings` 没有页签白名单，真要并进去得先造 `config/tab-source.js` 行，与第 12 组同一条口径）。
+
+### 第 15~19 组·代理 shell 一轮推五组（memory / diagnose / daily / weibo / focus 各挂新页签）【已完成】
+- **入口**：61 → **50**。逐组读数：第 15 组 61→58（`memtable` / `cotdesk` / `kettle` → `memory` 九档）；
+  第 16 组 58→55（`sullydesk` / `backupdesk` / `accessdesk` → `diagnose` 六档）；
+  第 17 组 55→53（`weather` / `timeweaver` → `daily` 七档）；第 18 组 53→52（`creationdesk` → `weibo` 十二档）；
+  第 19 组 52→50（`clock` / `taskentry` → `focus` 六档）。**模块本体与视图一行未删、也一行未改**。
+- **机制换笔（本轮的要点）**：前 14 组是「一只 App 改两处」（`app.render(container)` + `view.render(target)`），一只一只改；
+  这五组把挂载收进公用件 `config/app-merge-host.js`：
+  - `mergedAppShell(shell, getTarget)` —— **代理 shell**：`Object.create(真 shell)` 继承一切，只覆盖三个「挂载点读数口」
+    （`getContentContainer` / `layerHost` / `screen`），三者当场都指向宿主给的容器；
+  - `hostSubBodies(host, body, tab)` —— **每档常驻子容器**：每档一个 div，换档时把它搬进新页签体，其余留在外面。
+  于是「把一只 App 挂进页签」变成宿主侧的一次改动，被并 App 不需要知道自己被并了。
+- **踩到的坑（写在账上）**：先只做代理、不做常驻子容器时，`r30-memory-extra` 场景四视口红：
+  记忆案头的**旧入口重定向**后根节点不出现（直接点页签是好的）。原因是 `memtable-view._mount` 缓存 root
+  （`if (this.root) return this.root`），而宿主壳每次换档都 `container.innerHTML = …` 重建 body ⇒
+  缓存 root 落到游离 DOM：画面「在」、用户看不见、控制台不报错。加 `hostSubBodies` 后 60 条读数转绿。
+  这条对后面每一只「缓存 root」的视图都成立，是本轮最有复用价值的一条。
+- **配置七件同口径**：`apps.js` 各留一行 R30 占位注释；`app-lazy-routes` 46 → 35；`app-consumption-matrix` 逐条删；
+  `app-library` 删库条目与类目键；`app-merge-aliases` +11 别名 +11 页签；`config/tab-source.js` 五行走廊跟改
+  （`memory` 九档 / `diagnose` 六档 / `daily` 七档 / `weibo` 十二档 / `focus` 六档）。
+- **靶心改投（产品侧）**：`config/task-entry.js` 的 `kettle`（`#notes`）/ `cotdesk`（`#items`）两条卡片靶心
+  → `{ appId:'memory', tab:'kettle' }` / `{ appId:'memory', tab:'cotdesk' }`。
+- **改过的判据**（不删只换规格）：`tests/system-v3650` A6 夹具 `kettle` → `search`（kettle 已并，不再自己注册路由；
+  判据治的是「按次数降序」）；同套件 C2 夹具 `kettle` → `weibo`（治的是「页签坏要如实点名」，不许被「靶心无路由」抢先）；
+  `app-entry-ratchet` ceiling 61 → 50 + history；`tests/r14_o1_app_reachability` 地板 61 → 50；
+  `tests/_lazy_routes.mjs` `MIN_ROWS` 46 → 35；`scripts/dead-export-check.mjs` 的 lazy-route `cls` 下限 46 → 35。
+- **定向验证**：新增 `tests/browser/scenarios/r30-memory-extra.scen.js`（四视口 **60 条读数 / fail=0**）：九档页签条与标签、
+  点「结构化记忆案头 / 思维链案头 / 对话水壶」各挂根节点（`.mt-root` / `.cd-root` / `.ktl-root`）、点回「记忆」本体照旧、
+  三条旧入口重定向到 `memory#那一档`、`VirtualPhone` 三槽位齐。
+  权门：`syntax` 2090 文件 / `registry`（样式投递 266 · 未覆盖 0）/ `app-entry-ratchet`（超基线 0）/ `dead-exports` /
+  `keys` / `named-import` 全绿；`system-v3650` + `r14_o1` + `v4190` 合计 **45/0**。
+- **与文档的分歧**：这几组都不在第四节的分组表里（第四节只给了大族），本轮按「先合并同类、宿主挑已有的页签壳」自选成组；
+  同样的口径会继续用到收尾（目标 14~16 个入口）。

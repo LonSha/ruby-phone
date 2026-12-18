@@ -20,15 +20,25 @@ import { silenceAlerts, silenceSummary } from '../../config/silence-guard.js';
 /* [R30 · 合并第 7 组] 诊断族：diagnose 当宿主，吸收诊断归因（diagnosereason）与诊断案头（diagdesk）
  *   两个入口。模块本体一行未删（apps/diagnose/diagnose-reason*.js 与 apps/diagdesk/ 全留）；
  *   被并关系真源 config/app-merge-aliases.js，页签条 / 补投公用件 config/app-merge-host.js。 */
-import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import {
+    ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell, hostSubBodies
+} from '../../config/app-merge-host.js';
 import { appSurfaceColor } from '../../config/app-surfaces.js';
 import { DiagnoseReasonApp } from './diagnose-reason-app.js';
 import { DiagdeskApp } from '../diagdesk/diagdesk-app.js';
+/* [R30 · 第 16 组] 系统治理三件：SullyOS 治理案头 / 备份恢复 / 无障碍操作台（本体与视图一行未改，走代理 shell）。 */
+import { SullydeskApp } from '../sullydesk/sullydesk-app.js';
+import { BackupdeskApp } from '../backupdesk/backupdesk-app.js';
+import { AccessdeskApp } from '../accessdesk/accessdesk-app.js';
 /** 宿主三档：诊断本体 + 两个被并进来的诊断族 App（顺序即页签条顺序）。 */
 const DIAGNOSE_HOST_TABS = [
     { id: 'diagnose', label: '诊断' },
     { id: 'diagnosereason', label: '诊断归因' },
-    { id: 'diagdesk', label: '诊断案头' }
+    { id: 'diagdesk', label: '诊断案头' },
+    /* [R30 · 第 16 组] 系统治理三件 */
+    { id: 'sullydesk', label: 'SullyOS 治理案头' },
+    { id: 'backupdesk', label: '备份恢复' },
+    { id: 'accessdesk', label: '无障碍操作台' }
 ];
 export class DiagnoseApp {
     constructor(phoneShell, storage) {
@@ -39,12 +49,18 @@ export class DiagnoseApp {
         this._hostTab = 'diagnose';
         this._diagnosereasonApp = null;
         this._diagdeskApp = null;
+        /* [R30 · 第 16 组] 系统治理三件的槽位 + 代理挂载现场。 */
+        this._sullydeskApp = null;
+        this._backupdeskApp = null;
+        this._accessdeskApp = null;
+        this._proxyTarget = null;
+        this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
     }
     /* [R30 · 合并第 7 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'diagnose', tab }。
      *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
     setTab(tab) {
         const t = String(tab || '');
-        const ok = ['diagnose', 'diagnosereason', 'diagdesk'];
+        const ok = ['diagnose', 'diagnosereason', 'diagdesk', 'sullydesk', 'backupdesk', 'accessdesk'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -63,7 +79,15 @@ export class DiagnoseApp {
                 ? (window.VirtualPhone.diagdeskApp = new DiagdeskApp(shell, storage))
                 : new DiagdeskApp(shell, storage);
         }
-        return { diagnosereason: this._diagnosereasonApp, diagdesk: this._diagdeskApp };
+        /* [R30 · 第 16 组] 三件走代理 shell：本体与视图一行未改，挂载点由宿主当场指定。 */
+        const sub = this._subShell;
+        if (!this._sullydeskApp) this._sullydeskApp = hasVp ? (window.VirtualPhone.sullydeskApp = new SullydeskApp(sub, storage)) : new SullydeskApp(sub, storage);
+        if (!this._backupdeskApp) this._backupdeskApp = hasVp ? (window.VirtualPhone.backupdeskApp = new BackupdeskApp(sub, storage)) : new BackupdeskApp(sub, storage);
+        if (!this._accessdeskApp) this._accessdeskApp = hasVp ? (window.VirtualPhone.accessdeskApp = new AccessdeskApp(sub, storage)) : new AccessdeskApp(sub, storage);
+        return {
+            diagnosereason: this._diagnosereasonApp, diagdesk: this._diagdeskApp,
+            sullydesk: this._sullydeskApp, backupdesk: this._backupdeskApp, accessdesk: this._accessdeskApp
+        };
     }
     /* 诊断本体（第一档）：原 render 那三行原样搬迁 —— 传了容器就画进页签体，没传就退回 diagnose-main 图层。 */
     _renderSelf(container) {
@@ -90,7 +114,9 @@ export class DiagnoseApp {
         if (!sub) { this._renderSelf(body); return; }
         /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
         ensureMergedAppAssets(tab);
-        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+        /* [R30 · 第 16 组] 挂载现场指到「本档常驻子容器」（换档时它被搬进新页签体，缓存 root 不会掉）。 */
+        this._proxyTarget = hostSubBodies(this, body, tab);
+        try { sub.render(); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
     }
 
     /**

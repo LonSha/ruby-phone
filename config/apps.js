@@ -261,14 +261,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'timeweaver',
-        name: '织光机',
-        icon: '🕰️',
-        color: '#e8a33d',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 16~18 组] timeweaver 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     {
         id: 'worldpulse',
         name: '世界脉搏',
@@ -329,14 +322,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'clock',
-        name: '时计',
-        icon: '🕓️',
-        color: '#60a5fa',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 19 组] clock 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     /* [R30 · 第 2 组·财务合并] ledger 入口已并进 asset（四档页签），此处不再单列。 */
     {
         id: 'asset',
@@ -362,19 +348,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.15.0 · 计划 #52 + #53] 洞察：使用统计（次数/时长/时段）+ 联系人互动分析。
-        //   两件事合成一个 App（一次注册接线，两分页）—— 它们共用「读本机已有痕迹」这一形态，
-        //   拆成两个 App 会多一整套注册点（桌面条目 / 懒加载分支 / 键前缀 / 样式投递）。
-        //   ★ 采集点在 `phone:openApp` 咽喉点（index.js），不在本 App 内：
-        //     统计必须在用户**不开洞察页**的时候也照记，否则「用了什么」的样本自带选择偏差。
-        id: 'usage',
-        name: '洞察',
-        icon: '📊',
-        color: '#f472b6',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 13 组·案头小件合并] usage（洞察）入口已并进 focus（四档页签），此处不再单列。 */
     {
         // [v2.99.0] 诊断中心：上游桥归因 / 字段三态 / 返回栈 / 源键规则，
         //   全部现取，不持久化任何状态（故无 storage 键、无需会话隔离登记）。
@@ -397,30 +371,8 @@ export const APPS = [
     },
     /* [R30 · 第 2 组·财务合并] accounting（记账）入口已并进 asset（四档页签），此处不再单列。 */
     /* [R30 · 第 9 组·财务续篇] piggy（存钱罐）入口已并进 asset（六档页签），此处不再单列。 */
-    {
-        // [v3.26.0] 正则过滤器：自定规则 → 预览改写结果 / 导出为 ST 正则脚本（缝合自 EPhone·xINOVO regex_filter）。
-        //   只缝「规则引擎 + 外壳保护 + 导出语义」；本 App 不改写任何消息正文
-        //   （正文改写的仲裁者是 config/tag-filter.js，同一块文本放两个改写者＝本仓最贵的形态）。
-        //   会话键走 ^regexfilter_ 前缀，随会话隔离。
-        id: 'regexfilter',
-        name: '正则过滤',
-        icon: '🪄',
-        color: '#6366f1',
-        badge: 0,
-        data: {}
-    },
-    {
-        // [v3.26.0] 打卡：作息清单 → 勾选 / 逐项备注 / 连续天数（缝合自 MyPhone punchcard）。
-        //   只缝「主叫侧的账」；源自建 IndexedDB 与「调模型生成角色作息表」两块不缝
-        //   （前者违零数据库铁律，后者是生成侧的活——本 App 只把聚合事实交给生成侧）。
-        //   会话键走 ^punchcard_ 前缀，随会话隔离。
-        id: 'punchcard',
-        name: '打卡',
-        icon: '🗓️',
-        color: '#0891b2',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 14 组·系统小件合并] regexfilter（正则过滤）入口已并进 workflow（四档页签），此处不再单列。 */
+    /* [R30 · 第 13 组·案头小件合并] punchcard（打卡）入口已并进 focus（四档页签），此处不再单列。 */
     /* [R30 · 第 12 组·外观自定义合并] avatarframe 入口已并进 widget（四档页签），此处不再单列。 */
     /* [R30 · 第 9 组·财务续篇] shop（商城）入口已并进 asset（六档页签），此处不再单列。 */
     {
@@ -435,20 +387,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v3.27.0] 天气：两份观测（角色所在地 / 你所在地）→ 码翻人话 → 带时效注入
-        //   （缝合自 EPhone·xINOVO WeatherService 的结构 + MyPhone 的 WMO 码表）。
-        //   源两路都自己发 fetch、自己拿定位、还读别的 App 的 indexedDB —— 三块都不缝
-        //   （新增模块零外部请求审计，定位归权限面，一个 App 不读另一个 App 的表）。
-        //   本件不请求天气：事实由用户（或宿主读到之后）填进来，只负责翻译与时效读数。
-        //   会话键走 ^weather_ 前缀，随会话隔离。
-        id: 'weather',
-        name: '天气',
-        icon: '🌤️',
-        color: '#0d9488',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 16~18 组] weather 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     /* [R30 · 第 3 组·信息流合并] taobao 入口已并进 weibo（九档页签），此处不再单列。 */
     {
         // [v3.30.0] 恋爱空间：天数 / 今日足迹 / 心情日记 + 心情罐子 / 情书 / 提问与回答 五块
@@ -518,29 +457,7 @@ export const APPS = [
         data: {}
     },
 
-    {
-        // [v3.40.0] 对话水壶：把模型已经说过的话收拾好（缝合自 SullyOS·小鼠机
-        //   xiaoshuji.html 的 Tandan 探店一族，实测 32 个函数 / 754 处命中）。
-        //   取六块的**治理面**：轮次分档与时长话术 / 选项协议裁切与去重 / 场景标签 /
-        //   单字语气词登记 / 破折号体检 / 记录封包与读数。
-        //   ★ 立场差：源是「替模型说话的那个」，本件是「把模型已经说的话收拾好」。
-        //   四块不缝：① **不自己调模型**（源 fetchTandanDetailReply 从本地存储直读
-        //   apiUrl / apiKey / selectedModel 并自己走 SSE 流）；② **不往对话里写楼层**
-        //   （源 addTandanRecordToChat 直接调宿主 addMessage）；③ **不碰宿主角色表**
-        //   （源直读 roles / getUserPersona / currentChatRole）；④ **不收外链、不落数据库**
-        //   （源壁纸走 IndexedDB、头像走 URL）。
-        //   四条偏离：① **轮次算不出来不许与「说了很久」同形**（源 NaN 落「很久」、
-        //   0 落「短暂」，两处都反）；② **单字语气词一律不保留**，只做登记读数；
-        //   ③ **选项要裁**（不足三个与超过三个都不许当合，源 split 后照单全收）；
-        //   ④ **破折号是一种读数，不是风格禁令**。
-        //   写盘三条键走 ^kettle_ 前缀随会话隔离。
-        id: 'kettle',
-        name: '对话水壶',
-        icon: '☕',
-        color: '#9a6b3f',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 15 组] kettle 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     /* [R30 · 第 4 组·健康合并] needsim 入口已并进 health（五档页签），此处不再单列。 */
     /* [R30 · 第 10 组·音乐合并] musicdesk（曲库案头）入口已并进 music（四档页签），此处不再单列。 */
     {
@@ -650,14 +567,7 @@ export const APPS = [
     //   要求草稿 / 动作台账四类分开存，源把四类全塞进
     //   一个宿主大对象，换角色后一起串味）。
     //   ★ 本件**不发请求、不改提示词、不抠正文、不注入条目**（裁定不等于注入）。
-    {
-        id: 'cotdesk',
-        name: '思维链案头',
-        icon: '🧠',
-        color: '#7b8ce0',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 15 组] cotdesk 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     // [v3.47.0] 诊断案头（素材缝合第 3 层第十一件）：缝 ST-MyriadKnots
     //   的准备阶段诊断片与迁识词表片、st_bs_biotracker 的存档迁移片
     //   （三片同族，合计 20613 字节 / 379 行）。
@@ -677,26 +587,7 @@ export const APPS = [
             /* [R30 · 第 7 组·诊断合并] diagdesk（诊断案头）入口已并进 diagnose（三档页签），此处不再单列。 */
     /* [R30 · 第 4 组·健康合并] uterus 入口已并进 health（五档页签），此处不再单列。 */
 
-    {
-        // [v3.49.0] 结构化记忆案头（memtable）：缝合自 EPhone·xINOVO 记忆表格一族
-        //   （memory_table.js 3245 行 / 119 函数，IIFE）。
-        //   取两块机制：① 三级册子与逐型归一（模板＞表（keyValue / rows 两型）＞
-        //   字段八型，坏值逐因报，上限只报不截）；② 更新包 → 逐条计划 → 按确认落库
-        //   （自写 XML 状态机，坏结构逐条报因；锁定与禁编字段落库前拦下）。
-        //   四处不缝：不发请求不拼提示词（源 buildTemplateDefinitionForPrompt 直打 AI）；
-        //   不用 DOMParser（源用宿主 DOMParser）；不写宿主数据库（源挂 Dexie 整块回写）；
-        //   不画图表（源 drawSparkline）。
-        //   三条偏离：认不出逐条报 unknown_* 不硬塞；锁定字段落库前拦下（源 best-effort 静默）；
-        //   超上限只报不截（源静默丢超额）。
-        //   写盘四条键走 ^memtable_ 前缀随会话隔离。
-        //   ★ 本件零网络、零 AI、零 DOMParser、零定时器、零 canvas。
-        id: 'memtable',
-        name: '结构化记忆案头',
-        icon: '📒',
-        color: '#7a5ea8',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 15 组] memtable 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
 
     /* [R30 · 第 3 组·信息流合并] socialguard 入口已并进 weibo（九档页签），此处不再单列。 */
     {
@@ -717,32 +608,11 @@ export const APPS = [
         /* [R30 · 第 5 组·知识合并] lexiscore（词法评分案头）入口已并进 memory（六档页签），此处不再单列。 */
     /* [R30 · 第 4 组·健康合并] periodmath 入口已并进 health（五档页签），此处不再单列。 */
     /* [R30 · 第 11 组·日常小件合并] annidate（纪念日数学案头）入口已并进 daily（五档页签），此处不再单列。 */
-    {
-        // [v3.51.0] 牌桌案头（cardtable）：缝合自 MyPhone 牌桌组件牌组与状态机一族（card-table.js 807 行）。
-        // 取差异面：雷诺曼 36 牌名表（仓内 tarot 权威没有）/ Fisher-Yates 洗牌 / 正逆位 50%（雷诺曼恒无）/ 抽牌状态机（back→selected→back，取消后序号重排）/ 选牌上限 12 满员报 full。不缝：IndexedDB 出图 / DOM 网格渲染 / overlay 弹层。★ 零图片、零数据库。
-        id: 'cardtable',
-        name: '牌桌案头',
-        icon: '🃏',
-        color: '#6a4a78',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 13 组·案头小件合并] cardtable（牌桌案头）入口已并进 focus（四档页签），此处不再单列。 */
 
     /* [R30 · 第 11 组·日常小件合并] summdesk（总结案头）入口已并进 daily（五档页签），此处不再单列。 */
 
-    {
-        // [v3.53.0] SullyOS 治理案头（sullydesk）：合并缝合自 SullyOS 三个治理小件（非网络非存储面）。
-        //   取三块机制：① exportGuard 导出凭据扫描（字段名十三词干 / 值面 sk-·Bearer·JWT·长密钥兜底 / 白名单字段 / dataURL 剥离 / 打码首4尾3 / 三态判定 safe·contains-secret·unexpected-secret）；
-        //   ② CharacterGroupFilter 分组过滤三档（全部·具体组·未分组，未分组=无组或组已不在册，计数随档联动，order→createdAt 回退排序）；
-        //   ③ contentFavorites 指纹面（FNV 双哈希 36 进制 / 引用幂等键三形 / 引用去重）。
-        //   不缝：React 组件渲染 / window.confirm / 宿主存储（getAsset/saveAsset）/ 音频（ttsRouter·voicePlayback）· DOM 演出面。
-        id: 'sullydesk',
-        name: 'SullyOS 治理案头',
-        icon: '🛡️',
-        color: '#4a5a78',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 16~18 组] sullydesk 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     {
         // [v3.54.0] 旅行记账案头（traveldesk）：缝合自 Perigee OS travel.js 的分账清算一族
         //   （toCNY 汇率折算 / 三型费用 shared·split·private / 余额计算 / 家庭归并 / 贪心内部清算双指针 / 外部债务表）。
@@ -755,19 +625,7 @@ export const APPS = [
         badge: 0,
         data: {},
     },
-    {
-        // [v3.65.0 · 拓展计划 X1] 任务入口（taskentry）：按「用户要做的事」聚合既有 App 与页签。
-        //   修前桌面是 81 件平铺网格，且 `phone:openApp` 的 detail 恒为 { appId }（9 处派发点实测），
-        //   「打开曲库的歌词页」做不到 —— 只能落在兜底页。本 App 只做**导航聚合**：
-        //   卡片是受限声明式的（读既有 App 的路由与页签白名单），不执行用户 JS、不改桌面布局。
-        //   零网络、零 AI、零外链；两条会话键 te_pins / te_ledger 随会话隔离。
-        id: 'taskentry',
-        name: '任务入口',
-        icon: '🧭',
-        color: '#4a5a6a',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 19 组] taskentry 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     {
         // [v3.89.0 · 拓展计划 R-X5] 声明式工作流：把需要手动串联的几步先声明成一条流程，
         //   默认 dry-run（先预览再确认），写步只能委托真实 owner（通知 / 日历 / 存档台草稿 /
@@ -780,47 +638,10 @@ export const APPS = [
         badge: 0,
         data: {},
     },
-    {
-        // [v3.90.0 · 拓展计划 R-X6] 创作工作台：把素材、角色、事件、目标 App 与发布前检查
-        //   真正连起来（X6 只到「素材→草稿」，X7 只到「多角色生图」，两版合并交付但没人把它们接上）。
-        //   素材五类（角色 / 事件 / 图片 / 曲目 / 文本）统一选择，可回溯到来源 ID；
-        //   发布前检查四类（缺素材 / 坏链接 / 目标权限 / 敏感标记）；发布动作仍由目标 App
-        //   的 owner 执行（本 App 没有 addMoment / publishUserPost / createNovel 的任何直接调用）。
-        //   零网络、零 AI、零外链。
-        id: 'creationdesk',
-        name: '创作台',
-        icon: '🎬',
-        color: '#6a4a5a',
-        badge: 0,
-        data: {},
-    },
-    {
-        // [v3.91.0 · 拓展计划 R-X7] 本地备份与恢复：手机数据主要存本地，长期使用需要安全导出、
-        //   迁移与回滚。四维范围（App / 会话 / 项目 / 素材）取交集选导出面；包体带身份
-        //   （魔标 / schema 版本 / 宿主版本 / 会话与分支范围 / 逐键敏感标记）；
-        //   旧版本包要么明确迁移要么明确拒绝；导入前只产计划（新增 / 还原 / 冲突 / 拒收逐条分类），
-        //   同一条记录重复导入幂等，会话与分支边界不可被打穿，本次导入可按写入逆序撤销。
-        //   零网络、零云端（默认不上传）。
-        id: 'backupdesk',
-        name: '备份恢复',
-        icon: '🧳',
-        color: '#4a5a6a',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 16~18 组] creationdesk 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
+    /* [R30 · 第 16~18 组] backupdesk 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     /* [R30 · 第 4 组·健康合并] caphealth 入口已并进 health（五档页签），此处不再单列。 */
-    {
-        // [v3.93.0 · 拓展计划 R-X9] 无障碍操作台：功能规模已很大，键盘 / 触摸可达性、
-        //   字体放大后的遮挡、状态只靠颜色、320px 窄屏排版此前没有统一出口。
-        //   三档操作层（标准 / 增强 / 大字号）+ 三件个性化（主题 / 紧凑 / 低动画指向既有真源）；
-        //   四态标记（空 / 未知 / 失败 / 成功）各带文字与符号，颜色只是附加。
-        id: 'accessdesk',
-        name: '无障碍操作台',
-        icon: '🦾',
-        color: '#5a6a8a',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 16~18 组] accessdesk 入口已并进宿主页签，注册块删（模块本体与视图一行未删）。 */
     {
         // [v4.48.0 · 第六期 R6-O1] 以事情为中心的手机：进行中事务的阶段 / 参与者 / 待决 / 动作引用。
         //   与「任务入口」（点过什么）/「剧情线」（账里有什么）分形：本 App 回答「这件事进行到哪一步」。
@@ -833,28 +654,8 @@ export const APPS = [
     },
     /* [R30 · 合并第 1 组] comms（会话台）不再单独注册：入口收进 phone 的「会话」页签，
      *   index.js 侧由 phone 直接实例化 CommsApp；模块与测试原地保留。 */
-    {
-        // [v4.186.0] 智能家居中枢：重构自 apps/iot/smart-home-ambient-iot-hub.js 的 40 行内核。
-        //   源把状态放在类字段、自己产叙事与 prompt 指令 —— 本件改为纯函数内核 + PhoneStorage，
-        //   注入只给读数。会话键走 ^iot_ 前缀，随会话隔离。
-        id: 'iot',
-        name: '智能家居',
-        icon: '🏠',
-        color: '#0ea5e9',
-        badge: 0,
-        data: {},
-    },
-    {
-        // [v4.187.0] 近场快传：重构自 apps/share/ 的两个死内核（nfc-airdrop-proximity-exchange
-        //   类持有 Map 自算 status / universal-sharesheet-intent-bus 编造 handlerUri 而无人监听）。
-        //   本件改为纯函数内核 + PhoneStorage，注入只给读数；会话键走 ^share_ 前缀。
-        id: 'share',
-        name: '近场快传',
-        icon: '📶',
-        color: '#38bdf8',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 14 组·系统小件合并] iot（智能家居）入口已并进 workflow（四档页签），此处不再单列。 */
+    /* [R30 · 第 14 组·系统小件合并] share（近场快传）入口已并进 workflow（四档页签），此处不再单列。 */
             // [v4.188.0] 情境通话声场：入口已并入 phone 的「声场」页签（R30 合并第 1 组），不再占注册项。
     /* [R30 · 第 3 组·信息流合并] social 入口已并进 weibo（九档页签），此处不再单列。 */
     {
