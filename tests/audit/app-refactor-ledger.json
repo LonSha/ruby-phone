@@ -17,9 +17,11 @@
   "refactor_marker_note": "已重构 = 目录下存在 *-core.js 或 *-data.js **且**该内核剔注释与字符串后不出现 purity_bans 里的任何符号。三态互斥：refactored（内核纯）/ core_impure（内核在场但不纯）/ no_core（无内核文件）；pending = 后两态之和。js_lines 为该目录全部 .js 行数合计，不是单个文件；settings 的 config/phone-color-face.js 属跨 App 复用纯函数族，与 apps/<dir>/*-core.js 不同层，不计入本判据。只证明内核抽出且未直接取时间/随机/碰宿主，不证明行为等价 / 接线完整 / 真机跑对",
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 74,
+    "apps_ids": 70,
     "dir_only": [
       "accounting",
+      "achievement",
+      "annidate",
       "audio",
       "bilibili",
       "call",
@@ -34,6 +36,7 @@
       "lofter",
       "magazine",
       "moments",
+      "mood",
       "musicdesk",
       "needsim",
       "network",
@@ -48,6 +51,7 @@
       "socialguard",
       "soundkit",
       "sourcebook",
+      "summdesk",
       "taobao",
       "tieba",
       "uterus",
@@ -252,7 +256,7 @@
     {
       "dir": "achievement",
       "js_files": 3,
-      "js_lines": 392,
+      "js_lines": 394,
       "core_files": [
         "achievement-data.js"
       ],
@@ -264,7 +268,7 @@
           "fetch": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "affairs",
@@ -298,14 +302,14 @@
     {
       "dir": "annidate",
       "js_files": 3,
-      "js_lines": 507,
+      "js_lines": 515,
       "core_files": [
         "annidate-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "archive",
@@ -518,7 +522,7 @@
     {
       "dir": "daily",
       "js_files": 4,
-      "js_lines": 409,
+      "js_lines": 526,
       "core_files": [
         "daily-data.js"
       ],
@@ -940,14 +944,14 @@
     {
       "dir": "mood",
       "js_files": 3,
-      "js_lines": 480,
+      "js_lines": 489,
       "core_files": [
         "mood-core.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "music",
@@ -1364,14 +1368,14 @@
     {
       "dir": "summdesk",
       "js_files": 3,
-      "js_lines": 416,
+      "js_lines": 421,
       "core_files": [
         "summdesk-data.js"
       ],
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "taobao",

@@ -12804,7 +12804,7 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                                  * （class PhoneShell），它没有 .dataset —— 往它上面写等于写进虚空
                                  * （「读不到冒充写成功」的老坑；o4-dataset-readout 浏览器读数当场抓住过）。 */
                                 if (col) {
-                                    window.VirtualPhone._r25O4.collect = () => col;
+                                    window.VirtualPhone._r25O4.collect = () => (appStyleLoader ? appStyleLoader.collect() : col);
                                     document.body.dataset.appStyleLoaded = String(col.loaded);
                                     document.body.dataset.appStyleDegraded = String(col.degraded);
                                     document.body.dataset.appStyleBytesOut = String(col.bytesOut);

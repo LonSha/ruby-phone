@@ -32,8 +32,11 @@
 /** 表文件相对仓库根的路径（dead-export 门认的同一个文件）。 */
 export const LAZY_ROUTE_TABLE_REL = 'config/app-lazy-routes.js';
 
-/** 表行数下限：低于它即视为表被删/结构漂移，fail-closed 拒判。 */
-export const MIN_ROWS = 60;
+/* 表行数下限：低于它即视为表被删/结构漂移，fail-closed 拒判。
+ * [R30 · 第 11 组] 入口收敛到 70 后，懒加载表剩 58 行（74 → 70 时又少 4 行），
+ *   下限从 60 下调到 52 —— 仍远高于「表被删/漂成空面」的判别线（那会是 0 行），
+ *   只留出合并期的正常下行空间，不放宽成「0 行也算过」。 */
+export const MIN_ROWS = 52;
 
 /** 解析表原文 → [{ id, module, key, cls, errTitle }]。
  *  只认**五字段齐备**的行；字段缺失的行跳过并计入 `skipped`（挂在校验器上）。 */

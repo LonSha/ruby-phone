@@ -109,12 +109,18 @@ export class MoodView {
         document.head.appendChild(link);
     }
 
-    render(drives, jiwen, memory) {
+    render(drives, jiwen, memory, target) {
         this._state = { drives, jiwen, memory };
         this._loadV4CSS();
+        const html = this._layout(drives, jiwen, memory);
+        /* [R30 · 第 11 组] 宿主页签体：给了容器就地画（样式随 HTML 走、事件同款绑），不整屏换页。 */
+        const host = target || this._container || null;
+        if (target) this._container = target;
+        if (host) {
+            try { host.innerHTML = html; this._syncBinding(host); return; } catch (_e) { /* 退回整屏通路 */ }
+        }
         const shell = this.app && this.app.phoneShell;
         if (!shell || typeof shell.setContent !== 'function') return;
-        const html = this._layout(drives, jiwen, memory);
         try { shell.setContent(html, 'mood-main'); } catch (_e) { /* 宿主夹具不接收内容：不抛 */ }
         /* setContent 之后容器实体不一定能拿到（夹具里是桩），拿不到就不绑事件。 */
         try {

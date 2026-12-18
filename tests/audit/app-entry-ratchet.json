@@ -1,7 +1,7 @@
 {
-  "ceiling": 74,
+  "ceiling": 70,
   "updatedAt": "2026-12-18",
-  "note": "R30 入口数 ratchet 基线。初始实测 106。只许往下改：第 1 组 106→104（通讯 comms / callscene 并进 phone）；第 2 组 104→101（财务 wallet / ledger / accounting 并进 asset）；第 3 组 101→93（信息流 xhs / bilibili / pixiv / lofter / tieba / taobao / social / socialguard 并进 weibo 的九档页签）；第 4 组 93→89（健康 uterus / caphealth / periodmath / needsim 并进 health 的五档页签）；第 5 组 89→84（知识 sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签）；第 6 组 84→82（文本试算器 weibotext / bilifmt 并进 weibo 的十一档页签）；第 7 组 82→80（诊断 diagnosereason / diagdesk 并进 diagnose 的三档页签）；第 8 组 80→79（通话文本 phonetext 并进 phone 的五档页签）；第 9 组 79→77（财务续篇 shop / piggy 并进 asset 的六档页签）；第 10 组 77→74（音乐 musicdesk / soundkit / musiccore 并进 music 的四档页签）；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由。",
+  "note": "R30 入口数 ratchet 基线。初始实测 106。只许往下改：第 1 组 106→104（通讯 comms / callscene 并进 phone）；第 2 组 104→101（财务 wallet / ledger / accounting 并进 asset）；第 3 组 101→93（信息流 xhs / bilibili / pixiv / lofter / tieba / taobao / social / socialguard 并进 weibo 的九档页签）；第 4 组 93→89（健康 uterus / caphealth / periodmath / needsim 并进 health 的五档页签）；第 5 组 89→84（知识 sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签）；第 6 组 84→82（文本试算器 weibotext / bilifmt 并进 weibo 的十一档页签）；第 7 组 82→80（诊断 diagnosereason / diagdesk 并进 diagnose 的三档页签）；第 8 组 80→79（通话文本 phonetext 并进 phone 的五档页签）；第 9 组 79→77（财务续篇 shop / piggy 并进 asset 的六档页签）；第 10 组 77→74（音乐 musicdesk / soundkit / musiccore 并进 music 的四档页签）；第 11 组 74→70（日常小件 summdesk / annidate / mood / achievement 并进 daily 的五档页签）；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由。",
   "history": [
     {
       "at": "2026-12-17",
@@ -52,6 +52,11 @@
       "at": "2026-12-18",
       "ceiling": 74,
       "why": "第 10 组·音乐：musicdesk（曲库案头）/ soundkit（音效盒）/ musiccore（歌词与模式）并进 music 的四档页签（模块本体一行未删）"
+    },
+    {
+      "at": "2026-12-18",
+      "ceiling": 70,
+      "why": "第 11 组·日常小件：summdesk（总结案头）/ annidate（纪念日数学）/ mood（心境）/ achievement（成就簿）并进 daily（生活织机）的五档页签（模块本体一行未删；子 App 的 render 收可选容器 container；宿主补 openRef 转投口）"
     }
   ]
 }

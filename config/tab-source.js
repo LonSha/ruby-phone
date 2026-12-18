@@ -48,6 +48,11 @@ export const TABS_BY_APP = Object.freeze({
         file: 'apps/cotdesk/cotdesk-app.js', shape: 'array',
         note: '思维链案头；兜底条目页'
     }),
+    daily: Object.freeze({
+        tabs: Object.freeze(['daily', 'summdesk', 'annidate', 'mood', 'achievement']),
+        file: 'apps/daily/daily-app.js', shape: 'array',
+        note: '生活织机宿主五档：生活织机 / 总结案头 / 纪念日 / 心境 / 成就簿（R30 合并第 11 组）'
+    }),
     doujin: Object.freeze({
         tabs: Object.freeze(['shop', 'market', 'cart', 'shelf']),
         file: 'apps/doujin/doujin-app.js', shape: 'array',

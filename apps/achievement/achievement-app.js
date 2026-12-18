@@ -82,8 +82,10 @@ export class AchievementApp {
     this.data = new AchievementData(this.storage);
   }
 
-  render() {
-    const screen = this.phoneShell.layerHost?.('achievement-main') || this.phoneShell.screen;
+  /* [R30 · 第 11 组] 收可选容器（宿主页签体）：给了容器就画进页签体，不整屏换页。 */
+  render(container) {
+    if (container) this._container = container;
+    const screen = this._container || this.phoneShell.layerHost?.('achievement-main') || this.phoneShell.screen;
     this._mounted = true;
     this.view.render(screen);
   }

@@ -16,6 +16,8 @@ export class DailyView {
     constructor(app, shell) {
         this.app = app; this.shell = shell;
         this._root = null; this._boundRoot = null; this._flash = ''; this._rule = LIFE_RULES[0].ruleId;
+        /* [R30 · 第 11 组] 宿主页签体（可选容器）：不传时与合并前一致，仍走 shell.getContentContainer。 */
+        this._container = null;
     }
 
     _ensureCss() {
@@ -29,9 +31,10 @@ export class DailyView {
         } catch (_e) { /* 无头如实不注入 */ }
     }
 
-    render() {
+    render(target) {
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        if (target) this._container = target;
+        const container = this._container || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');

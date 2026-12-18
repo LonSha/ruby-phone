@@ -192,14 +192,7 @@ export const APPS = [
     },
     // 第四行：新增整合扩展生态 (灵感工坊/成就簿/小红书/贴吧)
         /* [R30 · 第 5 组·知识合并] playbook（灵感工坊）入口已并进 memory（六档页签），此处不再单列。 */
-    {
-        id: 'achievement',
-        name: '成就簿',
-        icon: '🏆',
-        color: '#f59e0b',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 11 组·日常小件合并] achievement（成就簿）入口已并进 daily（五档页签），此处不再单列。 */
     /* [R30 · 第 3 组·信息流合并] xhs 入口已并进 weibo（九档页签），此处不再单列。 */
     /* [R30 · 第 3 组·信息流合并] tieba 入口已并进 weibo（九档页签），此处不再单列。 */
     {
@@ -243,14 +236,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        id: 'mood',
-        name: '心境',
-        icon: '🌈',
-        color: '#6366f1',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 11 组·日常小件合并] mood（心境）入口已并进 daily（五档页签），此处不再单列。 */
     {
         id: 'tarot',
         name: '塔罗',
@@ -754,16 +740,7 @@ export const APPS = [
     },
         /* [R30 · 第 5 组·知识合并] lexiscore（词法评分案头）入口已并进 memory（六档页签），此处不再单列。 */
     /* [R30 · 第 4 组·健康合并] periodmath 入口已并进 health（五档页签），此处不再单列。 */
-    {
-        // [v3.51.0] 纪念日数学案头（annidate）：缝合自 MyPhone 纪念日模块日期数学一族（anniversary.js 682 行）。
-        // 三形天数（已过去·距离·就是今天）/ 四类提醒（当天·前一天·每年当天·每年前一天，周年数>0 才算）/ 星座表（逐月分界）/ 当日幂等预警。不缝：IndexedDB / DOM 轮播（setInterval 换星标项）/ 图片上传（出图面）。★ 零网络、零定时器、零出图。
-        id: 'annidate',
-        name: '纪念日数学案头',
-        icon: '📅',
-        color: '#635368',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 11 组·日常小件合并] annidate（纪念日数学案头）入口已并进 daily（五档页签），此处不再单列。 */
     {
         // [v3.51.0] 牌桌案头（cardtable）：缝合自 MyPhone 牌桌组件牌组与状态机一族（card-table.js 807 行）。
         // 取差异面：雷诺曼 36 牌名表（仓内 tarot 权威没有）/ Fisher-Yates 洗牌 / 正逆位 50%（雷诺曼恒无）/ 抽牌状态机（back→selected→back，取消后序号重排）/ 选牌上限 12 满员报 full。不缝：IndexedDB 出图 / DOM 网格渲染 / overlay 弹层。★ 零图片、零数据库。
@@ -775,20 +752,7 @@ export const APPS = [
         data: {}
     },
 
-    {
-        // [v3.52.0] 总结案头（summdesk）：缝合自 Kawaii 主题包总结引擎格式归一与游标一族（05 base.js 2869 行，非网络面）。
-        //   取两块机制：① 总结文本解析（标题六形与正文四形标记匹配、无正文剥标题行、无标题首行截 15 字加省略号、终回退「记忆碎片」、标题组装=标题-条数-日期）；
-        //   ② 双通道自动总结游标（普通/真向量两套独立游标：chunk×间隔初始位、超长收口、成批推进、失败回滚批次起点）。
-        //   不缝：fetch 双 provider 生成（源是发请求的那个人）/ 出图压缩 / 备份导入导出 / DnD 设置面。
-        //   偏离：解析各形态落到哪一格逐条报 notes（源静默回退）；
-        //   ★ 零网络、零 AI、零出图。
-        id: 'summdesk',
-        name: '总结案头',
-        icon: '📜',
-        color: '#7a5a2a',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 11 组·日常小件合并] summdesk（总结案头）入口已并进 daily（五档页签），此处不再单列。 */
 
     {
         // [v3.53.0] SullyOS 治理案头（sullydesk）：合并缝合自 SullyOS 三个治理小件（非网络非存储面）。

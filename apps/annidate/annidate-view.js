@@ -47,20 +47,26 @@ export class AnnidateView {
         this._boundEl = null;
         this._hClick = null;
         this._lastIntake = null;
+        /* [R30 · 第 11 组] 宿主页签体（可选容器）+ 缓存 root 的容器身份。 */
+        this._container = null;
+        this._rootContainer = null;
     }
 
     /* ---------- 1. 挂载 ---------- */
 
-    _mount() {
-        if (this.root) return this.root;
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = (shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null;
+        const container = target || ((shell && typeof shell.getContentContainer === 'function') ? shell.getContentContainer() : null);
         if (!container) return null;
+        /* [R30 · 第 11 组] 宿主页签体每次可能换节点：容器换了必须重建 root，
+         *   否则缓存下来的 root 挂在已摘掉的旧节点上，切回页签看到空白。 */
+        if (this.root && this._rootContainer === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'ad-root';
         container.appendChild(root);
         this.root = root;
+        this._rootContainer = container;
         this._bind(root);
         return root;
     }
@@ -76,10 +82,11 @@ export class AnnidateView {
         document.head.appendChild(link);
     }
 
-    render(vm) {
+    render(vm, target) {
         this._loadV4CSS();
-                this._lastVm = vm || {};
-        const el = this._mount();
+        this._lastVm = vm || {};
+        if (target) this._container = target;
+        const el = this._mount(this._container);
         if (!el) return;
         el.innerHTML = this._html(this._lastVm);
     }

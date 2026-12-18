@@ -51,11 +51,14 @@ export class MoodApp {
         } catch (e) { return null; }
     }
 
-    render() {
-        if (!this.phoneShell?.setContent) return;
+    /* [R30 · 第 11 组] 收可选容器（宿主页签体）：给了容器就地画，不整屏换页；
+     *   不传时与合并前一致（走 shell.setContent）。 */
+    render(container) {
         const drives = this._getDrivesState();
         const jiwen = this._getJiwenState();
         const memory = this._getMemoryStats();
+        if (container) { this.view.render(drives, jiwen, memory, container); return; }
+        if (!this.phoneShell?.setContent) return;
         this.view.render(drives, jiwen, memory);
     }
 }

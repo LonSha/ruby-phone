@@ -102,7 +102,10 @@ export const TE_CARDS = Object.freeze([
         label: '今天有哪些事',
         hint: '约会 / 纪念日 / 番茄钟 / 打卡',
         targets: Object.freeze([
-            Object.freeze({ appId: 'annidate', tab: null, note: '纪念日数学' }),
+            /* [R30 · 第 11 组·日常小件合并] 纪念日数学的入口已并进 daily 的页签：
+             *   靶心改投宿主 + 页签（daily 的五档白名单见 config/tab-source.js 的 daily 行），
+             *   不再指向不再单列的 appId —— 那会让卡片落进「没有这个 App」的空路。 */
+            Object.freeze({ appId: 'daily', tab: 'annidate', note: '纪念日数学' }),
             Object.freeze({ appId: 'calendar', tab: null, note: '日历' }),
             Object.freeze({ appId: 'focus', tab: null, note: '番茄钟' }),
             Object.freeze({ appId: 'punchcard', tab: null, note: '打卡' })

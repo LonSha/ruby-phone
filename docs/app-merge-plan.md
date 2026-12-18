@@ -481,3 +481,67 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑬段，458305 行）、`tests/audit/status-ledger.json`（场景 43）、
   `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
   `dead-method / dead-module` 基线。
+
+### 第 11 组·日常小件（daily ← summdesk / annidate / mood / achievement）【已完成】
+- **入口**：`config/apps.js` 删 4 条注册（注册数 74 → **70**，各留一行 R30 占位注释；ratchet 基线下调到
+  70 + history 追加第 11 组）；`config/app-lazy-routes.js` 删 4 行（`APP_LAZY_ROUTES` 62 → 58）；
+  `config/app-consumption-matrix.js` 删 4 行；`config/app-library.js` 删 4 键。
+  **模块本体一行未删**（`apps/summdesk/`、`apps/annidate/`、`apps/mood/`、`apps/achievement/` 全留，
+  它们的目录就是本体目录 ⇒ 不需要 `MERGED_APP_HOME_DIRS` 例外）。
+- **宿主选型（为什么不按文档建议的 settings）**：第四节建议桌面小件并入 `settings` 的二级页或直接删，
+  但 `settings` 是 11,655 行的巨型主 App 且**没有现成页签白名单**，`calendar` 只有 `render()`；
+  而 `daily`（生活织机）是活着的 App、体量小（`daily-app.js` 77 行）、已有独立视图与壳，
+  把四只日常小件挂进去最省接线、也不往巨型文件里再塞壳。沿用前 10 组的判据「先选活着的宿主」。
+- **能力挂载点**：`apps/daily/daily-app.js` 77 → 191（+114/−2）—— `DAILY_HOST_TABS` 五档
+  （生活织机 / 总结案头 / 纪念日 / 心境 / 成就簿）、`setTab()` 白名单写成内联五档数组（不补就是「点了没反应」）、
+  `_ensureSubApps()` 懒建四只子实例并挂 `window.VirtualPhone.summdeskApp` / `annidateApp` / `moodApp` /
+  `achievementApp`、`_renderHostShell()` 把页签条 + 页签体画在 `phoneShell.getContentContainer()`
+  （`hostTabBarHtml(..., { maxCols: 3 })`，页签体 `.daily-hub-body`，`ensureMergedAppAssets(tab)` 补投子 App 样式，
+  子页签渲染异常写「页签加载失败：<tab>」）、`render()` 改走宿主壳、构造期 `_hostTab='daily'` 与四个子槽位全部置 null、
+  `onChatChanged()` 连 `window.VirtualPhone.*` 槽位一起丢。`config/tab-source.js` 新增 `daily` 五档 array 行
+  （与 `setTab` 逐条对账）。`apps/daily/daily-view.js` 110 → 113（`render(target)` 记 `_container`）。
+- **子 App 接宿主容器**：`summdesk-app` / `annidate-app`（121→122 / 119→120）+ 两个 view（109→113 / 263→270）的
+  `render(vm, target)` 收**可选**宿主容器并 `_mount(target)`，用 `_rootContainer` 判断「同容器复用旧根、换容器重挂」
+  （`daily` / `summdesk` / `annidate` 原来都把 root 缓存在 `this.root` 且只认 `shell.getContentContainer()`）；
+  `mood-app` 62 → 65、`mood-view` 385 → 391 的 `render(drives, jiwen, memory, target)` 有宿主容器时直接
+  `host.innerHTML = html; this._syncBinding(host)`（无参调用与合并前逐字一致，原来走 `shell.setContent` + `layerHost`）；
+  `achievement-app` 90 → 92 的 `render(container)` 记 `_container` 后转 `view.render(screen)`。
+  九件 App 侧合计净增 **141** 行。
+- **新增 `openRef(ref)`**：宿主必须自己按 `ref.kind` 拨页签（`{ memory: 'summdesk', item: 'annidate' }`），
+  未知 kind 返回 `{ ok:false, reason:'unknown_kind' }` 而不是静默 —— 沿用第 10 组「宿主不能假装收下」的口径。
+- **旧入口不失效**：`config/app-merge-aliases.js` +10（4 别名 + 4 页签 + 注释）；
+  `config/task-entry.js` 的 `today` 卡片靶心 `{ appId:'annidate', tab:null }` → `{ appId:'daily', tab:'annidate' }`。
+- **改过的判据**（不删只换规格）：`tests/_lazy_routes.mjs` 的 `MIN_ROWS` 60 → 52 与 `tests/system-v255` A3 同口径
+  （懒加载表只剩 58 行，仍 fail-closed）；`tests/system-v3130` D4 锚点 `apps/mood/mood-app.js` → `apps/kettle/kettle-app.js`
+  （被并的 appId 不再自己路由）；`tests/system-v3550` 的 `recompute` 给 F2 集合补「被并子 App 的 F2 命中回填给宿主」
+  （`import { mergedHostOf }`，引擎仍按被并 appId 发靶心、咽喉处经别名改写 ⇒ 宿主行必须声明 `F2_search: true`），
+  同时把 D3/D5 破坏夹具从 `mood` 换成仍在册的 `settings`；`config/app-consumption-matrix.js` 撤掉 `NA.mood` 台账条
+  （台账键集必须等于「六面全无」行集），并把 `daily` 与 `asset` 的 `F2_search` 由 false 改 true；
+  `tests/audit/app-entry-ratchet.json` ceiling 74 → 70 + history；
+  `tests/r14_o1_app_reachability` 硬下限 74 → 70；
+  `tests/audit/lifecycle_declarative_baseline.json` 刷读数 `slots 84 → 80` / `app_slots 68 → 65` /
+  `app_slot_share 81.0% → 81.25%`（接线点 59、App 出口 47、非 App 12、P1/P2/P3 16/20/23、签名 89/1/1/8、
+  App 类 99 一字未动，`criteria_pass_count 0`，verdict 仍 `not_done`）。
+- **定向验证**：新增 `tests/browser/scenarios/r30-daily-host.scen.js`，四视口 **72 条读数、fail=0**：
+  首屏页签条五档与标签 `生活织机|总结案头|纪念日|心境|成就簿` / 首档真挂 `.daily-root` /
+  点「总结案头」真挂 `.sm-root`（18 子节点）/「纪念日」`.ad-root`（14）/「心境」`.mood-root`（23）/
+  「成就簿」`.ach-root`（30）/ 点回「生活织机」本体与页签条同在 / 四条旧入口重定向到 `daily#那一档`
+  （`hostTab=summdesk|annidate|mood|achievement`）/ `VirtualPhone` 四个槽位齐。
+  相关套件定向复跑：v324 16/0、v255 13/0、v3130 19/0、v3550 18/0、v3650 24/0、v3660 23/0、v4190 19/0、
+  v3370 58/0、v3420 84/0、v4100 24/1（只差 C2 的 readings 回放，见下）、config-engine-ledger 9/0。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 70）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑭段，**458418 行 / 51 个大文件**，比第 10 组 +113；
+  注：`scan_file_size_ceiling --write` 不会保留 `r30_merge_note`，需像前几组一样手工补回并追加新段）、
+  `tests/audit/status-ledger.json`（场景 43 → 44）、`PLAN.md`（`apps_id` 70 条 id）、`tests/audit/app-refactor-ledger.json`、
+  `reach-map`、`event_subscribers`、`dead-method / dead-module` 基线（新增 0）。
+- **顺手修了一处 HEAD 上既有的红（不是本组引入，已实测对比 HEAD 同样红）**：
+  `tests/browser/scenarios/o4-style-lazy.scen.js` 的 `o4-receipts` 读数 `loaded=0` ——
+  `index.js:12807` 在懒加载分支里把 `window.VirtualPhone._r25O4.collect` 覆盖成**冻结快照** `() => col`
+  （打开宿主时 needsim / soundkit 的样式回执还没落盘，快照就永久停在 0），改成
+  `() => (appStyleLoader ? appStyleLoader.collect() : col)`（活读数）。一行改动，`index.js` 仍 15947 行（天花板未动）。
+  改后 `o4-style-lazy` 四视口 fail=0、`tests/r25_o4_style_lazy.test.mjs` 10/0；全量浏览器门分 8 批重跑
+  （44 场景 / **2272 条读数** / FAIL 0）并回放落盘 `tests/audit/browser_readings.json`（mode=replay，
+  `tests/system-v4100.test.mjs` C2 转绿 25/0）。
+- **与文档的分歧（如实记下）**：第四节原建议桌面小件「并入 settings 的二级页或直接删」，本轮选了 `daily` 当宿主；
+  这是执行口径上的偏离，理由是宿主可用性与体积（见上）。若后续坚持并入 `settings`，需先给 `settings` 造页签白名单
+  与 `config/tab-source.js` 行，再按同一支笔迁移。

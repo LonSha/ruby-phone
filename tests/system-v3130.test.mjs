@@ -479,12 +479,14 @@ test('D3 ★★★ 负控制：读出口改名回 snapshot ⇒ 判据 4 在破�
 });
 
 test('D4 ★★★ 负控制：真源码里拆掉一处 import 旁听 ⇒ 判据 3（B1 同款）转红', () => {
-    /* 同 B1：取判据面（mood 一行就在表里，module 字段即原 spec，故锚点照旧恰中 1 次）。 */
+    /* 同 B1：取判据面。★ 夹具必须用**仍在懒加载表里**的 App —— [R30 · 第 11 组]
+     *   mood 已并进 daily 的页签，它的表行随之撤掉，拿它当锚点就变成「锚点 0 命中」
+     *   （那是夹具过期，不是判据失效）；改用仍在表内的 kettle，判据口径一字未改。 */
     const src = routeSurface(readRel('index.js'), readRepoTable());
-    const anchor = "bootTiming.instrumentImport(import('./apps/mood/mood-app.js'), './apps/mood/mood-app.js')";
+    const anchor = "bootTiming.instrumentImport(import('./apps/kettle/kettle-app.js'), './apps/kettle/kettle-app.js')";
     assert.equal(src.split(anchor).length - 1, 1, '锚点应恰好命中 1 次');
     assert.equal(scanImportWiring(src).bare.length, 0, '阳性对照：原版上必须是 0 处裸 import');
-    const broken = src.replace(anchor, "import('./apps/mood/mood-app.js')");
+    const broken = src.replace(anchor, "import('./apps/kettle/kettle-app.js')");
     const scan = scanImportWiring(broken);
     assert.equal(scan.bare.length, 1, '★ 去掉旁听后裸 import 未被发现（判据失效）');
     assert.ok(scan.bare[0] > 0, '转红须指得出行号');

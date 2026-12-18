@@ -110,10 +110,11 @@ export class AnnidateApp {
     }
     clearAll() { this._items = []; this._writeRaw(AD_ITEMS_KEY, []); }
     onChatChanged() { this._probe(); this._focus = ''; this.render(); }
-    render() {
+    /* [R30 · 第 11 组] 收可选容器（宿主页签体）并转发；不传与合并前一致。 */
+    render(container) {
         this._probe();
         if (!this._view) this._view = new AnnidateView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), container);
     }
     _vm() { return { items: this._items, lastAlert: this._lastAlert, lastMatches: this._lastMatches, readings: this.readings(), focus: this.focusRow() }; }
 }

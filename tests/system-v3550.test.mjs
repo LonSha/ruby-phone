@@ -24,6 +24,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { routeSurface, readRepoTable, parseLazyRoutes } from './_lazy_routes.mjs';
+/* [R30 · 第 11 组] 复算 F2 时要知道「哪些 App 已被并进宿主」：引擎仍按被并 appId 发靶心，
+ *   咽喉处经别名表改写成「宿主 + 页签」——宿主的 F2 读数必须把子 App 的源算进来。 */
+import { mergedHostOf } from '../config/app-merge-aliases.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -180,6 +183,15 @@ function recompute(root) {
 
     /* F2：全局搜索源表（appId 字段字面量） */
     const F2 = new Set([...readFrom(root, SEARCH_REL).matchAll(new RegExp('appId: ' + Q + '([^' + Q + ']+)' + Q, 'g'))].map((m) => m[1]));
+    /* [R30 · 第 11 组] 被并进宿主的 App 仍由引擎按**自己的 appId** 发靶心（OPEN_REF_KINDS 归属不许改，
+     *   否则 normalizeOpenRef 会判 ref-app-mismatch），咽喉处再经别名表改写成「宿主 + 页签」。
+     *   ⇒ 宿主的搜索可达性 = 自己 ∪ 被并子 App：这里把子 App 的 F2 命中回填到宿主，
+     *   否则矩阵按「宿主承接了可搜索的两只」声明 F2_search: true 会被判成「与磁盘不符」，
+     *   而 v3660 D3 又要求宿主行必须为 true（两门自相矛盾）。 */
+    for (const id of [...F2]) {
+        const host = mergedHostOf(id);
+        if (host) F2.add(host);
+    }
     /* F3：通知落点映射表（每行形如 [别名, appId] 对） */
     const F3 = new Set([...readFrom(root, NOTIFY_REL).matchAll(new RegExp(BS + '[' + Q + '[^' + Q + ']*' + Q + ', ' + Q + '([^' + Q + ']+)' + Q + BS + ']', 'g'))].map((m) => m[1]));
     /* F4：微信链路独立注入表（app: _vp.<实例变量>） */
@@ -708,9 +720,11 @@ const D = [
         'dir: "search", faces: Object.freeze({ F1_inject: true',
         'matrixProblems'],
     /* D3：删掉一行（漏一个 App） */
+    /* [R30 · 第 11 组] 夹具改用仍在册的 settings —— mood 已并进 daily 的页签，
+     *   它的矩阵行随之撤掉，拿它当锚点就变成「破坏锚点不唯一（0 命中）」。判据口径一字未改。 */
     ['D3 矩阵删掉一行（漏一个 App）', MATRIX_REL,
-        'Object.freeze({ appId: "mood",',
-        'Object.freeze({ appId: "moodx",',
+        'Object.freeze({ appId: "settings",',
+        'Object.freeze({ appId: "settingsx",',
         'matrixProblems'],
     /* D4：台账里塞一条放行条（磁盘上有面却记成不适用） */
     ['D4 台账塞放行条（磁盘有面却记成不适用）', MATRIX_REL,
@@ -719,9 +733,10 @@ const D = [
             '    wechat: "微信不适用（故意写错的放行条）——用于验证双向对账真在算。",' + NL,
         'naProblems'],
     /* D5：删掉一个真·六面全无 App 的台账条（漏登） */
+    /* [R30 · 第 11 组] 夹具改用仍在册的 settings（mood 的台账条已随其并入 daily 一并撤下）。 */
     ['D5 台账漏登（六面全无的 App 没进账）', MATRIX_REL,
-        '    mood: "',
-        '    moodz: "',
+        '    settings: "',
+        '    settingsz: "',
         'naProblems'],
     /* D6：FACE_KEYS 少一列 */
     ['D6 FACE_KEYS 少一列（列面缺一条）', MATRIX_REL,

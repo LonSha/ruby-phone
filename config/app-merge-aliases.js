@@ -65,6 +65,11 @@ export const MERGED_APP_ALIASES = Object.freeze({
     musicdesk: 'music',
     soundkit: 'music',
     musiccore: 'music',
+    /* 第 11 组 · 日常小件（宿主：daily 的五档页签 生活织机/总结案头/纪念日/心境/成就簿） */
+    summdesk: 'daily',
+    annidate: 'daily',
+    mood: 'daily',
+    achievement: 'daily',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -159,6 +164,11 @@ export const MERGED_APP_TABS = Object.freeze({
     musicdesk: 'musicdesk',
     soundkit: 'soundkit',
     musiccore: 'musiccore',
+    /* 第 11 组 · 日常小件（宿主页签 id 即被并的 appId） */
+    summdesk: 'summdesk',
+    annidate: 'annidate',
+    mood: 'mood',
+    achievement: 'achievement',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

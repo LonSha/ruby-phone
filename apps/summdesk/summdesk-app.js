@@ -113,10 +113,11 @@ export class SummdeskApp {
     }
     clearMemories() { this._memories = []; this._writeRaw(SM_MEMORIES_KEY, []); }
     onChatChanged() { this._probe(); this._focus = ''; this.render(); }
-    render() {
+    /* [R30 · 第 11 组] 收可选容器（宿主页签体）并转发；不传与合并前一致。 */
+    render(container) {
         this._probe();
         if (!this._view) this._view = new SummdeskView(this);
-        this._view.render(this._vm());
+        this._view.render(this._vm(), container);
     }
     _vm() { return { memories: this._memories, cursors: this._cursors, lastParse: this._lastParse, readings: this.readings(), focus: this.focusRow() }; }
 }

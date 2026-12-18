@@ -9,21 +9,25 @@ import { numeralText } from '../../config/num-face.js';
 const DASH = String.fromCharCode(45, 45);
 
 export class SummdeskView {
-    constructor(app) { this.app = app; this.root = null; this._cursorNote = ''; }
-    _mount() {
-        if (this.root) return this.root;
+    constructor(app) { this.app = app; this.root = null; this._cursorNote = ''; this._container = null; this._rootContainer = null; }
+    _mount(target) {
         const shell = this.app && this.app.shell;
-        const container = shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null;
+        const container = target || (shell && typeof shell.getContentContainer === 'function' ? shell.getContentContainer() : null);
         if (!container) return null;
+        /* [R30 · 第 11 组] 宿主页签体每次可能换节点：容器换了必须重建 root，
+         *   否则缓存下来的 root 挂在已摘掉的旧节点上，切回页签看到空白。 */
+        if (this.root && this._rootContainer === container) return this.root;
         container.innerHTML = '';
         const root = document.createElement('div');
         root.className = 'sm-root';
         container.appendChild(root);
         this.root = root;
+        this._rootContainer = container;
         return this.root;
     }
-    render(vm) {
-        const el = this._mount();
+    render(vm, target) {
+        if (target) this._container = target;
+        const el = this._mount(this._container);
         if (!el) return;
         el.innerHTML = this._html(vm);
         this._bind(el);

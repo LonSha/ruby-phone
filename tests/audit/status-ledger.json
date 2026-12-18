@@ -120,6 +120,7 @@
       "r14-travel-progress.scen.js",
       "r21-windowed-stream.scen.js",
       "r30-asset-host.scen.js",
+      "r30-daily-host.scen.js",
       "r30-diagnose-host.scen.js",
       "r30-health-host.scen.js",
       "r30-memory-host.scen.js",
@@ -128,7 +129,7 @@
       "r30-weibo-host.scen.js",
       "wechat-v4.scen.js"
     ],
-    "scenario_count": 43,
+    "scenario_count": 44,
     "probe_scenarios": 36,
     "infra": {
       "runner": true,
@@ -141,7 +142,7 @@
   },
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 74,
+    "apps_ids": 70,
     "index_lines": 15948,
     "css_bytes": 679130,
     "crossrepo": {

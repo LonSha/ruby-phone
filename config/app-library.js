@@ -86,17 +86,14 @@ export const APP_CATEGORY = Object.freeze({
     pvdesk: 'content',
     cardtable: 'content',
     gacha: 'content',
-    mood: 'content',
     tarot: 'content',
 
     /* —— 创作与记录 —— */
     diary: 'creative',
     memory: 'creative',
     mofo: 'creative',
-    achievement: 'creative',
     plotline: 'creative',
     cotdesk: 'creative',
-    summdesk: 'creative',
     creationdesk: 'creative',
     archive: 'creative',
     memtable: 'creative',
@@ -120,7 +117,6 @@ export const APP_CATEGORY = Object.freeze({
 
     /* —— 身体与亲密 —— */
     health: 'body',
-    annidate: 'body',
     diagnose: 'body',
 
     /* —— 系统与诊断 —— */
