@@ -17,12 +17,80 @@ import { collectDiagnose, summarizeDiagnose } from './diagnose-data.js';
  *   这条路同样能拿到沉默告警（此前只有视图渲染这条路有）。这两条路的分工与本文件顶部
  *   说明一致：视图负责渲染，控制器负责对外提供读数出口。 */
 import { silenceAlerts, silenceSummary } from '../../config/silence-guard.js';
-
+/* [R30 · 合并第 7 组] 诊断族：diagnose 当宿主，吸收诊断归因（diagnosereason）与诊断案头（diagdesk）
+ *   两个入口。模块本体一行未删（apps/diagnose/diagnose-reason*.js 与 apps/diagdesk/ 全留）；
+ *   被并关系真源 config/app-merge-aliases.js，页签条 / 补投公用件 config/app-merge-host.js。 */
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import { appSurfaceColor } from '../../config/app-surfaces.js';
+import { DiagnoseReasonApp } from './diagnose-reason-app.js';
+import { DiagdeskApp } from '../diagdesk/diagdesk-app.js';
+/** 宿主三档：诊断本体 + 两个被并进来的诊断族 App（顺序即页签条顺序）。 */
+const DIAGNOSE_HOST_TABS = [
+    { id: 'diagnose', label: '诊断' },
+    { id: 'diagnosereason', label: '诊断归因' },
+    { id: 'diagdesk', label: '诊断案头' }
+];
 export class DiagnoseApp {
     constructor(phoneShell, storage) {
         this.phoneShell = phoneShell;
         this.storage = storage;
         this.view = new DiagnoseView(this);
+        /* [R30 · 合并第 7 组] 宿主页签态与两个被并子实例（懒建，见 _ensureSubApps）。 */
+        this._hostTab = 'diagnose';
+        this._diagnosereasonApp = null;
+        this._diagdeskApp = null;
+    }
+    /* [R30 · 合并第 7 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'diagnose', tab }。
+     *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['diagnose', 'diagnosereason', 'diagdesk'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 两个被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
+    _ensureSubApps() {
+        const shell = this.phoneShell;
+        const storage = this.storage;
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._diagnosereasonApp) {
+            this._diagnosereasonApp = hasVp
+                ? (window.VirtualPhone.diagnoseReasonApp = new DiagnoseReasonApp(shell, storage))
+                : new DiagnoseReasonApp(shell, storage);
+        }
+        if (!this._diagdeskApp) {
+            this._diagdeskApp = hasVp
+                ? (window.VirtualPhone.diagdeskApp = new DiagdeskApp(shell, storage))
+                : new DiagdeskApp(shell, storage);
+        }
+        return { diagnosereason: this._diagnosereasonApp, diagdesk: this._diagdeskApp };
+    }
+    /* 诊断本体（第一档）：原 render 那三行原样搬迁 —— 传了容器就画进页签体，没传就退回 diagnose-main 图层。 */
+    _renderSelf(container) {
+        this.view.render(container || this.phoneShell?.layerHost?.('diagnose-main') || this.phoneShell?.screen);
+    }
+    /* 宿主页签壳：三档页签条 + 页签体，全部画在 diagnose-main 这一个图层里。 */
+    _renderHostShell(tab) {
+        const shell = this.phoneShell;
+        const container = (shell && typeof shell.layerHost === 'function')
+            ? shell.layerHost('diagnose-main')
+            : (shell ? shell.screen : null);
+        if (!container) return;
+        container.innerHTML = '<div class="diagnose-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+            + hostTabBarHtml(DIAGNOSE_HOST_TABS, tab, { maxCols: 3 })
+            + '<div class="diagnose-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+            + '</div>';
+        bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+        const body = container.querySelector('.diagnose-hub-body');
+        if (!body) return;
+        try { body.style.background = appSurfaceColor(tab); } catch (_e) { /* 无颜色表时保持宿主底 */ }
+        if (tab === 'diagnose') { this._renderSelf(body); return; }
+        const subs = this._ensureSubApps();
+        const sub = subs[tab];
+        if (!sub) { this._renderSelf(body); return; }
+        /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
+        ensureMergedAppAssets(tab);
+        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
     }
 
     /**
@@ -83,8 +151,10 @@ export class DiagnoseApp {
         /* 无资源需回收 */
     }
 
+    /* [R30 · 合并第 7 组] 三档宿主：诊断本体搬进 _renderSelf（原那三行原样搬迁），
+     *   页签条 + 页签体统一画在 diagnose-main 单图层（_renderHostShell）。 */
     render() {
-        this.view.render(this.phoneShell?.layerHost?.('diagnose-main') || this.phoneShell?.screen);
+        this._renderHostShell(this._hostTab || 'diagnose');
     }
 }
 

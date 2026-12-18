@@ -126,7 +126,6 @@ export const APP_CATEGORY = Object.freeze({
     health: 'body',
     annidate: 'body',
     diagnose: 'body',
-    diagdesk: 'body',
 
     /* —— 系统与诊断 —— */
     /* 真·系统/诊断类只应在此；内容/社交类 App 若有成员被塞进来，一定是类目漏登记。 */
@@ -160,7 +159,6 @@ export const APP_CATEGORY = Object.freeze({
     honeytext: 'social',
     phonetext: 'social',
     gamesprotocol: 'content',
-    diagnosereason: 'body'
 });
 
 /** 应用库入口的伪 appId（**不**进入 APPS：它没有自己的模块与路由，

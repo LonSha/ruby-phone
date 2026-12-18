@@ -155,7 +155,8 @@ export const TE_CARDS = Object.freeze([
         hint: '读数、对账、排查',
         targets: Object.freeze([
             Object.freeze({ appId: 'diagnose', tab: null, note: '诊断中心' }),
-            Object.freeze({ appId: 'diagdesk', tab: 'overview', note: '诊断案头总览' }),
+            /* [R30 · 第 7 组·诊断合并] 诊断案头并进 diagnose 的页签，靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'diagnose', tab: 'diagdesk', note: '诊断案头总览' }),
             Object.freeze({ appId: 'memory', tab: 'recall', note: '召回治理台' }),
             Object.freeze({ appId: 'cotdesk', tab: 'items', note: '思维链案头条目' }),
             /* [R30 · 第 4 组·健康合并] 子宫画板入口并进 health 的页签，靶心改投宿主 + 页签。 */

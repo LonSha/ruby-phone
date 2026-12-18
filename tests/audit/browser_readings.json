@@ -1,17 +1,17 @@
 {
   "schema": "browser-readings@1",
   "why": "R13-O1 第 3 步交付物：浏览器层**真跑一次**的读数台账。本文件由 tools/browser-readings.mjs 从 gate.mjs 的真实输出逐行搬运，不重算任何判据。",
-  "measured_at": "2026-12-17T23:11:05.761Z",
+  "measured_at": "2026-12-18T03:01:57.488Z",
   "version": "4.218.0",
   "browser": "playwright-cache:chromium-1148",
   "mode": "replay",
   "source": {
-    "log": "../../../tmp/bgate6.log",
-    "bytes": 350719,
-    "sha256": "956fc240ab39cb24837bcef993bc73d91b445affce79fb325653e48b680955af"
+    "log": "../../../tmp/bgate7.log",
+    "bytes": 360845,
+    "sha256": "46c6cdae60c0203c16dcd572748dcdeb07bd366112603f6052962c0977ef633d"
   },
   "elapsed_ms": 0,
-  "scenes": 39,
+  "scenes": 40,
   "viewports": 4,
   "viewport_list": [
     "320x568",
@@ -19,12 +19,12 @@
     "768x1024",
     "1280x800"
   ],
-  "total_reads": 1984,
+  "total_reads": 2040,
   "fail_reads": 0,
   "min_reads_per_scene": 12,
   "scene_coverage": {
-    "on_disk": 39,
-    "measured": 39,
+    "on_disk": 40,
+    "measured": 40,
     "missing": [],
     "extra": [],
     "complete": true
@@ -51,7 +51,7 @@
       "fail": 0
     },
     "o1-app-enumeration.scen.js": {
-      "reads": 68,
+      "reads": 64,
       "fail": 0
     },
     "o1-chat-switch.scen.js": {
@@ -168,6 +168,10 @@
     },
     "r21-windowed-stream.scen.js": {
       "reads": 44,
+      "fail": 0
+    },
+    "r30-diagnose-host.scen.js": {
+      "reads": 60,
       "fail": 0
     },
     "r30-health-host.scen.js": {

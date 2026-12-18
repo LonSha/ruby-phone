@@ -652,10 +652,13 @@ export class DiagdeskApp {
         });
     }
 
-    render() {
+    /* [R30 · 合并第 7 组] render(container) 可选宿主容器：宿主 diagnose 挂页签体时把 body 传进来，
+     *   不传参时与合并前逐字一致。视图内部那些 app.render()（切页签 / 跑动作后的重绘）不传参，
+     *   靠视图记下的 _container 仍画回页签体。 */
+    render(container) {
         this.probe();
         if (!this._view) this._view = new DiagdeskView(this, this.shell, this.storage);
-        this._view.render();
+        this._view.render(container || null);
     }
     refresh() {
         this.probe();

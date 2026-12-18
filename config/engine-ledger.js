@@ -407,7 +407,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 4238,
+      "lines": 4244,
       "exports": 48
     },
     "kernel": {
@@ -422,19 +422,18 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 6,
       "viewFiles": 5,
-      "lines": 3194,
+      "lines": 3267,
       "exports": 27
     },
     "kernel": {
       "files": 4,
-      "lines": 3554,
+      "lines": 3556,
       "exports": 73,
       "unconsumed": [
         "device-faces.js",
-        "diagnose-reason-app.js",
         "diagnose-reason-core.js"
       ],
-      "unconsumedTotal": 3
+      "unconsumedTotal": 2
     }
   },
   "diary": {

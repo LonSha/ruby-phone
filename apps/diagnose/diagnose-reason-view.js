@@ -15,6 +15,8 @@ export class DiagnoseReasonView {
         this._root = null;
         this._boundRoot = null;
         this._flash = '';
+        /* [R30 · 合并第 7 组] 宿主页签体：记一次容器，无参重绘（refresh / 内层 self-call）仍画回页签里。 */
+        this._container = null;
     }
 
     _ensureCss() {
@@ -29,9 +31,10 @@ export class DiagnoseReasonView {
         } catch (_e) { /* 无头如实不注入 */ }
     }
 
-    render() {
+    render(target) {
+        if (target) this._container = target;
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        const container = this._container || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');

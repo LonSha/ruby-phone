@@ -354,4 +354,38 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑨段）、`tests/audit/status-ledger.json`、
   `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
   `dead-method / dead-module` 基线。
+### 第 7 组·诊断（diagnose ← diagnosereason / diagdesk）【已完成】
+- **入口**：`config/apps.js` 删两条注册（注册数 82 → **80**，各留一行 R30 占位注释；ratchet 基线下调到
+  80 + history 追加第 7 组）；`config/app-lazy-routes.js` 删 2 行（`APP_LAZY_ROUTES` 70 → 68）；
+  `config/app-consumption-matrix.js` 删 2 行；`config/app-library.js` 删 2 键。**模块本体一行未删**
+  （`apps/diagnose/diagnose-reason*.js` 与 `apps/diagdesk/` 全留）。
+- **能力挂载点**：`apps/diagnose/diagnose-app.js` 89 → 161 —— `DIAGNOSE_HOST_TABS` 三档
+  （诊断 / 诊断归因 / 诊断案头）、`setTab()` 白名单（内联数组，v3650 B 组按 shape `array` 对账）
+  → `_hostTab` → `_ensureSubApps()` 懒建两个子实例并挂
+  `window.VirtualPhone.diagnoseReasonApp / diagdeskApp`（换会话重绑表按 key 找它们）、
+  原 `render()` 那三行原样搬进 `_renderSelf(container)`、新 `_renderHostShell(tab)` 把页签条与页签体
+  画在 `diagnose-main` 这一个图层里（`hostTabBarHtml(..., { maxCols: 3 })`），并对被并 App 补投
+  `ensureMergedAppAssets`（皮肤 / v4 样式 / R25-O4 懒加载样式）。
+- **子 App 接宿主容器**：`diagnose-reason-app.js` / `diagdesk-app.js` 的 `render(container)` 收**可选**
+  容器（口径同第 3 / 6 组）；两个 view 的 `render(target)` 记下 `_container` —— `diagdesk-view`
+  内部的 `app.render()`（切页签 / 跑动作后的重绘）不传参，靠这个记忆仍画回宿主页签体。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增两条别名 + 两个页签 id，并在
+  `MERGED_APP_HOME_DIRS` 登记一条例外（`diagnosereason → apps/diagnose`：诊断归因自 v4.192.0 起
+  **没有自己的 `apps/<id>/` 目录**）；`config/tab-source.js` 增 diagnose 三档行；
+  `config/task-entry.js` 里 `clinic` 卡的 `diagdesk` 靶心改投 `diagnose#diagdesk`（旧 appId 在咽喉处
+  就被改写成宿主 + 页签，靶心还指旧 appId 会脱钩 —— `system-v3650_task_entry` A1/C1 当场报了）。
+- **改过的判据**（不删只换规格）：`tests/system-v3470.test.mjs` 的 `wireProblems` 六处落点换到入口收敛后的
+  真落点（别名真源 → 宿主已注册 → 宿主真 import 并挂 `DiagdeskApp`；会话键前缀 / 三个键登记 / 样式两查
+  一条未减），`q21 / q22` 锚点换到 `config/app-merge-aliases.js` 与宿主挂载行，`stageWire` 多拷
+  `HOST_APP` / `ALIASES` 两件（57/0）；`tests/system-v4192.test.mjs` E1 的 diagnosereason 同款换规格
+  （14/0）；`tests/r14_o1_app_reachability.test.mjs` 硬下限 82 → 80。
+- **定向验证**：新增 `tests/browser/scenarios/r30-diagnose-host.scen.js` **15/15**
+  （三档页签 / 标签 `诊断|诊断归因|诊断案头` / 首格 95x40 / 本体 `.dg-root` 1862 节点 /
+  `tab-mount-diagnosereason` 17 节点 · `tab-mount-diagdesk` 104 节点 / 切回诊断档页签条仍在 /
+  两条旧入口重定向 / 两个 VirtualPhone 槽位齐）· 157 个相关套件全绿 · 25 道非测试门全 PASS ·
+  全量浏览器门重跑。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 80）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑩段）、`tests/audit/status-ledger.json`（场景 40）、
+  `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
+  `dead-method / dead-module` 基线。
 

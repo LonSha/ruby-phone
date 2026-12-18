@@ -112,19 +112,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v4.192.0] 诊断归因文案试算器：重构自 diagnose-data.js 的归因文案一族
-        //   （字段/桥/投影缺席/桥自述态/存档 schema 五表 + 存档健康行）。collectDiagnose
-        //   是 1880 行的聚合函数（持 win/storage 与一票 try/catch），本件只包查表面。
-        //   会话键走 ^diagnose_reason_ 前缀，随会话隔离。
-        id: 'diagnosereason',
-        name: '诊断归因',
-        icon: '\u{1F50D}',
-        defaultIcon: DEFAULT_APP_ICONS.diagnose,
-        color: '#22c55e',
-        badge: 0,
-        data: {}
-    },
+            /* [R30 · 第 7 组·诊断合并] diagnosereason（诊断归因）入口已并进 diagnose（三档页签），此处不再单列。 */
     {
         id: 'mofo',
         name: '魔坊',
@@ -801,14 +789,7 @@ export const APPS = [
     //   写盘三条键走 ^diagdesk_ 前缀随会话隔离（存档原文 / 摘要草稿 /
     //   动作台账三类分开存，源把三类全挂在宿主大对象上，换角色后一起串味）。
     //   ★ 本件**不挂错误对象、不改存档、不写宿主任何字段**（裁定不等于动手）。
-    {
-        id: 'diagdesk',
-        name: '诊断案头',
-        icon: '🩺',
-        color: '#c9603f',
-        badge: 0,
-        data: {}
-    },
+            /* [R30 · 第 7 组·诊断合并] diagdesk（诊断案头）入口已并进 diagnose（三档页签），此处不再单列。 */
     /* [R30 · 第 4 组·健康合并] uterus 入口已并进 health（五档页签），此处不再单列。 */
 
     {

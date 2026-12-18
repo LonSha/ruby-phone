@@ -460,14 +460,27 @@ test('E1 三个新 App 的五处接线全部在场', () => {
     assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.phone'), -1, '图标须落到 phone 家族');
     assert.notEqual(apps.indexOf("id: 'gamesprotocol'"), -1, 'apps.js 必须登记 gamesprotocol');
     assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.games'), -1, '图标须落到 games 家族');
-    assert.notEqual(apps.indexOf("id: 'diagnosereason'"), -1, 'apps.js 必须登记 diagnosereason');
-    assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.diagnose'), -1, '图标须落到 diagnose 家族');
+    /* [R30 · 第 7 组·诊断合并] diagnosereason 不再单独占桌面入口，改由 diagnose 宿主的三档页签之一
+     *   承载（真源 config/app-merge-aliases.js）。判据不删、只换规格：别名 → 宿主已注册 →
+     *   宿主真 import 并挂 DiagnoseReasonApp；会话前缀 / 键登记 / 重绑表三条一条未减。 */
+    assert.equal(/id:\s*'diagnosereason'/.test(apps), false, '被并的 diagnosereason 不得再占桌面入口');
+    assert.notEqual(apps.indexOf("id: 'diagnose'"), -1, '宿主 diagnose 必须自己已注册');
+    /* 家族图标这条随入口一起收敛：diagnosereason 自己那一行没有了（DEFAULT_APP_ICONS 里本就没有
+     *   diagnose 键，原来那行值就是 undefined），图标改由宿主 diagnose 那一行承载 —— 仍要验它真在盘。 */
+    assert.notEqual(apps.indexOf("icon: '\u{1FA7A}'"), -1, '图标须落到 diagnose 家族（随宿主那一行走）');
+    assert.notEqual(read('config/app-merge-aliases.js').indexOf("diagnosereason: 'diagnose'"), -1,
+        '别名真源须登记 diagnosereason → diagnose');
+    const hostApp = read('apps/diagnose/diagnose-app.js');
+    assert.notEqual(hostApp.indexOf("import { DiagnoseReasonApp } from './diagnose-reason-app.js'"), -1,
+        '宿主必须真 import DiagnoseReasonApp');
+    assert.notEqual(hostApp.indexOf('window.VirtualPhone.diagnoseReasonApp = new DiagnoseReasonApp('), -1,
+        '宿主必须挂 window.VirtualPhone.diagnoseReasonApp（换会话重绑表按 key 找它）');
 
     const routes = read('config/app-lazy-routes.js');
+    assert.equal(routes.indexOf('id: "diagnosereason"'), -1, '被并的 diagnosereason 不得再占懒加载行');
     for (const [id, module, key, cls] of [
         ['phonetext', './apps/phone/phone-text-app.js', 'phoneTextApp', 'PhoneTextApp'],
-        ['gamesprotocol', './apps/games/games-protocol-app.js', 'gamesProtocolApp', 'GamesProtocolApp'],
-        ['diagnosereason', './apps/diagnose/diagnose-reason-app.js', 'diagnoseReasonApp', 'DiagnoseReasonApp']
+        ['gamesprotocol', './apps/games/games-protocol-app.js', 'gamesProtocolApp', 'GamesProtocolApp']
     ]) {
         assert.notEqual(routes.indexOf('id: "' + id + '"'), -1, '懒路由必须登记 ' + id);
         assert.notEqual(routes.indexOf('module: "' + module + '"'), -1, '懒路由模块路径须指向 ' + module);

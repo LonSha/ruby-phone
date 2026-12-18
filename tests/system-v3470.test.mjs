@@ -34,6 +34,10 @@ const STORAGE = 'config/storage.js';
 const INDEX = 'index.js';
 const KEYS = 'scripts/keys-audit.mjs';
 const PHONE_CSS = 'phone.css';
+/* [R30 · 第 7 组·诊断合并] diagdesk 不再单独占桌面入口，改由 diagnose 宿主的三档页签承载
+ *   ⇒ 接线面从「index.js 的懒加载行」搬到「别名真源 + 宿主 App 的 import / 挂载」两处。 */
+const HOST_APP = 'apps/diagnose/diagnose-app.js';
+const ALIASES = 'config/app-merge-aliases.js';
 const NL = String.fromCharCode(10);
 const Q = String.fromCharCode(39);
 const BS = String.fromCharCode(92);
@@ -475,17 +479,21 @@ function wireProblems(files) {
     const bad = [];
     const apps = stripComments(files.apps);
     const storage = stripComments(files.storage);
-    const index = stripComments(files.index);
     const keys = stripComments(files.keys);
     const css = files.phoneCss;
-    if (apps.indexOf(Q + 'diagdesk' + Q) < 0) bad.push('wire-app-registry-lost');
-    if (index.indexOf('./apps/diagdesk/diagdesk-app.js') < 0) bad.push('wire-app-entry-lost');
+    const host = stripComments(files.hostApp);
+    const aliases = stripComments(files.aliases);
+    /* [R30 · 第 7 组·诊断合并] 六处落点一条未减，只把「懒加载行 + index.js 挂载」两处
+     *   换到入口收敛后的真落点：别名真源（旧 appId → diagnose + 那一档）、宿主已注册、
+     *   宿主真 import DiagdeskApp 并挂 window.VirtualPhone.diagdeskApp（换会话重绑表按 key 找它）。 */
+    if (aliases.indexOf('diagdesk: ' + Q + 'diagnose' + Q) < 0) bad.push('wire-lazy-branch-lost');
+    if (apps.indexOf(Q + 'diagnose' + Q) < 0) bad.push('wire-app-registry-lost');
+    if (host.indexOf('from ' + Q + '../diagdesk/diagdesk-app.js' + Q) < 0) bad.push('wire-app-entry-lost');
     if (storage.indexOf('/^diagdesk_/') < 0) bad.push('wire-storage-prefix-lost');
     for (const k of ['diagdesk_archive', 'diagdesk_draft', 'diagdesk_ledger']) {
         if (keys.indexOf(Q + k + Q) < 0) bad.push('wire-key-lost:' + k);
     }
-    if (index.indexOf(Q + 'diagdesk' + Q) < 0) bad.push('wire-lazy-branch-lost');
-    if (index.indexOf('window.VirtualPhone.diagdeskApp = new module.DiagdeskApp') < 0) bad.push('wire-shell-field-lost');
+    if (host.indexOf('window.VirtualPhone.diagdeskApp = new DiagdeskApp') < 0) bad.push('wire-shell-field-lost');
     if (css.indexOf('v3.47.0] 诊断案头（diagdesk）') < 0) bad.push('wire-css-lost');
     if (css.indexOf('.dd-root') < 0) bad.push('wire-css-lost');
     return bad;
@@ -501,7 +509,8 @@ function wireJudgeAt(root) {
     const rd = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
     return wireProblems({
         apps: rd(APPS), storage: rd(STORAGE), index: routeSurface(rd(INDEX), TABLE_IN(root)),
-        keys: rd(KEYS), phoneCss: rd(PHONE_CSS)
+        keys: rd(KEYS), phoneCss: rd(PHONE_CSS),
+        hostApp: rd(HOST_APP), aliases: rd(ALIASES)
     });
 }
 function wireJudge() { return wireJudgeAt(ROOT); }
@@ -509,7 +518,7 @@ function wireJudge() { return wireJudgeAt(ROOT); }
 function stageWire() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp_v3470w_'));
     temps.push(dir);
-    for (const rel of [APPS, STORAGE, INDEX, KEYS, PHONE_CSS, LAZY_ROUTE_TABLE_REL]) {
+    for (const rel of [APPS, STORAGE, INDEX, KEYS, PHONE_CSS, LAZY_ROUTE_TABLE_REL, HOST_APP, ALIASES]) {
         const dst = path.join(dir, rel);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.copyFileSync(path.join(ROOT, rel), dst);
@@ -815,7 +824,8 @@ test('M1 六处接线落点齐备（少一处就静默错数据 / 点了没反�
     assert.deepEqual(wireJudge(), []);
     assert.deepEqual(wireProblems({
         apps: read(APPS), storage: read(STORAGE).split('/^diagdesk_/,').join('x'),
-        index: read(INDEX), keys: read(KEYS), phoneCss: read(PHONE_CSS)
+        index: read(INDEX), keys: read(KEYS), phoneCss: read(PHONE_CSS),
+        hostApp: read(HOST_APP), aliases: read(ALIASES)
     }).some((x) => x.indexOf('wire-storage-prefix-lost') === 0), true);
 });
 
@@ -878,13 +888,13 @@ const DAMAGE = {
     /* ⑳ 接线：会话键前缀丢掉（换会话读到别人的账）。 */
     q20: [STORAGE, '    /^diagdesk_/,', '    /^diagdeskX_/,'],
     /* ㉑ 接线：懒加载分支丢掉（打开页面一片空白）。 */
-    q21: [LAZY_ROUTE_TABLE_REL,
-        '    { id: "diagdesk", module: "./apps/diagdesk/diagdesk-app.js", key: "diagdeskApp", cls: "DiagdeskApp", errTitle: "诊断案头App" },',
-        '    { id: "diagdeskX", module: "./apps/diagdeskX/diagdesk-app.js", key: "diagdeskApp", cls: "DiagdeskApp", errTitle: "诊断案头App" },'],
+    q21: [ALIASES,
+        "    diagdesk: 'diagnose',",
+        "    diagdesk: 'diagnoseX',"],
     /* ㉒ 接线：挂载丢掉（实例建不起来）。 */
-    q22: [LAZY_ROUTE_TABLE_REL,
-        '    { id: "diagdesk", module: "./apps/diagdesk/diagdesk-app.js", key: "diagdeskApp", cls: "DiagdeskApp", errTitle: "诊断案头App" },',
-        '    { id: "diagdesk", module: "./apps/diagdesk/diagdesk-app.js", key: "diagdeskAppX", cls: "DiagdeskApp", errTitle: "诊断案头App" },'],
+    q22: [HOST_APP,
+        '? (window.VirtualPhone.diagdeskApp = new DiagdeskApp(shell, storage))',
+        '? (window.VirtualPhone.diagdeskAppX = new DiagdeskApp(shell, storage))'],
 };
 /** 造一棵**真目录结构**的暂存树（下游未破坏时必须能真 import、且不得因缺件而红）。
  *  [收口 R29] 这里原本是一串 fs.copyFileSync 手写清单，每隔几个版本就少一件，每次都要加一条并在注释里遭一遍同样的话。

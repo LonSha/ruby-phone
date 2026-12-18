@@ -8,10 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test('R14-O1 · 登记 App 路由完整性与装配契约', () => {
-/* [R30 · 第 5 / 6 组·知识+文本试算器合并] 合并把注册入口从 89 收到 84，第 6 组再收到 82
-   *   （weibotext / bilifmt 两个并进 weibo 的十一档页签）。这个下限是「不得回退到 82 以下」的
+/* [R30 · 第 5 / 6 / 7 组·知识+文本试算器+诊断合并] 合并把注册入口从 89 收到 84，第 6 组再收到 82
+   *   （weibotext / bilifmt 两个并进 weibo 的十一档页签），第 7 组再收到 80
+   *   （diagnosereason / diagdesk 两个并进 diagnose 的三档页签）。这个下限是「不得回退到 80 以下」的
    *   地板：被并的 App 仍然在（模块本体 + 别名真源），只是不再各占一个桌面入口。 */
-  assert.ok(APPS.length >= 82, 'APPS 总数不得少于 82（实测 ' + APPS.length + '）');
+  assert.ok(APPS.length >= 80, 'APPS 总数不得少于 80（实测 ' + APPS.length + '）');
   /* 内联特殊分支名单（[R30·第 3 组] weibo 已进表；[R30·第 5 组] lexiscore 已并进 memory 页签，
    *   它的内联分支随之撤掉 —— 旧 appId 在咽喉处就被改写成 memory + 页签）。 */
   const INLINE_BRANCH_APPS = new Set([

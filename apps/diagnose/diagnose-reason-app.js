@@ -18,9 +18,11 @@ const STATE_KEY = 'diagnose_reason_v1';
 
 import { DiagnoseReasonView } from './diagnose-reason-view.js';
 export class DiagnoseReasonApp {
-    render() {
+    /* [R30 · 合并第 7 组] render(container) 可选宿主容器：宿主 diagnose 挂页签体时把 body 传进来，
+     *   不传参时与合并前逐字一致（视图自己退回 getContentContainer()）。 */
+    render(container) {
         this._view ??= new DiagnoseReasonView(this, this.shell);
-        this._view.render();
+        this._view.render(container || null);
     }
     constructor(shell, storage) {
         this.shell = shell;

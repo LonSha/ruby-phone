@@ -194,6 +194,13 @@ export const TABS_BY_APP = Object.freeze({
         tabs: Object.freeze(['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine']),
         file: 'apps/memory/memory-app.js', shape: 'array',
         note: '记忆宿主六档：记忆 / 时光胶囊 / 灵感工坊 / 召回治理台 / 词法评分案头 / 杂志（R30 合并第 5 组）'
+    }),
+    /* [R30 · 第 7 组·诊断合并] diagnose 当宿主挂三档：诊断本体 / 诊断归因 / 诊断案头。
+     *   白名单写在 diagnose-app.js 的 setTab（内联 array 形），本行逐条对账。 */
+    diagnose: Object.freeze({
+        tabs: Object.freeze(['diagnose', 'diagnosereason', 'diagdesk']),
+        file: 'apps/diagnose/diagnose-app.js', shape: 'array',
+        note: '诊断宿主三档：诊断 / 诊断归因 / 诊断案头（R30 合并第 7 组）'
     })
 });
 
