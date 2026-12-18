@@ -56,6 +56,8 @@ export const MERGED_APP_ALIASES = Object.freeze({
     /* 第 7 组 · 诊断（宿主：diagnose 的三档页签 诊断/诊断归因/诊断案头） */
     diagnosereason: 'diagnose',
     diagdesk: 'diagnose',
+    /* 第 8 组 · 通话文本（宿主：phone 的五档页签 通话/短信/会话/声场/文本） */
+    phonetext: 'phone',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -69,6 +71,8 @@ export const MERGED_APP_HOME_DIRS = Object.freeze({
     bilifmt: 'apps/bilibili',
     /* [R30 · 第 7 组] 诊断归因的模块本体住在宿主族目录里（apps/diagnose/diagnose-reason-app.js）。 */
     diagnosereason: 'apps/diagnose',
+    /* [R30 · 第 8 组] 通话文本试算台同理：apps/phone/phone-text-app.js，没有自己的 apps/<id>/ 目录。 */
+    phonetext: 'apps/phone',
 });
 
 /** 被并 App 的模块本体目录（判据查「本体不得删」用这个，别按 appId 硬拼）。 */
@@ -138,6 +142,7 @@ export const MERGED_APP_TABS = Object.freeze({
     /* 第 7 组 · 诊断（宿主页签 id 即被并的 appId） */
     diagnosereason: 'diagnosereason',
     diagdesk: 'diagdesk',
+    phonetext: 'phonetext',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

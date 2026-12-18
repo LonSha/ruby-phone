@@ -33,7 +33,6 @@ export const APP_LAZY_ROUTES = [
      *   内联分支两样都不做 ⇒ `weibo#lofter` 这类靶心会被悄悄降级成「微博首屏」。 */
     { id: "weibo", module: "./apps/weibo/weibo-app.js", key: "weiboApp", cls: "WeiboApp", errTitle: "微博App" },
     { id: "honeytext", module: "./apps/honey/honey-text-app.js", key: "honeyTextApp", cls: "HoneyTextApp", errTitle: "蜜语文本清洗" },
-    { id: "phonetext", module: "./apps/phone/phone-text-app.js", key: "phoneTextApp", cls: "PhoneTextApp", errTitle: "通话文本归一" },
     { id: "gamesprotocol", module: "./apps/games/games-protocol-app.js", key: "gamesProtocolApp", cls: "GamesProtocolApp", errTitle: "游戏协议解析" },
     { id: "notifications", module: "./apps/notifications/notifications-app.js", key: "notificationsApp", cls: "NotificationCenterApp", errTitle: "通知中心" },
     { id: "search", module: "./apps/search/search-app.js", key: "searchApp", cls: "SearchApp", errTitle: "全局搜索" },

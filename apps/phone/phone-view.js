@@ -56,6 +56,9 @@ import { storyTsOf } from '../../config/time-source.js';
  *   只是入口收敛到电话一个图标上（功能不减、桌面少两个图标）。 */
 import { CommsApp } from '../comms/comms-app.js';
 import { CallApp } from '../call/call-app.js';
+/* [R30 · 合并第 8 组] 通话文本归一试算器（phonetext）并进本 App 的第五档页签；
+ *   模块本体 apps/phone/phone-text*.js 原地保留、一行未删。 */
+import { PhoneTextApp } from './phone-text-app.js';
 /* [R30 · 合并第 1 组] 被并进来的两个 App 不再走 index.js 的 openApp 通路，
  *   而它们的 v4 样式表/皮肤原本正是靠那条通路投递的（index.js:2216 的 ensureApp）。
  *   入口并了、外观丢了就是「功能少了」，故这里显式补投一次（同一条真源，不另写一份表）。 */
@@ -120,6 +123,10 @@ export class PhoneCallView {
                 break;
             case 'callscene':
                 this.renderCallScene();
+                break;
+            /* [R30 · 合并第 8 组] 第五档：通话文本归一试算器（被并进来的 phonetext）。 */
+            case 'phonetext':
+                this.renderPhoneTextBoard();
                 break;
             case 'transcript':
                 // transcript 需要 record 参数，从 main 重新渲染
@@ -223,8 +230,16 @@ export class PhoneCallView {
                 ? (window.VirtualPhone.callApp = new CallApp(this.app.phoneShell, this.app.storage))
                 : new CallApp(this.app.phoneShell, this.app.storage);
         }
+        /* [R30 · 合并第 8 组] 通话文本试算器：同样挂 window.VirtualPhone.phoneTextApp
+         *   （换会话重绑表按 key 找它调 onChatChanged）。 */
+        if (!this._phoneTextApp) {
+            this._phoneTextApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.phoneTextApp = new PhoneTextApp(this.app.phoneShell, this.app.storage))
+                : new PhoneTextApp(this.app.phoneShell, this.app.storage);
+        }
         this._ensureSubAppAssets('comms');
         this._ensureSubAppAssets('callscene');
+        this._ensureSubAppAssets('phonetext');
     }
     /* [R30 · 合并第 1 组] 补投皮肤（v3）+ v4 样式表：与 index.js 的 openApp 通路同源同表，
      *   失败只缺外观、不阻断挂载（与 index.js 那条 try/catch 同口径）。 */
@@ -247,6 +262,23 @@ export class PhoneCallView {
         const body = container.querySelector('.phone-comms-host-body');
         if (body) this._commsApp.render(body);
     }
+    /* [R30 · 合并第 8 组] 第五档：通话文本归一试算器（phonetext）。
+     *   容器同样走宿主 getContentContainer()，子 App 的 render 收可选容器（没传就退回自带图层）。 */
+    renderPhoneTextBoard() {
+        this.currentView = 'phonetext';
+        this._ensureSubApps();
+        const container = this.app.phoneShell?.getContentContainer?.() || this.app.phoneShell?.screen || null;
+        if (!container) return;
+        container.innerHTML = `
+            <div class="phone-call-main phone-text-host">
+                ${this._renderPhoneHubHeader('phonetext')}
+                <div class="phone-text-host-body" data-owner="phonetext"></div>
+            </div>
+        `;
+        this._bindPhoneHubHeader('phonetext');
+        const body = container.querySelector('.phone-text-host-body');
+        if (body) this._phoneTextApp.render(body);
+    }
     renderCallScene() {
         this.currentView = 'callscene';
         this._ensureSubApps();
@@ -258,6 +290,7 @@ export class PhoneCallView {
             <button class="phone-call-mode-tab" id="phone-call-mode-call" role="tab">通话</button>
             <button class="phone-call-mode-tab" id="phone-call-mode-sms" role="tab">短信</button>
             <button class="phone-call-mode-tab" id="phone-call-mode-comms" role="tab">会话</button>
+            <button class="phone-call-mode-tab" id="phone-call-mode-text" role="tab">文本</button>
         `;
         if (root) { root.prepend(bar); this._bindPhoneHubHeader('callscene'); }
     }
@@ -266,6 +299,7 @@ export class PhoneCallView {
         const smsActive = activeMode === 'sms';
         const commsActive = activeMode === 'comms';
         const sceneActive = activeMode === 'callscene';
+        const textActive = activeMode === 'phonetext';
         return `
             <div class="phone-call-main-header phone-call-hub-header">
                 <button class="phone-call-settings-btn phone-call-hub-action" id="phone-call-open-contacts" title="联系人" aria-label="联系人">
@@ -281,6 +315,7 @@ export class PhoneCallView {
                 <button class="phone-call-mode-tab ${smsActive ? 'is-active' : ''}" id="phone-call-mode-sms" role="tab" aria-selected="${smsActive}">短信</button>
                 <button class="phone-call-mode-tab ${commsActive ? 'is-active' : ''}" id="phone-call-mode-comms" role="tab" aria-selected="${commsActive}">会话</button>
                 <button class="phone-call-mode-tab ${sceneActive ? 'is-active' : ''}" id="phone-call-mode-scene" role="tab" aria-selected="${sceneActive}">声场</button>
+                <button class="phone-call-mode-tab ${textActive ? 'is-active' : ''}" id="phone-call-mode-text" role="tab" aria-selected="${textActive}">文本</button>
             </div>
         `;
     }
@@ -309,6 +344,10 @@ export class PhoneCallView {
         });
         root.querySelector('#phone-call-mode-scene')?.addEventListener('click', () => {
             if (activeMode !== 'callscene') this.renderCallScene();
+        });
+        /* [R30 · 合并第 8 组] 第五档：通话文本试算器（被并进来的 phonetext）。 */
+        root.querySelector('#phone-call-mode-text')?.addEventListener('click', () => {
+            if (activeMode !== 'phonetext') this.renderPhoneTextBoard();
         });
     }
 

@@ -1003,20 +1003,19 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 4506,
+      "lines": 4548,
       "exports": 4
     },
     "kernel": {
       "files": 7,
-      "lines": 1840,
+      "lines": 1842,
       "exports": 33,
       "unconsumed": [
         "first-chunk-barrier.js",
-        "phone-text-app.js",
         "sms-popup.js",
         "status-tracker.js"
       ],
-      "unconsumedTotal": 4
+      "unconsumedTotal": 3
     }
   },
   "piggy": {

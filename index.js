@@ -12984,6 +12984,12 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                                 if (!window.VirtualPhone.phoneApp) {
                                     window.VirtualPhone.phoneApp = new module.PhoneApp(phoneShell, storage);
                                 }
+                                /* [R30 · 第 8 组·通话文本合并] 内联分支此前**没有投递口**（applyOpenDetail
+                                 *   只在表驱动分支那一条路上），所以「打开 phone#页签」的旧入口
+                                 *   （comms / callscene / phonetext）只落到电话首屏。这里补上同一支投递笔：
+                                 *   先归一载荷、再投页签、最后 render（投递必须在 render 之前，
+                                 *   否则宿主已按旧页签画完一屏）。 */
+                                applyOpenDetail(window.VirtualPhone.phoneApp, normalizeOpenDetail(e.detail));
                                 window.VirtualPhone.phoneApp.render();
                             } catch (initError) {
                                 console.error('❌ [调试] 创建/调用 PhoneApp 失败:', initError);

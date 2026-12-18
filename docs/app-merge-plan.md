@@ -388,4 +388,31 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑩段）、`tests/audit/status-ledger.json`（场景 40）、
   `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
   `dead-method / dead-module` 基线。
+### 第 8 组·通话文本（phone ← phonetext）【已完成】
+- **入口**：`config/apps.js` 删一条注册（注册数 80 → **79**，留一行 R30 占位注释；ratchet 基线下调到
+  79 + history 追加第 8 组）；`config/app-lazy-routes.js` 删 1 行（`APP_LAZY_ROUTES` 68 → 67）；
+  `config/app-consumption-matrix.js` 删 1 行；`config/app-library.js` 删 1 键。
+  **模块本体一行未删**（`apps/phone/phone-text*.js` 全留）。
+- **能力挂载点**：`apps/phone/phone-view.js` +39 —— 页签条第五格「文本」（`#phone-call-mode-text`）、
+  `render()` 增 `case 'phonetext'`、`renderPhoneTextBoard()`（页签体 `.phone-text-host-body`）、
+  `_ensureSubApps()` 懒建并挂 `window.VirtualPhone.phoneTextApp`、`renderCallScene()` 的子条也补一格；
+  `apps/phone/phone-app.js` 的 `setTab()` 白名单补 `phonetext`（不补就是「点了没反应」）。
+- **子 App 接宿主容器**：`phone-text-app.js` 的 `render(container)` 收**可选**容器（口径同第 3 / 6 / 7 组），
+  `phone-text-view.js` 的 `render(target)` 记 `_container`。
+- **真缺陷修复**：`index.js` +6 —— phone 走的是**内联分支**，那条路上从来没有 `applyOpenDetail`
+  投递口（只有表驱动分支有），所以「打开 phone#页签」的旧入口（comms / callscene / phonetext）
+  此前只落到电话首屏。本轮补上同一支投递笔（先 `normalizeOpenDetail(e.detail)` → `applyOpenDetail` → `render`）。
+  新场景首跑当场抓到：`legacy-entry-redirect-phonetext | currentView=main`。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增一条别名 + 一个页签 id，并在
+  `MERGED_APP_HOME_DIRS` 登记例外 `phonetext → apps/phone`（试算台住在宿主族目录里）。
+- **改过的判据**（不删只换规格）：`tests/system-v4192.test.mjs` E1 的 phonetext 改查
+  「别名真源 → 宿主 phone 已注册 → 宿主视图真 import 并挂 `PhoneTextApp`」，懒加载行断言改成
+  「不得再占一行」（14/0）；`tests/r14_o1_app_reachability.test.mjs` 硬下限 80 → 79。
+- **定向验证**：新增 `tests/browser/scenarios/r30-phone-host.scen.js` **11/11**
+  （五档页签条 / 标签 `通话|短信|会话|声场|文本` / 点「文本」真挂 `.pt-root` 17 节点 /
+  点回「通话」本体照旧 / phonetext 旧入口重定向到 `phone#phonetext` / `VirtualPhone.phoneTextApp` 在）。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 79）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑪段）、`tests/audit/status-ledger.json`（场景 41）、
+  `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
+  `dead-method / dead-module` 基线。
 

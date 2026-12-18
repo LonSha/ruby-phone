@@ -84,21 +84,7 @@ export const APPS = [
         badge: 0,
         data: {}
     },
-    {
-        // [v4.192.0] 通话/短信文本归一试算器：重构自 phone-view.js 4243 行视图类的
-        //   _cleanAIResponse / _cleanCallRejectReason / _parseSmsAiResponse /
-        //   _buildPhoneCallTtsCacheKey / _normalizeWechatAvatarPath 五族。源类持
-        //   this.app / this.currentView / this._phoneCallTtsCache 一票运行时态，
-        //   并直写 storage —— 那是有副作用的编排；本件改为纯函数内核 + PhoneStorage。
-        //   会话键走 ^phone_text_ 前缀，随会话隔离。
-        id: 'phonetext',
-        name: '通话文本',
-        icon: '\u{1F4DE}',
-        defaultIcon: DEFAULT_APP_ICONS.phone,
-        color: '#4aa8ff',
-        badge: 0,
-        data: {}
-    },
+            /* [R30 · 第 8 组·通话文本合并] phonetext（通话文本）入口已并进 phone（五档页签），此处不再单列。 */
     {
         // [v4.192.0] 游戏 AI 协议解析试算器：重构自 games-app.js 3837 行聚合壳的
         //   狼人杀/谁是卧底回包解析面（20 个方法体转调内核）。源类继承 PokerApp、

@@ -456,8 +456,19 @@ test('D1 三个视图：_boundRoot 去重 + data-act 委派 + CSS 自注入', ()
 /* ══════════ E 组 · 五处接线 ══════════ */
 test('E1 三个新 App 的五处接线全部在场', () => {
     const apps = read('config/apps.js');
-    assert.notEqual(apps.indexOf("id: 'phonetext'"), -1, 'apps.js 必须登记 phonetext');
+    /* [R30 · 第 8 组·通话文本合并] phonetext 不再单独占桌面入口，改由 phone 的五档页签承载
+     *   （真源 config/app-merge-aliases.js）。判据不删、只换规格：别名 → 宿主已注册 →
+     *   宿主视图真 import 并挂 PhoneTextApp；会话前缀 / 键登记 / 重绑表三条一条未减。 */
+    assert.equal(/id:\s*'phonetext'/.test(apps), false, '被并的 phonetext 不得再占桌面入口');
+    assert.notEqual(apps.indexOf("id: 'phone'"), -1, '宿主 phone 必须自己已注册');
     assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.phone'), -1, '图标须落到 phone 家族');
+    assert.notEqual(read('config/app-merge-aliases.js').indexOf("phonetext: 'phone'"), -1,
+        '别名真源须登记 phonetext → phone');
+    const phoneView = read('apps/phone/phone-view.js');
+    assert.notEqual(phoneView.indexOf("import { PhoneTextApp } from './phone-text-app.js'"), -1,
+        '宿主视图必须真 import PhoneTextApp');
+    assert.notEqual(phoneView.indexOf('window.VirtualPhone.phoneTextApp = new PhoneTextApp('), -1,
+        '宿主必须挂 window.VirtualPhone.phoneTextApp（换会话重绑表按 key 找它）');
     assert.notEqual(apps.indexOf("id: 'gamesprotocol'"), -1, 'apps.js 必须登记 gamesprotocol');
     assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.games'), -1, '图标须落到 games 家族');
     /* [R30 · 第 7 组·诊断合并] diagnosereason 不再单独占桌面入口，改由 diagnose 宿主的三档页签之一
@@ -478,8 +489,8 @@ test('E1 三个新 App 的五处接线全部在场', () => {
 
     const routes = read('config/app-lazy-routes.js');
     assert.equal(routes.indexOf('id: "diagnosereason"'), -1, '被并的 diagnosereason 不得再占懒加载行');
+    assert.equal(routes.indexOf('id: "phonetext"'), -1, '被并的 phonetext 不得再占懒加载行');
     for (const [id, module, key, cls] of [
-        ['phonetext', './apps/phone/phone-text-app.js', 'phoneTextApp', 'PhoneTextApp'],
         ['gamesprotocol', './apps/games/games-protocol-app.js', 'gamesProtocolApp', 'GamesProtocolApp']
     ]) {
         assert.notEqual(routes.indexOf('id: "' + id + '"'), -1, '懒路由必须登记 ' + id);

@@ -178,7 +178,6 @@ export const MATRIX = Object.freeze([
        F6 列也随之少 16（rebind 表里在、矩阵里无行 ⇒ 逐面统计对不上）。六面值由 system-v3550 自己的
        recompute(ROOT) 一次跑出后原样抄入，**不是人判**；同批还修了判据侧两处扫描盲区（见该套件注释）。 */
     Object.freeze({ appId: "honeytext", name: "蜜语文本", dir: "honey", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
-    Object.freeze({ appId: "phonetext", name: "通话文本", dir: "phone", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "gamesprotocol", name: "游戏协议", dir: "games", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "iot", name: "智能家居", dir: "iot", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),
     Object.freeze({ appId: "share", name: "近场快传", dir: "share", faces: Object.freeze({ F1_inject: false, F2_search: false, F3_notify: false, F4_wechatLink: false, F5_upstreamRead: false, F6_lifecycle: true }) }),

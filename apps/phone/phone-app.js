@@ -49,7 +49,8 @@ export class PhoneApp {
      *   收不下的页签名直接忽略（宁可不跳，不许假装跳过）。 */
     setTab(tab) {
         const t = String(tab || '');
-        if (!['call', 'sms', 'comms', 'callscene'].includes(t)) return;
+        /* [R30 · 合并第 8 组] 第五档 phonetext（通话文本）也进白名单 —— 不进白名单就是「点了没反应」。 */
+        if (!['call', 'sms', 'comms', 'callscene', 'phonetext'].includes(t)) return;
         this.phoneCallView.currentView = t;
     }
     render() {

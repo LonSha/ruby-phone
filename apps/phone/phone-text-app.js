@@ -19,9 +19,11 @@ const STATE_KEY = 'phone_text_v1';
 
 import { PhoneTextView } from './phone-text-view.js';
 export class PhoneTextApp {
-    render() {
+    /* [R30 · 合并第 8 组] render(container) 可选宿主容器：宿主 phone 挂页签体时把 body 传进来，
+     *   不传参时与合并前逐字一致（视图自己退回 getContentContainer()）。 */
+    render(container) {
         this._view ??= new PhoneTextView(this, this.shell);
-        this._view.render();
+        this._view.render(container || null);
     }
     constructor(shell, storage) {
         this.shell = shell;
