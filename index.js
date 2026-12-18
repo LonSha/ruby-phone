@@ -13013,6 +13013,12 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                                     // 创建新实例
                                     window.VirtualPhone.musicApp = new module.MusicApp(phoneShell, storage);
                                 }
+                                /* [R30 · 第 10 组·音乐合并] 与第 8 组的 phone 同型缺陷：这条内联分支
+                                 *   历史上没有投递口（applyOpenDetail 只在表驱动分支那一条路上），
+                                 *   所以「打开 music#页签」的旧入口（musicdesk / soundkit / musiccore）
+                                 *   会悄悄降级成音乐首屏。这里补上同一支投递笔：
+                                 *   先归一载荷、再投页签、最后 render（投递必须在 render 之前）。 */
+                                applyOpenDetail(window.VirtualPhone.musicApp, normalizeOpenDetail(e.detail));
                                 window.VirtualPhone.musicApp.render();
                             } catch (initError) {
                                 console.error('❌ [调试] 创建/调用 MusicApp 失败:', initError);

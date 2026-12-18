@@ -307,15 +307,23 @@ test('E1 三件的五处接线都在（注册 / 懒加载 / 存储前缀 / 键�
     assert.equal(mergedHostOf('bilifmt'), 'weibo', 'bilifmt 的宿主必须是 weibo');
     assert.equal(mergedTabOf('bilifmt'), 'bilifmt', 'weibo 上确有 bilifmt 这一档页签');
     const apps = read('config/apps.js');
-    for (const id of ['ucrules', 'musiccore']) {
-        assert.ok(apps.indexOf("id: '" + id + "'") > 0, 'apps.js 缺 ' + id);
-    }
+    assert.ok(apps.indexOf("id: 'ucrules'") > 0, 'apps.js 缺 ucrules');
+    /* [R30 · 第 10 组·音乐合并] musiccore（歌词与模式）入口已收进 music 的四档页签：
+     *   判据不删、只换规格 —— 改查「别名 → 宿主已注册 → 宿主真 import 并挂 MusicCoreApp」。 */
+    assert.equal(mergedHostOf('musiccore'), 'music', 'musiccore 的宿主必须是 music');
+    assert.equal(mergedTabOf('musiccore'), 'musiccore', 'music 上确有 musiccore 这一档页签');
+    assert.equal(apps.indexOf("id: 'musiccore'") > 0, false, 'musiccore 不得再占桌面入口');
+    const musicHost = read('apps/music/music-app.js');
+    assert.ok(musicHost.indexOf("import { MusicCoreApp } from './music-core-app.js'") > 0,
+        '宿主 music 必须真 import 歌词与模式');
+    assert.ok(musicHost.indexOf('window.VirtualPhone.musicCoreApp = new MusicCoreApp(') > 0,
+        '宿主必须把歌词与模式实例挂上 VirtualPhone（换会话重绑表按 key 找它）');
     assert.ok(apps.indexOf("id: 'weibo'") > 0, 'apps.js 必须有宿主 weibo');
     assert.equal(apps.indexOf("id: 'bilifmt'") > 0, false, 'bilifmt 不得再占桌面入口');
     const routes = read('config/app-lazy-routes.js');
-    for (const k of ['ucRulesApp', 'musicCoreApp']) {
-        assert.ok(routes.indexOf('"' + k + '"') > 0, '懒加载表缺 ' + k);
-    }
+    assert.ok(routes.indexOf('"ucRulesApp"') > 0, '懒加载表缺 ucRulesApp');
+    assert.equal(routes.indexOf('./apps/music/music-core-app.js') > 0, false,
+        '懒加载表不得再为被并的 musiccore 占一行（改由宿主静态 import）');
     const weiboApp = read('apps/weibo/weibo-app.js');
     assert.ok(weiboApp.indexOf("import { BiliFormatApp } from '../bilibili/bili-format-app.js'") > 0,
         '宿主 weibo 必须真 import B站换算');
@@ -331,14 +339,14 @@ test('E2 三个懒加载模块路径真能解析到盘上文件', () => {
     /* [R30 · 合并第 6 组] bilifmt 的路由行随注册一并撤（改由宿主 weibo 静态 import），
      *   本判据治的是「路由指向一个不存在的文件」，故改查宿主那份 import 的落点真在盘。 */
     for (const m of [
-        './apps/games/undercover/undercover-rules-app.js',
-        './apps/music/music-core-app.js'
+        './apps/games/undercover/undercover-rules-app.js'
     ]) {
         assert.ok(routes.indexOf('"' + m + '"') > 0, '懒加载表缺 ' + m);
         assert.ok(fs.existsSync(path.join(ROOT, m.slice(2))), m + ' 必须真在盘上');
     }
-    assert.ok(fs.existsSync(path.join(ROOT, 'apps/bilibili/bili-format-app.js')),
-        'apps/bilibili/bili-format-app.js 必须真在盘上（宿主 weibo 静态 import 它）');
+    for (const rel of ['apps/bilibili/bili-format-app.js', 'apps/music/music-core-app.js']) {
+        assert.ok(fs.existsSync(path.join(ROOT, rel)), rel + ' 必须真在盘上（宿主静态 import 它）');
+    }
 });
 
 /* ══════════ V 版本锚 ══════════ */

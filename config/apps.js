@@ -525,33 +525,7 @@ export const APPS = [
     /* [R30 · 第 3 组·信息流合并] lofter 入口已并进 weibo（九档页签），此处不再单列。 */
     /* [R30 · 第 3 组·信息流合并] pixiv 入口已并进 weibo（九档页签），此处不再单列。 */
         /* [R30 · 第 5 组·知识合并] magazine（杂志）入口已并进 memory（六档页签），此处不再单列。 */
-    {
-        // [v3.37.0] 白盒音效盒：音效是数据，不是音频文件（缝合自 SullyOS 的
-        //   WhiteboxSoundEditor 37105 字节 + ttsRouter / voicePlayback / SARSpeechSwitch 三件套）。
-        //   源的「白盒」二字指的就是这件事：六条内置音效**不是 mp3**，而是可读可改的合成配方
-        //   （每条是若干 oscillator 音符：频率 / 起点 / 时长 / 波形 / 增益），播放时由 WebAudio
-        //   现合成。取五块：① 合成配方真源表 ② 播放器机制（8ms 淡入 + 指数淡出）③ 分享码
-        //   ④ 语音三件套的**机制**（自动播放受限的人话化 / 原台词与污染台词二态）⑤ CSS 绑定注释编解码。
-        //   四块不缝：① **不自己调 TTS 商**（源 ttsRouter 直连 fishaudio / elevenlabs / minimax，
-        //   自己拼请求、按语言选模型、粤语还做模型前置校验）—— 本件一个网络调用都没有，
-        //   合成只走本机 WebAudio，本仓语音出口的唯一仲裁者是 apps/settings 的语音设置面，本件不与它争；
-        //   ② **不碰宿主对象**（源把提示音写回宿主、把绑定注释写进宿主白框）—— 零宿主读零宿主写；
-        //   ③ **不读别的 App 的表**（源直接读全局音频元素与角色卡的 voiceProfile 字段）—— 自带配方表；
-        //   ④ **不收外链、不产二进制**（源允许 https 直链与 ≤200KB 音频上传转 data URL）——
-        //   只收配方，零 URL、零 base64 载荷、零上传，「音效」在本件里永远是**可审计的数字**。
-        //   三条偏离：四态互不同形（源把「没绑 / 绑空 / 绑了不存在的 key」塌成一句「点了没响」）；
-        //   配方提成可登记可导出且过校验门、坏音符**如实计数**（源把坏值拖到播放期才抛，
-        //   而播放期抛异常在宿主里常被吞掉）；音量收成一次取值门（源每处调用点各写一遍
-        //   Math.min(1, Math.max(0, ...))，而 Number('') 与 Number(null) 都是 0 ⇒
-        //   「没给」被读成「静音」）。
-        //   写盘三条键走 ^soundkit_ 前缀随会话隔离。
-        id: 'soundkit',
-        name: '音效盒',
-        icon: '\U0001f50a',
-        color: '#35d6b0',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 10 组·音乐合并] soundkit（音效盒）入口已并进 music（四档页签），此处不再单列。 */
         /* [R30 · 第 5 组·知识合并] recall（召回治理台）入口已并进 memory（六档页签），此处不再单列。 */
         /* [R30 · 第 5 组·知识合并] sourcebook（时光胶囊）入口已并进 memory（六档页签），此处不再单列。 */
     {
@@ -593,35 +567,7 @@ export const APPS = [
         data: {}
     },
     /* [R30 · 第 4 组·健康合并] needsim 入口已并进 health（五档页签），此处不再单列。 */
-    {
-        // [v3.42.0] 曲库案头：把对话端拿回来的那份曲目收拾好（缝合自两个源）
-        //   ① 小鼠机 nuo_sources/nuo3/xiaoshuji.html 的 netease 一族
-        //      （实测 71 个函数，块文件 nuo_sources/nuo3/live/blk_netease.txt）；
-        //   ② EPhone·xintuk src_xintuk/runtime/scripts/main-app/ 的
-        //      「第三方音乐聚合 + 扫码账号桥」一族（65 片 / 908 个函数）。
-        //   取四块治理面：曲目归一与去重（逐条报）/ 封面四态（零外链）/
-        //   歌词归一（坏行不静默丢）/ 播放模式与队列游标（坏值拒而不夹）
-        //   + 来源读数（冷却与偏好不同形）+ 回执归一（六因）。
-        //   ★ 立场差：两个源都是「取数的那个人」（自己持多家聚合 API 与 NCM 节点、
-        //   自己发请求、自己 new Audio() 真放一遍验链接、自己从本地存储
-        //   直读账号 uid 与 cookie），本件是「案头」：只收拾用户从对话端
-        //   拿回来的那份曲目数据。
-        //   四块不缝：① **不发请求**（源 neteaseApiFetch / fetchJson 直连多家 API）；
-        //   ② **不读账号与 cookie**（源 currentAccountStorageKey 直读 uid 与 cookie）；
-        //   ③ **不碰 audio 元件**（源 validateAudio 真放 9 秒且失败无读数）；
-        //   ④ **不收外链、不落数据库**（源封面走外链托底图）。
-        //   四条偏离：① 去重不许静默（源塞进 alternatives 不报）；
-        //   ② 封面不许换托底图（源 PLACEHOLDER_COVER 是外链）；
-        //   ③ 歌词坏行不许静默丢（源 exec 不中即 continue）；
-        //   ④ 队列超限不许静默截（源到 limit 就 break）。
-        //   写盘四条键走 ^musicdesk_ 前缀随会话隔离。
-        id: 'musicdesk',
-        name: '曲库案头',
-        icon: '🎵',
-        color: '#8a6f3f',
-        badge: 0,
-        data: {}
-    },
+    /* [R30 · 第 10 组·音乐合并] musicdesk（曲库案头）入口已并进 music（四档页签），此处不再单列。 */
     {
         // [v3.43.0] PV 案头：把分镜脚本与歌词收拾成一份可复制的要求文本
         //   源：Perigee OS 的「ニコニコ 音乐PV工房」一族
@@ -1028,18 +974,7 @@ export const APPS = [
         data: {},
     },
         /* [R30 · 第 6 组·文本试算器合并] bilifmt（B站换算）入口已并进 weibo（十一档页签），此处不再单列。 */
-    {
-        // [v4.190.0] 音乐 歌词/播放模式：从 apps/music/music-data.js 那 1514 行类里抽出
-        //   **可纯化**的两块（_parseLrc 与播放模式闭环）。源类构造器里就 new Audio()，
-        //   还持 _playlist/_favorites 懒加载、_lyricCache、十来个 fetch 音乐源 Promise，
-        //   不能整只搬；本件只包「一段 LRC -> 时间轴歌词」与「模式怎么循环」。
-        id: 'musiccore',
-        name: '歌词与模式',
-        icon: '🎵',
-        color: '#22d3ee',
-        badge: 0,
-        data: {},
-    },
+    /* [R30 · 第 10 组·音乐合并] musiccore（歌词与模式）入口已并进 music（四档页签），此处不再单列。 */
     {
         // [v4.159.0 · 第 2 层最后一件] LINE：1:1 / 群 / 官方三种房间 + 每房间消息环形上限 +
         //   已读回执（读到第几条，不是布尔）+ 贴图包（只有名字，没有图）。

@@ -91,7 +91,7 @@ export const TE_CARDS = Object.freeze([
         label: '整理素材',
         hint: '把散在各处的东西归拢',
         targets: Object.freeze([
-            Object.freeze({ appId: 'musicdesk', tab: 'shelf', note: '曲库书架' }),
+            Object.freeze({ appId: 'music', tab: 'musicdesk', note: '曲库案头（曲库书架）' }),
             Object.freeze({ appId: 'stickerdesk', tab: 'board', note: '表情包册总览' }),
             Object.freeze({ appId: 'pvdesk', tab: 'shelf', note: 'PV 素材书架' }),
             Object.freeze({ appId: 'doujin', tab: 'shelf', note: '同人商店藏品架' })

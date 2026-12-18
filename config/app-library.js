@@ -83,8 +83,6 @@ export const APP_CATEGORY = Object.freeze({
     theater: 'content',
     reading: 'content',
     doujin: 'content',
-    soundkit: 'content',
-    musicdesk: 'content',
     pvdesk: 'content',
     cardtable: 'content',
     gacha: 'content',
@@ -145,7 +143,6 @@ export const APP_CATEGORY = Object.freeze({
     pokereval: 'content',
     wwrules: 'content',
     ucrules: 'content',
-    musiccore: 'content',
     /* —— 生活与时间 —— */
     iot: 'life',
     daily: 'life',

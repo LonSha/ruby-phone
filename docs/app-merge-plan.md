@@ -441,3 +441,43 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑫段，458251 行）、`tests/audit/status-ledger.json`（场景 42）、
   `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
   `dead-method / dead-module` 基线。
+### 第 10 组·音乐（music ← musicdesk / soundkit / musiccore）【已完成】
+- **入口**：`config/apps.js` 删 3 条注册（注册数 77 → **74**，各留一行 R30 占位注释；ratchet 基线下调到
+  74 + history 追加第 10 组）；`config/app-lazy-routes.js` 删 3 行（`APP_LAZY_ROUTES` 65 → 62）；
+  `config/app-consumption-matrix.js` 删 3 行；`config/app-library.js` 删 3 键。
+  **模块本体一行未删**（`apps/musicdesk/`、`apps/soundkit/` 全留，`musiccore` 的本体本来就在
+  `apps/music/` ⇒ `MERGED_APP_HOME_DIRS` 加一条例外 `musiccore → apps/music`）。
+- **能力挂载点**：`apps/music/music-app.js`（296 → 387）—— `MUSIC_HOST_TABS` 四档（音乐 / 曲库案头 /
+  音效盒 / 歌词与模式）、`setTab()` 白名单写成内联四档数组（不补就是「点了没反应」）、
+  `_ensureSubApps()` 懒建三只子实例并挂 `window.VirtualPhone.musicdeskApp` / `soundkitApp` /
+  `musicCoreApp`、`_renderHostShell()` 把页签条 + 页签体画在 `music-main` 单图层
+  （`hostTabBarHtml(..., { maxCols: 2 })`，首档走 `view.renderSettings(body)`）、`render()` 改走宿主壳。
+  `config/tab-source.js` 新增 `music` 四档 array 行（与 `setTab` 逐条对账）。
+- **子 App 接宿主容器**：`musicdesk-app.js` / `soundkit-app.js` 的 `render(container)` 收**可选**容器转发，
+  两个 view 的 `render(target)` 记 `_container`（无参重绘靠它回画，不传时与合并前逐字一致）；
+  `music-view.js` 的 `renderSettings(target)` 收可选容器就地渲染、`_bindSettingsEvents(root)` 用
+  `root || phoneShell.screen`；`music-core-app.js` / `music-core-view.js` 同口径。
+- **旧入口不失效**：`config/app-merge-aliases.js` 增 3 别名 + 3 页签；`config/task-entry.js` 的
+  `materials` 卡片靶心 `musicdesk#shelf` → `music#musicdesk`（不再指向不再单列的 appId）。
+- **两处真缺陷（场景首跑 40 FAIL 当场抓到，不是推演）**：① 宿主 import 写成 `MusicDeskApp`，而导出类名是
+  `MusicdeskApp`（小写 d）—— 静态 import 不报错，只在实例化时炸；② `index.js` 的 `music` 内联分支与
+  第 8 组 `phone` 同型：那条路上从来没有 `applyOpenDetail` 投递口，「打开 `music#页签`」的旧入口
+  （musicdesk / soundkit / musiccore）会**静默降级成音乐首屏**。补上同一支笔（先 `normalizeOpenDetail`
+  再 `applyOpenDetail` 再 `render`），`index.js` 15941 → 15947。
+- **改过的判据**（不删只换规格）：`tests/system-v3370` C2（soundkit）/ `tests/system-v3420` C2（musicdesk）/
+  `tests/system-v4190` E1 + E2（musiccore）改按「别名真源 → 宿主已注册 → 宿主真 import 并挂 `<Cls>App` →
+  宿主页签表含该档 + 懒加载行不得再占」四段口径；`tests/system-v3370` 的 I10 负控制破坏锚点同步到
+  `render(container)`（签名已收可选容器，锚点不跟就变成「破坏没发生」）；`tests/system-v3650` 的 A6 / C2
+  夹具从 `musicdesk` 换到 `pvdesk` / `kettle`（被并的 appId 不再自己路由，夹具必须用仍在位的），
+  C1 的「有 tab 声明必须在表驱动装配器上」扩为「必须在**真会投页签的装配点**上」（表驱动装配器 ∪
+  带 `applyOpenDetail` 投递口的内联分支），E3 破坏锚点换到新靶心 `music#musicdesk`；
+  `tests/r14_o1_app_reachability` 硬下限 77 → 74。
+- **定向验证**：新增 `tests/browser/scenarios/r30-music-host.scen.js`（四视口 **64 条读数、fail=0**：
+  四档页签条 / 标签 `音乐|曲库案头|音效盒|歌词与模式` / 首档本体 / 点「曲库案头」真挂 `.msd-root` /
+  点「音效盒」真挂 `.snd-root` / 点「歌词与模式」真挂 `.mc-root` / 切回「音乐」页签条仍在 /
+  三条旧入口重定向到 `music#那一档` / 三个 VirtualPhone 槽位齐）；相关套件定向复跑全绿
+  （v3370 58/0、v3420 84/0、v4190 19/0、v3650 24/0、v4100 25/0、config-engine-ledger 9/0）。
+- **账本重压**：`tests/audit/app-entry-ratchet.json`（ceiling 74）、`config/engine-ledger.js`、
+  `tests/audit/file_size_ceiling.json`（+ `r30_merge_note` ⑬段，458305 行）、`tests/audit/status-ledger.json`（场景 43）、
+  `PLAN.md`、`tests/audit/app-refactor-ledger.json`、`reach-map`、`event_subscribers`、
+  `dead-method / dead-module` 基线。

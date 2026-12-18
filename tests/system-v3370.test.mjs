@@ -413,11 +413,26 @@ test('C1 三条会话键随会话隔离（换角色后不许读到别人的账�
     assert.equal(app3.recipes.length, 1);
 });
 test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', () => {
-    assert.ok(read(APPS).includes("id: 'soundkit'"), 'config/apps.js 必须有条目');
+    /* [R30 · 第 10 组·音乐合并] soundkit 不再单独占桌面入口，改由 music 的四档页签承载
+     *   （别名真源 config/app-merge-aliases.js）。判据换规格不删：查「别名真源 → 宿主已注册 →
+     *   宿主真 import 并挂 window 单例 → 宿主页签表含该档」，懒加载行改成「不得再占」。 */
+    const appsSrc = read(APPS);
+    assert.equal(/id:\s*'soundkit'/.test(appsSrc), false, '被并的 soundkit 不得再占桌面入口');
+    assert.notEqual(read('config/app-merge-aliases.js').indexOf("soundkit: 'music'"), -1,
+        '别名真源须登记 soundkit → music');
+    assert.ok(appsSrc.includes("id: 'music'"), '宿主 music 必须已注册');
+    const musicHost = read('apps/music/music-app.js');
+    assert.ok(musicHost.includes("import { SoundkitApp } from '../soundkit/soundkit-app.js'"),
+        '宿主 music 必须真 import 音效盒');
+    assert.match(musicHost, /window\.VirtualPhone\.soundkitApp\s*=\s*new\s+SoundkitApp\(/,
+        '宿主必须把音效盒实例挂上 VirtualPhone（换会话重绑表按 key 找它）');
+    assert.ok(musicHost.includes("{ id: 'soundkit', label: '音效盒' }"), '宿主页签表必须有音效盒这一档');
+    assert.ok(read('config/tab-source.js').includes("['music', 'musicdesk', 'soundkit', 'musiccore']"),
+        '页签真源必须有宿主 music 的四档行');
+    assert.equal(read('config/app-lazy-routes.js').includes('./apps/soundkit/soundkit-app.js'), false,
+        '懒加载表不得再为被并的 soundkit 占一行');
     assert.ok(read(STORAGE).includes('/^soundkit_/'), 'storage.js 必须有宽前缀');
     assert.ok(read(INDEX).includes("'soundkitApp'"), 'index.js 重绑表必须登记（有未提交草稿）');
-    assert.ok(read(INDEX).includes("appId === 'soundkit'"), 'index.js 必须有懒加载分支');
-    assert.ok(read(INDEX).includes('./apps/soundkit/soundkit-app.js'), '懒加载分支必须指对文件');
     assert.ok(read(KEYS).includes("key: 'soundkit_settings'"), 'keys-audit 必须登记设置键');
     assert.ok(read(V255).includes("soundkitApp: 'soundkit'"), 'v255 目录映射必须在册');
     /* ⑥ 样式真源与投递路径（R25-O4 起本 App 样式已搬出 phone.css）。
@@ -759,8 +774,8 @@ const DAMAGE = {
         "            if (b && b.mode === 'custom' && b.key === String(key)) continue;"],
     /* ⑩ App：换会话不再重取（源把提示音写回宿主的形态） */
     a3: [SK_APP,
-        "        this._loadSettings();\n        this.probe();\n        if (this._view) this._view.refresh();\n    }\n    render() {",
-        "        if (this._view) this._view.refresh();\n    }\n    render() {"],
+        "        this._loadSettings();\n        this.probe();\n        if (this._view) this._view.refresh();\n    }\n    render(container) {",
+        "        if (this._view) this._view.refresh();\n    }\n    render(container) {"],
     /* ⑪ 视图：四态配色退回手写标识符形键（本版抓到的缺陷 ② 的形态） */
     v1: [SK_VIEW,
         '        const tone = toneTable(app.catalogs().states);',

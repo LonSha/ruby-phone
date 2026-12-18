@@ -922,6 +922,36 @@
     "semantic_diff"
    ],
    "not_done": "本版仍未实施「声明式生命周期出口」（四条判据的结论一字未动）。"
+  },
+  "R30-收尾": {
+   "what": "R30 · App 入口收敛（第 1~10 组，106 → 74 个注册入口）后的枚举面复校",
+   "why": "R30 把 32 只 App 收进宿主页签（被并的 App 不再各占一个 VirtualPhone 槽位，改由宿主 _ensureSubApps 懒建）⇒ 本探针按 apps/** 与 index.js 真数枚举出来的「槽位 / 实例槽位 / 无参出口」跟着变：slots 116 → 84、app_slots 100 → 68、app_slot_share 86.2% → 81.0%、sig_empty 89 → 89。接线点 / 三条路径 / 语义面一字未动（wiring_points 59、app_exit_points 47、non_app_points 12、P1/P2/P3 16/20/23）—— 合并只搬了实例的构造点，没有新增手写散点。四条判据的结论一字未动（criteria_pass_count 0，verdict 仍 not_done）。读数零手抄：直接取 tests/audit/lifecycle_declarative_probe.cjs --json 的输出。",
+   "readings": {
+    "slots": 84,
+    "app_slots": 68,
+    "app_slot_share_pct": 81.0
+   },
+   "unchanged": [
+    "app_classes",
+    "wiring_points",
+    "app_exit_points",
+    "non_app_points",
+    "coverage_pct",
+    "non_app_share_pct",
+    "points_p1",
+    "points_p2",
+    "points_p3",
+    "sig_empty",
+    "sig_default",
+    "sig_required",
+    "sig_none",
+    "semantic_slots",
+    "semantic_same",
+    "semantic_diff",
+    "semantic_consistency_pct",
+    "criteria_pass_count"
+   ],
+   "not_done": "本版仍未实施「声明式生命周期出口」（四条判据的结论一字未动）。"
   }
  },
  "caliber": [
@@ -934,9 +964,9 @@
  ],
  "readings": {
   "app_classes": 99,
-  "slots": 116,
-  "app_slots": 100,
-  "app_slot_share_pct": 86.2,
+  "slots": 84,
+  "app_slots": 68,
+  "app_slot_share_pct": 81.0,
   "wiring_points": 59,
   "app_exit_points": 47,
   "non_app_points": 12,

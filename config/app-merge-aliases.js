@@ -61,6 +61,10 @@ export const MERGED_APP_ALIASES = Object.freeze({
     /* 第 9 组 · 财务续篇（宿主：asset 的六档页签 资产/钱袋/账本/记账/商城/存钱罐） */
     shop: 'asset',
     piggy: 'asset',
+    /* 第 10 组 · 音乐（宿主：music 的四档页签 音乐/曲库案头/音效盒/歌词与模式） */
+    musicdesk: 'music',
+    soundkit: 'music',
+    musiccore: 'music',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -76,6 +80,8 @@ export const MERGED_APP_HOME_DIRS = Object.freeze({
     diagnosereason: 'apps/diagnose',
     /* [R30 · 第 8 组] 通话文本试算台同理：apps/phone/phone-text-app.js，没有自己的 apps/<id>/ 目录。 */
     phonetext: 'apps/phone',
+    /* [R30 · 第 10 组] 歌词与模式的本体住在宿主族目录里（apps/music/music-core-app.js）。 */
+    musiccore: 'apps/music',
 });
 
 /** 被并 App 的模块本体目录（判据查「本体不得删」用这个，别按 appId 硬拼）。 */
@@ -149,6 +155,10 @@ export const MERGED_APP_TABS = Object.freeze({
     /* 第 9 组 · 财务续篇（宿主页签 id 即被并的 appId） */
     shop: 'shop',
     piggy: 'piggy',
+    /* 第 10 组 · 音乐（宿主页签 id 即被并的 appId） */
+    musicdesk: 'musicdesk',
+    soundkit: 'soundkit',
+    musiccore: 'musiccore',
 });
 
 /** 被并 App 的宿主页签；没有则 null。 */

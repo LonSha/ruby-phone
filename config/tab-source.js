@@ -68,10 +68,15 @@ export const TABS_BY_APP = Object.freeze({
         file: 'apps/magazine/magazine-app.js', shape: 'array',
         note: '杂志排版；兜底列表页'
     }),
+    music: Object.freeze({
+        tabs: Object.freeze(['music', 'musicdesk', 'soundkit', 'musiccore']),
+        file: 'apps/music/music-app.js', shape: 'array',
+        note: '音乐宿主四档：音乐 / 曲库案头 / 音效盒 / 歌词与模式（R30 合并第 10 组）'
+    }),
     musicdesk: Object.freeze({
         tabs: Object.freeze(['shelf', 'lyrics', 'queue', 'source', 'form', 'policy']),
         file: 'apps/musicdesk/musicdesk-app.js', shape: 'array',
-        note: '曲库案头；兜底书架页（歌词页是本条存在的直接理由）'
+        note: '曲库案头；兜底书架页（歌词页是本条存在的直接理由）。[R30 第 10 组] 入口已并进 music 的页签，本行仍守它自己的源码白名单'
     }),
     needsim: Object.freeze({
         tabs: Object.freeze(['needs', 'pool', 'wish', 'memory', 'ledger', 'policy']),
@@ -100,7 +105,7 @@ export const TABS_BY_APP = Object.freeze({
     soundkit: Object.freeze({
         tabs: Object.freeze(['slots', 'editor', 'share', 'settings']),
         file: 'apps/soundkit/soundkit-app.js', shape: 'array',
-        note: '白盒音效盒；兜底槽位页'
+        note: '白盒音效盒；兜底槽位页。[R30 第 10 组] 入口已并进 music 的页签，本行仍守它自己的源码白名单'
     }),
     sourcebook: Object.freeze({
         tabs: Object.freeze(['shelf', 'span', 'tone', 'ledger', 'policy']),

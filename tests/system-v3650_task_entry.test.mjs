@@ -210,10 +210,18 @@ async function cardJudge(dir) {
             if (!appIds.has(t.appId)) problems.push(card.id + ' 靶心不在 APPS：' + t.appId);
             if (!te.isRouted(t.appId)) problems.push(card.id + ' 靶心无路由：' + t.appId);
             if (!routes.APP_LAZY_ROUTE_INDEX.has(t.appId)) {
-                /* 有 tab 声明的 appId 必须在**表驱动装配器**上：内联分支不投页签，
-                 *   声明了页签却落在内联分支上 ⇒ 声明与靶心脱钩（本仓最贵的形态）。
+                /* 有 tab 声明的 appId 必须在**真会投页签的装配点**上：表驱动装配器，或
+                 *   带 applyOpenDetail 投递口的内联分支（[R30 第 8 / 10 组] 给 phone / music
+                 *   补的同一支笔：先 normalizeOpenDetail 再 applyOpenDetail 再 render）。
+                 *   声明了页签却落在**不投页签**的内联分支上 ⇒ 声明与靶心脱钩（本仓最贵的形态）。
                  *   无 tab 声明的不限（内联分支照常能开 App）。 */
-                if (t.tab) problems.push(card.id + ' 声明页签但不在表驱动装配器上：' + t.appId + '#' + t.tab);
+                if (t.tab) {
+                    const idxSrc = readFrom(dir, INDEX_REL);
+                    const at = idxSrc.indexOf("appId === '" + t.appId + "'");
+                    const branch = at >= 0 ? idxSrc.slice(at, idxSrc.indexOf("appId === '", at + 10) > 0 ? idxSrc.indexOf("appId === '", at + 10) : at + 4000) : '';
+                    const delivers = branch.indexOf('applyOpenDetail(') >= 0 && branch.indexOf('normalizeOpenDetail(e.detail)') >= 0;
+                    if (!delivers) problems.push(card.id + ' 声明页签但不在会投页签的装配点上：' + t.appId + '#' + t.tab);
+                }
             }
             const ts = te.tabState(t.appId, t.tab);
             if (ts.state !== 'ok') problems.push(card.id + ' 靶心页签 ' + ts.state + '：' + t.appId + '#' + t.tab);
@@ -363,8 +371,8 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     const usage = {
         version: 1,
         days: {
-            '2026-10-01': { apps: { musicdesk: { count: 5, ms: 60000 }, kettle: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
-            '2026-10-02': { apps: { musicdesk: { count: 1, ms: 10000 }, retired_app_xyz: { count: 9, ms: 90000 } }, hours: {}, ms: 100000, count: 10 }
+            '2026-10-01': { apps: { pvdesk: { count: 5, ms: 60000 }, kettle: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
+            '2026-10-02': { apps: { pvdesk: { count: 1, ms: 10000 }, retired_app_xyz: { count: 9, ms: 90000 } }, hours: {}, ms: 100000, count: 10 }
         },
         open: null
     };
@@ -372,7 +380,7 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     assert.equal(r.state, 'ok');
     assert.ok(r.activeDays >= 2, '活跃天数由 usage-tracker 出口给出（实测 ' + r.activeDays + '）');
     const byId = {}; for (const x of r.items) byId[x.appId] = x;
-    assert.ok(byId.musicdesk && byId.musicdesk.routed === true, '★ 在位 App 必须 routed:true');
+    assert.ok(byId.pvdesk && byId.pvdesk.routed === true, '★ 在位 App 必须 routed:true');
     assert.ok(byId.retired_app_xyz, '★ 已退役的 appId 不许被静默丢掉');
     assert.equal(byId.retired_app_xyz.routed, false, '★ 去不了的单列 routed:false（点了没反应是本仓最贵的形态）');
     /* 顺序与计数必须来自 usage-tracker 的 topApps（不在这里抄第二份聚合）：按 count 降序。 */
@@ -380,8 +388,8 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     /* [R30 · 第 4 组·健康合并] 夹具第二项原为 needsim —— 它已并进 health 的页签（不再
      *   自己注册），routed 会如实变 false。夹具改用仍在位的 kettle：判据治的是「按次数降序」，
      *   不是「needsim 必须在位」。 */
-    assert.deepEqual(routedIds, ['musicdesk', 'kettle'], '按次数降序：' + JSON.stringify(routedIds));
-    assert.equal(byId.musicdesk.count, 6, '同一 App 跨天计数须合并（5 + 1）');
+    assert.deepEqual(routedIds, ['pvdesk', 'kettle'], '按次数降序：' + JSON.stringify(routedIds));
+    assert.equal(byId.pvdesk.count, 6, '同一 App 跨天计数须合并（5 + 1）');
     /* 出口自证：委托面必须真指向 usage-tracker 的两个出口。 */
     const src = readRel(TE_REL);
     assert.ok(src.indexOf('topApps') >= 0 && src.indexOf('usageSummary') >= 0,
@@ -429,8 +437,8 @@ test('C2 靶心不可达时如实点名：appId 无路由的进 missing、页签
     const m = await loadMod(ROOT, TE_REL);
     const cards = [
         { id: 'x', label: 'X', hint: '', targets: [{ appId: 'no-such-app-xyz', tab: null, note: '' }] },
-        { id: 'y', label: 'Y', hint: '', targets: [{ appId: 'musicdesk', tab: 'no-such-tab', note: '' }] },
-        { id: 'z', label: 'Z', hint: '', targets: [{ appId: 'musicdesk', tab: 'lyrics', note: '' }] }
+        { id: 'y', label: 'Y', hint: '', targets: [{ appId: 'kettle', tab: 'no-such-tab', note: '' }] },
+        { id: 'z', label: 'Z', hint: '', targets: [{ appId: 'kettle', tab: 'notes', note: '' }] }
     ];
     const rows = m.availableCards(cards, {});
     const byId = {}; for (const r of rows) byId[r.id] = r;
@@ -439,7 +447,7 @@ test('C2 靶心不可达时如实点名：appId 无路由的进 missing、页签
     assert.deepEqual(byId.x.missing, ['no-such-app-xyz']);
     assert.equal(byId.y.usable, false, '★ 靶心坏掉时连 App 也不可达 —— 送去不存在的页签比不去更坏');
     assert.equal(byId.y.why, m.TE_REASONS.TAB_UNSUPPORTED);
-    assert.deepEqual(byId.y.badTabs, ['musicdesk#no-such-tab']);
+    assert.deepEqual(byId.y.badTabs, ['kettle#no-such-tab']);
     assert.equal(byId.z.usable, true);
     assert.equal(byId.z.withTab, 1);
 });
@@ -508,10 +516,10 @@ test('E2 ★★ 破坏源码白名单（把某 App 的页签数组删一个成�
         '★ 源码侧改动必须被真读源码的判据抓住：' + after.join(' | '));
 });
 test('E3 ★★ 破坏卡表靶心（把一个正确页签改成不存在的）⇒ C 面判据必须转红', async () => {
-    const dir = damage(TE_REL, '{ appId: ' + Q + 'musicdesk' + Q + ', tab: ' + Q + 'shelf' + Q,
-        '{ appId: ' + Q + 'musicdesk' + Q + ', tab: ' + Q + 'no_such' + Q);
+    const dir = damage(TE_REL, '{ appId: ' + Q + 'music' + Q + ', tab: ' + Q + 'musicdesk' + Q,
+        '{ appId: ' + Q + 'music' + Q + ', tab: ' + Q + 'no_such' + Q);
     const after = await cardJudge(dir);
-    assert.ok(after.some((p) => p.indexOf('musicdesk#no_such') >= 0), '★ 必须点名到具体靶心：' + after.join(' | '));
+    assert.ok(after.some((p) => p.indexOf('music#no_such') >= 0), '★ 必须点名到具体靶心：' + after.join(' | '));
 });
 
 test('E4 ★★ 破坏接线顺序（把投递挪到 render 之后）⇒ D 面判据必须转红', async () => {

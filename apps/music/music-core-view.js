@@ -27,9 +27,13 @@ export class MusicCoreView {
         } catch (_e) { /* 无头如实不注入 */ }
     }
 
-    render() {
+    render(target) {
         this._ensureCss();
-        const container = (this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null;
+        /* [R30 · 第 10 组] 页签挂载：宿主传进来的容器优先并记下来（无参重绘照它回画），
+         *   不传时退回原路 —— 与合并前逐字一致。 */
+        if (target) this._container = target;
+        const container = this._container
+            || ((this.shell && this.shell.getContentContainer) ? this.shell.getContentContainer() : null);
         if (!container) return;
         container.innerHTML = '';
         const root = document.createElement('div');

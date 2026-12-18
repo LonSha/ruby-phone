@@ -56,12 +56,10 @@ export const APP_LAZY_ROUTES = [
     { id: "weather", module: "./apps/weather/weather-app.js", key: "weatherApp", cls: "WeatherApp", errTitle: "天气App" },
     { id: "loverspace", module: "./apps/loverspace/loverspace-app.js", key: "loverApp", cls: "LoverSpaceApp", errTitle: "恋爱空间App" },
     { id: "date", module: "./apps/date/date-app.js", key: "dateApp", cls: "DateApp", errTitle: "约会大作战App" },
-    { id: "soundkit", module: "./apps/soundkit/soundkit-app.js", key: "soundkitApp", cls: "SoundkitApp", errTitle: "音效盒App" },
     { id: "pvdesk", module: "./apps/pvdesk/pvdesk-app.js", key: "pvdeskApp", cls: "PvdeskApp", errTitle: "PV案头App" },
     { id: "doujin", module: "./apps/doujin/doujin-app.js", key: "doujinApp", cls: "DoujinApp", errTitle: "同人商店App" },
     { id: "archive", module: "./apps/archive/archive-app.js", key: "archiveApp", cls: "ArchiveApp", errTitle: "存档台App" },
     { id: "cotdesk", module: "./apps/cotdesk/cotdesk-app.js", key: "cotdeskApp", cls: "CotdeskApp", errTitle: "思维链案头App" },
-    { id: "musicdesk", module: "./apps/musicdesk/musicdesk-app.js", key: "musicdeskApp", cls: "MusicdeskApp", errTitle: "曲库案头App" },
     { id: "memtable", module: "./apps/memtable/memtable-app.js", key: "memtableApp", cls: "MemtableApp", errTitle: "结构化记忆案头App" },
     { id: "freehome", module: "./apps/freehome/freehome-app.js", key: "freehomeApp", cls: "FreehomeApp", errTitle: "自由桌面布局案头App" },
     { id: "stickerdesk", module: "./apps/stickerdesk/stickerdesk-app.js", key: "stickerdeskApp", cls: "StickerdeskApp", errTitle: "表情包册案头App" },
@@ -96,7 +94,6 @@ export const APP_LAZY_ROUTES = [
     { id: "pokereval", module: "./apps/games/poker/poker-eval-app.js", key: "pokerEvalApp", cls: "PokerEvalApp", errTitle: "牌型评估App" },
     { id: "wwrules", module: "./apps/games/werewolf/werewolf-rules-app.js", key: "wwRulesApp", cls: "WerewolfRulesApp", errTitle: "狼人杀规则App" },
     { id: "ucrules", module: "./apps/games/undercover/undercover-rules-app.js", key: "ucRulesApp", cls: "UndercoverRulesApp", errTitle: "谁是卧底规则App" },
-    { id: "musiccore", module: "./apps/music/music-core-app.js", key: "musicCoreApp", cls: "MusicCoreApp", errTitle: "歌词与模式App" },
     { id: "line", module: "./apps/line/line-app.js", key: "lineApp", cls: "LineApp", errTitle: "LINE App" },
 ];
 

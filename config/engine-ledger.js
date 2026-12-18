@@ -883,25 +883,24 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 2412,
+      "lines": 2515,
       "exports": 4
     },
     "kernel": {
       "files": 4,
-      "lines": 2213,
+      "lines": 2214,
       "exports": 19,
       "unconsumed": [
-        "music-core-app.js",
         "music-core.js"
       ],
-      "unconsumedTotal": 2
+      "unconsumedTotal": 1
     }
   },
   "musicdesk": {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1491,
+      "lines": 1496,
       "exports": 3
     },
     "kernel": {
@@ -1319,7 +1318,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 1140,
+      "lines": 1145,
       "exports": 3
     },
     "kernel": {

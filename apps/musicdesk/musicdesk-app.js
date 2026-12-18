@@ -909,10 +909,11 @@ export class MusicdeskApp {
         this.probe();
         if (this._view) this._view.refresh();
     }
-    render() {
+    render(container) {
         this.probe();
         if (!this._view) this._view = new MusicdeskView(this, this.shell, this.storage);
-        this._view.render();
+        /* [R30 · 第 10 组] 收可选容器（宿主页签体）并转发；不传与合并前一致。 */
+        this._view.render(container);
     }
 }
 

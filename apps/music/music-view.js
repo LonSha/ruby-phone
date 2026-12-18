@@ -153,7 +153,7 @@ export class MusicView {
 
     // ========== A. 设置页 ==========
 
-    renderSettings() {
+    renderSettings(target) {
         this._injectCSS();
         const data = this.app.musicData;
         const storage = this.app.storage;
@@ -275,12 +275,20 @@ export class MusicView {
             </div>
         `;
 
+        /* [R30 · 第 10 组] 收**可选**容器（宿主页签体）：传了就画进页签体并就地绑事件；
+         *   不传时退回原来的整屏换页 —— 与合并前逐字一致。 */
+        if (target) {
+            target.innerHTML = html;
+            this._bindSettingsEvents(target);
+            return;
+        }
         this.app.phoneShell.setContent(html, 'music-settings');
         this._bindSettingsEvents();
     }
 
-    _bindSettingsEvents() {
-        const screen = this.app.phoneShell.screen;
+    _bindSettingsEvents(root) {
+        /* [R30 · 第 10 组] 绑定的查询根：页签体内就地渲染时传容器，整屏换页时退回 screen。 */
+        const screen = root || this.app.phoneShell.screen;
         if (!screen) return;
         this._bindPromptFoldToggles(screen);
         window.VirtualPhone?.promptManager?.bindPromptPresetControls?.(screen, 'music', 'recommend', '#music-prompt-textarea', {

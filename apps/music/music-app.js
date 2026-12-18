@@ -17,6 +17,22 @@ import { MusicAmbience } from './music-ambience.js';
 import { MusicView } from './music-view.js';
 /* [P4-10] 常驻播放条读数：判据在 config 侧，本层只把当前播放器读数递过去。 */
 import { nowPlayingBar, nowPlayingBarLine } from '../../config/now-playing-bar.js';
+/* [R30 · 第 10 组·音乐合并] 曲库案头（musicdesk）/ 音效盒（soundkit）/ 歌词与模式（musiccore）
+ *   三只音频同族 App 不再各占桌面入口，改挂本 App 的四档页签。模块本体一行未删
+ *   （apps/musicdesk/ · apps/soundkit/ 全留，musiccore 的本体就在本目录）；
+ *   被并关系真源 config/app-merge-aliases.js，页签条 / 补投公用件 config/app-merge-host.js。 */
+import { MusicdeskApp } from '../musicdesk/musicdesk-app.js';
+import { SoundkitApp } from '../soundkit/soundkit-app.js';
+import { MusicCoreApp } from './music-core-app.js';
+import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+
+/** 宿主四档：音乐本体 + 三只被并进来的音频族 App（顺序即页签条顺序）。 */
+const MUSIC_HOST_TABS = [
+    { id: 'music', label: '音乐' },
+    { id: 'musicdesk', label: '曲库案头' },
+    { id: 'soundkit', label: '音效盒' },
+    { id: 'musiccore', label: '歌词与模式' }
+];
 
 export class MusicApp {
     constructor(phoneShell, storage) {
@@ -24,6 +40,11 @@ export class MusicApp {
         this.storage = storage;
         this.musicData = new MusicData(storage);
         this.view = new MusicView(this);
+        /* [R30 · 第 10 组] 宿主页签态与三只被并子实例（懒建，见 _ensureSubApps）。 */
+        this._hostTab = 'music';
+        this._musicdeskApp = null;
+        this._soundkitApp = null;
+        this._musiccoreApp = null;
 
         // 音乐氛围增强: 桌面歌词 + MediaSession (挂到 audioPlayer 事件, 零侵入)
         try {
@@ -63,8 +84,65 @@ export class MusicApp {
         window.addEventListener('phone:goHome', window._musicGoHomeHandler);
     }
 
+    /* [R30 · 第 10 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'music', tab }。
+     *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['music', 'musicdesk', 'soundkit', 'musiccore'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+
+    /* 三只被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
+    _ensureSubApps() {
+        const shell = this.phoneShell;
+        const storage = this.storage;
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._musicdeskApp) {
+            this._musicdeskApp = hasVp
+                ? (window.VirtualPhone.musicdeskApp = new MusicdeskApp(shell, storage))
+                : new MusicdeskApp(shell, storage);
+        }
+        if (!this._soundkitApp) {
+            this._soundkitApp = hasVp
+                ? (window.VirtualPhone.soundkitApp = new SoundkitApp(shell, storage))
+                : new SoundkitApp(shell, storage);
+        }
+        if (!this._musiccoreApp) {
+            this._musiccoreApp = hasVp
+                ? (window.VirtualPhone.musicCoreApp = new MusicCoreApp(shell, storage))
+                : new MusicCoreApp(shell, storage);
+        }
+        return { musicdesk: this._musicdeskApp, soundkit: this._soundkitApp, musiccore: this._musiccoreApp };
+    }
+
+    /* 宿主页签壳：四档页签条 + 页签体，统一画在 music-main 这一个图层里。 */
+    _renderHostShell(tab) {
+        const shell = this.phoneShell;
+        const container = (shell && typeof shell.layerHost === 'function')
+            ? shell.layerHost('music-main')
+            : (shell ? shell.screen : null);
+        if (!container) return;
+        container.innerHTML = '<div class="music-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+            + hostTabBarHtml(MUSIC_HOST_TABS, tab, { maxCols: 2 })
+            + '<div class="music-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+            + '</div>';
+        bindHostTabBar(container, (id) => { this.setTab(id); this.render(); });
+        const body = container.querySelector('.music-hub-body');
+        if (!body) return;
+        /* 第一档 = 音乐本体：原 render 那一行搬进页签体（传容器走就地渲染，不整屏换页）。 */
+        if (tab === 'music') { this.view.renderSettings(body); return; }
+        const subs = this._ensureSubApps();
+        const sub = subs[tab];
+        if (!sub) { this.view.renderSettings(body); return; }
+        /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 样式没人投，这里补投。 */
+        ensureMergedAppAssets(tab);
+        try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+    }
+
     render() {
-        this.view.renderSettings();
+        /* [R30 · 第 10 组] 音乐当宿主：第一档是本体，后三档是被并进来的音频族 App。 */
+        this._renderHostShell(this._hostTab || 'music');
     }
 
     /**
@@ -197,6 +275,19 @@ export class MusicApp {
         if (typeof this.view.updateDisplay === 'function') {
             this.view.updateDisplay();
         }
+
+        /* [R30 · 第 10 组] 三只被并子 App 各有自己的 onChatChanged（重绑表按 key 直接调）；
+         *   这里连实例一起丢，下次点页签重建，防「清过了又被旧实例画回来」。 */
+        this._musicdeskApp = null;
+        this._soundkitApp = null;
+        this._musiccoreApp = null;
+        try {
+            if (typeof window !== 'undefined' && window.VirtualPhone) {
+                window.VirtualPhone.musicdeskApp = null;
+                window.VirtualPhone.soundkitApp = null;
+                window.VirtualPhone.musicCoreApp = null;
+            }
+        } catch (_e) { /* 无 window 时无事可做 */ }
     }
 
     // 扫描当前会话最后一条消息的 <Music> 标签（备用方案）
