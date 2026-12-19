@@ -52,7 +52,29 @@ const barUp = await waitFor(() => {
 report({ name: 'memory-host-bar', ok: !!barUp, detail: 'memory 首屏页签条含 memtable / kettle = ' + !!barUp });
 const tabs = (cur() && barUp) ? [...cur().querySelectorAll('[data-host-tab]')] : [];
 const labels = tabs.map((t) => String(t.textContent || '').trim());
-report({ name: 'memory-host-tab-count', ok: tabs.length === 9, detail: '页签数=' + tabs.length + ' [' + labels.join('|') + ']' });
+/* ★ [R30 · 后续组] 原写死 `tabs.length === 9`（第 15 组当时 memory 恰好九档）。
+ *   第 20 组起 graph / search / plotline / chars / place / profile 也并进 memory，档数变成 15 ——
+ *   死值必红。换成**活锚**：页签条必须恰好等于「记忆本体 + 别名表登记的落 memory 的子 App」
+ *   那么多档（判据值取自 config/app-merge-aliases.js 这张真源，不再手抄数字），
+ *   并逐档要求 [data-host-tab] 在位 —— 少一档就是「并了却没页签」。 */
+let kidIds = [];
+try {
+  const am = await import('/config/app-merge-aliases.js');
+  kidIds = Object.keys(am.MERGED_APP_TABS).filter((k) => am.mergedHostOf(k) === 'memory');
+} catch (_e) { kidIds = []; }
+const hostKids = kidIds.length;
+report({
+  name: 'memory-host-tab-count',
+  ok: hostKids > 0 && tabs.length === hostKids + 1 && hostKids + 1 >= 9,
+  detail: '页签数=' + tabs.length + ' 应为 记忆本体1+别名表子App' + hostKids + ' [' + labels.join('|') + ']',
+});
+const tabIds = tabs.map((t) => String(t.getAttribute('data-host-tab') || ''));
+const absent = kidIds.filter((k) => !tabIds.includes(k));
+report({
+  name: 'memory-host-tab-kids-mounted',
+  ok: kidIds.length > 0 && absent.length === 0,
+  detail: '别名表登记落 memory 的子 App ' + kidIds.length + ' 只，缺页签：[' + absent.join('|') + ']',
+});
 report({
   name: 'memory-host-tab-labels',
   ok: ['记忆', '结构化记忆案头', '思维链案头', '对话水壶'].every((x) => labels.includes(x)),

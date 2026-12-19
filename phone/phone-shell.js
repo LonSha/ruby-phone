@@ -956,6 +956,19 @@ export class PhoneShell {
      *   为什么退不动才 goHome：回桌面永远是最后一档，不取消。
      *   退成后派发 `phone:viewBack`，让宿主（index.js）把 currentApp 同步过去 ——
      *   否则 `getContentContainer()` 仍按旧 appId 建层，下一次渲染会写进错误的图层。 */
+    /** 这一层是不是「加载占位层」（不是用户导航出来的一页）。
+     *   来源单一：setContent 第三参数 `{ transient: true }` 打在图层上的 data-transient。
+     *   为什么不在历史栈里直接不压占位层：`_applyViewLayerState` 同时负责压栈、置顶、
+     *   Z-index 与返回键可见性四件事，拆开会让占位层「可见但不在栈里」——
+     *   而图层 GC 只认栈。故保留它进栈（视觉/回收语义不变），只在**退层选靶**时跳过。 */
+    _isTransientLayer(viewId) {
+        if (!viewId) return false;
+        try {
+            const stack = this.screen?.querySelector?.('.view-stack-container');
+            const el = stack?.querySelector?.('[data-view-id="' + String(viewId) + '"]');
+            return !!(el && el.getAttribute && el.getAttribute('data-transient') === '1');
+        } catch (_e) { return false; }
+    }
     _forceLayerBack(target) {
         const hist = Array.isArray(this.viewHistory) ? this.viewHistory : [];
         const startViewId = target?.getAttribute?.('data-view-id') || '';
@@ -964,6 +977,16 @@ export class PhoneShell {
         for (let i = from; i >= 0; i--) {
             const id = hist[i] && hist[i].id;
             if (!id || id === 'home') continue;
+            /* [R30 · 第 25 组·真产品缺陷] 跳过「加载占位层」——它是**壳自己垫的一层**，
+             *   不是用户导航出来的一页。带 `data-transient="1"`（见 setContent 的 opts.transient）。
+             *   实测（真 Chromium，浏览器门 o1-core-flow）：点了首页「游戏」图标 → 壳垫
+             *   `games-loading` 占位 → 模块到位后渲染 `games-lobby`，此时
+             *   viewHistory = [home, games-loading, games-lobby]。按返回键时
+             *   本函数退一层退到了 `games-loading` —— 用户被丢回**永远转不完的
+             *   『游戏加载中…』转圈图**，返回键同时一直亮在桌面上（isAtHomeScreen 为假）。
+             *   跳过占位层后同一次返回直接回桌面：hist 清空、返回键隐藏、占位层被下一次
+             *   setContent 的 GC 回收（不在 hist 里且不是 view- 前缀）。 */
+            if (this._isTransientLayer(id)) continue;
             this._applyViewLayerState(id);
             /* [v4.148.0 · R21-O9] 外壳自己把 currentApp 对齐到退到的层。
              *   此前契约注释声称「宿主（index.js）据此同步」—— 本版事件审计
@@ -1847,7 +1870,7 @@ export class PhoneShell {
         if (cur) return cur;
         return this.screen;
     }
-    setContent(html, viewId = null) {
+    setContent(html, viewId = null, opts = null) {
         if (!this.screen) return;
         this.syncHomeLayoutChromeClass();
 
@@ -1868,6 +1891,13 @@ export class PhoneShell {
         // 3. 获取或创建目标图层（与 layerHost 同一条建层实现）
         const targetView = this.layerHost(viewId, { create: true });
         if (!targetView) return;
+        /* [R30 · 第 25 组·加载占位层不是一页] 见 `_isTransientLayer` 的头注。
+         *   `opts.transient` 只在「加载中占位」这种**不是用户导航出来**的层上写。
+         *   同 id 再用普通方式渲染时把标记摘掉 —— 层一旦变成真页面就不再被跳过。 */
+        try {
+            if (opts && opts.transient) targetView.setAttribute('data-transient', '1');
+            else if (targetView.removeAttribute) targetView.removeAttribute('data-transient');
+        } catch (_e) { /* 宿主无属性写入口时忽略：跳层保护少一层不影响其他判据 */ }
 
         // 5. 终极 DOM Diffing：比对原始字符串，避免浏览器序列化导致的误判！
         const normalize = (str) => str.replace(/diary-view-enter/g, '').replace(/diary-view-exit/g, '').trim();

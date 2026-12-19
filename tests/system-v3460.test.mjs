@@ -38,6 +38,9 @@ const STORAGE = 'config/storage.js';
 const INDEX = 'index.js';
 const KEYS = 'scripts/keys-audit.mjs';
 const PHONE_CSS = 'phone.css';
+/* [R30] cotdesk 已并入 memory 的「思维链案头」页签：宿主控制器与别名真源是接线的新落点。 */
+const HOST_APP = 'apps/memory/memory-app.js';
+const ALIASES = 'config/app-merge-aliases.js';
 const NL = String.fromCharCode(10);
 /** 单引号（破坏表里拼锚点用）：一律拼装形，不写裸引号。 */
 const Q = String.fromCharCode(39);
@@ -642,14 +645,21 @@ function wireProblems(files) {
     const css = files.phoneCss;
     const appCss = files.appCss;
     const lazy = files.lazy || '';
-    if (apps.indexOf(Q + 'cotdesk' + Q) < 0) bad.push('wire-app-registry-lost');
-    if (index.indexOf('./apps/cotdesk/cotdesk-app.js') < 0) bad.push('wire-app-entry-lost');
+    const host = stripComments(files.hostApp || '');
+    const aliases = stripComments(files.aliases || '');
+    /* [R30] 六处落点一条未减，只把「APPS 条目 + index.js 懒加载分支」两处换到入口收敛后的真落点：
+     *   别名真源（旧 appId → memory + 那一档）/ 宿主 memory 已注册 / 宿主真 import CotdeskApp 且
+     *   页签表有这一档。模块本体与视图一行未删，storage 前缀与键面照旧。 */
+    if (aliases.indexOf('cotdesk: ' + Q + 'memory' + Q) < 0) bad.push('wire-lazy-branch-lost');
+    if (apps.indexOf(Q + 'memory' + Q) < 0) bad.push('wire-app-registry-lost');
+    if (host.indexOf('from ' + Q + '../cotdesk/cotdesk-app.js' + Q) < 0) bad.push('wire-app-entry-lost');
+    if (host.indexOf('{ id: ' + Q + 'cotdesk' + Q + ',') < 0) bad.push('wire-host-tab-lost');
     if (storage.indexOf('/^cotdesk_/') < 0) bad.push('wire-storage-prefix-lost');
     for (const k of ['cotdesk_items', 'cotdesk_config', 'cotdesk_draft', 'cotdesk_ledger']) {
         if (keys.indexOf(Q + k + Q) < 0) bad.push('wire-key-lost:' + k);
     }
-    if (index.indexOf(Q + 'cotdesk' + Q) < 0) bad.push('wire-lazy-branch-lost');
-    if (index.indexOf('cotdeskApp') < 0) bad.push('wire-shell-field-lost');
+    if (host.indexOf('window.VirtualPhone.cotdeskApp') < 0) bad.push('wire-shell-field-lost');
+    if (index.indexOf(Q + 'cotdeskApp' + Q) < 0) bad.push('wire-rebind-key-lost');
     /* 样式落点（R25-O4 起搬到本 App 自己的 css）：① 真源在盘且有段头与根类；
      * ② 投递账登记本件并指向本份；③ phone.css 不得再留副本（否则又变两处）。 */
     if (appCss.indexOf(STYLE_MARK) < 0) bad.push('wire-css-lost');
@@ -670,7 +680,8 @@ function wireJudgeAt(root) {
     const rd = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
     return wireProblems({
         apps: rd(APPS), storage: rd(STORAGE), index: routeSurface(rd(INDEX), TABLE_IN(root)),
-        keys: rd(KEYS), phoneCss: rd(PHONE_CSS), appCss: rd(CD_CSS), lazy: rd(STYLE_LAZY)
+        keys: rd(KEYS), phoneCss: rd(PHONE_CSS), appCss: rd(CD_CSS), lazy: rd(STYLE_LAZY),
+        hostApp: rd(HOST_APP), aliases: rd(ALIASES)
     });
 }
 function wireJudge() { return wireJudgeAt(ROOT); }
@@ -678,7 +689,7 @@ function wireJudge() { return wireJudgeAt(ROOT); }
 function stageWire() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp_wire_'));
     temps.push(dir);
-    for (const rel of [APPS, STORAGE, INDEX, KEYS, PHONE_CSS, CD_CSS, STYLE_LAZY, LAZY_ROUTE_TABLE_REL]) {
+    for (const rel of [APPS, STORAGE, INDEX, KEYS, PHONE_CSS, CD_CSS, STYLE_LAZY, LAZY_ROUTE_TABLE_REL, HOST_APP, ALIASES]) {
         const dst = path.join(dir, rel);
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.copyFileSync(path.join(ROOT, rel), dst);
@@ -1012,12 +1023,27 @@ test('N2 会话键前缀只许一条（重复插入 = 换会话读到双份账�
     const s = stripComments(read(STORAGE));
     assert.equal(s.split('/^cotdesk_/').length - 1, 1, '前缀只许出现一次');
 });
-test('N3 懒加载分支只许一个（重复插入 = 两个实例同时写同一批键）', () => {
+test('N3 入口分支只许一处（重复插入 = 两个实例同时写同一批键）', () => {
+    /* 老判据查「index.js 里 appId === 'cotdesk' 的懒加载分支只许一个」；R30 起本件已并进
+     * memory 的「思维链案头」页签，index.js 不再有本件的 appId 分支 —— 改写不是放宽，是把
+     * 「同时还活两个实例」这条语义挪到真落点：
+     * ① index.js 里本件的页签名**一次都不许有**（再占入口 = 收敛白做，且会绕过宿主的
+     *    跨会话重绑，两份账互相覆盖）；
+     * ② 宿主的懒建点**正好一处**（`if (!this._cotdeskApp)` 守卫）—— 同一页签反复打开
+     *    不许重建，两个实例同时写同一批键 = 换会话读到双份账；
+     * ③ 宿主构造时把实例挂到 window.VirtualPhone.cotdeskApp（正好一次），
+     *    且 index.js 的重绑表仍登记该键（不登记 ⇒ 换会话时重绑找不到实例）。 */
     const s = stripComments(read(INDEX));
-    assert.equal(s.split(Q + 'cotdesk' + Q).length - 1, 1);
-    assert.equal(s.split('window.VirtualPhone.cotdeskApp = new module.CotdeskApp(').length - 1, 1,
-        '构造只许一次（重复插入 = 两个实例同时写同一批键）');
-    assert.ok(s.split('cotdeskApp').length - 1 >= 2, '构造与登记都要在');
+    assert.equal(s.split(Q + 'cotdesk' + Q).length - 1, 0,
+        'index.js 不得再占 cotdesk 入口（已并进 memory，再占 = 绕过宿主重绑）');
+    const host = stripComments(read(HOST_APP));
+    assert.equal(host.split('if (!this._cotdeskApp) this._cotdeskApp =').length - 1, 1,
+        '宿主的懒建点只许一处（重复插入 = 两个实例同时写同一批键）');
+    assert.equal(s.split('new CotdeskApp(').length - 1, 0, 'index.js 不得再自己构造本件');
+    assert.equal(host.split('window.VirtualPhone.cotdeskApp =').length - 1, 1,
+        '宿主必须把实例挂到 VirtualPhone.cotdeskApp（跨会话重绑要拿得到）');
+    assert.ok(s.split(Q + 'cotdeskApp' + Q).length - 1 >= 1,
+        'index.js 的重绑表必须登记 cotdeskApp（不登记 ⇒ 换会话后重绑落空）');
 });
 test('N4 四条键逐条在册且 scope 正确（少一条 = keys 门报未登记键）', () => {
     const s = read(KEYS);
@@ -1201,9 +1227,9 @@ const DAMAGE = {
     /* ㉛ 接线：会话键前缀丢掉（换会话读到别人的账）。 */
     q32: [STORAGE, '    /^cotdesk_/,', '    /^cotdeskX_/,'],
     /* ㉜ 接线：懒加载分支丢掉（打开页面一片空白）。 */
-    q33: [LAZY_ROUTE_TABLE_REL,
-        '    { id: "cotdesk", module: "./apps/cotdesk/cotdesk-app.js", key: "cotdeskApp", cls: "CotdeskApp", errTitle: "思维链案头App" },',
-        '    { id: "cotdeskX", module: "./apps/cotdeskX/cotdesk-app.js", key: "cotdeskApp", cls: "CotdeskApp", errTitle: "思维链案头App" },'],
+    q33: [HOST_APP,
+        "import { CotdeskApp } from '../cotdesk/cotdesk-app.js';",
+        "import { CotdeskApp } from '../cotdeskX/cotdesk-app.js';"],
 };
 /** 造一棵**真目录结构**的暂存树（破坏副本按真相对路径落盘，相对 import 才解得了）。 */
 function stageTree() {
@@ -1259,7 +1285,7 @@ const NEG = [
     ['I30 破坏「输入口要真的绑上」⇒ 视图判据必须转红', 'q30', 'src', ['input-binding-lost']],
     ['I31 破坏「塌平与认不出分别画」⇒ 视图判据必须转红', 'q31', 'src', ['flattened-not-separate']],
     ['I32 破坏「会话键前缀」⇒ 接线判据必须转红', 'q32', 'wire', ['wire-storage-prefix-lost']],
-    ['I33 破坏「懒加载分支」⇒ 接线判据必须转红', 'q33', 'wire', ['wire-lazy-branch-lost']],
+    ['I33 破坏「宿主接线」⇒ 接线判据必须转红', 'q33', 'wire', ['wire-app-entry-lost']],
 ];
 for (const [title, key, kind, expect] of NEG) {
     test(title, async () => {

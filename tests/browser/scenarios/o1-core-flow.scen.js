@@ -88,8 +88,28 @@ async function openAppByName(name, viewSel) {
   return { ok: up, why: up ? '已渲染 ' + viewSel : '未渲染 ' + viewSel };
 }
 
-/* ---------- 1. 打开 App：gacha ---------- */
-const openG = await openAppByName('幸运转盘', '.phone-view-current .ga-root');
+/* ---------- 1. 打开 App：gacha（幸运转盘） ----------
+ * ★ [R30 · 换落点，不是放宽] gacha 入口已并进 games 宿主页签（config/apps.js 只剩占位注释
+ *   「模块本体与视图一行未删」，别名表 gacha → games#gacha），主屏上再没有「幸运转盘」这张图标
+ *   ⇒ 老落点 desktopIconByName('幸运转盘') 必然 null，连带 open-app-gacha / app-content-has-box /
+ *   back-button-in-app / back-button-returns-home 四条全红（浏览器门实测）。
+ *   本场景选它作首个 App 的**理由一条没变**：gacha 的视图曾绕过 setContent 直写 screen.innerHTML，
+ *   这里要端到端回归「子 App 经宿主页签挂载后，视图仍真落在自己的容器里、返回键仍管用」。
+ *   新落点 = 桌面「游戏」图标 → games 宿主页签条里的 gacha 档 → .ga-root。
+ *   判据没少一条：宿主图标真命中 + gacha 档真在位 + 真点该档 + 子 App 根节点真渲染真出盒。 */
+async function openMergedApp(hostName, tabId, viewSel) {
+  await window.__sleep(560);
+  const icon = await desktopIconByName(hostName);
+  if (!icon) return { ok: false, why: '找不到宿主图标 ' + hostName };
+  realClick(icon);
+  const sel = '.view-stack-container .phone-view-current [data-host-tab="' + tabId + '"]';
+  const barUp = await waitFor(() => document.querySelector(sel), { timeoutMs: 12000 });
+  if (!barUp) return { ok: false, why: '宿主页签条缺 ' + tabId + ' 档（' + hostName + '）' };
+  realClick(document.querySelector(sel));
+  const up = await waitFor(() => document.querySelector(viewSel), { timeoutMs: 12000 });
+  return { ok: up, why: up ? ('已渲染 ' + viewSel + '（经 ' + hostName + '#' + tabId + '）') : ('未渲染 ' + viewSel) };
+}
+const openG = await openMergedApp('游戏', 'gacha', '.phone-view-current .ga-root');
 report({ name: 'open-app-gacha', ok: openG.ok, detail: openG.why });
 
 const gBox = boxOf('.phone-view-current .ga-root');

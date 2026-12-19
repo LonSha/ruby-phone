@@ -17,25 +17,37 @@
   "refactor_marker_note": "已重构 = 目录下存在 *-core.js 或 *-data.js **且**该内核剔注释与字符串后不出现 purity_bans 里的任何符号。三态互斥：refactored（内核纯）/ core_impure（内核在场但不纯）/ no_core（无内核文件）；pending = 后两态之和。js_lines 为该目录全部 .js 行数合计，不是单个文件；settings 的 config/phone-color-face.js 属跨 App 复用纯函数族，与 apps/<dir>/*-core.js 不同层，不计入本判据。只证明内核抽出且未直接取时间/随机/碰宿主，不证明行为等价 / 接线完整 / 真机跑对",
   "scale": {
     "app_dirs": 102,
-    "apps_ids": 50,
+    "apps_ids": 16,
     "dir_only": [
       "accessdesk",
       "accounting",
       "achievement",
+      "affairs",
       "annidate",
       "audio",
       "avatarframe",
       "backupdesk",
       "bilibili",
+      "block",
+      "calendar",
       "call",
       "caphealth",
       "cardtable",
+      "chars",
+      "cheat",
       "clock",
       "comms",
       "cotdesk",
       "creationdesk",
       "darknet",
+      "date",
       "diagdesk",
+      "diagnose",
+      "dirtytalk",
+      "doujin",
+      "focus",
+      "freehome",
+      "gacha",
       "hardware",
       "investigation",
       "iot",
@@ -43,21 +55,31 @@
       "keyboard",
       "ledger",
       "lexiscore",
+      "line",
       "lofter",
+      "loverspace",
       "magazine",
       "memtable",
+      "mofo",
       "moments",
       "mood",
       "musicdesk",
       "needsim",
       "network",
+      "notifications",
+      "peek",
       "periodmath",
       "piggy",
       "pixiv",
+      "place",
       "playbook",
+      "plotline",
+      "profile",
       "punchcard",
+      "pvdesk",
       "recall",
       "regexfilter",
+      "search",
       "security",
       "share",
       "shop",
@@ -69,23 +91,22 @@
       "sullydesk",
       "summdesk",
       "taobao",
+      "tarot",
       "taskentry",
+      "theater",
       "tieba",
       "timeweaver",
+      "traveldesk",
       "usage",
       "uterus",
       "wallet",
       "weather",
+      "widget",
+      "workflow",
+      "worldpulse",
       "xhs"
     ],
-    "id_only": [
-      "honeytext",
-      "gamesprotocol",
-      "graph",
-      "pokereval",
-      "wwrules",
-      "ucrules"
-    ]
+    "id_only": []
   },
   "counts": {
     "refactored": 64,
@@ -300,7 +321,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "album",
@@ -346,7 +367,7 @@
     {
       "dir": "asset",
       "js_files": 17,
-      "js_lines": 9994,
+      "js_lines": 10032,
       "core_files": [
         "asset-data.js"
       ],
@@ -415,12 +436,12 @@
           "Date.now": 10
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "calendar",
       "js_files": 5,
-      "js_lines": 4141,
+      "js_lines": 4142,
       "core_files": [
         "calendar-data.js"
       ],
@@ -432,7 +453,7 @@
           "Math.random": 3
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "call",
@@ -481,7 +502,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "cheat",
@@ -493,7 +514,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "clock",
@@ -542,7 +563,7 @@
     {
       "dir": "daily",
       "js_files": 4,
-      "js_lines": 548,
+      "js_lines": 572,
       "core_files": [
         "daily-data.js"
       ],
@@ -573,7 +594,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "diagdesk",
@@ -603,7 +624,7 @@
           "document": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "diary",
@@ -634,7 +655,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "doujin",
@@ -646,12 +667,12 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "focus",
       "js_files": 3,
-      "js_lines": 1008,
+      "js_lines": 1015,
       "core_files": [
         "focus-data.js"
       ],
@@ -664,7 +685,7 @@
           "Math.random": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "freehome",
@@ -676,7 +697,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "gacha",
@@ -693,12 +714,12 @@
           "Math.random": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "games",
       "js_files": 44,
-      "js_lines": 22748,
+      "js_lines": 22816,
       "core_files": [
         "games-protocol-core.js"
       ],
@@ -754,7 +775,7 @@
     {
       "dir": "honey",
       "js_files": 6,
-      "js_lines": 15216,
+      "js_lines": 15279,
       "core_files": [
         "honey-data.js",
         "honey-text-core.js"
@@ -852,7 +873,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "lofter",
@@ -882,7 +903,7 @@
           "Math.random": 2
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "magazine",
@@ -903,7 +924,7 @@
     {
       "dir": "memory",
       "js_files": 18,
-      "js_lines": 11403,
+      "js_lines": 11435,
       "core_files": [
         "memory-data.js"
       ],
@@ -947,7 +968,7 @@
           "Math.random": 3
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "moments",
@@ -1042,7 +1063,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "peek",
@@ -1060,7 +1081,7 @@
           "window": 3
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "periodmath",
@@ -1132,7 +1153,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "playbook",
@@ -1162,7 +1183,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "profile",
@@ -1174,7 +1195,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "punchcard",
@@ -1204,7 +1225,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "reading",
@@ -1261,7 +1282,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "security",
@@ -1278,7 +1299,7 @@
     {
       "dir": "settings",
       "js_files": 28,
-      "js_lines": 19072,
+      "js_lines": 19131,
       "core_files": [],
       "state": "no_core",
       "refactored": false,
@@ -1423,7 +1444,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "taskentry",
@@ -1450,7 +1471,7 @@
           "window": 1
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "tieba",
@@ -1486,7 +1507,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "usage",
@@ -1553,7 +1574,7 @@
     {
       "dir": "wechat",
       "js_files": 36,
-      "js_lines": 44490,
+      "js_lines": 44534,
       "core_files": [
         "chat-call-core.js",
         "chat-media-core.js",
@@ -1594,7 +1615,7 @@
     {
       "dir": "weibo",
       "js_files": 6,
-      "js_lines": 8395,
+      "js_lines": 8412,
       "core_files": [
         "weibo-data.js",
         "weibo-text-core.js"
@@ -1627,7 +1648,7 @@
           "Math.random": 2
         }
       },
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "workflow",
@@ -1639,7 +1660,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "worldpulse",
@@ -1651,7 +1672,7 @@
       "state": "refactored",
       "refactored": true,
       "impurities": {},
-      "has_app_id": true
+      "has_app_id": false
     },
     {
       "dir": "xhs",

@@ -381,7 +381,12 @@ test('E3 ★★ 靶心读不出来时不静默吞：退为只开 App，并把原
 
 function dispatchOrderJudge(src) {
   const problems = [];
-  for (const key of ['diaryApp', 'calendarApp']) {
+  /* [R30 · 第 23 组·日历合并] 日历已并进 daily 的页签 ⇒ index.js 的 `calendarApp` 内联分支撤掉，
+   *   靶心改走「咽喉重写 → 宿主 setTab('calendar') → 宿主 openRef 转发给子实例」这条路。
+   *   判据按**入口归属**分叉：仍在 index.js 内联装配的走原判据；已并的改为核宿主侧三件
+   *   （别名真源 / 宿主页签白名单 / 宿主有 openRef 转发口）。
+   *   —— 治的东西没变：靶心不许在 render 之后才投，也不许「点了停在首屏还不说」。 */
+  for (const key of ['diaryApp']) {
     const at = src.indexOf('applyOpenRef(window.VirtualPhone.' + key);
     if (at < 0) { problems.push(key + ' 分支里没有投靶心'); continue; }
     const renderAt = src.indexOf('window.VirtualPhone.' + key + '.render()', at);
@@ -393,6 +398,12 @@ function dispatchOrderJudge(src) {
     const warnAt = src.indexOf('未定位到靶心', at);
     if (warnAt < 0) problems.push(key + '：投靶心失败时不出声（静默 = 用户停在首屏却不知道）');
   }
+  /* 已并入宿主的那一只：核别名真源 + 宿主页签白名单 + 宿主 openRef 转发口。 */
+  const aliasSrc = readRel('config/app-merge-aliases.js');
+  if (!/calendar:\s*'daily'/.test(aliasSrc)) problems.push('calendar 没有登记别名到 daily（咽喉改不到页签）');
+  const dailySrc = readRel('apps/daily/daily-app.js');
+  if (dailySrc.indexOf("'calendar'") < 0) problems.push('daily 的 setTab 白名单里没有 calendar（投了也到不了）');
+  if (dailySrc.indexOf('openRef(') < 0) problems.push('daily 没有 openRef 转发口（日历靶心到不了子实例）');
   return problems;
 }
 

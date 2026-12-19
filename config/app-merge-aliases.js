@@ -93,6 +93,40 @@ export const MERGED_APP_ALIASES = Object.freeze({
     creationdesk: 'weibo',
     clock: 'focus',
     taskentry: 'focus',
+    graph: 'memory',
+    search: 'memory',
+    plotline: 'memory',
+    chars: 'memory',
+    place: 'memory',
+    profile: 'memory',
+    traveldesk: 'asset',
+    affairs: 'asset',
+    worldpulse: 'weibo',
+    doujin: 'weibo',
+    pvdesk: 'weibo',
+    calendar: 'daily',
+    honeytext: 'honey',
+    dirtytalk: 'honey',
+    loverspace: 'honey',
+    date: 'honey',
+    tarot: 'honey',
+    peek: 'honey',
+    gamesprotocol: 'games',
+    gacha: 'games',
+    pokereval: 'games',
+    wwrules: 'games',
+    ucrules: 'games',
+    cheat: 'games',
+    mofo: 'games',
+    line: 'wechat',
+    theater: 'wechat',
+    notifications: 'settings',
+    freehome: 'settings',
+    block: 'settings',
+    widget: 'settings',
+    workflow: 'settings',
+    diagnose: 'settings',
+    focus: 'daily',
 });
 
 /** 被并 App 的模块本体目录（默认 `apps/<id>`；与宿主同目录的在这里例外登记）。 */
@@ -110,6 +144,14 @@ export const MERGED_APP_HOME_DIRS = Object.freeze({
     phonetext: 'apps/phone',
     /* [R30 · 第 10 组] 歌词与模式的本体住在宿主族目录里（apps/music/music-core-app.js）。 */
     musiccore: 'apps/music',
+    /* [R30 · 第 20 组] 图谱的本体住在宿主族目录里（apps/memory/graph-app.js）。 */
+    graph: 'apps/memory',
+    /* [R30 · 第 24~25 组] 五只薄壳的本体住在宿主族目录里（没有自己的 apps/<id>/ 目录）。 */
+    honeytext: 'apps/honey',
+    gamesprotocol: 'apps/games',
+    pokereval: 'apps/games/poker',
+    wwrules: 'apps/games/werewolf',
+    ucrules: 'apps/games/undercover',
 });
 
 /** 被并 App 的模块本体目录（判据查「本体不得删」用这个，别按 appId 硬拼）。 */
@@ -215,8 +257,73 @@ export const MERGED_APP_TABS = Object.freeze({
     creationdesk: 'creationdesk',
     clock: 'clock',
     taskentry: 'taskentry',
+    graph: 'graph',
+    search: 'search',
+    plotline: 'plotline',
+    chars: 'chars',
+    place: 'place',
+    profile: 'profile',
+    traveldesk: 'traveldesk',
+    affairs: 'affairs',
+    worldpulse: 'worldpulse',
+    doujin: 'doujin',
+    pvdesk: 'pvdesk',
+    calendar: 'calendar',
+    honeytext: 'honeytext',
+    dirtytalk: 'dirtytalk',
+    loverspace: 'loverspace',
+    date: 'date',
+    tarot: 'tarot',
+    peek: 'peek',
+    gamesprotocol: 'gamesprotocol',
+    gacha: 'gacha',
+    pokereval: 'pokereval',
+    wwrules: 'wwrules',
+    ucrules: 'ucrules',
+    cheat: 'cheat',
+    mofo: 'mofo',
+    line: 'line',
+    theater: 'theater',
+    notifications: 'notifications',
+    freehome: 'freehome',
+    block: 'block',
+    widget: 'widget',
+    workflow: 'workflow',
+    diagnose: 'diagnose',
+    focus: 'focus',
 });
 
+/* ============================================================
+ * [R30 · 第 26~28 组] 宿主可以**套**：diagdesk → diagnose → settings。
+ * ------------------------------------------------------------
+ * `mergedHostOf` 的口径是「单值、禁链式」（id 改写面的真源，被多套件按字面断言），
+ * 而嵌套合并之后**派发侧**需要的是另一件事：这条旧入口最终该落到哪个**已注册**的
+ * 宿主、以及一路上的两级页签。故单开这一支，不动 mergedHostOf 的语义。
+ *   · tab      = 最后一跳的页签（宿主自己那一档，如 settings 的 'diagnose'）
+ *   · innerTab = 第一跳的页签（被并宿主内部那一档，如 diagnose 的 'diagdesk'）
+ *     单跳时恒为 null（与合并前逐字同构：只投一层页签）
+ * 环与超深链一律停（最多 4 跳），不返回半条链。
+ */
+export function mergedChainOf(appId) {
+    const id = String(appId || '');
+    const out = { host: id, tab: null, innerTab: null, hops: 0 };
+    if (!id) return out;
+    let cur = id;
+    const seen = new Set([cur]);
+    const tabsSeen = [];
+    while (out.hops < 4) {
+        const next = MERGED_APP_ALIASES[cur];
+        if (!next || seen.has(next)) break;
+        tabsSeen.push(MERGED_APP_TABS[cur] || null);
+        seen.add(next);
+        cur = next;
+        out.hops += 1;
+    }
+    out.host = cur;
+    if (tabsSeen.length) out.tab = tabsSeen[tabsSeen.length - 1];
+    if (tabsSeen.length > 1) out.innerTab = tabsSeen[0];
+    return out;
+}
 /** 被并 App 的宿主页签；没有则 null。 */
 export function mergedTabOf(appId) {
     const id = String(appId || '');
@@ -225,4 +332,4 @@ export function mergedTabOf(appId) {
     return hit ? String(hit) : null;
 }
 
-export default { MERGED_APP_ALIASES, MERGED_APP_HOME_DIRS, MERGED_APP_TABS, mergedHostOf, mergedHomeDirOf, mergedTabOf, isMergedApp, mergedAppIds, mergedChildrenOf };
+export default { MERGED_APP_ALIASES, MERGED_APP_HOME_DIRS, MERGED_APP_TABS, mergedHostOf, mergedChainOf, mergedHomeDirOf, mergedTabOf, isMergedApp, mergedAppIds, mergedChildrenOf };

@@ -262,7 +262,65 @@ function shouldUseSettingsSafeRenderMode() {
     }
 }
 
+/* [R30 · 第 27 组] 设置当宿主：五只系统小件 + 三只已带页签壳的宿主（widget / workflow / diagnose）。
+ *   三只是**嵌套**的：它们自己的页签条会画进本宿主给的那一档页签体里（页签体常驻，缓存 root 不掉）。 */
+import { renderMergedHost, mergedAppShell } from '../../config/app-merge-host.js';
+import { NotificationCenterApp } from '../notifications/notifications-app.js';
+import { FreehomeApp } from '../freehome/freehome-app.js';
+import { BlockApp } from '../block/block-app.js';
+import { WidgetApp } from '../widget/widget-app.js';
+import { WorkflowApp } from '../workflow/workflow-app.js';
+import { DiagnoseApp } from '../diagnose/diagnose-app.js';
+/** 宿主七档：设置本体 + 通知中心 / 桌面布局 / 拉黑 / 自定义组件 / 工作流 / 诊断。 */
+const SETTINGS_HOST_TABS = [
+    { id: 'settings', label: '设置' },
+    { id: 'notifications', label: '通知中心' },
+    { id: 'freehome', label: '桌面布局' },
+    { id: 'block', label: '拉黑' },
+    { id: 'widget', label: '自定义组件' },
+    { id: 'workflow', label: '工作流' },
+    { id: 'diagnose', label: '诊断' }
+];
 export class SettingsApp {
+    /* [R30 · 第 27 组] 旧入口的页签投递口（内联数组，v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['settings', 'notifications', 'freehome', 'block', 'widget', 'workflow', 'diagnose'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 宿主壳：设置本体照旧画，被并档画进页签体。 */
+    render() {
+        return renderMergedHost(this, {
+            self: 'settings',
+            tabs: SETTINGS_HOST_TABS,
+            container: () => this._hostContainer(),
+            selfRender: () => this._renderSelf(),
+            subs: () => this._ensureSubApps(),
+            maxCols: 3
+        });
+    }
+    _hostContainer() {
+        if (typeof document === 'undefined') return null;
+        try { return document.querySelector('.phone-view-current'); } catch (_e) { return null; }
+    }
+    /* 六只被并进来的懒建；三只自带页签壳的宿主也走同一个代理（它们的壳会画进这里的页签体）。 */
+    _ensureSubApps() {
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._subShell) this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
+        const sub = this._subShell;
+        const storage = this.storage;
+        if (!this._notificationsApp) this._notificationsApp = hasVp ? (window.VirtualPhone.notificationCenterApp = new NotificationCenterApp(sub, storage)) : new NotificationCenterApp(sub, storage);
+        if (!this._freehomeApp) this._freehomeApp = hasVp ? (window.VirtualPhone.freehomeApp = new FreehomeApp(sub, storage)) : new FreehomeApp(sub, storage);
+        if (!this._blockApp) this._blockApp = hasVp ? (window.VirtualPhone.blockApp = new BlockApp(sub, storage)) : new BlockApp(sub, storage);
+        if (!this._widgetApp) this._widgetApp = hasVp ? (window.VirtualPhone.widgetApp = new WidgetApp(sub, storage)) : new WidgetApp(sub, storage);
+        if (!this._workflowApp) this._workflowApp = hasVp ? (window.VirtualPhone.workflowApp = new WorkflowApp(sub, storage)) : new WorkflowApp(sub, storage);
+        if (!this._diagnoseApp) this._diagnoseApp = hasVp ? (window.VirtualPhone.diagnoseApp = new DiagnoseApp(sub, storage)) : new DiagnoseApp(sub, storage);
+        return {
+            notifications: this._notificationsApp, freehome: this._freehomeApp, block: this._blockApp,
+            widget: this._widgetApp, workflow: this._workflowApp, diagnose: this._diagnoseApp
+        };
+    }
     constructor(phoneShell, storage, settings) {
         this.phoneShell = phoneShell;
         this.storage = storage;
@@ -1232,7 +1290,8 @@ export class SettingsApp {
     _securityFaceHtml() {
         return securityPanelHtml(this.storage);
     }
-    render() {
+    /* [R30 · 第 27 组] 本体那一档：原 render 的正文原样搬进这里（换的是入口，不是行为）。 */
+    _renderSelf() {
         const context = this.storage.getContext();
         const isLobbyMode = this._isLobbyMode(context);
         if (!isLobbyMode && this.currentTab === 'lobby') {

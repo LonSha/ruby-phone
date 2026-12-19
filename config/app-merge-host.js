@@ -82,7 +82,11 @@ export function bindHostTabBar(root, onPick) {
     }
 }
 
-export default { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar };
+export default {
+    ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar,
+    mergedAppShell, ensureHostBodies, refreshHostTabBar, hostSubBodies,
+    hostBarInto, ensureHostBarWatch, renderMergedHost
+};
 
 /** [R30 · 第 15 组起] 让被并 App **不必改一行**就画进宿主页签体。
  *  返回一个继承真 shell 的代理：只覆盖三个「挂载点读数口」
@@ -107,6 +111,23 @@ export function mergedAppShell(shell, getTarget) {
         configurable: true,
         get: () => pick() || base.screen || null
     });
+    /* [R30 · 第 20 组起] 第三个读数口：`setContent(html, viewId)`。
+     *   被并的 App 里有一族（calendar / notifications / search / gacha / worldpulse / tarot …）
+     *   不读 getContentContainer，而是走壳的 setContent —— 那条路会**另建图层**并顺手改历史栈，
+     *   在宿主页签体里用就等于「把宿主壳整个换掉」（页签条一起没）。
+     *   故这里把它改写成「往本次挂载现场写这一段 html」，语义与 setContent 的被并用法一致，
+     *   但不碰图层栈（栈归宿主，不归被并的 App）。 */
+    proxy.setContent = (html) => {
+        const t = pick();
+        if (!t) {
+            if (typeof base.setContent === 'function') base.setContent(html);
+            return;
+        }
+        try {
+            t.removeAttribute('data-raw-html');
+            t.innerHTML = String(html == null ? '' : html);
+        } catch (_e) { /* 目标不可写时保持原样，不抛 */ }
+    };
     return proxy;
 }
 
@@ -170,5 +191,172 @@ export function hostSubBodies(host, body, tab) {
         body.innerHTML = '';
         body.appendChild(el);
     }
+    /* [R30 · 第 20 组] **两跳链的第二跳真投**：链形如 punchcard → focus → daily，
+     *   index.js 的咽喉把它写成 { appId: daily, tab: focus, innerTab: punchcard }，并在
+     *   applyOpenDetail 里存成宿主的 `_pendingInnerTab`。若没人消费它，用户会停在中间宿主的
+     *   **上一档**上（实测：点旧入口 punchcard 落到 daily#focus 但 focus 还停在 cardtable）。
+     *   放在这一支笔里而不是每个宿主各写一遍：所有宿主挂载子 App 前都要过这里。
+     *   投完就清掉（不让上一次的深靶心串到下一次打开）。 */
+    const inner = String((host && host._pendingInnerTab) || '');
+    if (inner) {
+        host._pendingInnerTab = null;
+        try {
+            const subs = (typeof host._ensureSubApps === 'function') ? host._ensureSubApps() : null;
+            const midHost = subs && subs[tab];
+            if (midHost && typeof midHost.setTab === 'function') midHost.setTab(inner);
+        } catch (_e) { /* 投不到只少一档，不抛 */ }
+    }
     return el;
 }
+
+/* ============================================================
+ * [R30 · 第 20 组起] 通用宿主壳：**一次装完一家宿主**的三件公用件
+ * ------------------------------------------------------------
+ * 为什么要通用（前 19 组是逐只手写壳，一只 30~60 行）：
+ *   剩 8 家宿主里只有 3 家已经带页签壳（asset / daily / diagnose / memory / music /
+ *   weibo / widget / workflow / health / focus 之外的那一批 —— wechat / phone / honey /
+ *   games / album / archive / settings 都没有）。逐只手写会把「组」变成「户」，
+ *   而真正每次都要重写的只有三件事：
+ *     ① 页签条贴哪（本体那一档渲染完之后贴进渲染结果的顶部、视图内部重绘掉了要补贴）；
+ *     ② 被并那一档的页签体（挂载现场 + 常驻子容器）；
+ *     ③ 切档（setTab + 重画）。
+ *   故把这三件事收成 `renderMergedHost(host, spec)` 一支笔：
+ *     本体档 = `spec.selfRender()` 照旧画（**一行不改本体的渲染**）→ 再把页签条贴到
+ *              渲染结果的顶部（sticky，随内容滚动不跑）；
+ *     被并档 = 画 hub（页签条 + 空页签体）→ 挂载现场指到本档常驻子容器 → `sub.render()`。
+ *   这与前面各宿主手写壳的口径逐条一致（页签体常驻、样式补投、失败只写一行提示），
+ *   只是不再每户抄一遍。
+ *
+ * 【贴条的幂等】本体档重绘常把 container.innerHTML 整体换掉 ⇒ 页签条会跟着没。
+ *   故容器上挂一个 MutationObserver：条没了就补贴（条在就什么都不做，不会自激）。
+ *   同一容器只挂一次观察器（`host._hostBarWatch`），换容器时自动改挂。
+ * ============================================================ */
+
+/** 把页签条贴到容器顶部（幂等：已有就只更新高亮与点击绑定）。
+ *  opts.sticky=false 时不加 sticky（宿主容器自己不是滚动容器时用）。 */
+export function hostBarInto(container, tabs, active, opts, onPick) {
+    if (!container || typeof container.insertBefore !== 'function') return null;
+    const o = (opts && typeof opts === 'object') ? opts : {};
+    let bar = null;
+    const kids = container.children || [];
+    for (let i = 0; i < kids.length; i++) {
+        const el = kids[i];
+        if (el && typeof el.className === 'string' && el.className.split(/\s+/).indexOf('host-tab-bar') >= 0) { bar = el; break; }
+    }
+    const html = hostTabBarHtml(tabs, active, o);
+    if (!bar) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        bar = tmp.firstElementChild;
+        if (!bar) return null;
+        if (o.sticky !== false) {
+            bar.style.position = 'sticky';
+            bar.style.top = '0';
+            bar.style.zIndex = '30';
+        }
+        bar.style.flex = '0 0 auto';
+        container.insertBefore(bar, container.firstChild);
+    } else {
+        /* 只换按钮（保留节点身份，免得观察器把「换内容」当成「条没了」）。 */
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        const fresh = tmp.firstElementChild;
+        if (fresh) bar.innerHTML = fresh.innerHTML;
+        if (o.sticky !== false) {
+            bar.style.position = 'sticky';
+            bar.style.top = '0';
+            bar.style.zIndex = '30';
+        }
+    }
+    bindHostTabBar(bar, onPick);
+    return bar;
+}
+
+/** 容器上的补贴观察器：本体档重绘把条冲掉了就再贴一次（同一容器只挂一次）。 */
+export function ensureHostBarWatch(host, container, tabs, active, opts, onPick) {
+    if (!host || !container || typeof MutationObserver === 'undefined') return;
+    const prev = host._hostBarWatch;
+    if (prev && prev.__host === host && prev.__container === container) return;
+    try { if (prev && typeof prev.disconnect === 'function') prev.disconnect(); } catch (_e) { /* 旧观察器已断 */ }
+    const obs = new MutationObserver(() => {
+        try {
+            hostBarInto(container, tabs, host._hostTab || active, opts, onPick);
+        } catch (_e) { /* 补贴失败不放大：下一次 render 还会再贴 */ }
+    });
+    try { obs.observe(container, { childList: true }); } catch (_e) { return; }
+    obs.__host = host;
+    obs.__container = container;
+    host._hostBarWatch = obs;
+}
+
+/** 通用宿主分发（用法见第 20 组各宿主的 render()）。
+ *  spec = {
+ *    self: 'wechat',                       // 宿主自己的页签 id
+ *    tabs: [...],                          // 全档页签（含 self）
+ *    container: () => Element|null,        // 挂载点（通常 .phone-view-current）
+ *    selfRender: () => void,               // 本体那一档怎么画（原 render 本体，一行不改）
+ *    subs: () => ({ id: appInstance }),    // 被并档的懒建表
+ *    maxCols: 3,                           // 页签条一行最多几格
+ *    sticky: true,                         // 本体档的条是否 sticky
+ *  } */
+export function renderMergedHost(host, spec) {
+    const s = (spec && typeof spec === 'object') ? spec : {};
+    const self = String(s.self || '');
+    const tabs = Array.isArray(s.tabs) ? s.tabs : [];
+    const tab = String(host && host._hostTab ? host._hostTab : self);
+    const pick = (id) => { if (host && typeof host.setTab === 'function') host.setTab(id); if (host && typeof host.render === 'function') host.render(); };
+    const opts = { maxCols: s.maxCols, sticky: s.sticky };
+    let container = null;
+    try { container = (typeof s.container === 'function') ? s.container() : null; } catch (_e) { container = null; }
+    /* 本体档（或拿不到挂载点）：原样画，只多贴一条页签条。
+     *   ★ 拿不到容器时**不画页签条**：宁可不给入口装饰，也不许画成一条点不动的死条。 */
+    if (!container || tab === self) {
+        const run = () => { if (typeof s.selfRender === 'function') s.selfRender(); };
+        if (host) host._proxyTarget = null;
+        if (container && typeof container.removeAttribute === 'function') {
+            /* 上一档是被并档时容器里留着 hub；本体档的视图有些用 data-raw-html 去重，
+             *   不摘掉那个指纹就会「以为内容没变」而停在被并档的画面上（weibo 同款修法）。 */
+            try { container.removeAttribute('data-raw-html'); } catch (_e) { /* 无属性可摘 */ }
+        }
+        run();
+        /* [R30 · 第 26 组] 画完再取一次挂载点：本体档有些走 `phoneShell.setContent(html)`，
+         *   那条路会按 viewId **建/换图层**（wechat 是 `wechat-main` / `wechat-chat-<id>`，
+         *   settings 是按 html 推断的 `settings`）。若还往「画之前」抓到的那个节点贴条，
+         *   条就贴在已经不显示的那一层上 —— 画面正常、入口没了，且控制台一声不响。
+         *   取到新的就用新的；取不到（node 判据 / 无 DOM）就退回原容器。 */
+        let live = container;
+        try {
+            const again = (typeof s.container === 'function') ? s.container() : null;
+            if (again) live = again;
+        } catch (_e) { /* 保持原容器 */ }
+        if (!live) return;
+        hostBarInto(live, tabs, self, opts, pick);
+        ensureHostBarWatch(host, live, tabs, self, opts, pick);
+        return;
+    }
+    /* 被并档：整层画 hub（页签条 + 本档页签体）。 */
+    container.innerHTML = '<div class="host-hub" style="display:flex;flex-direction:column;height:100%;min-height:0;">'
+        + hostTabBarHtml(tabs, tab, opts)
+        + '<div class="host-hub-body" data-host-body="' + tab + '" style="flex:1 1 auto;min-height:0;overflow:auto;"></div>'
+        + '</div>';
+    bindHostTabBar(container, pick);
+    const body = (typeof container.querySelector === 'function') ? container.querySelector('.host-hub-body') : null;
+    if (!body) return;
+    /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ 皮肤 / v4 样式没人投，这里补投。 */
+    try { ensureMergedAppAssets(tab); } catch (_e) { /* 只缺外观 */ }
+    let sub = null;
+    try { sub = (typeof s.subs === 'function') ? (s.subs() || {})[tab] : null; } catch (_e) { sub = null; }
+    if (!sub) { body.textContent = '页签加载失败：' + tab; return; }
+    /* [R30 · 第 27 组] 二级页签：旧入口可能靶在被并宿主**内部**的一档
+     *   （settings#diagnose + innerTab=diagdesk）。由 applyOpenDetail 落在宿主上，
+     *   这里投给子宿主自己的 setTab —— 子宿主再画它自己的页签条，深度不再丢。
+     *   投完即清：一次性意图，不留给下一次打开。 */
+    const innerTab = (host && typeof host._pendingInnerTab === 'string') ? host._pendingInnerTab : '';
+    if (host) host._pendingInnerTab = null;
+    if (innerTab && typeof sub.setTab === 'function') {
+        try { sub.setTab(innerTab); } catch (_e) { /* 子宿主不认这一档：落它自己的默认档 */ }
+    }
+    if (host) host._proxyTarget = hostSubBodies(host, body, tab);
+    try { if (typeof sub.render === 'function') sub.render(); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+}
+

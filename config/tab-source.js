@@ -49,9 +49,25 @@ export const TABS_BY_APP = Object.freeze({
         note: '思维链案头；兜底条目页'
     }),
     daily: Object.freeze({
-        tabs: Object.freeze(['daily', 'summdesk', 'annidate', 'mood', 'achievement', 'weather', 'timeweaver']),
+        tabs: Object.freeze(['daily', 'summdesk', 'annidate', 'mood', 'achievement', 'weather', 'timeweaver',
+            'calendar', 'focus']),
         file: 'apps/daily/daily-app.js', shape: 'array',
-        note: '生活织机宿主五档：生活织机 / 总结案头 / 纪念日 / 心境 / 成就簿（R30 合并第 11 组）'
+        note: '生活织机宿主九档：生活织机 / 总结案头 / 纪念日 / 心境 / 成就簿 / 天气 / 织光机 / 日历 / 番茄钟（R30 合并第 11·17·23·28 组）'
+    }),
+    /* [R30 · 第 26 组·聊天同族合并] wechat 当宿主挂三档页签（微信 / LINE / 小剧场）：
+     *   白名单写在 wechat-app.js 的 setTab（array 形），本行逐条对账。
+     *   被并的 line / theater 源文件仍在（它们的页签声明不在本表，是 single 形态）。 */
+    wechat: Object.freeze({
+        tabs: Object.freeze(['wechat', 'line', 'theater']),
+        file: 'apps/wechat/wechat-app.js', shape: 'array',
+        note: '微信宿主三档：微信 / LINE / 小剧场（R30 合并第 26 组）'
+    }),
+    /* [R30 · 第 27 组·系统小件合并] settings 当宿主挂七档页签（设置 / 通知中心 / 桌面布局 /
+     *   拉黑 / 自定义组件 / 工作流 / 诊断）。后三档是**自带页签壳的宿主**，嵌套挂在这里。 */
+    settings: Object.freeze({
+        tabs: Object.freeze(['settings', 'notifications', 'freehome', 'block', 'widget', 'workflow', 'diagnose']),
+        file: 'apps/settings/settings-app.js', shape: 'array',
+        note: '设置宿主七档：设置 / 通知中心 / 桌面布局 / 拉黑 / 自定义组件 / 工作流 / 诊断（R30 合并第 27 组）'
     }),
     /* [R30 · 第 12 组·外观自定义合并] widget 当宿主挂四档页签（自定义组件 / 头像框 / 口癖联想 / 表情包册）：
      *   四档白名单写在 widget-app.js 的 setTab（array 形），本行逐条对账。
@@ -67,6 +83,20 @@ export const TABS_BY_APP = Object.freeze({
         tabs: Object.freeze(['focus', 'punchcard', 'usage', 'cardtable', 'clock', 'taskentry']),
         file: 'apps/focus/focus-app.js', shape: 'array',
         note: '番茄钟宿主四档：番茄钟 / 打卡 / 洞察 / 牌桌案头（R30 合并第 13 组）'
+    }),
+    /* [R30 · 第 24 组·同族六只合并] honey 当宿主挂七档页签（蜜语 / 蜜语文本 / 撩语 / 恋爱空间 /
+     *   约会大作战 / 塔罗 / 查手机）：白名单写在 honey-app.js 的 setTab（array 形），本行逐条对账。 */
+    honey: Object.freeze({
+        tabs: Object.freeze(['honey', 'honeytext', 'dirtytalk', 'loverspace', 'date', 'tarot', 'peek']),
+        file: 'apps/honey/honey-app.js', shape: 'array',
+        note: '蜜语宿主七档：蜜语 / 蜜语文本 / 撩语 / 恋爱空间 / 约会大作战 / 塔罗 / 查手机（R30 合并第 24 组）'
+    }),
+    /* [R30 · 第 25 组·玩法八件合并] games 当宿主挂八档页签（游戏大厅 / 游戏协议 / 幸运转盘 /
+     *   牌型评估 / 狼人杀规则 / 卧底规则 / 金手指 / 魔坊）。 */
+    games: Object.freeze({
+        tabs: Object.freeze(['games', 'gamesprotocol', 'gacha', 'pokereval', 'wwrules', 'ucrules', 'cheat', 'mofo']),
+        file: 'apps/games/games-app.js', shape: 'array',
+        note: '游戏大厅宿主八档：游戏大厅 / 游戏协议 / 幸运转盘 / 牌型评估 / 狼人杀规则 / 卧底规则 / 金手指 / 魔坊（R30 合并第 25 组）'
     }),
     /* [R30 · 第 14 组·系统小件合并] workflow 当宿主挂四档页签（工作流 / 正则过滤 / 近场快传 / 智能家居）：
      *   四档白名单写在 workflow-app.js 的 setTab（array 形），本行逐条对账。 */
@@ -201,12 +231,13 @@ export const TABS_BY_APP = Object.freeze({
      *   各自留在本表（lofter / pixiv / socialguard 等行）。 */
     weibo: Object.freeze({
         tabs: Object.freeze(['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard',
-            'weibotext', 'bilifmt', 'creationdesk']),
+            'weibotext', 'bilifmt', 'creationdesk', 'worldpulse', 'doujin', 'pvdesk']),
         file: 'apps/weibo/weibo-app.js', shape: 'array',
         note: '信息流宿主十一档：微博 / 小红书 / B站 / Pixiv / 老福特 / 贴吧 / 桃宝 / 朋友圈 / 熟人案头 / 微博文本 / B站换算（R30 合并第 3 组 + 第 6 组）'
     }),
     asset: Object.freeze({
-        tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting', 'shop', 'piggy']),
+        tabs: Object.freeze(['asset', 'wallet', 'ledger', 'accounting', 'shop', 'piggy',
+            'traveldesk', 'affairs']),
         file: 'apps/asset/asset-app.js', shape: 'array',
         note: '资产宿主六档：资产 / 钱袋 / 账本 / 记账 / 商城 / 存钱罐（R30 合并第 2 组 + 第 9 组）'
     }),
@@ -225,7 +256,8 @@ export const TABS_BY_APP = Object.freeze({
      *   playbook 本就未登记页签表 —— 它的 setTab 不夹取，视图按单页渲染）。 */
     memory: Object.freeze({
         tabs: Object.freeze(['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine',
-            'memtable', 'cotdesk', 'kettle']),
+            'memtable', 'cotdesk', 'kettle',
+            'graph', 'search', 'plotline', 'chars', 'place', 'profile']),
         file: 'apps/memory/memory-app.js', shape: 'array',
         note: '记忆宿主九档：记忆 / 时光胶囊 / 灵感工坊 / 召回治理台 / 词法评分案头 / 杂志 / 结构化记忆案头 / 思维链案头 / 对话水壶（R30 合并第 5 组 + 第 15 组）'
     }),

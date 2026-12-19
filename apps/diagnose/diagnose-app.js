@@ -66,7 +66,10 @@ export class DiagnoseApp {
     }
     /* 两个被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
     _ensureSubApps() {
-        const shell = this.phoneShell;
+        const shell = this._subShell;
+        /* [R30 · 第 20 组·统一挂载口] 子实例一律用**代理 shell**：前几组只把后加的几只接上代理，早期并进的那批拿的是真 shell，
+         *   渲染写回主屏布层（而不是本档页签体）⇒ 页签体空白、内容跑到外层。浏览器门 r30-*-host 实测：
+         *   tab-mount-xhs / -tieba / -punchcard 等 20 多条“子节点=0”。改成同一个代理后，子 App 模块本体与视图一行未改。 */
         const storage = this.storage;
         const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
         if (!this._diagnosereasonApp) {

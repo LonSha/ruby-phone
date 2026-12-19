@@ -41,10 +41,30 @@ const barUp = await waitFor(() => {
 }, { timeoutMs: 12000, stepMs: 60 });
 report({ name: 'widget-host-bar', ok: !!barUp, detail: 'widget 首屏页签条含 [data-host-tab=avatarframe] = ' + !!barUp });
 const tabs = barUp ? [...cur().querySelectorAll('.wgt-hub [data-host-tab]')] : [];
+/* [R30 · 第 20 组] 页签数改成**活锚**：`1 + 别名表里落 widget 的子 App 数`。
+ *   死值（本轮实测 4 / 5 / 6 / 11）每推进一组合并就红一次，而它守的语义是「并进来的都必须有档」，
+ *   与具体条数无关 —— 判据值一律取自 config/app-merge-aliases.js 这张真源。 */
+let kidIds = [];
+try {
+  const am = await import('/config/app-merge-aliases.js');
+  kidIds = Object.keys(am.MERGED_APP_TABS).filter((k) => am.mergedHostOf(k) === 'widget');
+} catch (_e) { kidIds = []; }
+const seenTabIds = tabs.map((t) => t.getAttribute('data-host-tab'));
+const absentKids = kidIds.filter((k) => !seenTabIds.includes(k));
+report({
+  name: 'widget-host-tab-count',
+  ok: kidIds.length > 0 && tabs.length === kidIds.length + 1,
+  detail: '页签数=' + tabs.length + ' 应为 本体1+别名表子App' + kidIds.length + ' [' + seenTabIds.join(',') + ']',
+});
+report({
+  name: 'widget-host-tab-kids',
+  ok: kidIds.length > 0 && absentKids.length === 0,
+  detail: '别名表登记落 widget 的子 App ' + kidIds.length + ' 只，缺页签：[' + absentKids.join(',') + ']',
+});
 const labels = tabs.map((t) => String(t.textContent || '').trim());
 report({
   name: 'widget-host-tab-count',
-  ok: tabs.length === 4,
+  ok: kidIds.length > 0 && tabs.length === kidIds.length + 1,
   detail: '页签数=' + tabs.length + ' [' + labels.join('|') + ']',
 });
 report({
@@ -81,13 +101,20 @@ report({ name: 'tab-mount-keyboard', ok: kb.mounted, detail: '点「口癖联想
 const sd = await mountOf('stickerdesk', '.sd-root');
 report({ name: 'tab-mount-stickerdesk', ok: sd.mounted, detail: '点「表情包册」=' + sd.clicked + ' / .sd-root 挂上=' + sd.mounted + ' / 子节点=' + sd.nodes });
 /* 四、点回「自定义组件」档：本体照旧在，页签条仍在 */
-const backClicked = clickEl('[data-host-tab="widget"]');
+/* [R30 · 第 20 组] 限定在本宿主自己的页签条：widget 并进 settings 后，
+ *   外层 settings 的页签条也有 id 叫 'widget' 且更靠前；不限定就点回外层档（实测它会把内层重挂回旧档）。 */
+const backClicked = clickEl('.wgt-hub [data-host-tab="widget"]');
 const backUp = backClicked ? await waitFor(() => {
   const v = cur();
   const body = v && v.querySelector('.wgt-hub-body');
   return !!(body && body.querySelector('.wgt-root') && v.querySelector('.wgt-hub .host-tab-bar'));
 }, { timeoutMs: 10000, stepMs: 60 }) : false;
-report({ name: 'back-to-widget', ok: !!backUp, detail: '点回「自定义组件」档后 .wgt-root 与页签条同在=' + !!backUp });
+report({ name: 'back-to-widget', ok: !!backUp, detail: '点回「自定义组件」档后 .wgt-root 与页签条同在=' + !!backUp
+  + ' | hub=' + !!(cur() && cur().querySelector('.wgt-hub'))
+  + ' bar=' + !!(cur() && cur().querySelector('.host-tab-bar'))
+  + ' body=' + (cur() && cur().querySelector('.wgt-hub-body') ? cur().querySelector('.wgt-hub-body').getAttribute('data-host-body') : 'no-body')
+  + ' root=' + !!(cur() && cur().querySelector('.wgt-root'))
+  + ' hostTab=' + (window.VirtualPhone && window.VirtualPhone.widgetApp ? window.VirtualPhone.widgetApp._hostTab : 'n/a') });
 /* 五、旧入口重定向：派发三只已并入 widget 的 appId，必须落到 widget 的对应档 */
 await new Promise((res) => setTimeout(res, 500));
 const redirectOf = async (appId, cls) => {

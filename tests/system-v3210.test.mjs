@@ -34,6 +34,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { installRuntimeHost, resetHostFlags } from './_runtime_host.mjs';
+import { copyMergedHostSiblings } from './_mirror_tree.mjs';
 import * as KC from '../config/knowledge-contract.js';
 import * as SC from '../config/story-clock.js';
 
@@ -465,6 +466,14 @@ function mkProbeTree(dir) {
         for (const f of fs.readdirSync(path.join(ROOT, src))) {
             if (f.endsWith('.js')) fs.copyFileSync(path.join(ROOT, src, f), path.join(to, f));
         }
+    }
+    /* [R30 · 第 20~28 组] 这台小树里被点的 App 如今都是**宿主**：focus 收了 punchcard /
+     *   usage / cardtable / clock / taskentry，plotline 与 worldpulse 也各自带档。
+     *   只拷宿主本体 ⇒ 探针 import 立刻 ERR_MODULE_NOT_FOUND，而 H2 会把「没跑到」
+     *   读成「钩子不幂等」—— 判据红了却指错地方。故按别名表把兄弟 App 一并搬进来
+     *   （清单由 copyMergedHostSiblings 从 config/app-merge-aliases.js 推，零手抄）。 */
+    for (const hostId of ['focus', 'accounting', 'plotline', 'worldpulse']) {
+        copyMergedHostSiblings(ROOT, dir, hostId);
     }
     fs.copyFileSync(path.join(ROOT, 'tests', '_runtime_host.mjs'), path.join(dir, 'tests', '_runtime_host.mjs'));
     fs.copyFileSync(path.join(ROOT, PROBE_REL_H), path.join(dir, 'tests', 'audit', 'memory_growth_probe.cjs'));

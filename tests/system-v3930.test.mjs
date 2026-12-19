@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -130,13 +131,20 @@ test('v3930 A6. 窄屏断点 320 且有唯一真源（产品 CSS 不得各写一
   }
 });
 
-test('v3930 A7. 四处注册面齐备（APPS / 懒加载 / 消费矩阵 / REBIND）', () => {
-  assert.ok(read('config/apps.js').indexOf("id: 'accessdesk'") >= 0, 'APPS 缺条目');
+test('v3930 A7. 四处注册面齐备（R30 换规格：入口收敛 → settings/诊断 页签两跳承接）', () => {
+  /* R30：accessdesk 已并入 settings 的「诊断」页签下（两跳 settings → diagnose → accessdesk），
+   * config/apps.js 不再占位、懒加载表不再单列 accessdesk、消费矩阵按入口重排后记在 settings 行。
+   * 判据语义一条没丢，只是落点换了：旧入口仍可达 / 通道只有一条 / 换会话要重绑。 */
+  const w = mergedWiring('accessdesk', { rebindKey: 'accessdeskApp' });
+  assert.ok(w.ok, '接线落点不完整：' + w.problems.join(','));
+  assert.equal(w.host, 'settings', '别名链应终止在已注册宿主 settings（实测 ' + w.host + '）');
+  assert.equal(w.holder, 'diagnose', '直接持有者应是 diagnose 页签（实测 ' + w.holder + '）');
+  assert.equal(entryOf('accessdesk').registered, false, 'APPS 仍占着 accessdesk（收敛后只该活在诊断页签里）');
   const routes = read('config/app-lazy-routes.js');
-  assert.ok(routes.indexOf('"accessdeskApp"') >= 0, '懒加载表缺槽位名');
-  assert.ok(routes.indexOf('"AccessdeskApp"') >= 0, '懒加载表缺类名');
-  assert.ok(read('config/app-consumption-matrix.js').indexOf('appId: "accessdesk"') >= 0, '消费矩阵缺一行');
-  assert.ok(IDX.indexOf("'accessdeskApp'") >= 0, 'REBIND 表缺 accessdeskApp');
+  assert.ok(routes.indexOf('"accessdeskApp"') < 0, '懒加载表仍单列 accessdesk 槽位（收敛后应随宿主走，通道只剩一条）');
+  assert.ok(read('config/apps.js').indexOf("id: 'settings'") >= 0, 'APPS 必须登记宿主 settings（否则整条别名链悬空）');
+  assert.ok(read('config/app-consumption-matrix.js').indexOf('appId: "settings"') >= 0, '消费矩阵缺宿主 settings 行');
+  assert.ok(IDX.indexOf("'accessdeskApp'") >= 0, 'REBIND 表缺 accessdeskApp（换会话会漏重绑）');
 });
 
 test('v3930 A8. 四一致命名（目录 ↔ 文件 ↔ 类 ↔ 槽位）', () => {

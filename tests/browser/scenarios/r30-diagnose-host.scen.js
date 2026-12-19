@@ -45,7 +45,27 @@ const hubUp = await waitFor(() => {
 report({ name: 'diagnose-host-hub', ok: !!hubUp, detail: 'diagnose 首屏 .diagnose-hub / .diagnose-hub-body / .host-tab-bar 同在 = ' + !!hubUp });
 const tabs = hubUp ? [...cur().querySelectorAll('.diagnose-hub [data-host-tab]')] : [];
 const ids = tabs.map((t) => t.getAttribute('data-host-tab'));
-report({ name: 'diagnose-host-tab-count', ok: tabs.length === 3, detail: '页签数=' + tabs.length + ' [' + ids.join(',') + ']' });
+/* [R30 · 第 20 组] 页签数改成**活锚**：`1 + 别名表里落 diagnose 的子 App 数`。
+ *   死值（本轮实测 4 / 5 / 6 / 11）每推进一组合并就红一次，而它守的语义是「并进来的都必须有档」，
+ *   与具体条数无关 —— 判据值一律取自 config/app-merge-aliases.js 这张真源。 */
+let kidIds = [];
+try {
+  const am = await import('/config/app-merge-aliases.js');
+  kidIds = Object.keys(am.MERGED_APP_TABS).filter((k) => am.mergedHostOf(k) === 'diagnose');
+} catch (_e) { kidIds = []; }
+const seenTabIds = tabs.map((t) => t.getAttribute('data-host-tab'));
+const absentKids = kidIds.filter((k) => !seenTabIds.includes(k));
+report({
+  name: 'diagnose-host-tab-count',
+  ok: kidIds.length > 0 && tabs.length === kidIds.length + 1,
+  detail: '页签数=' + tabs.length + ' 应为 本体1+别名表子App' + kidIds.length + ' [' + seenTabIds.join(',') + ']',
+});
+report({
+  name: 'diagnose-host-tab-kids',
+  ok: kidIds.length > 0 && absentKids.length === 0,
+  detail: '别名表登记落 diagnose 的子 App ' + kidIds.length + ' 只，缺页签：[' + absentKids.join(',') + ']',
+});
+
 const labels = tabs.map((t) => String(t.textContent || '').trim());
 report({
   name: 'diagnose-host-tab-labels',
@@ -72,8 +92,11 @@ report({
     + ' / 子节点=' + (cur() && cur().querySelector('.diagnose-hub-body') ? cur().querySelector('.diagnose-hub-body').querySelectorAll('*').length : 0),
 });
 /* 二、点页签真换档 + 子 App 根节点真挂上（每档一个可辨认根类） */
+/* [R30 · 第 20 组] **点击必须限定在本宿主自己的页签条里**：diagnose 已并进 settings，
+ *   外层 settings 的页签条也有一个 id 叫 'diagnose'，而它在文档顺序上更靠前
+ *   ⇒ 不限定就点到 settings 那一档（实测：diagnose 自己的 _hostTab 一直停在 diagdesk）。 */
 const clickTab = (id) => {
-  const b = cur() && cur().querySelector('[data-host-tab="' + id + '"]');
+  const b = cur() && cur().querySelector('.diagnose-hub [data-host-tab="' + id + '"]');
   if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   return !!b;
 };
@@ -107,7 +130,12 @@ const barBack = backClicked ? await waitFor(() => {
 report({
   name: 'bar-restored-on-diagnose',
   ok: !!barBack,
-  detail: '切回诊断档后 .diagnose-hub / .host-tab-bar / .dg-root 同在=' + !!barBack,
+  detail: '切回诊断档后 .diagnose-hub / .host-tab-bar / .dg-root 同在=' + !!barBack
+    + ' | hub=' + !!(cur() && cur().querySelector('.diagnose-hub'))
+    + ' bar=' + !!(cur() && cur().querySelector('.host-tab-bar'))
+    + ' body=' + (cur() && cur().querySelector('.diagnose-hub-body') ? cur().querySelector('.diagnose-hub-body').getAttribute('data-host-body') : 'no-body')
+    + ' root=' + !!(cur() && cur().querySelector('.dg-root'))
+    + ' hostTab=' + (window.VirtualPhone && window.VirtualPhone.diagnoseApp ? window.VirtualPhone.diagnoseApp._hostTab : 'n/a'),
 });
 /* 四、旧入口重定向：派发 diagnosereason（已并入 diagnose）必须落到 diagnose 的那一档 */
 await new Promise((res) => setTimeout(res, 500));

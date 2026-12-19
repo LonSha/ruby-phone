@@ -84,6 +84,7 @@ import {
 } from '../apps/weather/weather-data.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
 import { mergedHostOf, mergedTabOf } from '../config/app-merge-aliases.js';
+import { mergedEntryCheck, mergedWiring, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -814,43 +815,33 @@ const FOUR = [
     ['weather', 'WeatherApp', '.wth-', 'weather'],
 ];
 
-test('E1 四件各四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前缀', () => {
-    const idx = read('index.js');
-    const apps = read('config/apps.js');
+test('E1 四件各四处注册齐备（R30 换规格：入口收敛 → 别名链 + 宿主页签表）', () => {
     const storage = read('config/storage.js');
-    const tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
+    const tbl = (read('index.js').match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(tbl.length > 0, 'index.js 必须有 ST_PHONE_REBIND_APP_KEYS 表');
+    /* [R30] shop（第 9 组并进 asset）/ avatarframe（第 12 组并进 widget）不再各占一个桌面入口；
+     *   block / weather 仍未并（走原口径）。判据一律换落点：
+
+     *   ① 不得再占桌面入口；② 别名链终止在**已注册**宿主（focus→daily 这类两跳也不许悬空）；
+     *   ③ 别名表给出宿主页签；④ 直接持有者真 import 且页签表有这一档；⑤ REBIND 槽位仍在。
+     *   模块本体一行未删（E2/E5 仍按 id 直查 apps/<id>/，一个字没放宽）。 */
+    const merged = FOUR.filter(([id]) => entryOf(id).host !== id).map(([id, cls]) => [id, cls.slice(0, 1).toLowerCase() + cls.slice(1)]);
+    const wir = mergedEntryCheck(merged);
+    assert.ok(wir.ok, 'R30 接线路由不完整：' + wir.problems.join(','));
     for (const [id, cls, , pref] of FOUR) {
-        /* ★ [R30 · 入口收敛] shop（第 9 组并进 asset）/ avatarframe（第 12 组并进 widget）不再各占
-         *   一个桌面入口 —— 判据换成同规格的「别名真源 → 宿主已注册 → 宿主真挂载 → 懒加载行不得再占」，
-         *   模块本体一行不删（E2/E5 仍按 id 直查 apps/<id>/，一个字没放宽）。 */
-        const host = mergedHostOf(id);
-        if (host) {
-            const slotM = cls.slice(0, 1).toLowerCase() + cls.slice(1);
-            assert.equal(apps.includes("id: '" + id + "'"), false, 'R30：' + id + ' 入口已并进 ' + host + '，不得再单列注册');
-            assert.ok(apps.includes("id: '" + host + "'"), 'config/apps.js 必须登记宿主 id: ' + host);
-            assert.ok(mergedTabOf(id).length > 0, '别名表必须给出 ' + id + ' 的宿主页签');
-            assert.ok(idx.includes("appId === '" + host + "'"), '懒加载分支必须在宿主上：' + host);
-            const routes = read('config/app-lazy-routes.js');
-            assert.equal(routes.includes("apps/" + id + "/" + id + "-app.js"), false, 'R30：' + id + ' 的独立懒加载行不得再占');
-            const hostSrc = read('apps/' + host + '/' + host + '-app.js') + read('apps/' + host + '/' + host + '-view.js');
-            assert.ok(hostSrc.includes("from '../" + id + "/" + id + "-app.js'"), host + ' 宿主必须真 import ' + cls);
-            assert.ok(hostSrc.includes('new ' + cls + '('), host + ' 宿主必须真 new ' + cls);
-            assert.ok(hostSrc.includes('window.VirtualPhone.' + slotM), host + ' 宿主必须把 ' + cls + ' 留在 window.VirtualPhone.' + slotM);
-            assert.ok(tbl.includes("'" + slotM + "'"), 'REBIND 表必须含 ' + slotM + ' 槽位');
-            assert.ok(storage.includes('/^' + pref + '_/'), '会话隔离表必须有 /^' + pref + '_/');
+        if (entryOf(id).host !== id) {
+            assert.ok(storage.includes('/^' + pref + '_/'), '会话隔离表必须有 /^' + pref + '_/（键前缀与入口是否并无关）');
             continue;
         }
+        const idx = read('index.js');
+        const apps = read('config/apps.js');
         assert.ok(apps.includes("id: '" + id + "'"), 'config/apps.js 必须登记 id: ' + id);
         assert.ok(idx.includes("appId === '" + id + "'"), 'index.js 必须有懒加载分支 ' + id);
         assert.ok(idx.includes("import('./apps/" + id + "/" + id + "-app.js')"), '分支必须指向真实路径 apps/' + id);
         assert.ok(idx.includes('new module.' + cls + '('), cls + ' 必须被构造');
-        /* ★ 槽位名是**驼峰**（window.VirtualPhone.avatarFrameApp / shopApp / blockApp / weatherApp），
-         *   不是 `<前缀>App`（前缀全是小写）。REBIND 表与三处清理按的就是这个**槽位**，
-         *   名字对不上时换会话不会重绑，而门禁不报错 —— 故这里钉死三处同源：赋值点 / 表 / 键前缀。 */
-        const slot = cls.slice(0, 1).toLowerCase() + cls.slice(1);  // AvatarFrameApp -> avatarFrameApp
+        const slot = cls.slice(0, 1).toLowerCase() + cls.slice(1);
         assert.ok(idx.includes('window.VirtualPhone.' + slot + ' = new module.' + cls + '('),
-            'index.js 必须把 ' + cls + ' 留在 window.VirtualPhone.' + pref + 'App（REBIND 与清理都按这个槽位走）');
+            'index.js 必须把 ' + cls + ' 留在 window.VirtualPhone.' + slot);
         assert.ok(tbl.includes("'" + slot + "'"), 'REBIND 表必须含 ' + slot + ' 槽位');
         assert.ok(storage.includes('/^' + pref + '_/'), '会话隔离表必须有 /^' + pref + '_/');
     }

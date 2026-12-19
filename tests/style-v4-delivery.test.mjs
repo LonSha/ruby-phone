@@ -164,11 +164,22 @@ test('D8. 每条 v4 文件真的在盘上（登记表与磁盘同源）', () => 
     const ids = new Set(APPS.map(({ id }) => id));
     /* [R30] 「有入口」的两种合法形态：自己注册，或已被并进某个**已注册**的宿主
      *   （见 config/app-merge-aliases.js）。宿主自己必须是注册 App —— 不许链式并。 */
-    const hasEntry = (appId) => {
-        if (ids.has(appId)) return true;
-        const host = mergedHostOf(appId);
-        return Boolean(host && ids.has(host));
+    /* [R30 · 第 26~28 组] 允许**嵌套并**：宿主自己也可能被并进另一只
+     *   （diagdesk → diagnose → settings）。判据仍是「这条旧入口最终落在一个
+     *   **已注册**的 App 上」，故沿别名链跟到最后一跳（最多 4 跳 + 环保护）。 */
+    const chainEndsAt = (appId) => {
+        let cur = appId;
+        const seen = new Set([cur]);
+        for (let i = 0; i < 4; i++) {
+            const next = mergedHostOf(cur);
+            if (!next || seen.has(next)) return null;
+            if (ids.has(next)) return next;
+            seen.add(next);
+            cur = next;
+        }
+        return null;
     };
+    const hasEntry = (appId) => ids.has(appId) || Boolean(chainEndsAt(appId));
     assert.deepEqual(V4_SHEETS.filter(({ appId }) => !hasEntry(appId)).map(({ appId }) => appId), []);
     assert.equal(v4PlanFor('callscene')?.css, './apps/call/callscene.v4.css');
     assert.equal(v4PlanFor('call'), null);
@@ -193,7 +204,22 @@ test('D8b. 合并别名表不许当豁免漏洞（宿主必须已注册、被并
     for (const [id, host] of entries) {
         assert.ok(host && typeof host === 'string', id + ' 的宿主必须是单个 appId 字符串（不许数组/链式）');
         assert.notEqual(host, id, id + ' 不许自指');
-        assert.ok(ids.has(host), id + ' 的宿主 ' + host + ' 必须是已注册的 App（别处判据会查）');
+        /* [R30 · 第 26~28 组] 「宿主必须已注册」换成「链必须终止在已注册的 App 上」：
+         *   嵌套并之后中间宿主本身也可能是被并的（diagnose 就是）；本判据要治的是
+         *   **悬空入口**（链断在一个没人注册的 id 上 ⇒ 点了没反应、且不报错）。
+         *   「不许链式并」这句话的落点因此从「一跳」改成「终态」—— 数据形态没放宽，
+         *   放宽的是表达方式：diagnose 当宿主合法，但它自己必须还有归宿。 */
+        let cur = host;
+        const seenHosts = new Set([id, host]);
+        let end = ids.has(cur) ? cur : null;
+        for (let i = 0; i < 4 && !end; i++) {
+            const next = mergedHostOf(cur);
+            if (!next || seenHosts.has(next)) break;
+            seenHosts.add(next);
+            cur = next;
+            if (ids.has(cur)) end = cur;
+        }
+        assert.ok(end, id + ' 的别名链必须终止在已注册的 App 上（现止于 ' + cur + '）');
         assert.equal(ids.has(id), false, id + ' 已被并进 ' + host + '，不得再自己注册（入口数只许降）');
         /* 模块本体与样式必须还在：「功能最好不要少」。 */
         assert.ok(fs.existsSync(path.join(ROOT, mergedHomeDirOf(id))), id + ' 的模块本体目录不得删：' + mergedHomeDirOf(id));

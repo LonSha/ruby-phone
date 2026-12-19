@@ -86,7 +86,50 @@ const CHAT_CSS_VALUE_KEY = 'phone_global_chat_css';
 const CHAT_CSS_PROFILES_KEY = 'phone_chat_css_profiles';
 const CHAT_CSS_ACTIVE_PROFILE_KEY = 'phone_chat_css_active_profile';
 
+/* [R30 · 第 26 组] 微信当宿主：两只同族入口挂成页签（本体与视图一行未改，走代理 shell）。
+ *   通用壳件见 config/app-merge-host.js 的 renderMergedHost。 */
+import { renderMergedHost, mergedAppShell } from '../../config/app-merge-host.js';
+import { LineApp } from '../line/line-app.js';
+import { TheaterApp } from '../theater/theater-app.js';
+/** 宿主三档：微信本体 + LINE + 小剧场。 */
+const WECHAT_HOST_TABS = [
+    { id: 'wechat', label: '微信' },
+    { id: 'line', label: 'LINE' },
+    { id: 'theater', label: '小剧场' }
+];
 export class WechatApp {
+    /* [R30 · 第 26 组] 旧入口的页签投递口（内联数组，v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['wechat', 'line', 'theater'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 宿主壳：微信本体照旧画（自渲染进图层），被并档画进页签体。 */
+    render() {
+        return renderMergedHost(this, {
+            self: 'wechat',
+            tabs: WECHAT_HOST_TABS,
+            container: () => this._hostContainer(),
+            selfRender: () => this._renderSelf(),
+            subs: () => this._ensureSubApps(),
+            maxCols: 3
+        });
+    }
+    _hostContainer() {
+        if (typeof document === 'undefined') return null;
+        try { return document.querySelector('.phone-view-current'); } catch (_e) { return null; }
+    }
+    /* 两只被并进来的入口懒建（挂 window.VirtualPhone.<key>：换会话重绑表按 key 找）。 */
+    _ensureSubApps() {
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._subShell) this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
+        const sub = this._subShell;
+        const storage = this.storage;
+        if (!this._lineApp) this._lineApp = hasVp ? (window.VirtualPhone.lineApp = new LineApp(sub, storage)) : new LineApp(sub, storage);
+        if (!this._theaterApp) this._theaterApp = hasVp ? (window.VirtualPhone.theaterApp = new TheaterApp(sub, storage)) : new TheaterApp(sub, storage);
+        return { line: this._lineApp, theater: this._theaterApp };
+    }
     constructor(phoneShell, storage) {
         this.phoneShell = phoneShell;
         this.storage = storage;
@@ -5058,7 +5101,8 @@ export class WechatApp {
         return addedCount;
     }
 
-    render() {
+    /* [R30 · 第 26 组] 本体那一档：原 render 的正文原样搬进这里（换的是入口，不是行为）。 */
+    _renderSelf() {
         // 🔥 终极修复：强制从存储重新加载数据，彻底解决前后台实例脱步（Desync）问题
         // 🔥🔥🔥 核心修复：loadData() 返回 messages:{} 空对象（懒加载机制），
         // 所以必须同时重置 _messagesLoaded 标记，否则 getMessages() 会误以为已加载而跳过从存储读取！

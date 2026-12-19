@@ -85,7 +85,22 @@ if (icons.length > 0) {
 // 分页：页数与页码圆点必须一致
 const pages = document.querySelectorAll('.app-grid-page');
 const dots = document.querySelectorAll('.home-page-dot');
-report({ name: 'icons-paged', ok: pages.length >= 1 && (dots.length === pages.length || (pages.length === 1 && document.querySelectorAll("[data-cluster]").length === 7)), detail: 'pages=' + pages.length + ' dots=' + dots.length });
+/* ★ [R30 · 换落点，不是放宽] 老判据两段里，后半段 `[data-cluster].length === 7` 是
+ *   「81 件各占一张图标时代的分类夹数」**死值**：R30 把注册入口收敛到 16 后，分类夹只剩 6 个
+ *   （system 类只剩 settings 一件，单件不成夹，直接摊在主屏），死值必红；
+ *   而 16 个 tile 一页就装得下，产品对**单页不画页码圆点**（dots=0）本来就是正确行为
+ *   —— 与同组 o1-search-cancel 第 2 版记下的那个假红是同一类。
+ *   守的语义一条没变：**分页器在位，且页数 / 圆点 / 当前页账目三者自洽**：
+ *     单页 ⇒ 零圆点；多页 ⇒ 圆点逐页一点；且恰有 1 页是当前页（aria-hidden 不翻 true）。
+ *   分类夹数不再手抄，取现读（clusterCount > 0 守「分类夹渲染整体没塌」）。 */
+const clusterCount = document.querySelectorAll('[data-cluster]').length;
+const dotsConsistent = pages.length === 1 ? dots.length === 0 : dots.length === pages.length;
+const currentPageCount = [...pages].filter((p) => p.getAttribute('aria-hidden') !== 'true').length;
+report({
+  name: 'icons-paged',
+  ok: pages.length >= 1 && dotsConsistent && currentPageCount === 1 && clusterCount > 0,
+  detail: 'pages=' + pages.length + ' dots=' + dots.length + ' 当前页=' + currentPageCount + ' 分类夹=' + clusterCount,
+});
 
 // 返回键：主屏幕必须不可见（v3.56.0 的病灶之一就是它从未渲染）
 const back = document.getElementById('phone-back-button');

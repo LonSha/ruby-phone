@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { entryOf, hostHolds, MERGED_FALLBACK_MARK } from './_merged_entry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const _readRaw = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -193,11 +194,21 @@ const { GachaData } = await import('../apps/gacha/gacha-data.js');
 /* ========== E. 四处注册 ========== */
 {
     const apps = read('config/apps.js');
-    const cheatEntry = /id:\s*'cheat'[\s\S]{0,200}?name:\s*'[^']*金手指[^']*'/.test(apps);
-    ok('E1 config/apps.js 桌面条目（id=cheat / 名称含金手指）', cheatEntry);
-    ok('E2 桌面主色鎏金 #d4af37（不与既有 App 撞色）', /id:\s*'cheat'[\s\S]{0,220}?#d4af37/.test(apps));
+    /* [R30 · 第 24~25 组] 金手指并进 games 宿主的「金手指」页签，桌面条目按设计撤走。
+     *   换规格（不放宽）：① 旧入口必须落到已注册宿主 games 的 cheat 档且不落空；
+     *   ② 「名称含金手指」的语义搬到宿主页签档 —— 用户看到的还是这四个字；
+     *   ③ 主色不再占桌面色位，但样式源里必须原样还在（合并只删入口，不删风格）。 */
+    const cheatEntryOf = entryOf('cheat');
+    ok('E1 旧入口落到已注册宿主 games 的 cheat 档（名称仍是金手指）',
+        !cheatEntryOf.registered && cheatEntryOf.host === 'games' && cheatEntryOf.tab === 'cheat'
+        && !cheatEntryOf.dangling
+        && /\{ id: 'cheat', label: '[^']*金手指[^']*' \}/.test(read('apps/games/games-app.js')),
+        JSON.stringify(cheatEntryOf));
+    ok('E2 桌面主色鎏金 #d4af37 仍在自身样式源（桌面清单已不占色位）',
+        /#d4af37/i.test(read('apps/cheat/cheat.css')) && !/#d4af37/i.test(apps));
     const colors = [...apps.matchAll(/color:\s*'(#[0-9a-fA-F]{6})'/g)].map((m) => m[1].toLowerCase());
-    ok('E3 鎏金主色在桌面清单中唯一', colors.filter((x) => x === '#d4af37').length === 1, String(colors.length));
+    ok('E3 鎏金主色在桌面清单中不占色位（0 处，防与既有 App 撞色）',
+        colors.filter((x) => x === '#d4af37').length === 0, String(colors.length));
 
     const stor = read('config/storage.js');
     ok('E4 storage.js CHAT_DATA_PATTERNS 含 /^cheat_/', /\/\^cheat_\//.test(stor));
@@ -215,11 +226,17 @@ const { GachaData } = await import('../apps/gacha/gacha-data.js');
         === (css.match(/\.ch-/g) || []).length);
 
     const idx = read('index.js');
-    ok('E10 index.js 有 cheat 路由分支', /appId === 'cheat'/.test(idx));
-    ok('E11 路由为懒加载 + 单例（不重复 new，避免监听器累积）',
-        /appId === 'cheat'[\s\S]{0,400}?import\('\.\/apps\/cheat\/cheat-app\.js'\)[\s\S]{0,220}?if \(!window\.VirtualPhone\.cheatApp\)[\s\S]{0,120}?new module\.CheatApp\(/.test(idx));
-    ok('E12 加载失败有兜底提示（不静默白屏）',
-        /加载金手指App失败/.test(idx));
+    const gamesSrc = read('apps/games/games-app.js');
+    ok('E10 旧入口在咽喉处被改写成 games + tab（独立路由分支已撤，通道唯一）',
+        /mergedChainOf\(appId\)/.test(idx) && !/appId === 'cheat'/.test(idx));
+    ok('E11 单例在宿主装配器里懒建（不重复 new，避免监听器累积）',
+        /if \(!this\._cheatApp\)[\s\S]{0,200}?new CheatApp\(sub, storage\)/.test(gamesSrc));
+    /* 兜底文案的落点从 index.js 那条动态 import 挪到了合并渲染器（renderMergedHost）：
+     *   被并档装配不出来时往页签体里写一行「页签加载失败：<tab>」，仍不静默白屏。
+     *   同时要求宿主 subs 表里真有 cheat 这一格（投了必须到，不是画个空页签）。 */
+    ok('E12 装配失败有兜底提示（不静默白屏）—— 落点搬到合并渲染器',
+        read('config/app-merge-host.js').includes(MERGED_FALLBACK_MARK)
+        && /\bcheat: this\._cheatApp\b/.test(gamesSrc));
 }
 
 /* ========== F. 三处接线（换会话 + 两处清数据） ========== */

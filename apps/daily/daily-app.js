@@ -27,6 +27,10 @@ import {
 /* [R30 · 第 17 组] 时间与天气两件：天气 / 织光机（本体与视图一行未改，走代理 shell）。 */
 import { WeatherApp } from '../weather/weather-app.js';
 import { TimeweaverApp } from '../timeweaver/timeweaver-app.js';
+/* [R30 · 第 23 组] 日历并进生活织机（本体与视图一行未改，走代理 shell）。 */
+import { CalendarApp } from '../calendar/calendar-app.js';
+/* [R30 · 第 28 组] 番茄钟（自身已带六档页签）并进生活织机：嵌套的页签条画在这一档页签体里。 */
+import { FocusApp } from '../focus/focus-app.js';
 /** 宿主五档：生活织机本体 + 四只被并进来的日常小件（顺序即页签条顺序）。 */
 const DAILY_HOST_TABS = [
     { id: 'daily', label: '生活织机' },
@@ -36,20 +40,27 @@ const DAILY_HOST_TABS = [
     { id: 'achievement', label: '成就簿' },
     /* [R30 · 第 17 组] 时间与天气两件 */
     { id: 'weather', label: '天气' },
-    { id: 'timeweaver', label: '织光机' }
+    { id: 'timeweaver', label: '织光机' },
+    /* [R30 · 第 23 组] 日历 */
+    { id: 'calendar', label: '日历' },
+    /* [R30 · 第 28 组] 番茄钟（六档宿主） */
+    { id: 'focus', label: '番茄钟' }
 ];
 export class DailyApp {
     /* [R30 · 第 11 组] 旧入口的页签投递口：index.js 把被并的 App 改写成 { appId: 'daily', tab }。
      *   白名单写成内联数组（v3650 B 组按 shape array 对账）。 */
     setTab(tab) {
         const t = String(tab || '');
-        const ok = ['daily', 'summdesk', 'annidate', 'mood', 'achievement', 'weather', 'timeweaver'];
+        const ok = ['daily', 'summdesk', 'annidate', 'mood', 'achievement', 'weather', 'timeweaver', 'calendar', 'focus'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
     /* 四只被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
     _ensureSubApps() {
-        const shell = this.shell;
+        const shell = this._subShell;
+        /* [R30 · 第 20 组·统一挂载口] 子实例一律用**代理 shell**：前几组只把后加的几只接上代理，早期并进的那批拿的是真 shell，
+         *   渲染写回主屏布层（而不是本档页签体）⇒ 页签体空白、内容跑到外层。浏览器门 r30-*-host 实测：
+         *   tab-mount-xhs / -tieba / -punchcard 等 20 多条“子节点=0”。改成同一个代理后，子 App 模块本体与视图一行未改。 */
         const storage = this.storage;
         const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
         if (!this._summdeskApp) {
@@ -76,9 +87,14 @@ export class DailyApp {
         const sub = this._subShell;
         if (!this._weatherApp) this._weatherApp = hasVp ? (window.VirtualPhone.weatherApp = new WeatherApp(sub, storage)) : new WeatherApp(sub, storage);
         if (!this._timeweaverApp) this._timeweaverApp = hasVp ? (window.VirtualPhone.timeweaverApp = new TimeweaverApp(sub, storage)) : new TimeweaverApp(sub, storage);
+        /* [R30 · 第 23 组] 日历走代理 shell（槽位名沿用 window.VirtualPhone.calendarApp：
+         *   index.js 的提醒服务按这个名字取活动实例）。 */
+        if (!this._calendarApp) this._calendarApp = hasVp ? (window.VirtualPhone.calendarApp = new CalendarApp(sub, storage)) : new CalendarApp(sub, storage);
+        if (!this._focusApp) this._focusApp = hasVp ? (window.VirtualPhone.focusApp = new FocusApp(sub, storage)) : new FocusApp(sub, storage);
         return {
             summdesk: this._summdeskApp, annidate: this._annidateApp, mood: this._moodApp,
-            achievement: this._achievementApp, weather: this._weatherApp, timeweaver: this._timeweaverApp
+            achievement: this._achievementApp, weather: this._weatherApp, timeweaver: this._timeweaverApp,
+            calendar: this._calendarApp, focus: this._focusApp
         };
     }
     /* 宿主页签壳：五档页签条 + 页签体，统一画在生活织机这一个图层里。 */
@@ -142,6 +158,10 @@ export class DailyApp {
         /* [R30 · 第 17 组] 天气 / 织光机的槽位 + 代理挂载现场。 */
         this._weatherApp = null;
         this._timeweaverApp = null;
+        /* [R30 · 第 23 组] 日历的懒建槽位。 */
+        this._calendarApp = null;
+        /* [R30 · 第 28 组] 番茄钟（六档宿主的嵌套实例）。 */
+        this._focusApp = null;
         this._proxyTarget = null;
         this._subShell = mergedAppShell(this.shell, () => this._proxyTarget);
         this._load();
@@ -195,12 +215,19 @@ export class DailyApp {
         this._annidateApp = null;
         this._moodApp = null;
         this._achievementApp = null;
+        this._weatherApp = null;
+        this._timeweaverApp = null;
+        this._calendarApp = null;
+        this._focusApp = null;
         try {
             if (typeof window !== 'undefined' && window.VirtualPhone) {
                 window.VirtualPhone.summdeskApp = null;
                 window.VirtualPhone.annidateApp = null;
                 window.VirtualPhone.moodApp = null;
                 window.VirtualPhone.achievementApp = null;
+                window.VirtualPhone.weatherApp = null;
+                window.VirtualPhone.timeweaverApp = null;
+                window.VirtualPhone.calendarApp = null;
             }
         } catch (_e) { /* 无 window 时无事可做 */ }
         this._load();

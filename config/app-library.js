@@ -33,12 +33,15 @@
  *  ★ 与 `APP_CATEGORY` 的关系：本表任一 id 都**必须**在类目表里有登记（判据看守）。 */
 
 export const CORE_APP_IDS = Object.freeze([
-    'wechat', 'weibo', 'honey', 'mofo', 'wangxiang', 'phone',
-    'diary', 'album', 'music', 'calendar',
+    'wechat', 'weibo', 'honey', 'wangxiang', 'phone',
+    'diary', 'album', 'music',
     'games', 'health', /* [R30 第 2 组] wallet 已并进 asset 的页签，不再单独占预装核心位 */
     'memory',
-    'worldpulse',
-    'search', 'notifications', 'settings'
+    /* [R30 · 第 20~23 组] calendar / worldpulse / search 各并进 daily / weibo / memory 的页签：
+     *   不再单列入口 ⇒ 也不再占「预装不可删」位（判据 A2 要求预装核心都登记类目）。
+     *   [R30 · 第 25 / 27 组] mofo 并进 games、notifications 并进 settings 的页签：同理撤位
+     *   —— 它们已无法被单独卸载，「不可删」这句话不再挂在它们身上。14 → 12。 */
+    'settings'
 ]);
 
 /** 应用库类目（顺序即展示顺序；描述给用户看，不是给代码看）。 */
@@ -59,78 +62,44 @@ export const APP_CATEGORY = Object.freeze({
      *   缺登记会静默 fallback 'system'，正是本轮 13 处错分的成因。 */
     /* [R30 · 第 12 组追补] widget（自定义组件：头像框 / 口癖联想 / 表情包册）当宿主后自己漏登类目，
      *   缺键会被 appCategory 静默折成 system（用户可见错分）；按「形象」归 social。 */
-    widget: 'social',
     wechat: 'social',
     honey: 'social',
     phone: 'social',
     wangxiang: 'social',
-    cheat: 'social',
-    dirtytalk: 'social',
-    profile: 'social',
-    chars: 'social',
-    loverspace: 'social',
-    date: 'social',
-    block: 'social',
-    peek: 'social',
-    line: 'social',
-    affairs: 'social',
 
     /* —— 内容与阅读 —— */
     weibo: 'content',
     album: 'content',
     music: 'content',
     games: 'content',
-    worldpulse: 'content',
-    theater: 'content',
     reading: 'content',
-    doujin: 'content',
-    pvdesk: 'content',
-    gacha: 'content',
-    tarot: 'content',
 
     /* —— 创作与记录 —— */
     diary: 'creative',
     memory: 'creative',
-    mofo: 'creative',
-    plotline: 'creative',
     archive: 'creative',
-    graph: 'creative',
 
     /* —— 生活与时间 —— */
-    calendar: 'life',
-    focus: 'life',
-    place: 'life',
-    workflow: 'life',
 
     /* —— 财务 —— */
     asset: 'money',
-    traveldesk: 'money',
 
     /* —— 身体与亲密 —— */
     health: 'body',
-    diagnose: 'body',
 
     /* —— 系统与诊断 —— */
     /* 真·系统/诊断类只应在此；内容/社交类 App 若有成员被塞进来，一定是类目漏登记。 */
     settings: 'system',
-    search: 'system',
-    notifications: 'system',
-    freehome: 'system',
 
     /* [v4.190.0] 补齐 11 个从未登记的 App（v4.189.0 与更早遗留的欠账，
      *   缺登记会被 appCategory 静默折成 system，把聚合壳撑破上限 12）。
      *   按语义归类，不图省事全塞 system —— 壳内每个成员都必须真属 system。 */
     /* —— 内容与阅读（游戏/试算/换算，纯函数内核那几件的试算器）—— */
-    pokereval: 'content',
-    wwrules: 'content',
-    ucrules: 'content',
     /* —— 生活与时间 —— */
     daily: 'life',
     /* —— 社交与形象 —— */
     /* —— 系统与诊断（真系统能力）—— */
     /* [v4.201.0] 试算台/协议解析/诊断归因的子 App 必须有真实类目，不能静默落入 system。 */
-    honeytext: 'social',
-    gamesprotocol: 'content',
 });
 
 /** 应用库入口的伪 appId（**不**进入 APPS：它没有自己的模块与路由，

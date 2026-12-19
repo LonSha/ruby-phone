@@ -159,6 +159,20 @@ report({
 /* 回执与计数：宿主把回执挂到 VirtualPhone._r25O4，dataset 上屏 */
 /* shell 是个 JS 对象，读数落在它那个根节点的 dataset 上 ⇒ 直接按属性反查。 */
 const shell = document.querySelector('[data-app-style-bytes-out]');
+/* ★ [R30 · 全矩阵复跑抓到的一处判据/实现粒度错配，不是放宽]
+ *   老写法：刚打开完第二个 App 就立刻 collect()，并当场要求 loaded>=2。
+ *   但「回执」是在 <link> 的 **load 事件** 里 note() 的，而上一条读数（o4-second-app-also-fed）
+ *   认的是「cssRules 可读 或 dataset 已翻 true」—— 同源下 CSSOM 可读**早于** load 事件，
+ *   于是在最慢的那一档（320x568，本条场景起壳 12.7s）跑出 loaded=1：
+ *   样式真到位、账还没记完，被读成了「只到了 1 个」（假红）。
+ *   修法：把「等账记完」补上（有界真等 15s），断言一字不改 ——
+ *   loaded>=2 / degraded===0 / bytesOut>0 三条仍在，真丢回执与真降级两条都还判得出来。 */
+const receiptReady = await waitFor(function () {
+  try {
+    const c = window.VirtualPhone && window.VirtualPhone._r25O4 && window.VirtualPhone._r25O4.collect ? window.VirtualPhone._r25O4.collect() : null;
+    return !!(c && c.loaded >= 2);
+  } catch (_e) { return false; }
+}, { timeoutMs: 15000 });
 const col = (function () {
   try { return window.VirtualPhone && window.VirtualPhone._r25O4 && window.VirtualPhone._r25O4.collect ? window.VirtualPhone._r25O4.collect() : null; } catch (_e) { return null; }
 })();
@@ -166,7 +180,7 @@ report({
   name: 'o4-receipts',
   ok: !!col && col.loaded >= 2 && col.degraded === 0 && col.bytesOut > 0,
   detail: col
-    ? 'loaded=' + col.loaded + ' degraded=' + col.degraded + ' unknown=' + col.unknown + ' bytesOut=' + col.bytesOut + 'B 条数=' + col.entryCount
+    ? 'loaded=' + col.loaded + ' degraded=' + col.degraded + ' unknown=' + col.unknown + ' bytesOut=' + col.bytesOut + 'B 条数=' + col.entryCount + ' 回执齐=' + !!receiptReady
     : '取不到 _r25O4.collect ⇒ unknown（不编 0）',
 });
 report({

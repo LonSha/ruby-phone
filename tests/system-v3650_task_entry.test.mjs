@@ -177,7 +177,19 @@ async function tabSourceJudge(dir) {
     for (const id of mod.TAB_SOURCE_APPS) {
         const row = mod.TABS_BY_APP[id];
         if (!appIds.has(id)) {
-            const host = (aliasMod && typeof aliasMod.mergedHostOf === 'function') ? aliasMod.mergedHostOf(id) : null;
+            /* [R30 · 第 26~28 组] 宿主可以**套**：diagdesk → diagnose → settings。
+             *   `mergedHostOf` 的口径仍是「单值、禁链式」（那是 id 改写面的真源，见其注释与
+             *   system-v3340 E1a 的断言）；本判据要回答的是另一个问题 ——
+             *   「这条表项最终有没有落到一个真注册的入口上」，故在这里沿别名链跟到最后一跳。
+             *   跟不到（链断在没注册的中间宿主上）才判红；最多 4 跳 + 环保护。 */
+            let host = (aliasMod && typeof aliasMod.mergedHostOf === 'function') ? aliasMod.mergedHostOf(id) : null;
+            const seenHosts = new Set([id]);
+            let hops = 0;
+            while (host && !appIds.has(host) && !seenHosts.has(host) && hops < 4) {
+                seenHosts.add(host);
+                hops += 1;
+                host = (typeof aliasMod.mergedHostOf === 'function') ? aliasMod.mergedHostOf(host) : null;
+            }
             if (!(host && appIds.has(host))) { problems.push('表项不在 APPS 里：' + id); continue; }
         }
         const got = extractFromSource(dir, id, row);
@@ -371,8 +383,8 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     const usage = {
         version: 1,
         days: {
-            '2026-10-01': { apps: { pvdesk: { count: 5, ms: 60000 }, search: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
-            '2026-10-02': { apps: { pvdesk: { count: 1, ms: 10000 }, retired_app_xyz: { count: 9, ms: 90000 } }, hours: {}, ms: 100000, count: 10 }
+            '2026-10-01': { apps: { music: { count: 5, ms: 60000 }, album: { count: 2, ms: 30000 } }, hours: {}, ms: 90000, count: 7 },
+            '2026-10-02': { apps: { music: { count: 1, ms: 10000 }, retired_app_xyz: { count: 9, ms: 90000 } }, hours: {}, ms: 100000, count: 10 }
         },
         open: null
     };
@@ -380,7 +392,7 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     assert.equal(r.state, 'ok');
     assert.ok(r.activeDays >= 2, '活跃天数由 usage-tracker 出口给出（实测 ' + r.activeDays + '）');
     const byId = {}; for (const x of r.items) byId[x.appId] = x;
-    assert.ok(byId.pvdesk && byId.pvdesk.routed === true, '★ 在位 App 必须 routed:true');
+    assert.ok(byId.music && byId.music.routed === true, '★ 在位 App 必须 routed:true');
     assert.ok(byId.retired_app_xyz, '★ 已退役的 appId 不许被静默丢掉');
     assert.equal(byId.retired_app_xyz.routed, false, '★ 去不了的单列 routed:false（点了没反应是本仓最贵的形态）');
     /* 顺序与计数必须来自 usage-tracker 的 topApps（不在这里抄第二份聚合）：按 count 降序。 */
@@ -388,9 +400,11 @@ test('A6 最近使用：委托 usage-tracker（不抄第二份），读不出与
     /* [R30 · 第 4 组·健康合并] 夹具第二项原为 needsim —— 它已并进 health 的页签（不再
      *   自己注册），routed 会如实变 false。
      *   [R30 · 第 15 组·记忆案头合并] 后来改用的 kettle 也并进了 memory 的九档页签 ⇒
-     *   夹具换成仍在位的 search。判据治的是「按次数降序」，不是「某只 App 必须在位」。 */
-    assert.deepEqual(routedIds, ['pvdesk', 'search'], '按次数降序：' + JSON.stringify(routedIds));
-    assert.equal(byId.pvdesk.count, 6, '同一 App 跨天计数须合并（5 + 1）');
+     *   夹具换成仍在位的 search。
+     *   [R30 · 第 20~22 组] 后来用的 search / pvdesk 也各自并进了 memory / weibo 的页签 ⇒
+     *   夹具再换成仍在位的 music / album。判据治的是「按次数降序」，不是「某只 App 必须在位」。 */
+    assert.deepEqual(routedIds, ['music', 'album'], '按次数降序：' + JSON.stringify(routedIds));
+    assert.equal(byId.music.count, 6, '同一 App 跨天计数须合并（5 + 1）');
     /* 出口自证：委托面必须真指向 usage-tracker 的两个出口。 */
     const src = readRel(TE_REL);
     assert.ok(src.indexOf('topApps') >= 0 && src.indexOf('usageSummary') >= 0,

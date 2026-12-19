@@ -294,7 +294,11 @@ test('B1 ★★★ index.js 全部动态 import 都被旁听包住，且 spec �
     assert.equal(scan.suspects.length, 0,
         '★ 模板串正文里出现 import( ⇒ 剥面可能吞掉真代码，按 fail-closed 拒判：' + JSON.stringify(scan.suspects));
     assert.equal(scan.bare.length, 0, '★ 有裸 import( 未旁听，行号：' + scan.bare.join(','));
-    assert.ok(scan.total >= 78, 'import( 数不得掉底（本版实测 78），实得 ' + scan.total);
+    /* [R30 · 第 20~28 组] 78 → 50：下限量的是**判据面上真出现的 import( 处数**。
+     *   入口收敛到 16 个之后，index.js 里 9 只 App 走内联分支、7 只走懒加载表，
+     *   被并进宿主的 90 只不再各自开一条分支 ⇒ 处数必然下降（实测 57）。
+     *   仍 fail-closed：0 处、或剥面吞掉真代码（suspects 非空）都照样被挡下。 */
+    assert.ok(scan.total >= 50, 'import( 数不得掉底（入口收敛后实测 57），实得 ' + scan.total);
     assert.equal(scan.specs.length, scan.total, '每处 import 都应能取出 spec 与镜像');
     /* 字面量 spec：包装里两处必须逐字相同（证「没改 spec」） */
     for (const s of scan.specs) {
@@ -481,12 +485,16 @@ test('D3 ★★★ 负控制：读出口改名回 snapshot ⇒ 判据 4 在破�
 test('D4 ★★★ 负控制：真源码里拆掉一处 import 旁听 ⇒ 判据 3（B1 同款）转红', () => {
     /* 同 B1：取判据面。★ 夹具必须用**仍在懒加载表里**的 App —— [R30 · 第 11 组]
      *   mood 已并进 daily 的页签，它的表行随之撤掉，拿它当锚点就变成「锚点 0 命中」
-     *   （那是夹具过期，不是判据失效）；改用仍在表内的 kettle，判据口径一字未改。 */
+     *   （那是夹具过期，不是判据失效）；改用仍在表内的 kettle，判据口径一字未改。
+     *   ★ 再一次过期：[R30 · 第 20~28 组] kettle 也并进 memory 的页签，表行同步撤掉。
+     *   今后这条锚点只挂在**仍在懒加载表里**的 App 上；表只剩 7 行
+     *   （weibo / health / memory / reading / archive / asset / daily），取 archive。
+     *   判据口径仍是一字未改：拆掉一处旁听 ⇒ 裸 import 必须被数出来。 */
     const src = routeSurface(readRel('index.js'), readRepoTable());
-    const anchor = "bootTiming.instrumentImport(import('./apps/kettle/kettle-app.js'), './apps/kettle/kettle-app.js')";
+    const anchor = "bootTiming.instrumentImport(import('./apps/archive/archive-app.js'), './apps/archive/archive-app.js')";
     assert.equal(src.split(anchor).length - 1, 1, '锚点应恰好命中 1 次');
     assert.equal(scanImportWiring(src).bare.length, 0, '阳性对照：原版上必须是 0 处裸 import');
-    const broken = src.replace(anchor, "import('./apps/kettle/kettle-app.js')");
+    const broken = src.replace(anchor, "import('./apps/archive/archive-app.js')");
     const scan = scanImportWiring(broken);
     assert.equal(scan.bare.length, 1, '★ 去掉旁听后裸 import 未被发现（判据失效）');
     assert.ok(scan.bare[0] > 0, '转红须指得出行号');

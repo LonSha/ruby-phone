@@ -21,8 +21,10 @@
 import { APP_LIBRARY_CATEGORIES } from './app-library.js';
 
 /** 桌面核心 App（不进聚合壳，直接平铺）。顺序即桌面顺序。 */
+/* [R30 · 第 23 组] 'calendar' 换成 'memory'：日历已并进 daily 的页签（不再单列入口），
+ *   桌面首屏位由仍单列的 memory 顶上 —— 八格不变，仍是「预装核心」的真子集。 */
 export const CORE_DESKTOP_IDS = Object.freeze([
-    'wechat', 'honey', 'phone', 'diary', 'album', 'calendar', 'games', 'settings'
+    'wechat', 'honey', 'phone', 'diary', 'album', 'memory', 'games', 'settings'
 ]);
 
 /** 类目 → 像素文件夹底色（16 色盘内，视觉区分但同族）。 */

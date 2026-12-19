@@ -487,7 +487,9 @@ function wireProblems(files) {
      *   换到入口收敛后的真落点：别名真源（旧 appId → diagnose + 那一档）、宿主已注册、
      *   宿主真 import DiagdeskApp 并挂 window.VirtualPhone.diagdeskApp（换会话重绑表按 key 找它）。 */
     if (aliases.indexOf('diagdesk: ' + Q + 'diagnose' + Q) < 0) bad.push('wire-lazy-branch-lost');
-    if (apps.indexOf(Q + 'diagnose' + Q) < 0) bad.push('wire-app-registry-lost');
+    /* diagnose 自己也是被并件（→ settings），故这里查的是**已注册宿主** settings；
+     * 诊断族是两跳（diagdesk → diagnose → settings），只查中间宿主会把悬空读成通过。 */
+    if (apps.indexOf(Q + 'settings' + Q) < 0) bad.push('wire-app-registry-lost');
     if (host.indexOf('from ' + Q + '../diagdesk/diagdesk-app.js' + Q) < 0) bad.push('wire-app-entry-lost');
     if (storage.indexOf('/^diagdesk_/') < 0) bad.push('wire-storage-prefix-lost');
     for (const k of ['diagdesk_archive', 'diagdesk_draft', 'diagdesk_ledger']) {

@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as BK from '../config/data-backup.js';
 import * as PP from '../config/portable-payload.js';
 import { BackupdeskView } from '../apps/backupdesk/backupdesk-view.js';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -127,9 +128,16 @@ test('v3910 A1 structure: four dims, two scopes, migration table, key registry a
     assert.deepEqual(BK.backupSelfCheck().problems, [], '内核自检必须为空');
     assert.ok(/\^backup_/.test(read('config/storage.js')), 'backup_ 前缀必须进会话数据域');
     assert.ok(read('scripts/keys-audit.mjs').indexOf("key: 'backup_ledger'") >= 0, '台账键必须登记');
-    assert.ok(read('config/apps.js').indexOf("id: 'backupdesk'") >= 0, 'APPS 必须登记');
-    assert.ok(read('config/app-lazy-routes.js').indexOf('backupdeskApp') >= 0, '懒加载路由必须登记');
-    assert.ok(read('config/app-consumption-matrix.js').indexOf('"backupdesk"') >= 0, '消费矩阵必须登记');
+    /* 注册面（R30 换规格）：backupdesk 已并入 settings 的「诊断」页签下（两跳 settings → diagnose），
+     * config/apps.js 不再占位、懒加载路由不再单列。判据要的三件事换落点照证：旧入口仍可达 /
+     * 通道只剩一条 / 换会话重绑。 */
+    const w = mergedWiring('backupdesk', { rebindKey: 'backupdeskApp' });
+    assert.ok(w.ok, '注册落点不完整：' + w.problems.join(','));
+    assert.equal(w.host, 'settings', '别名链应终止在已注册宿主 settings（实测 ' + w.host + '）');
+    assert.equal(w.holder, 'diagnose', '直接持有者应是 diagnose 页签（实测 ' + w.holder + '）');
+    assert.equal(entryOf('backupdesk').registered, false, 'APPS 仍占着 backupdesk（收敛后只该活在诊断页签里）');
+    assert.ok(read('config/app-lazy-routes.js').indexOf('backupdeskApp') < 0, '懒加载路由仍单列 backupdesk（通道应只剩一条）');
+    assert.ok(read('config/app-consumption-matrix.js').indexOf('appId: "settings"') >= 0, '消费矩阵必须登记宿主 settings 行（备份面随入口记）');
     assert.ok(read('config/storage.js').indexOf('enumerateKeys()') >= 0, '存储层必须有只读键枚举口');
     assert.ok(IDX.indexOf('refreshBackup') >= 0 && IDX.indexOf('applyBackupAction') >= 0, '咽喉必须有取数口与动作口');
     assert.ok(read('apps/diagnose/diagnose-data.js').indexOf('backupFace') >= 0, '诊断面必须有消费口');
@@ -144,7 +152,8 @@ test('v3910 A1 structure: four dims, two scopes, migration table, key registry a
     }
     assert.ok(!fs.existsSync(path.join(ROOT, 'apps/backupdesk/backup-app.js')), '别名文件不得留下');
     assert.ok(APP.indexOf('export class BackupdeskApp') >= 0, '类名必须由目录名派生（<Dir>App）');
-    assert.ok(read('config/app-lazy-routes.js').indexOf('key: "backupdeskApp"') >= 0, '槽位名必须由目录名派生');
+    /* 槽位名收敛后跟宿主页签走：诊断页签下的 sub 表 id 仍由本 App 目录名派生。 */
+    assert.ok(read('apps/diagnose/diagnose-app.js').indexOf('backupdesk') >= 0, '槽位名必须由目录名派生（诊断页签 sub 表）');
     /* ★ 进 REBIND 表。同族缺陷有先例（v3.48.0 补登记）：App 实现了 onChatChanged、
      *   v255 的 dirMap 也登记了，**唯独没进 ST_PHONE_REBIND_APP_KEYS** ⇒ 换会话只换 storage，
      *   实例态（四维勾选）原样留着 —— 不报错、只错结果。 */

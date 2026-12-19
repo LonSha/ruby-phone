@@ -1,7 +1,7 @@
 {
-  "ceiling": 50,
+  "ceiling": 16,
   "updatedAt": "2026-12-18",
-  "note": "R30 入口数 ratchet 基线。初始实测 106。只许往下改：第 1 组 106→104（通讯 comms / callscene 并进 phone）；第 2 组 104→101（财务 wallet / ledger / accounting 并进 asset）；第 3 组 101→93（信息流 xhs / bilibili / pixiv / lofter / tieba / taobao / social / socialguard 并进 weibo 的九档页签）；第 4 组 93→89（健康 uterus / caphealth / periodmath / needsim 并进 health 的五档页签）；第 5 组 89→84（知识 sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签）；第 6 组 84→82（文本试算器 weibotext / bilifmt 并进 weibo 的十一档页签）；第 7 组 82→80（诊断 diagnosereason / diagdesk 并进 diagnose 的三档页签）；第 8 组 80→79（通话文本 phonetext 并进 phone 的五档页签）；第 9 组 79→77（财务续篇 shop / piggy 并进 asset 的六档页签）；第 10 组 77→74（音乐 musicdesk / soundkit / musiccore 并进 music 的四档页签）；第 11 组 74→70（日常小件 summdesk / annidate / mood / achievement 并进 daily 的五档页签）；第 12 组 70→67（外观自定义 avatarframe / keyboard / stickerdesk 并进 widget 的四档页签：自定义组件 / 头像框 / 口癖联想 / 表情包册）；第 13 组 67→64（案头小件 punchcard / usage / cardtable 并进 focus 的四档页签：番茄钟 / 打卡 / 洞察 / 牌桌案头）；第 14 组 64→61（系统小件 regexfilter / share / iot 并进 workflow 的四档页签：工作流 / 正则过滤 / 近场快传 / 智能家居）；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由；第 15 组 61→58（案头三件 memtable / cotdesk / kettle 并进 memory 的九档页签）；第 16~18 组 58→52（sullydesk / backupdesk / accessdesk 并进 diagnose 的六档页签；weather / timeweaver 并进 daily 的七档页签；creationdesk 并进 weibo 的十二档页签）；第 19 组 52→50（clock / taskentry 并进 focus 的六档页签）。",
+  "note": "R30 入口数 ratchet 基线。初始实测 106。只许往下改：第 1 组 106→104（通讯 comms / callscene 并进 phone）；第 2 组 104→101（财务 wallet / ledger / accounting 并进 asset）；第 3 组 101→93（信息流 xhs / bilibili / pixiv / lofter / tieba / taobao / social / socialguard 并进 weibo 的九档页签）；第 4 组 93→89（健康 uterus / caphealth / periodmath / needsim 并进 health 的五档页签）；第 5 组 89→84（知识 sourcebook / playbook / recall / lexiscore / magazine 并进 memory 的六档页签）；第 6 组 84→82（文本试算器 weibotext / bilifmt 并进 weibo 的十一档页签）；第 7 组 82→80（诊断 diagnosereason / diagdesk 并进 diagnose 的三档页签）；第 8 组 80→79（通话文本 phonetext 并进 phone 的五档页签）；第 9 组 79→77（财务续篇 shop / piggy 并进 asset 的六档页签）；第 10 组 77→74（音乐 musicdesk / soundkit / musiccore 并进 music 的四档页签）；第 11 组 74→70（日常小件 summdesk / annidate / mood / achievement 并进 daily 的五档页签）；第 12 组 70→67（外观自定义 avatarframe / keyboard / stickerdesk 并进 widget 的四档页签：自定义组件 / 头像框 / 口癖联想 / 表情包册）；第 13 组 67→64（案头小件 punchcard / usage / cardtable 并进 focus 的四档页签：番茄钟 / 打卡 / 洞察 / 牌桌案头）；第 14 组 64→61（系统小件 regexfilter / share / iot 并进 workflow 的四档页签：工作流 / 正则过滤 / 近场快传 / 智能家居）；目标 14~16。要上调先改 docs/app-merge-plan.md 并写明理由；第 15 组 61→58（案头三件 memtable / cotdesk / kettle 并进 memory 的九档页签）；第 16~18 组 58→52（sullydesk / backupdesk / accessdesk 并进 diagnose 的六档页签；weather / timeweaver 并进 daily 的七档页签；creationdesk 并进 weibo 的十二档页签）；第 19 组 52→50（clock / taskentry 并进 focus 的六档页签）；第 20~23 组 50→38（记忆六面 / 两本案头账 / 三面内容台 / 日历 各进宿主页签）；第 24~25 组 38→25（蜜语收六只同族 / 游戏大厅收七只玩法件）；第 26~28 组 25→16（微信收 LINE/小剧场 · 设置收五只系统小件 + 三只自带壳宿主 · 生活织机收番茄钟）。",
   "history": [
     {
       "at": "2026-12-17",
@@ -87,6 +87,21 @@
       "at": "2026-12-18",
       "ceiling": 50,
       "why": "第 19 组 52→50（clock / taskentry 并进 focus 的六档页签）"
+    },
+    {
+      "at": "2026-12-18",
+      "ceiling": 38,
+      "why": "第 20~23 组 50→38（记忆六面 / 两本案头账 / 三面内容台 / 日历 各进宿主页签）"
+    },
+    {
+      "at": "2026-12-18",
+      "ceiling": 25,
+      "why": "第 24~25 组 38→25（蜜语收六只同族 / 游戏大厅收七只玩法件）"
+    },
+    {
+      "at": "2026-12-18",
+      "ceiling": 16,
+      "why": "第 26~28 组 25→16（微信收 LINE/小剧场 · 设置收五只系统小件 + 三只自带壳宿主 · 生活织机收番茄钟）"
     }
   ]
 }

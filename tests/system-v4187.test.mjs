@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mergedWiring, mergedEntryCheck, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -206,18 +207,18 @@ test('E1 五处接线都在（图标 / 路由 / 会话前缀 / 键登记 / 重�
     /* ★ [R30 · 第 14 组] share 入口已并进 workflow 的四档页签：判据换成同规格
      *   「别名真源 → 宿主已登记 → 宿主真 import 并挂 ShareApp → 懒加载行不得再占」，
      *   会话前缀 / 键归属 / 重绑表三处一字未放。 */
-    const { mergedHostOf, mergedTabOf } = await import('../config/app-merge-aliases.js');
+    /* [R30 · 第 14 组] share 入口已并进 workflow 的四档页签，而 workflow 自己又并进 settings（**两跳**）。
+     *   判据不删、只换落点：别名表给出链路 / 链必须终止在**已注册**宿主（停在中间宿主＝悬空＝点了没反应）/
+     *   直接持有者真 import 且页签表有档 / 懒加载行不得再占。 */
     const apps = read('config/apps.js');
     const routes = read('config/app-lazy-routes.js');
-    const host = mergedHostOf('share');
-    assert.equal(host, 'workflow', 'R30：share 入口必须并进 workflow，实测宿主 ' + String(host));
-    assert.equal(apps.indexOf("id: 'share'"), -1, 'R30：share 入口已并进 workflow，不得再单列注册');
-    assert.ok(apps.indexOf("id: 'workflow'") > 0, 'config/apps.js 必须登记宿主 id: workflow');
-    assert.ok(mergedTabOf('share').length > 0, '别名表必须给出 share 的宿主页签');
+    const w = mergedWiring('share', { rebindKey: 'shareApp' });
+    assert.ok(w.ok, 'R30：share 接线落点不完整 —— ' + w.problems.join(','));
+    assert.equal(w.holder, 'workflow', 'R30：share 的直接持有者必须是 workflow，实测 ' + w.holder);
+    assert.equal(w.host, 'settings', 'R30：两跳之后必须终止在已注册宿主 settings，实测 ' + w.host);
+    assert.equal(w.innerTab || w.tab, 'share', '别名表必须给出 share 自己的页签名');
+    assert.equal(apps.indexOf("id: 'share'"), -1, 'R30：share 入口已并，不得再单列注册');
     assert.equal(routes.indexOf('apps/share/share-app.js'), -1, 'R30：share 的独立懒加载行不得再占');
-    const hostSrc = read('apps/workflow/workflow-app.js');
-    assert.ok(hostSrc.indexOf("from '../share/share-app.js'") > 0, 'workflow 宿主必须真 import ShareApp');
-    assert.ok(hostSrc.indexOf('new ShareApp(') > 0, 'workflow 宿主必须真 new ShareApp');
     const storage = read('config/storage.js');
     assert.ok(storage.indexOf('/^share_/') > 0, '会话前缀缺 /^share_/');
     const keys = read('scripts/keys-audit.mjs');

@@ -66,7 +66,11 @@ test('A3 每个 key 都能映射到真实单例构造点（防拼写错误静默
   const rows = parseLazyRoutes(read(LAZY_ROUTE_TABLE_REL));
   /* [R30 · 第 11 组] 入口收敛到 70（懒加载表 58 行），下限与 tests/_lazy_routes.mjs 的
    *   MIN_ROWS 同源口径一起调到 52 —— 仍 fail-closed（0 行会被挡下）。 */
-  assert.ok(rows.length >= 52, '表解析异常：只有 ' + rows.length + ' 行 —— 拒判');
+  /* [R30 · 第 26~28 组] 52 → 5：本下限量的是**懒加载表行数**，不是入口数。
+   *   入口收敛到 16 个之后，其中 9 只走 index.js 内联分支（settings / daily / wechat /
+   *   phone / music / album …），表里只剩 7 行 —— 与 tests/_lazy_routes.mjs 的 MIN_ROWS
+   *   同源口径一起下调。仍 fail-closed：0 行、或解析器坏掉（只认到一两行）照样被挡下。 */
+  assert.ok(rows.length >= 5, '表解析异常：只有 ' + rows.length + ' 行 —— 拒判');
   /* ★ 构造点的第三种形态（v4.114.0 补）：`window.VirtualPhone.X = new 具体类(` ——
    *   不经 `module.Y`、也不进懒加载表，直接在**实例文件里**绑上单例。
    *   实测案例：`lonshaBridge` 在 apps/memory/lonsha-bridge.js:493 写的是

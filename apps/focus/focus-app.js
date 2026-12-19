@@ -418,7 +418,10 @@ export class FocusApp {
     }
     /* 三只被并进来的 App 懒建；仍挂 window.VirtualPhone.<key>（换会话重绑表按 key 找它们）。 */
     _ensureSubApps() {
-        const shell = this.shell;
+        const shell = this._subShell;
+        /* [R30 · 第 20 组·统一挂载口] 子实例一律用**代理 shell**：前几组只把后加的几只接上代理，早期并进的那批拿的是真 shell，
+         *   渲染写回主屏布层（而不是本档页签体）⇒ 页签体空白、内容跑到外层。浏览器门 r30-*-host 实测：
+         *   tab-mount-xhs / -tieba / -punchcard 等 20 多条“子节点=0”。改成同一个代理后，子 App 模块本体与视图一行未改。 */
         const storage = this.storage;
         const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
         if (!this._punchcardApp) {
@@ -488,6 +491,13 @@ export class FocusApp {
         /* [R30 · 第 13 组] 番茄钟当宿主：第一档是本体，后三档是被并进来的案头小件。 */
         if (container) this._mountTarget = container;
         if (this._mountTarget) { this._hostTab = this._hostTab || 'focus'; }
+        /* [R30 · 第 26~28 组修正] 注入钩子**不依赖视图**：它只跟「这个 App 开着没有」有关。
+         *   此前 _initHook 只在 _renderSelf 里调，而 _renderSelf 又要求页签体真拿得到
+         *   （`querySelector('.fc-hub-body')`）—— 一旦页签体拿不到（无 DOM 的判据环境 /
+         *   宿主给的容器不完整），钩子就一条都不绑，而界面上一切正常：这正是本仓
+         *   「不报错、不崩溃、只是默默不生效」那一族。故在 render 入口先绑（幂等哨兵照旧）。 */
+        this.probe();
+        this._initHook();
         this._renderHostShell(this._hostTab || 'focus');
     }
 

@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { routeSurface, readRepoTable, parseLazyRoutes } from './_lazy_routes.mjs';
 /* [R30 · 第 11 组] 复算 F2 时要知道「哪些 App 已被并进宿主」：引擎仍按被并 appId 发靶心，
  *   咽喉处经别名表改写成「宿主 + 页签」——宿主的 F2 读数必须把子 App 的源算进来。 */
-import { mergedHostOf } from '../config/app-merge-aliases.js';
+import { mergedHostOf, MERGED_APP_ALIASES } from '../config/app-merge-aliases.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -183,6 +183,10 @@ function recompute(root) {
 
     /* F2：全局搜索源表（appId 字段字面量） */
     const F2 = new Set([...readFrom(root, SEARCH_REL).matchAll(new RegExp('appId: ' + Q + '([^' + Q + ']+)' + Q, 'g'))].map((m) => m[1]));
+    /* [R30 · 第 20 组] **回填前的原始命中集**：NA 台账判的是「本入口**自有**内容六面全无」——
+     *   设置页自己落盘的是键值配置（不可搜），可搜的是它页签里的通知与诊断（那是子 App 的内容）。
+     *   两者必须分开存：face 列记「经它可达」，_self 列记「它自己的」，NA 只认后者。 */
+    const F2raw = new Set(F2);
     /* [R30 · 第 11 组] 被并进宿主的 App 仍由引擎按**自己的 appId** 发靶心（OPEN_REF_KINDS 归属不许改，
      *   否则 normalizeOpenRef 会判 ref-app-mismatch），咽喉处再经别名表改写成「宿主 + 页签」。
      *   ⇒ 宿主的搜索可达性 = 自己 ∪ 被并子 App：这里把子 App 的 F2 命中回填到宿主，
@@ -212,6 +216,15 @@ function recompute(root) {
     const rbBlk = ri >= 0 ? idx.slice(ri, idx.indexOf(NL + '];', ri)) : '';
     const F6 = new Set([...rbBlk.matchAll(new RegExp('(' + BS + 'w+App' + ')', 'g'))].map((m) => vmap[m[1]] || m[1]));
 
+    /* [R30 · 第 20 组] G 面下限锚要用的两个**活读数**（老锚是死数 60 / 30）：
+     *   ① 被并件数 = 别名表的键数 —— 「入口收敛」之后，App 总数仍必须是
+     *      「注册条目 + 被并件」两条加起来（16 + 90 = 106），这是「功能没少」的探针；
+     *   ② 内联 appId 分支数 = index.js 里还有多少条 appId 内联加载分支 ——
+     *      实例变量映射（varToAppId）只可能从这些分支里长出来，映射条数不该比它少。 */
+    notes.merged = Object.keys(MERGED_APP_ALIASES).length;
+    notes.appsTotal = notes.entries + notes.merged;
+    notes.inlineBranches = (idx.match(new RegExp('appId === ', 'g')) || []).length;
+
     /* F1 / F5：逐 App 扫它**自有文件集** */
     const rows = {};
     for (const e of entries) {
@@ -228,7 +241,7 @@ function recompute(root) {
             }
         }
         rows[e.id] = { appId: e.id, name: e.name, dir: dir, files: files.length,
-            F1_inject: F1, F2_search: F2.has(e.id), F3_notify: F3.has(e.id),
+            F1_inject: F1, F2_search: F2.has(e.id), F2_search_self: F2raw.has(e.id), F3_notify: F3.has(e.id),
             F4_wechatLink: F4.has(e.id), F5_upstreamRead: F5, F6_lifecycle: F6.has(e.id) };
     }
     return { rows: rows, notes: notes };
@@ -307,6 +320,14 @@ function parseMatrix(root) {
     return out;
 }
 
+/** 自有面读数：不含「经被并子 App 回填到宿主」的那一面（现只有 F2 需要分）。
+ *  为什么必须有：NA 台账记的是「**这个入口自己**六面全无」，而 face 列记的是「经它可达」。
+ *  设置页正是两者分叉的那一格 —— 它自己不可搜，它页签里的通知与诊断可搜。 */
+function selfFace(row, k) {
+    if (!row) return false;
+    return k === 'F2_search' ? row.F2_search_self === true : row[k] === true;
+}
+
 /** A 面：矩阵声明 vs 磁盘复算，逐格对账（两侧独立取数）。 */
 function matrixProblems(root) {
     const bad = [];
@@ -316,9 +337,23 @@ function matrixProblems(root) {
 
     const R = recompute(root);
     const t = R.rows;
-    /* 探针自证（G 面）：复算面必须非空，两个宿主真源都认到 */
-    if (R.notes.entries < 60) bad.push('entries-too-few:' + R.notes.entries);
-    if (R.notes.varToId < 30) bad.push('var-to-id-too-few:' + R.notes.varToId);
+    /* 探针自证（G 面）：复算面必须非空，两个宿主真源都认到。
+     * [R30 · 第 20 组] 老锚是「注册条目 ≥ 60 / 实例变量映射 ≥ 30」——那是「81 件各占一条
+     *   入口」时代的死数。入口已收敛到 16 条、被并的 90 件在 config/apps.js 里只剩一行占位
+     *   注释，老锚必然恒红；但它守的语义一条没变：**复算面不许塌成空表**（塌了，下面那些
+     *   逐格对账就退化成空循环里的恒真，判据恒绿）。故把两个死数换成三条**活锚**：
+     *   ① 注册条目数（apps.js 的排版解析）= 矩阵行数（矩阵模块的源码解析）——
+     *      两条真源独立取数，不等即说明复算面与声明面脱节；
+     *   ② 「功能没少」：注册条目 + 别名表里的被并件 ≥ 100（现读 16 + 90 = 106）；
+     *   ③ 实例变量映射不许塌：映射条数 ≥ index.js 现有内联 appId 分支数（现读 10）。
+     *      —— 塌了 F4/F6 两列全判假，矩阵声明谁也拦不住。 */
+    if (R.notes.entries !== M.rows.length) {
+        bad.push('entries-vs-matrix:' + R.notes.entries + '!=' + M.rows.length);
+    }
+    if (R.notes.appsTotal < 100) bad.push('apps-total-too-few:' + R.notes.appsTotal);
+    if (R.notes.varToId < R.notes.inlineBranches) {
+        bad.push('var-to-id-too-few:' + R.notes.varToId + '<' + R.notes.inlineBranches);
+    }
     if (!R.notes.f6Host) bad.push('f6-host-missing');
     if (!R.notes.f4Host) bad.push('f4-host-missing');
 
@@ -346,13 +381,17 @@ function naProblems(root) {
     const bad = [];
     const M = parseMatrix(root);
     const R = recompute(root);
+    /* [R30 · 第 20 组] 判「六面全无」的取数改成**自有面**（selfFace），不是声明面也不是回填面：
+     *   台账说的是「这个入口自己接不上六面」，而矩阵 F2 列现在记的是「经它可达」（被并子 App 的
+     *   靶心经别名表落到它身上）。两者混用会让设置页被判成「na-stale（台账过期）」，而它自有的
+     *   六个面确实一个都没有 —— 那是判据错位，不是台账错。 */
     const declared = {};
-    for (const r of M.rows) declared[r.appId] = FACE_KEYS.every((k) => r.faces[k] !== true);
+    for (const r of M.rows) declared[r.appId] = FACE_KEYS.every((k) => selfFace(R.rows[r.appId] || {}, k) === false);
 
     for (const appId of Object.keys(M.na)) {
         if (!(appId in declared)) { bad.push('na-not-in-matrix:' + appId); continue; }
         if (!declared[appId]) bad.push('na-stale:' + appId);
-        if (R.rows[appId] && FACE_KEYS.some((k) => R.rows[appId][k] === true)) bad.push('na-but-disk-has-face:' + appId);
+        if (R.rows[appId] && FACE_KEYS.some((k) => selfFace(R.rows[appId], k) === true)) bad.push('na-but-disk-has-face:' + appId);
     }
     for (const [appId, allZero] of Object.entries(declared)) {
         if (allZero && !(appId in M.na)) bad.push('na-missing:' + appId);
@@ -525,23 +564,36 @@ function toolProblems(root) {
     const bad = [];
     const R = recompute(root);
     const n = Object.keys(R.rows).length;
-    if (n < 60) bad.push('tool-rows-too-few:' + n);
+    /* [R30 · 第 20 组] 老锚「复算行 ≥ 60 / 有面行 ≥ 40」同样是入口时代的死数（现读 16 / 16）。
+     *   守的语义没变，锚改成活的：
+     *   ① 复算行 + 被并件 ≥ 100 —— 矩阵面必须仍把全仓 App 都数进去（入口 16 + 被并 90）；
+     *   ② 有面行 ≥ 复算行 − 台账条数 —— 凡「不该是空面」的行都必须真读到面；
+     *      台账里那几条是明确登记过「自有面全无」的，允许为空。 */
+    if (n + R.notes.merged < 100) bad.push('tool-rows-too-few:' + n + '+' + R.notes.merged);
     let hits = 0;
     for (const r of Object.values(R.rows)) if (FACE_KEYS.some((k) => r[k] === true)) hits += 1;
-    if (hits < 40) bad.push('tool-hits-too-few:' + hits);
+    const naCount = Object.keys(parseMatrix(root).na).length;
+    if (hits < n - naCount) bad.push('tool-hits-too-few:' + hits + '<' + (n - naCount));
 
-    /* 口径可分辨：把 F1 换成「按目录取」的旧读法，至少一格必须不同 */
+    /* 口径可分辨：把「按归属取自有文件集」换成「按目录取整目录」的旧读法，必须分得出不同。
+     * [R30 · 第 20 组] 老读法只在**矩阵行**（= 注册入口）上比 F1 —— 入口收敛到 16 条之后，
+     *   这 16 条各自独占一个目录，两种读法对它们必然同值（实测 distinguishable=0，判据恒绿）。
+     *   但「按目录取会串味」这件事本身没变，只是串味的那几件已不占入口。
+     *   ⇒ 比对面改为**全仓所有一目录多件的 App**：每件的自有文件集都必须是整目录的真子集
+     *     （分不开 = 归属判据只是装饰，F1/F5 会把隔壁那件的文件算进来）。 */
     const dirs = appDirs(root);
-    const byDir = {};
-    for (const e of appEntries(root)) {
-        const d = idToDir(root, e.id, dirs);
-        byDir[e.id] = false;
-        for (const f of fs.readdirSync(path.join(root, 'apps', d)).filter((x) => x.endsWith('.js'))) {
-            if (readFrom(root, 'apps/' + d + '/' + f).indexOf('GENERATE_BEFORE_COMBINE_PROMPTS') >= 0) { byDir[e.id] = true; break; }
+    let distinguishable = 0;
+    for (const d of dirs) {
+        const stems = fs.readdirSync(path.join(root, 'apps', d))
+            .filter((x) => x.endsWith('-app.js')).map((x) => x.slice(0, -7));
+        if (stems.length < 2) continue;
+        const all = fs.readdirSync(path.join(root, 'apps', d))
+            .filter((x) => x.endsWith('.js') && !x.includes('.__neg__.'));
+        for (const st of stems) {
+            const own = ownedFiles(root, st, d);
+            if (own.length < all.length) distinguishable += 1;
         }
     }
-    let distinguishable = 0;
-    for (const appId of Object.keys(R.rows)) if (byDir[appId] !== R.rows[appId].F1_inject) distinguishable += 1;
     if (distinguishable === 0) bad.push('tool-basis-indistinguishable');
     return bad;
 }
@@ -559,7 +611,7 @@ function versionProblems(root) {
  * 三、测试体
  * ============================================================ */
 
-test('A1 ★★★ 逐列复算：矩阵 81 行 × 6 列全部与磁盘真源一致（声明与事实分开存放）', () => {
+test('A1 ★★★ 逐列复算：矩阵每行 × 6 列全部与磁盘真源一致（声明与事实分开存放）', () => {
     const bad = matrixProblems(ROOT);
     assert.deepEqual(bad, [], '矩阵与磁盘不符：' + bad.slice(0, 8).join(' | '));
 });
@@ -575,16 +627,31 @@ test('A2 ★★★ 逐面命中数与磁盘一致（列向也复算，防止「�
 });
 
 test('A3 ★★ 目录归属可分辨：apps/memory/ 一件目录承载两件 App，graph 不得继承 memory 的读数', () => {
+    /* [R30 · 第 20 组] graph 已并进 memory 的「图谱」页签，矩阵不再单列它的行 —— 但它**仍是同一
+     *   目录里的第二件 App**，归属判据必须照样把两者分得开，否则 memory 的 F1（真：它挂
+     *   attachPromptHook）会被隔壁文件的读数污染，一行真读数就变成不可归因的。故比对面从
+     *   「矩阵两行」换成「归属判据本体的两份自有文件集 + 同款 F1 复算」—— 判据口径没放宽，
+     *   只是被审对象跟着 R30 挪到了判据本体上（矩阵行已无 graph 可审）。 */
     const R = recompute(ROOT);
     const mem = R.rows.memory;
-    const grp = R.rows.graph;
-    assert.ok(mem && grp, '两件 App 都必须被复算到');
-    assert.equal(mem.dir, grp.dir, '两者同目录（这是本仓的真实形态）');
-    assert.notEqual(mem.files, grp.files, '★ 两者自有文件集必须不同（按目录取会让它们相同）');
+    assert.ok(mem, 'memory 必须被复算到');
+    assert.equal(mem.dir, 'memory');
+    const grpFiles = ownedFiles(ROOT, 'graph', 'memory');
+    const memFiles = ownedFiles(ROOT, 'memory', 'memory');
+    assert.ok(grpFiles.length > 0, 'graph 的自有文件集不许为空（归属判据塌了就没有「不同」可比）');
+    assert.ok(grpFiles.every((f) => f.indexOf('graph') === 0),
+        '★ graph 的自有文件集不得混进 memory 的文件：' + grpFiles.join(','));
+    assert.ok(memFiles.length > grpFiles.length, '★ 两者自有文件集必须不同（按目录取会让它们相同）');
+    assert.equal(memFiles.filter((f) => f.indexOf('graph') === 0).length, 0,
+        '★ memory 不得继承 graph 的文件：' + memFiles.join(','));
     /* 只判「不同」还不够 —— 还要判这一格真带区分度：
      * memory 挂主钩子、graph 不挂（graph-app 只 import graph-view）。 */
     assert.equal(mem.F1_inject, true, 'memory 挂生成侧注入（memory-data.js 的 attachPromptHook）');
-    assert.equal(grp.F1_inject, false, '★ graph 不得被算成命中：它自有文件里没有主钩子');
+    const grpSrc = grpFiles.map((f) => readRel('apps/memory/' + f)).join(NL);
+    assert.equal(grpSrc.indexOf('GENERATE_BEFORE_COMBINE_PROMPTS') >= 0, false,
+        '★ graph 不得被算成命中：它自有文件里没有主钩子');
+    assert.equal(mergedHostOf('graph'), 'memory', 'graph 必须被别名表收进 memory（否则它的页签无处落）');
+    assert.equal(R.rows.graph === undefined, true, 'graph 不占矩阵行（被并件的面记在宿主行上）');
 });
 
 test('B1 ★★★ NA 台账双向对账：磁盘上六面全无 ⇔ 台账里有它（两个方向都报红）', () => {
@@ -599,8 +666,13 @@ test('B2 ★★ NA 台账每条理由必须可读（不是占位符），且与�
     for (const id of ids) {
         assert.ok(String(M.na[id]).length >= 20, id + ' 的理由过短，读不出「为什么不适用」');
     }
-    const zero = M.rows.filter((r) => FACE_KEYS.every((k) => r.faces[k] !== true)).map((r) => r.appId).sort();
-    assert.deepEqual(Object.keys(M.na).sort(), zero, '台账键集必须等于「六面全无」的行集');
+    /* [R30 · 第 20 组] 「六面全无」按**自有面**取（selfFace），不按矩阵声明面取：矩阵的 F2 列
+     *   现在记「经它可达」（被并子 App 的靶心经别名表落到宿主身上），拿它当「自己也能搜」会把
+     *   设置页误判成「台账过期」。判据守的仍是同一条：台账键集 = 自有六面全无的入口集。 */
+    const R = recompute(ROOT);
+    const zero = Object.keys(R.rows)
+        .filter((id) => FACE_KEYS.every((k) => selfFace(R.rows[id], k) === false)).sort();
+    assert.deepEqual(Object.keys(M.na).sort(), zero, '台账键集必须等于「自有六面全无」的入口集');
 });
 
 test('B3 ★★ NA 理由必须逐面点名（六面各说一句），且不得拿「不适用」当理由', () => {
@@ -714,10 +786,12 @@ const D = [
         'appId: "wechat", name:',
         'appId: "wechatx", name:',
         'matrixProblems'],
-    /* D2：把 search 行的 F1 由 false 改成 true（凭空多认一面） */
+    /* D2：把某行的 F1 由 false 改成 true（凭空多认一面）
+     * [R30 · 第 20 组] 夹具从 search 换成 diary：search 已并进 memory 的页签，矩阵里不再有它的行
+     *   （锚点 0 命中 = 破坏静默不生效的假绿）。判据口径一字未改。 */
     ['D2 矩阵某格被改成 true（凭空多认一面）', MATRIX_REL,
-        'dir: "search", faces: Object.freeze({ F1_inject: false',
-        'dir: "search", faces: Object.freeze({ F1_inject: true',
+        'dir: "diary", faces: Object.freeze({ F1_inject: false',
+        'dir: "diary", faces: Object.freeze({ F1_inject: true',
         'matrixProblems'],
     /* D3：删掉一行（漏一个 App） */
     /* [R30 · 第 11 组] 夹具改用仍在册的 settings —— mood 已并进 daily 的页签，

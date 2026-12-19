@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { entryOf, hostHolds } from './_merged_entry.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const _readRaw = (p) => readFileSync(join(root, p), 'utf8');
 const read = withRouteSurface(_readRaw, root);
@@ -25,9 +26,14 @@ test('v251 A: 群像（chars）四件套与注册', () => {
     assert.match(app, /GENERATE_BEFORE_COMBINE_PROMPTS/, 'A6 主钩子（正确事件名）');
     assert.match(app, /lonsha_memory_bridge_v1/, 'A7 桥名一致');
     assert.match(app, /chars_settings_v1/, 'A8 设置键');
-    const apps = read('config/apps.js');
-    assert.match(apps, /id: 'chars'/, 'A9 桌面注册');
-    assert.match(apps, /name: '群像'/, 'A10 中文名');
+    /* [R30 · 第 20~23 组] 群像并进 memory 宿主的「群像」页签，桌面条目按设计撤走。
+     *   换规格不放宽：入口落点必须真到已注册宿主；「群像」这个名字必须还看得见
+     *   （搬到宿主页签档的 label 上 —— 用户看到的还是这两个字）。 */
+    const cLand = entryOf('chars');
+    assert.equal(cLand.registered, false, 'A9a 不再占桌面入口');
+    assert.equal(cLand.host, 'memory', 'A9b 旧入口落到 memory');
+    assert.equal(cLand.dangling, false, 'A9c 不落空');
+    assert.match(read('apps/memory/memory-app.js'), /\{ id: 'chars', label: '群像' \}/, 'A10 中文名随页签档保留');
     const storage = read('config/storage.js');
     assert.match(storage, /\/\^chars_\//, 'A11 storage 白名单');
 });
@@ -73,8 +79,12 @@ test('v251 C: 微信注入表补齐群像 + 三处 onChatChanged 接线', () => 
     const cv = read('apps/wechat/chat-view.js');
     assert.match(cv, /app: _vp\.charsApp, name: 'SYSTEM \(群像\)'/, 'C1 群像在微信注入表');
     const idx = read('index.js');
-    assert.match(idx, /appId === 'chars'/, 'C2 懒加载路由');
-    assert.match(idx, /new module\.CharsApp\(phoneShell, storage\)/, 'C3 单例构造');
+    /* [R30] 独立路由分支撤了：一端判「通道唯一」，另一端判「宿主真接上了」。
+     *   单例构造点从 index.js 的懒加载分支搬到 memory 宿主的装配器，
+     *   槽位名仍是 window.VirtualPhone.charsApp（微信注入表与重绑表都按这个 key 找）。 */
+    assert.equal(/appId === 'chars'/.test(idx), false, 'C2a 独立路由分支已撤（通道唯一）');
+    assert.ok(hostHolds('memory', 'chars'), 'C2b memory 真 import 并给了 chars 档');
+    assert.match(read('apps/memory/memory-app.js'), /if \(!this\._charsApp\)[\s\S]{0,120}?new CharsApp\(sub, storage\)/, 'C3 单例构造在宿主装配器（仍挂 window.VirtualPhone.charsApp）');
     const _tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(_tbl.includes("'charsApp'"), 'C4 群像在懒加载重绑表（P1/P2/P3 单一真源）');
     assert.equal((idx.match(/rebindLazyApps\(\);/g) || []).length, 3, 'C4 rebindLazyApps() 三处接入');

@@ -22,6 +22,10 @@ import {
 } from '../../config/app-merge-host.js';
 /* [R30 · 第 18 组] 创作台并进内容信息流（本体与视图一行未改，走代理 shell）。 */
 import { CreationdeskApp } from '../creationdesk/creationdesk-app.js';
+/* [R30 · 第 22 组] 三面内容台：世界脉搏 / 同人商店 / PV 案头（本体与视图一行未改，走代理 shell）。 */
+import { WorldpulseApp } from '../worldpulse/worldpulse-app.js';
+import { DoujinApp } from '../doujin/doujin-app.js';
+import { PvdeskApp } from '../pvdesk/pvdesk-app.js';
 /* 表面色：被并的 5 个 App（B站/贴吧/桃宝/老福特/Pixiv）是深底设计（浅字），
  *   在宿主 weibo 的浅底图层里必须按各自的表面色铺底，否则浅字压浅底看不见。 */
 import { appSurfaceColor } from '../../config/app-surfaces.js';
@@ -51,7 +55,11 @@ const WEIBO_HOST_TABS = [
     { id: 'weibotext', label: '微博文本' },
     { id: 'bilifmt', label: 'B站换算' },
     /* [R30 · 第 18 组] 创作台 */
-    { id: 'creationdesk', label: '创作台' }
+    { id: 'creationdesk', label: '创作台' },
+    /* [R30 · 第 22 组] 三面内容台 */
+    { id: 'worldpulse', label: '世界脉搏' },
+    { id: 'doujin', label: '同人商店' },
+    { id: 'pvdesk', label: 'PV 案头' }
 ];
 
 export class WeiboApp {
@@ -74,6 +82,10 @@ export class WeiboApp {
         this._bilifmtApp = null;
         /* [R30 · 第 18 组] 创作台的槽位 + 代理挂载现场。 */
         this._creationdeskApp = null;
+        /* [R30 · 第 22 组] 三面内容台的懒建槽位。 */
+        this._worldpulseApp = null;
+        this._doujinApp = null;
+        this._pvdeskApp = null;
         this._proxyTarget = null;
         this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
 
@@ -142,7 +154,7 @@ export class WeiboApp {
         const t = String(tab || '');
         /* [R30 · 合并第 6 组] 白名单补进 weibotext / bilifmt 两档（内联数组，v3650 B 组按 shape array 对账）。 */
         const ok = ['weibo', 'xhs', 'bilibili', 'pixiv', 'lofter', 'tieba', 'taobao', 'social', 'socialguard',
-            'weibotext', 'bilifmt', 'creationdesk'];
+            'weibotext', 'bilifmt', 'creationdesk', 'worldpulse', 'doujin', 'pvdesk'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -163,7 +175,10 @@ export class WeiboApp {
     /* 8 个被并进来的 App 懒建；仍挂在 window.VirtualPhone.<key> 上（换会话重绑表按 key 找它们
      *   调 onChatChanged，见 index.js 的 ST_PHONE_REBIND_APP_KEYS）。 */
     _ensureSubApps() {
-        const shell = this.phoneShell;
+        const shell = this._subShell;
+        /* [R30 · 第 20 组·统一挂载口] 子实例一律用**代理 shell**：前几组只把后加的几只接上代理，早期并进的那批拿的是真 shell，
+         *   渲染写回主屏布层（而不是本档页签体）⇒ 页签体空白、内容跑到外层。浏览器门 r30-*-host 实测：
+         *   tab-mount-xhs / -tieba / -punchcard 等 20 多条“子节点=0”。改成同一个代理后，子 App 模块本体与视图一行未改。 */
         const storage = this.storage;
         const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
         if (!this._xhsApp) this._xhsApp = hasVp ? (window.VirtualPhone.xhsApp = new XhsApp(shell, storage)) : new XhsApp(shell, storage);
@@ -180,10 +195,15 @@ export class WeiboApp {
         /* [R30 · 第 18 组] 创作台走代理 shell。 */
         const sub = this._subShell;
         if (!this._creationdeskApp) this._creationdeskApp = hasVp ? (window.VirtualPhone.creationdeskApp = new CreationdeskApp(sub, storage)) : new CreationdeskApp(sub, storage);
+        /* [R30 · 第 22 组] 三面内容台走代理 shell。 */
+        if (!this._worldpulseApp) this._worldpulseApp = hasVp ? (window.VirtualPhone.worldpulseApp = new WorldpulseApp(sub, storage)) : new WorldpulseApp(sub, storage);
+        if (!this._doujinApp) this._doujinApp = hasVp ? (window.VirtualPhone.doujinApp = new DoujinApp(sub, storage)) : new DoujinApp(sub, storage);
+        if (!this._pvdeskApp) this._pvdeskApp = hasVp ? (window.VirtualPhone.pvdeskApp = new PvdeskApp(sub, storage)) : new PvdeskApp(sub, storage);
         return {
             xhs: this._xhsApp, bilibili: this._bilibiliApp, pixiv: this._pixivApp, lofter: this._lofterApp,
             tieba: this._tiebaApp, taobao: this._taobaoApp, social: this._socialApp, socialguard: this._socialguardApp,
-            weibotext: this._weibotextApp, bilifmt: this._bilifmtApp, creationdesk: this._creationdeskApp
+            weibotext: this._weibotextApp, bilifmt: this._bilifmtApp, creationdesk: this._creationdeskApp,
+            worldpulse: this._worldpulseApp, doujin: this._doujinApp, pvdesk: this._pvdeskApp
         };
     }
 

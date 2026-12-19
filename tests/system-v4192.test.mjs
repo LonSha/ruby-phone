@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mergedWiring, mergedEntryCheck, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -454,49 +455,29 @@ test('D1 三个视图：_boundRoot 去重 + data-act 委派 + CSS 自注入', ()
 });
 
 /* ══════════ E 组 · 五处接线 ══════════ */
-test('E1 三个新 App 的五处接线全部在场', () => {
+test('E1 三个新 App 的五处接线全部在场（R30 换规格：入口收敛 → 各自宿主页签）', () => {
     const apps = read('config/apps.js');
-    /* [R30 · 第 8 组·通话文本合并] phonetext 不再单独占桌面入口，改由 phone 的五档页签承载
-     *   （真源 config/app-merge-aliases.js）。判据不删、只换规格：别名 → 宿主已注册 →
-     *   宿主视图真 import 并挂 PhoneTextApp；会话前缀 / 键登记 / 重绑表三条一条未减。 */
-    assert.equal(/id:\s*'phonetext'/.test(apps), false, '被并的 phonetext 不得再占桌面入口');
-    assert.notEqual(apps.indexOf("id: 'phone'"), -1, '宿主 phone 必须自己已注册');
-    assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.phone'), -1, '图标须落到 phone 家族');
-    assert.notEqual(read('config/app-merge-aliases.js').indexOf("phonetext: 'phone'"), -1,
-        '别名真源须登记 phonetext → phone');
+    /* [R30] phonetext → phone（挂载点在 phone 的**视图**）/ gamesprotocol → games /
+     * diagnosereason → diagnose → settings（两跳）。三件的 apps.js 条目与独立懒加载行按设计撤掉，
+     * 判据不删、只换落点：别名链 / 已注册宿主 / 持有者真 import 并挂 window 单例 / 页签表有档 /
+     * 重绑槽位还在。会话前缀与键登记（含 chat 作用域）一字未放 —— 键归属与入口是否并无关。 */
+    const wir = mergedEntryCheck([['gamesprotocol', 'gamesProtocolApp'], ['diagnosereason', 'diagnoseReasonApp']]);
+    assert.ok(wir.ok, 'R30：两条接线不完整 —— ' + wir.problems.join(','));
+    /* phonetext 的挂载点在 **phone 的视图**（宿主控制器自己不碰它），故按视图口径单查。 */
     const phoneView = read('apps/phone/phone-view.js');
     assert.notEqual(phoneView.indexOf("import { PhoneTextApp } from './phone-text-app.js'"), -1,
         '宿主视图必须真 import PhoneTextApp');
     assert.notEqual(phoneView.indexOf('window.VirtualPhone.phoneTextApp = new PhoneTextApp('), -1,
         '宿主必须挂 window.VirtualPhone.phoneTextApp（换会话重绑表按 key 找它）');
-    assert.notEqual(apps.indexOf("id: 'gamesprotocol'"), -1, 'apps.js 必须登记 gamesprotocol');
-    assert.notEqual(apps.indexOf('defaultIcon: DEFAULT_APP_ICONS.games'), -1, '图标须落到 games 家族');
-    /* [R30 · 第 7 组·诊断合并] diagnosereason 不再单独占桌面入口，改由 diagnose 宿主的三档页签之一
-     *   承载（真源 config/app-merge-aliases.js）。判据不删、只换规格：别名 → 宿主已注册 →
-     *   宿主真 import 并挂 DiagnoseReasonApp；会话前缀 / 键登记 / 重绑表三条一条未减。 */
-    assert.equal(/id:\s*'diagnosereason'/.test(apps), false, '被并的 diagnosereason 不得再占桌面入口');
-    assert.notEqual(apps.indexOf("id: 'diagnose'"), -1, '宿主 diagnose 必须自己已注册');
-    /* 家族图标这条随入口一起收敛：diagnosereason 自己那一行没有了（DEFAULT_APP_ICONS 里本就没有
-     *   diagnose 键，原来那行值就是 undefined），图标改由宿主 diagnose 那一行承载 —— 仍要验它真在盘。 */
-    assert.notEqual(apps.indexOf("icon: '\u{1FA7A}'"), -1, '图标须落到 diagnose 家族（随宿主那一行走）');
-    assert.notEqual(read('config/app-merge-aliases.js').indexOf("diagnosereason: 'diagnose'"), -1,
-        '别名真源须登记 diagnosereason → diagnose');
-    const hostApp = read('apps/diagnose/diagnose-app.js');
-    assert.notEqual(hostApp.indexOf("import { DiagnoseReasonApp } from './diagnose-reason-app.js'"), -1,
-        '宿主必须真 import DiagnoseReasonApp');
-    assert.notEqual(hostApp.indexOf('window.VirtualPhone.diagnoseReasonApp = new DiagnoseReasonApp('), -1,
-        '宿主必须挂 window.VirtualPhone.diagnoseReasonApp（换会话重绑表按 key 找它）');
+    for (const id of ['phonetext', 'gamesprotocol', 'diagnosereason']) {
+        assert.equal(apps.indexOf("id: '" + id + "'"), -1, '被并的 ' + id + ' 不得再占桌面入口');
+    }
+    assert.notEqual(apps.indexOf("id: 'phone'"), -1, '宿主 phone 必须自己已注册');
+    assert.notEqual(apps.indexOf("id: 'games'"), -1, '宿主 games 必须自己已注册');
 
     const routes = read('config/app-lazy-routes.js');
-    assert.equal(routes.indexOf('id: "diagnosereason"'), -1, '被并的 diagnosereason 不得再占懒加载行');
-    assert.equal(routes.indexOf('id: "phonetext"'), -1, '被并的 phonetext 不得再占懒加载行');
-    for (const [id, module, key, cls] of [
-        ['gamesprotocol', './apps/games/games-protocol-app.js', 'gamesProtocolApp', 'GamesProtocolApp']
-    ]) {
-        assert.notEqual(routes.indexOf('id: "' + id + '"'), -1, '懒路由必须登记 ' + id);
-        assert.notEqual(routes.indexOf('module: "' + module + '"'), -1, '懒路由模块路径须指向 ' + module);
-        assert.notEqual(routes.indexOf('key: "' + key + '"'), -1, '懒路由须给单例键 ' + key);
-        assert.notEqual(routes.indexOf('cls: "' + cls + '"'), -1, '懒路由须给类名 ' + cls);
+    for (const id of ['phonetext', 'gamesprotocol', 'diagnosereason']) {
+        assert.equal(routes.indexOf('id: "' + id + '"'), -1, '被并的 ' + id + ' 不得再占懒加载行');
     }
 
     const storage = read('config/storage.js');

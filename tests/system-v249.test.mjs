@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { entryOf, hostHolds } from './_merged_entry.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const _readRaw = (p) => readFileSync(join(root, p), 'utf8');
@@ -70,8 +71,18 @@ test('v249 B: 档案（profile）四件套与注册', () => {
     const idx = read('index.js');
     const storage = read('config/storage.js');
     const css = read('phone.css');
-    assert.match(apps, /id:\s*'profile'[\s\S]{0,200}?#818cf8/, 'B1');
-    assert.match(idx, /appId === 'profile'[\s\S]{0,400}?import\('\.\/apps\/profile\/profile-app\.js'\)[\s\S]{0,220}?if \(!window\.VirtualPhone\.profileApp\)[\s\S]{0,120}?new module\.ProfileApp\(/, 'B2');
+    /* [R30 · 第 20~23 组] 档案并进 memory 宿主的「档案」页签：桌面条目与独立路由分支按设计撤走。
+     *   换规格不放宽：① 旧入口必须落到已注册宿主、且不落空（dangling 即「点了没反应」）；
+     *   ② 主色仍在自身样式源（合并只删入口，不删风格）；③ 通道唯一 —— 咽喉处改写一次，
+     *   index.js 不许再留一条同义分支；④ 单例仍在宿主装配器里懒建、模块本体原位 import。 */
+    const bLand = entryOf('profile');
+    assert.equal(bLand.registered, false, 'B1a 不再占桌面入口');
+    assert.equal(bLand.host, 'memory', 'B1b 旧入口落到 memory');
+    assert.equal(bLand.dangling, false, 'B1c 不落空');
+    assert.match(read('apps/profile/profile.css'), /#818cf8/i, 'B1d 主色仍在自身样式源');
+    assert.match(read('apps/memory/memory-app.js'), /if \(!this\._profileApp\)[\s\S]{0,120}?new ProfileApp\(sub, storage\)/, 'B2a 单例懒建在宿主装配器');
+    assert.ok(hostHolds('memory', 'profile'), 'B2b memory 真 import 并给了 profile 档');
+    assert.equal(/appId === 'profile'/.test(idx), false, 'B2c 独立路由分支已撤（通道唯一）');
     assert.match(storage, /\/\^profile_\//, 'B3');
     assert.match(css, /\.pf-root\s*\{/, 'B4');
     const app = read('apps/profile/profile-app.js');
@@ -107,8 +118,15 @@ test('v249 C: 剧情线（plotline）四件套与注册', () => {
     const idx = read('index.js');
     const storage = read('config/storage.js');
     const css = read('phone.css');
-    assert.match(apps, /id:\s*'plotline'[\s\S]{0,200}?#b08d57/, 'C1');
-    assert.match(idx, /appId === 'plotline'[\s\S]{0,400}?import\('\.\/apps\/plotline\/plotline-app\.js'\)[\s\S]{0,220}?if \(!window\.VirtualPhone\.plotlineApp\)[\s\S]{0,120}?new module\.PlotlineApp\(/, 'C2');
+    /* [R30 · 第 20~23 组] 剧情线同上并进 memory 的「剧情线」页签，规格与 B1/B2 同型。 */
+    const cLand = entryOf('plotline');
+    assert.equal(cLand.registered, false, 'C1a 不再占桌面入口');
+    assert.equal(cLand.host, 'memory', 'C1b 旧入口落到 memory');
+    assert.equal(cLand.dangling, false, 'C1c 不落空');
+    assert.match(read('apps/plotline/plotline.css'), /#b08d57/i, 'C1d 主色仍在自身样式源');
+    assert.match(read('apps/memory/memory-app.js'), /if \(!this\._plotlineApp\)[\s\S]{0,120}?new PlotlineApp\(sub, storage\)/, 'C2a 单例懒建在宿主装配器');
+    assert.ok(hostHolds('memory', 'plotline'), 'C2b memory 真 import 并给了 plotline 档');
+    assert.equal(/appId === 'plotline'/.test(idx), false, 'C2c 独立路由分支已撤（通道唯一）');
     assert.match(storage, /\/\^plotline_\//, 'C3');
     assert.match(css, /\.pn-root\s*\{/, 'C4');
     const app = read('apps/plotline/plotline-app.js');

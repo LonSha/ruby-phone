@@ -215,7 +215,9 @@ test('「无上界门」这条欠账真的关了：PLAN.md 点名的三个大文
    *   ③ apps/diagnose/diagnose-view.js 2547 涨到 2639：加「快捷动作」卡（目录 / 范式声明 / 存盘三态 /
    *      最近一次真账四块，读不到就写「读不到」）。
    *   台账已按 `--write` 重压到真读数。 */
-  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11655);
+  /* [R30 · 第 27 组·系统小件合并] 11655 → 11714：设置当宿主（七档页签条 + 三只自带壳宿主的
+   *   嵌套挂载 + setTab 白名单）净 +59 行，台账已按 --write 重压到真读数。棘轮方向不变（只降不涨）。 */
+  assert.equal(ledger.files['apps/settings/settings-app.js'].lines_max, 11714);
   assert.ok(rows.every((r) => r.lines <= DEFAULT_MAX || r.path in ledger.files), '存在未被记账的大文件');
 });
 

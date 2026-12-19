@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as CW from '../config/creation-workbench.js';
 import * as CP from '../config/creation-pipeline.js';
 import { CreationdeskView } from '../apps/creationdesk/creationdesk-view.js';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const IDX = read('index.js');
@@ -171,10 +172,15 @@ test('v3900 A1 structure: five kinds, four checks, five real owners, keys and re
     /* 存储键：会话前缀 + 键审计登记 */
     assert.ok(/\/\^cw_\/|\^cw_/.test(read('config/storage.js')), 'cw_ 前缀必须进会话数据域');
     assert.ok(read('scripts/keys-audit.mjs').indexOf("key: 'cw_published'") >= 0, 'cw_published 必须登记进键审计');
-    /* 注册面：APPS / 懒加载路由 / 消费矩阵 三处 */
-    assert.ok(read('config/apps.js').indexOf("id: 'creationdesk'") >= 0, 'APPS 必须登记 creationdesk');
-    assert.ok(read('config/app-lazy-routes.js').indexOf('creationdeskApp') >= 0, '懒加载路由必须登记');
-    assert.ok(read('config/app-consumption-matrix.js').indexOf('"creationdesk"') >= 0, '消费矩阵必须登记');
+    /* 注册面（R30 换规格）：creationdesk 已并入 weibo 的「创作台」页签，
+     *   config/apps.js 不再占位、懒加载路由不再单列。判据要的三件事换落点照证：
+     *     旧入口仍可达（别名链终止在已注册宿主 weibo）/ 通道只剩一条（咽喉改写）/ 换会话重绑。 */
+    const w = mergedWiring('creationdesk', { rebindKey: 'creationdeskApp' });
+    assert.ok(w.ok, '注册落点不完整：' + w.problems.join(','));
+    assert.equal(w.host, 'weibo', '别名链应终止在 weibo（实测 ' + w.host + '）');
+    assert.equal(entryOf('creationdesk').registered, false, 'APPS 仍占着 creationdesk（收敛后只该活在 weibo 页签里）');
+    assert.ok(read('config/app-lazy-routes.js').indexOf('creationdeskApp') < 0, '懒加载路由仍单列 creationdesk（通道应只剩一条）');
+    assert.ok(read('config/app-consumption-matrix.js').indexOf('appId: "weibo"') >= 0, '消费矩阵必须登记宿主 weibo 行（create 面随入口记）');
     /* 上一版的零消费缺口：本版必须真把 creation-pipeline 的导出消费起来 */
     assert.ok(IDX.indexOf('CREATION_TARGETS') >= 0, 'index.js 必须真引用 CREATION_TARGETS');
     assert.ok(read('apps/diagnose/diagnose-data.js').indexOf('creationWorkbenchFace') >= 0, '诊断面必须有消费口');
@@ -188,7 +194,9 @@ test('v3900 A1 structure: five kinds, four checks, five real owners, keys and re
     }
     assert.ok(!fs.existsSync(path.join(ROOT, 'apps/creationdesk/creation-workbench-app.js')), '别名文件不得留下');
     assert.ok(APP.indexOf('export class CreationdeskApp') >= 0, '类名必须由目录名派生（<Dir>App）');
-    assert.ok(read('config/app-lazy-routes.js').indexOf('key: "creationdeskApp"') >= 0, '槽位名必须由目录名派生');
+    /* 槽位名在收敛后跟宿主页签走：宿主页签 id 必须仍由本 App 目录名派生，
+     *    否则跨 App 靶心（weibo#creationdesk）与语境投递都会静默打空。 */
+    assert.ok(read('apps/weibo/weibo-app.js').indexOf("{ id: 'creationdesk'") >= 0, '槽位名必须由目录名派生（宿主页签 id = 目录名）');
     /* ★ 进 REBIND 表。同族缺陷有先例（v3.48.0 补登记）：App 实现了 onChatChanged、v255 的 dirMap
      *   也登记了，**唯独没进 ST_PHONE_REBIND_APP_KEYS** ⇒ 换会话只换 storage，实例态（选中素材 /
      *   目标 / 敏感标记）原样留着 —— 不报错、只错结果。修前 lifecycle 门也拦不住它：

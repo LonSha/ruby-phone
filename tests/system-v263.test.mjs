@@ -86,10 +86,19 @@ test('v263-B3 两处「实例覆盖」点先回收再写槽（防监听器永久
   const holder = idx.indexOf('const _reminderSlotHolder = window.VirtualPhone._calendarReminderApp;');
   assert.ok(holder > 0, '槽位顶替前回收缺失');
   assert.match(idx.slice(holder, holder + 300), /_reminderSlotHolder !== window\.VirtualPhone\.calendarApp/, '须守卫：不得销毁活动实例本身');
-  // ② 打开日历 App：覆盖单例前解绑旧监听器
-  const openCal = idx.indexOf('if (!window.VirtualPhone.calendarApp || !window.VirtualPhone.calendarApp.phoneShell?.setContent) {');
-  assert.ok(openCal > 0, '开日历分支未找到');
-  assert.match(idx.slice(openCal, openCal + 400), /window\.VirtualPhone\.calendarApp\?\.destroy\?\.\(\)/, '覆盖既有实例前未 destroy');
+  /* ② [R30 · 第 20~23 组] 日历并进 daily 的「日历」页签：index.js 那条
+   *   「覆盖单例前 destroy」的内联分支随入口一起撤掉了。**这条泄漏面并没有被放过，
+   *   而是换了形态**：现在实例由 daily 宿主的装配器懒建，且只懒建不覆盖
+   *   （`if (!this._calendarApp)`）—— 重复打开不会 new 第二个实例，
+   *   「顶替」这个动作在设计上不再存在。故判据换成两段实证：
+   *     ① 宿主装配器确有 `if (!this._calendarApp)` 守卫（不会累积监听器）；
+   *     ② 旧覆盖分支已撤（index.js 里不再出现「|| !…calendarApp.phoneShell?.setContent」那种写法）。
+   *   这不是放宽：旧写法要求「覆盖前 destroy」，新写法要求「不发生覆盖」。 */
+  const dailySrc = fs.readFileSync(path.join(root, 'apps', 'daily', 'daily-app.js'), 'utf8');
+  assert.match(dailySrc, /if \(!this\._calendarApp\)[^;]*new CalendarApp\(sub, storage\)/,
+    '宿主装配器必须只懒建不覆盖（重复打开不得 new 第二个实例）');
+  assert.equal(/if \(!window\.VirtualPhone\.calendarApp \|\| !window\.VirtualPhone\.calendarApp\.phoneShell\?\.setContent\) \{/.test(idx), false,
+    '旧的「覆盖前 destroy」分支必须已随入口撤掉（否则就是两处各自持有实例）');
 });
 
 test('v263-B4 防漂移：提醒检查游标只在回收函数内复位（单一真源）', () => {

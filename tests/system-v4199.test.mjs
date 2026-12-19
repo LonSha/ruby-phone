@@ -80,16 +80,27 @@ test('A4 已重构判据 = 内核文件在场 + 内核静态纯度达标（逐�
   }
 });
 
-test('A5 两本账的差集都是真清单（dir_only 8 个 / id_only 12 个的形态）', () => {
+test('A5 两本账的差集都是真清单（互不相交 + 划分恒等式）', () => {
   const led = collectAppLedger();
+  const sc = led.scale;
   /* 不写死「必须是 8 和 12」—— 那两个数会随仓增长。
-   * 这里只钉**形态**：两个差集必须互不相交、且都必须非空（实测两者都在）。 */
-  assert.ok(Array.isArray(led.scale.dir_only), 'dir_only 必须是数组');
-  assert.ok(Array.isArray(led.scale.id_only), 'id_only 必须是数组');
-  assert.ok(led.scale.dir_only.length > 0, 'dir_only 实测非空（内核散件目录）');
-  assert.ok(led.scale.id_only.length > 0, 'id_only 实测非空（重构产出的子 App）');
-  const inter = led.scale.dir_only.filter((d) => led.scale.id_only.includes(d));
+   * 这里只钉**形态**：两个差集必须互不相交，且必须真把「id 集」与「目录集」划开。 */
+  assert.ok(Array.isArray(sc.dir_only), 'dir_only 必须是数组');
+  assert.ok(Array.isArray(sc.id_only), 'id_only 必须是数组');
+  const inter = sc.dir_only.filter((d) => sc.id_only.includes(d));
   assert.equal(inter.length, 0, `两个差集必须互不相交，交集=${inter}`);
+  /* [R30 · 第 20 组] 老判据还要求「两个差集都非空」。入口收敛之后 id_only 变空是**正常形态**：
+   *   16 条注册入口各自都还有自己的目录，没有「有 id 没目录」的。但「差集不是解析失败的产物」
+   *   这条语义必须留住 —— 换成两条**划分恒等式**（两条独立取数交叉验证）：
+   *     有目录的 id = apps_ids − id_only
+   *     目录总数   = dir_only + 有目录的 id
+   *   任何一侧解析塌成 0（例如 id 正则读不到、目录 scandir 抛错被吞），恒等式立刻不成立 ——
+   *   这比「非空」更强：非空只说明有一项，恒等式说明**两边真是同一个划分**。 */
+  const withDir = sc.apps_ids - sc.id_only.length;
+  assert.equal(sc.app_dirs, sc.dir_only.length + withDir,
+    `划分不成立：app_dirs=${sc.app_dirs} ≠ dir_only=${sc.dir_only.length} + 有目录的 id=${withDir}`);
+  assert.ok(sc.dir_only.length > 0,
+    'dir_only 实测非空（被并件的目录已不再占注册行，R30 的必然形态）');
 });
 
 test('A6 三态互斥且并集等于全部目录（不许有第四态漏在外面）', () => {

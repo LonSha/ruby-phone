@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mergedWiring, mergedEntryCheck, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -253,15 +254,19 @@ test('D1 蜜语视图：_boundRoot 去重 + data-act 委派 + CSS 自注入', ()
 
 /* ══════════ E 组 · 五处接线 ══════════ */
 test('E1 蜜语五处接线全部在场', () => {
+    /* [R30 · 第 24~25 组] honeytext 入口已并进 honey 的页签：apps.js 条目与独立懒路由行
+     * 按设计撤掉（图标那一行也随入口收敛）。判据不删、只换落点：别名链 / 已注册宿主 /
+     * 持有者真 import 且页签表有档 / 重绑槽位仍在。会话前缀与键登记一字未放。 */
+    const w = mergedWiring('honeytext', { rebindKey: 'honeyTextApp' });
+    assert.ok(w.ok, 'R30：蜜语接线不完整 —— ' + w.problems.join(','));
+    assert.equal(w.host, 'honey', 'R30：honeytext 必须终止在已注册宿主 honey（实测 ' + w.host + '）');
+    assert.equal(w.tab, 'honeytext', '宿主 honey 上必须真有 honeytext 这一档页签');
     const apps = read('config/apps.js');
-    assert.notEqual(apps.indexOf("id: 'honeytext'"), -1, 'apps.js 必须登记 honeytext');
-    assert.notEqual(apps.indexOf("defaultIcon: DEFAULT_APP_ICONS.honey"), -1, '图标须落到 honey 家族');
+    assert.equal(apps.indexOf("id: 'honeytext'"), -1, 'R30：honeytext 入口已并，不得再单列注册');
 
     const routes = read('config/app-lazy-routes.js');
-    assert.notEqual(routes.indexOf('id: "honeytext"'), -1, '懒路由必须登记 honeytext');
-    assert.notEqual(routes.indexOf('module: "./apps/honey/honey-text-app.js"'), -1, '懒路由模块路径须指向新控制器');
-    assert.notEqual(routes.indexOf('key: "honeyTextApp"'), -1, '懒路由须给单例键 honeyTextApp');
-    assert.notEqual(routes.indexOf('cls: "HoneyTextApp"'), -1, '懒路由须给类名 HoneyTextApp');
+    assert.equal(routes.indexOf('id: "honeytext"'), -1, 'R30：honeytext 的懒路由行已随入口撤');
+    assert.equal(routes.indexOf('module: "./apps/honey/honey-text-app.js"'), -1, 'R30：独立模块路径不得再占懒路由');
 
     const storage = read('config/storage.js');
     assert.notEqual(storage.indexOf('/^honey_text_/'), -1, '会话前缀必须命中 CHAT_DATA_PATTERNS');

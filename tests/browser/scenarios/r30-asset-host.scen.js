@@ -42,10 +42,30 @@ const barUp = await waitFor(() => {
 }, { timeoutMs: 12000, stepMs: 60 });
 report({ name: 'asset-host-bar', ok: !!barUp, detail: 'asset 首屏页签条含 [data-host-tab=shop] = ' + !!barUp });
 const tabs = barUp ? [...cur().querySelectorAll('.asset-hub [data-host-tab]')] : [];
+/* [R30 · 第 20 组] 页签数改成**活锚**：`1 + 别名表里落 asset 的子 App 数`。
+ *   死值（本轮实测 4 / 5 / 6 / 11）每推进一组合并就红一次，而它守的语义是「并进来的都必须有档」，
+ *   与具体条数无关 —— 判据值一律取自 config/app-merge-aliases.js 这张真源。 */
+let kidIds = [];
+try {
+  const am = await import('/config/app-merge-aliases.js');
+  kidIds = Object.keys(am.MERGED_APP_TABS).filter((k) => am.mergedHostOf(k) === 'asset');
+} catch (_e) { kidIds = []; }
+const seenTabIds = tabs.map((t) => t.getAttribute('data-host-tab'));
+const absentKids = kidIds.filter((k) => !seenTabIds.includes(k));
+report({
+  name: 'asset-host-tab-count',
+  ok: kidIds.length > 0 && tabs.length === kidIds.length + 1,
+  detail: '页签数=' + tabs.length + ' 应为 本体1+别名表子App' + kidIds.length + ' [' + seenTabIds.join(',') + ']',
+});
+report({
+  name: 'asset-host-tab-kids',
+  ok: kidIds.length > 0 && absentKids.length === 0,
+  detail: '别名表登记落 asset 的子 App ' + kidIds.length + ' 只，缺页签：[' + absentKids.join(',') + ']',
+});
 const labels = tabs.map((t) => String(t.textContent || '').trim());
 report({
   name: 'asset-host-tab-count',
-  ok: tabs.length === 6,
+  ok: kidIds.length > 0 && tabs.length === kidIds.length + 1,
   detail: '页签数=' + tabs.length + ' [' + labels.join('|') + ']',
 });
 report({

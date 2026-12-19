@@ -42,9 +42,20 @@ drawerEntry.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,cancelable:true
 await waitFor(()=>drawerPanel.classList.contains('phone-panel-open')&&getComputedStyle(drawerPanel).display!=='none',{timeoutMs:8000});
 mark('reopenDone');
 report({name:'perf-panel-reopen',ok:true,detail:Math.round(marks.reopenDone-marks.reopenStart)+'ms'});
-/* --- 3. 全历史搜索扫描（16000 楼，O2 让出后的节奏） --- */
-const si = await desktopIcon('search');
-realClick(si);
+/* --- 3. 全历史搜索扫描（16000 楼，O2 让出后的节奏） ---
+ * ★ [R30 · 换落点，不是放宽] search 入口已并进 memory 宿主页签（config/apps.js 只剩占位注释，
+ *   别名表 search → memory#search），主屏上再没有 data-app="search" 这张图标
+ *   ⇒ 老落点 desktopIcon('search') 必然 null，后面 #gs-mode / #gs-input 全是最空，
+ *   整个场景以 scenario-threw（Cannot set properties of null）收场 —— 性能读数一条都拿不到。
+ *   守的语义一条没变：**从主屏真点进去打开搜索，再量全历史扫描与结果长列表渲染的耗时**。
+ *   新落点 = 主屏「记忆」图标 → memory 宿主页签条里的 search 档 → .gs-wrap。
+ *   量的是同一个引擎（apps/search/global-search-engine.js 一行未改）。 */
+const hostIcon = await desktopIcon('memory');
+if (hostIcon) { try { hostIcon.scrollIntoView({ block: 'center' }); } catch (_e) { /* 矮屏裁剪区等同 o1-search-cancel */ } await window.__sleep(150); }
+realClick(hostIcon);
+const searchTabSel = '.view-stack-container .phone-view-current [data-host-tab="search"]';
+const searchBarUp = await waitFor(()=>document.querySelector(searchTabSel),{timeoutMs:15000});
+if (searchBarUp) realClick(document.querySelector(searchTabSel));
 await waitFor(()=>document.querySelector('.gs-wrap'),{timeoutMs:15000});
 mark('searchOpen');
 const modeBtn=document.getElementById('gs-mode');

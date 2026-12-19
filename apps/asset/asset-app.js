@@ -41,7 +41,12 @@ import { AccountingApp } from '../accounting/accounting-app.js';
  *   两个模块本体原地保留、一行不删（用户硬约「功能最好不要少」）。 */
 import { ShopApp } from '../shop/shop-app.js';
 import { PiggyApp } from '../piggy/piggy-app.js';
-import { ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar } from '../../config/app-merge-host.js';
+import {
+    ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell
+} from '../../config/app-merge-host.js';
+/* [R30 · 第 21 组] 两本案头账：旅行记账 / 事务台（本体与视图一行未改，走代理 shell）。 */
+import { TraveldeskApp } from '../traveldesk/traveldesk-app.js';
+import { AffairsApp } from '../affairs/affairs-app.js';
 /* 宿主页签表（顺序即界面顺序）。
  * [R30 · 第 9 组] 财务续篇：第二组之后又收了两档（商城 / 存钱罐），六档一行。 */
 const ASSET_HOST_TABS = [
@@ -50,7 +55,10 @@ const ASSET_HOST_TABS = [
     { id: 'ledger', label: '账本' },
     { id: 'accounting', label: '记账' },
     { id: 'shop', label: '商城' },
-    { id: 'piggy', label: '存钱罐' }
+    { id: 'piggy', label: '存钱罐' },
+    /* [R30 · 第 21 组] 两本案头账 */
+    { id: 'traveldesk', label: '旅行记账' },
+    { id: 'affairs', label: '事务台' }
 ];
 
 const SETTINGS_KEY = 'asset_settings_v1';
@@ -168,6 +176,11 @@ export class AssetApp {
         /* [R30 · 第 9 组] 财务续篇：商城 / 存钱罐两档的懒建槽位。 */
         this._shopApp = null;
         this._piggyApp = null;
+        /* [R30 · 第 21 组] 两本案头账的懒建槽位 + 代理挂载现场。 */
+        this._traveldeskApp = null;
+        this._affairsApp = null;
+        this._proxyTarget = null;
+        this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
         /* [R28-BO16] 构造期就把组合面自检跑一遍：面坏了要当场知道，不是等用户点开才怪。 */
         this._portfolioSurface = portfolioSelfCheck();
         this._initHook();
@@ -450,6 +463,8 @@ export class AssetApp {
         /* [R30 · 第 9 组] 财务续篇：商城 / 存钱罐两档的懒建槽位。 */
         this._shopApp = null;
         this._piggyApp = null;
+        this._traveldeskApp = null;
+        this._affairsApp = null;
         try {
             if (typeof window !== 'undefined' && window.VirtualPhone) {
                 window.VirtualPhone.walletApp = null;
@@ -457,6 +472,8 @@ export class AssetApp {
                 window.VirtualPhone.accountingApp = null;
                 window.VirtualPhone.shopApp = null;
                 window.VirtualPhone.piggyApp = null;
+                window.VirtualPhone.traveldeskApp = null;
+                window.VirtualPhone.affairsApp = null;
             }
         } catch (_e) { /* 无 window 时无事可做 */ }
     }
@@ -469,7 +486,7 @@ export class AssetApp {
         /* [R30 · 第 2 组] 白名单内联成字符串数组：tests/system-v3650 B 组按 shape 'array'
          *   从 setTab 窗口里抽「第一个带引号的方括号组」，与 config/tab-source.js 的 asset
          *   行逐条对账（投了必须到）。改这里要同步那张表，判据会看守。 */
-        const ok = ['asset', 'wallet', 'ledger', 'accounting', 'shop', 'piggy'];
+        const ok = ['asset', 'wallet', 'ledger', 'accounting', 'shop', 'piggy', 'traveldesk', 'affairs'];
         if (!ok.includes(t)) return;
         this._hostTab = t;
     }
@@ -502,6 +519,18 @@ export class AssetApp {
                 ? (window.VirtualPhone.piggyApp = new PiggyApp(this.phoneShell, this.storage))
                 : new PiggyApp(this.phoneShell, this.storage);
         }
+        /* [R30 · 第 21 组] 两本案头账走代理 shell。 */
+        const deskShell = this._subShell;
+        if (!this._traveldeskApp) {
+            this._traveldeskApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.traveldeskApp = new TraveldeskApp(deskShell, this.storage))
+                : new TraveldeskApp(deskShell, this.storage);
+        }
+        if (!this._affairsApp) {
+            this._affairsApp = (typeof window !== 'undefined' && window.VirtualPhone)
+                ? (window.VirtualPhone.affairsApp = new AffairsApp(deskShell, this.storage))
+                : new AffairsApp(deskShell, this.storage);
+        }
     }
     _renderHostShell(container) {
         const tab = this._hostTab || 'asset';
@@ -517,11 +546,20 @@ export class AssetApp {
         /* 被并的 App 不再走 index.js 的 phone:openApp 通路 ⇒ v3 皮肤与 v4 样式表没人投，
          *   这里显式补投（同源同表；失败只缺外观，不拦挂载）。 */
         ensureMergedAppAssets(tab);
-        const sub = tab === 'wallet' ? this._walletApp
-            : (tab === 'ledger' ? this._ledgerApp
-                : (tab === 'accounting' ? this._accountingApp
-                    : (tab === 'shop' ? this._shopApp : this._piggyApp)));
+        const subs = {
+            wallet: this._walletApp, ledger: this._ledgerApp, accounting: this._accountingApp,
+            shop: this._shopApp, piggy: this._piggyApp,
+            traveldesk: this._traveldeskApp, affairs: this._affairsApp
+        };
+        const sub = subs[tab];
         if (!sub) { this.view.render(body); return; }
+        /* [R30 · 第 21 组] 两本案头账走代理 shell：挂载现场指到页签体再调 render()；
+         *   前面的几档仍是 renderInto(body) 那一代写法（原样保留，不动老代码）。 */
+        if (tab === 'traveldesk' || tab === 'affairs') {
+            this._proxyTarget = body;
+            try { sub.render(); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
+            return;
+        }
         try { sub.render(body); } catch (_e) { body.textContent = '页签加载失败：' + tab; }
     }
 

@@ -22,6 +22,7 @@ import * as DAT from '../apps/pvdesk/pvdesk-data.js';
 import * as APP from '../apps/pvdesk/pvdesk-app.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
 import { styleSplitFacts } from './_style_split.mjs';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -594,17 +595,20 @@ test('C1 四条会话键随会话隔离（换角色后不许读到别人的题�
     }
 });
 
-test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', () => {
-    /* ① 注册：apps.js 条目。 */
-    const apps = read(APPS);
-    assert.ok(/id: 'pvdesk'/.test(apps), 'config/apps.js 必须有 pvdesk 条目');
+test('C2 六处接线落点到位（R30 换规格：落点搬到别名表 + 宿主页签表）', () => {
+    /* ① 注册：pvdesk 已并入 weibo 的「凭证台」页签（R30 入口收敛），
+     *    config/apps.js 不再占位、独立懒加载分支按设计撤掉。
+     *    判据语义（旧入口仍可达 / 通道只有一条 / 换会话要重绑）一条没丢，只是落点换了地方。 */
+    const w = mergedWiring('pvdesk', { rebindKey: 'pvdeskApp' });
+    assert.ok(w.ok, '接线落点不完整：' + w.problems.join(','));
+    assert.equal(w.host, 'weibo', '别名链应终止在 weibo（实测 ' + w.host + '）');
+    assert.equal(entryOf('pvdesk').registered, false, 'config/apps.js 仍占着 pvdesk（收敛后只该活在 weibo 页签里）');
     /* ② 会话键前缀：不登记 ⇒ 四条键走全局存储（串味）。 */
     assert.ok(/\/\^pvdesk_\//.test(read(STORAGE)), 'config/storage.js 必须有 /^pvdesk_/ 前缀');
-    /* ③ 入口：懒加载分支 + 重绑表。 */
+    /* ③ 通道唯一：独立懒加载分支撤掉后，只剩咽喉处 mergedChainOf 一处改写。 */
     const idx = read(INDEX);
-    assert.ok(idx.includes("appId === 'pvdesk'"), 'index.js 必须有懒加载分支');
-    assert.ok(idx.includes("import('./apps/pvdesk/pvdesk-app.js')"), 'index.js 必须真 import 本件');
-    assert.ok(idx.includes('pvdeskApp'), 'index.js 重绑表必须有 pvdeskApp（换会话才重取）');
+    assert.ok(idx.includes('mergedChainOf(appId)'), 'index.js 咽喉处未做别名改写（旧入口会点空）');
+    assert.ok(!idx.includes("appId === 'pvdesk'"), 'index.js 独立懒加载分支未撤（通道应只剩咽喉一处）');
     /* ④ 会话键审计：四条键都要在册。 */
     const keys = read(KEYS);
     for (const k of ['pvdesk_brief', 'pvdesk_shelf', 'pvdesk_lyrics', 'pvdesk_policy']) {

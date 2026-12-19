@@ -36,7 +36,12 @@ export const LAZY_ROUTE_TABLE_REL = 'config/app-lazy-routes.js';
  * [R30 · 第 11 组] 入口收敛到 70 后，懒加载表剩 58 行（74 → 70 时又少 4 行），
  *   下限从 60 下调到 52 —— 仍远高于「表被删/漂成空面」的判别线（那会是 0 行），
  *   只留出合并期的正常下行空间，不放宽成「0 行也算过」。 */
-export const MIN_ROWS = 35;
+/* [R30 · 第 26~28 组] 10 → 5：本下限量的是**表行数**，而入口收敛到 16 个之后，
+ *   其中 9 只（wechat / honey / phone / music / album / games / settings / wangxiang / diary）
+ *   走的是 index.js 的内联分支，表里只剩 7 行 —— 10 会让「表被删空」这条守卫
+ *   在「入口本来就不多」时自己先炸。判据面（分支总数）由 registry 的 R1 与
+ *   app-entry-ratchet 的 ceiling 看守，这里只防「解析器读不出表」。 */
+export const MIN_ROWS = 5;
 
 /** 解析表原文 → [{ id, module, key, cls, errTitle }]。
  *  只认**五字段齐备**的行；字段缺失的行跳过并计入 `skipped`（挂在校验器上）。 */

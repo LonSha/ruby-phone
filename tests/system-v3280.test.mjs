@@ -51,6 +51,7 @@ import {
     fromImportText, aiPrompt, projectWidget, readWidgetFace, widgetPromptBlock,
 } from '../apps/widget/widget-data.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { mergedEntryCheck, mergedWiring, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -364,22 +365,20 @@ const WBARE = 'wgt-';
 /** 本版段的段头（E3 靠它取段）。 */
 const WSEG = '/* ---------- [v3.28.0] 自定义组件 App（.wgt-*） ---------- */';
 
-test('E1 四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前缀', () => {
-    const idx = read('index.js');
-    const apps = read('config/apps.js');
+test('E1 四处注册齐备（R30 换规格：widget 并入 settings 的「自定义组件」页签）', () => {
     const storage = read('config/storage.js');
-    const tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
+    const tbl = (read('index.js').match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(tbl.length > 0, 'index.js 必须有 ST_PHONE_REBIND_APP_KEYS 表');
-    assert.ok(apps.includes("id: '" + WID + "'"), 'config/apps.js 必须登记 id: ' + WID);
-    assert.ok(apps.includes("'自定义组件'"), 'APPS 条目必须带中文名（设置页/桌面读的就是它）');
-    assert.ok(idx.includes("appId === '" + WID + "'"), 'index.js 必须有懒加载分支 ' + WID);
-    assert.ok(idx.includes("import('./apps/" + WID + "/" + WID + "-app.js')"), '分支必须指向真实路径 apps/' + WID);
-    assert.ok(idx.includes('new module.' + WCLS + '('), WCLS + ' 必须被构造');
-    /* ★ 槽位名是**驼峰**（window.VirtualPhone.widgetApp），不是 `<前缀>App`（前缀是小写）。
-     *   REBIND 表与换会话清理按的就是这个**槽位**：名字对不上时换会话不会重绑，而门禁不报错。 */
-    assert.ok(idx.includes('window.VirtualPhone.' + WSLOT + ' = new module.' + WCLS + '('),
-        'index.js 必须把 ' + WCLS + ' 留在 window.VirtualPhone.' + WSLOT);
-    assert.ok(tbl.includes("'" + WSLOT + "'"), 'REBIND 表必须含 ' + WSLOT + ' 槽位');
+    /* [R30] widget 不再单独占桌面入口，改由 settings 宿主的「自定义组件」页签承载。
+     * 判据不删、只换落点（四处旧接线按设计撤了，语义一条没丢）：
+     *   不占入口 / 别名链终止在已注册宿主 / 别名表给出页签 / 持有者真 import 且页签表有档 /
+     *   REBIND 槽位仍在 / 会话键前缀仍在。 */
+    const w = mergedWiring(WID, { rebindKey: WSLOT });
+    assert.ok(w.ok, '接线路由不完整：' + w.problems.join(','));
+    assert.equal(w.host, 'settings', '别名链应终止在 settings（实测 ' + w.host + '）');
+    assert.equal(entryOf(WID).registered, false, 'config/apps.js 仍占着 widget（收敛后只该活在设置页签里）');
+    /* 中文名跟页签走：设置页签表里必须有「自定义组件」这一栏（桌面/设置页读的就是它） */
+    assert.ok(read('apps/settings/settings-app.js').includes("label: '自定义组件'"), '宿主页签必须带中文名「自定义组件」');
     assert.ok(storage.includes('/^' + WID + '_/'), '会话隔离表必须有 /^' + WID + '_/');
     /* 换会话必须丢草稿：本 App 自己实现了 onChatChanged（否则 REBIND 重绑会调到 undefined）。 */
     assert.ok(read('apps/' + WID + '/' + WID + '-app.js').includes('onChatChanged()'), 'App 必须实现 onChatChanged');

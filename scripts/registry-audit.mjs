@@ -81,8 +81,11 @@ const read = (rel) => {
  * 口径：夹具模式只放宽「最低计数」，**不放宽结构锚点**（数组边界、白名单派生、机制判定）。
  *   v2.69.0 把原先散落四处的内联数字集中为常量，使「放宽了什么」一眼可见；
  *   这也让负控制能显式地把阈值调到 1 来在合成仓库上复现机制路径（见 system-v268 的 N6）。 */
-const MIN_APPS = FIXTURE_MODE ? 1 : 30;
-const MIN_BRANCHES = FIXTURE_MODE ? 1 : 30;
+/* [R30] 下限随「入口收敛」下调（原 30）：注册入口已从 106 收到 25 以下，
+ *   30 这个数会让门在**正确的收缩**上自己判红。它治的是「枚举器挂了 ⇒ 空对空全绿」，
+ *   故只要求「不是个位数」这种结构下限；真基线由 app-entry-ratchet 那边看守。 */
+const MIN_APPS = FIXTURE_MODE ? 1 : 12;
+const MIN_BRANCHES = FIXTURE_MODE ? 1 : 12;   /* [R30] 同 MIN_APPS：入口收敛后分支数随之下降 */
 const MIN_PREFIXES = FIXTURE_MODE ? 1 : 20;
 const MIN_CSS = FIXTURE_MODE ? 1 : 15;
 
@@ -151,11 +154,11 @@ const prefixes = [...prefixBody.matchAll(/\/\^([^/]+)\//g)].map((m) => m[1]);
 /* ---------- R3：结构自证 ---------- */
 if (!FIXTURE_MODE) {
   if (appIds.length < MIN_APPS) {
-    console.error(`[registry] 只解析到 ${appIds.length} 个 APPS id（低于下限 30）—— 枚举器或数组结构已失效，fail-closed 拒判`);
+    console.error(`[registry] 只解析到 ${appIds.length} 个 APPS id（低于下限 ${MIN_APPS}）—— 枚举器或数组结构已失效，fail-closed 拒判`);
     process.exit(2);
   }
   if (branchIds.length < MIN_BRANCHES) {
-    console.error(`[registry] 只解析到 ${branchIds.length} 个懒加载分支（低于下限 30）—— fail-closed 拒判`);
+    console.error(`[registry] 只解析到 ${branchIds.length} 个懒加载分支（低于下限 ${MIN_BRANCHES}）—— fail-closed 拒判`);
     process.exit(2);
   }
   if (prefixes.length < MIN_PREFIXES) {

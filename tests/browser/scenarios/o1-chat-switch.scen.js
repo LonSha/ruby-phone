@@ -80,7 +80,27 @@ async function openAppByName(name, viewSel) {
   const up = await waitFor(() => document.querySelector(viewSel), { timeoutMs: 12000 });
   return { ok: up, why: up ? '已渲染 ' + viewSel : '未渲染 ' + viewSel };
 }
-const openAfterSwitch = await openAppByName('幸运转盘', '.phone-view-current .ga-root');
+/* ★ [R30 · 换落点，不是放宽] gacha（幸运转盘）入口已并进 games 宿主页签
+ *   （config/apps.js 只剩占位注释「模块本体与视图一行未删」；别名表 gacha → games#gacha）。
+ *   老落点 desktopIconByName('幸运转盘') 在主屏上根本找不到图标 ⇒
+ *   app-opens-after-switch / back-button-after-switch / back-home-after-switch /
+ *   home-intact-after-switch 四条连带全红（浏览器门实测）。
+ *   守的语义一条没变：**切过会话之后，App 仍能从桌面真点开、返回键仍能退回桌面、桌面仍完整**。
+ *   新落点 = 桌面「游戏」图标 → games 宿主页签条里的 gacha 档 → .ga-root（子 App 自己的视图根）。
+ *   判据没少一条：宿主图标真命中 + gacha 档真在位 + 真点该档 + 子 App 根节点真渲染。 */
+async function openMergedApp(hostName, tabId, viewSel) {
+  await window.__sleep(560);
+  const icon = await desktopIconByName(hostName);
+  if (!icon) return { ok: false, why: '找不到宿主图标 ' + hostName };
+  realClick(icon);
+  const sel = '.view-stack-container .phone-view-current [data-host-tab="' + tabId + '"]';
+  const barUp = await waitFor(() => document.querySelector(sel), { timeoutMs: 12000 });
+  if (!barUp) return { ok: false, why: '宿主页签条缺 ' + tabId + ' 档（' + hostName + '）' };
+  realClick(document.querySelector(sel));
+  const up = await waitFor(() => document.querySelector(viewSel), { timeoutMs: 12000 });
+  return { ok: up, why: up ? ('已渲染 ' + viewSel + '（经 ' + hostName + '#' + tabId + '）') : ('未渲染 ' + viewSel) };
+}
+const openAfterSwitch = await openMergedApp('游戏', 'gacha', '.phone-view-current .ga-root');
 report({ name: 'app-opens-after-switch', ok: openAfterSwitch.ok, detail: openAfterSwitch.why });
 
 const back = document.getElementById('phone-back-button');
@@ -93,12 +113,19 @@ if (back && backVisible) {
 }
 
 /* ---------- 5. 桌面图标与分页在切会话后仍完整 ---------- */
+/* ★ [R30 · 换落点，不是放宽] 老判据的后半段 `[data-cluster].length === 7` 是「81 件各占
+ *   一张图标时代」的分类夹**死值**：R30 把注册入口收敛到 16 后只剩 6 个夹（system 类只剩
+ *   settings 一件，不成夹），而 16 个 tile 一页装得下 ⇒ 单页不画页码圆点（dots=0）是正确行为。
+ *   守的语义一条没变：**切会话之后桌面仍完整**——图标数 > 0、分页器在位、
+ *   且「页数 / 圆点 / 当前页」三者自洽（单页零圆点，多页逐页一点）。 */
 const iconsAfterSwitch = document.querySelectorAll('.home-screen .app-icon').length;
 const dotsAfterSwitch = document.querySelectorAll('.home-page-dot').length;
+const pagesAfterSwitch = document.querySelectorAll('.app-grid-page').length;
+const dotsOkAfterSwitch = pagesAfterSwitch === 1 ? dotsAfterSwitch === 0 : dotsAfterSwitch === pagesAfterSwitch;
 report({
   name: 'home-intact-after-switch',
-  ok: iconsAfterSwitch > 0 && (dotsAfterSwitch > 0 || document.querySelectorAll("[data-cluster]").length === 7),
-  detail: 'icons=' + iconsAfterSwitch + ' dots=' + dotsAfterSwitch,
+  ok: iconsAfterSwitch > 0 && pagesAfterSwitch >= 1 && dotsOkAfterSwitch,
+  detail: 'icons=' + iconsAfterSwitch + ' pages=' + pagesAfterSwitch + ' dots=' + dotsAfterSwitch,
 });
 
 report({ name: 'host-stub-ledger', ok: true, detail: 'blocked=' + host.log.fetchBlocked.length + ' saveChat=' + host.log.saveChatCalls });

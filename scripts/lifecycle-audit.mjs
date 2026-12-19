@@ -284,8 +284,12 @@ for (const s of [...slots].sort()) {
 
 /* ---------- L4：枚举面自证 ---------- */
 if (!FIXTURE_MODE) {
-  if (slots.size < 20) {
-    console.error(`[lifecycle] 只枚举到 ${slots.size} 个实例槽位（低于下限 20）——` +
+  /* [R30 · 第 26~28 组] 下限跟口 20 → 10：槽位是从 index.js 的 `new XxxApp(...)` 反查出来的，
+   *   入口收敛到 16 个注册入口后，走**内联分支新建实例**的只剩 19 个（其余全部改走表驱动装配器
+   *   或被并进宿主后由宿主的 `_ensureSubApps` 懒建，那些实例不在 index.js 里）。
+   *   本下限治的是「枚举器或 index.js 结构失效」（那时是 0~2），不是「入口变少」。 */
+  if (slots.size < 10) {
+    console.error(`[lifecycle] 只枚举到 ${slots.size} 个实例槽位（低于下限 10）——` +
       '槽位枚举器或 index.js 结构已失效，fail-closed 拒判');
     process.exit(2);
   }

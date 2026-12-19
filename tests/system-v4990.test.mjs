@@ -70,12 +70,16 @@ test('A1: APP_CATEGORY 必须覆盖 APPS 全集（缺键会静默 fallback syste
     const extra = Object.keys(APP_CATEGORY).filter(k => ids.indexOf(k) < 0);
     assert.deepEqual(extra, [], 'APP_CATEGORY 不得存在不在 APPS 里的键（那是删 App 后的残留）：' + extra.join(','));
 });
-test('A2: 三层语义各就各位 —— 预装核心(17) ≠ 桌面首屏(8) ≠ 库类目(覆盖 APPS 全集)', () => {
+test('A2: 三层语义各就各位 —— 预装核心(12) ≠ 桌面首屏(8) ≠ 库类目(覆盖 APPS 全集)', () => {
     /* [R30 · 第 2 组·财务合并] 21 → 20：wallet 的入口并进 asset 的四档页签，不再单独占一个
      *   预装核心位；模块本体与数据仍在盘上（功能不少），只是不再单独注册 App。
      *   [R30 · 第 3 组·信息流合并] 20 → 17：xhs / tieba / bilibili 的入口并进 weibo 的九档页签
      *   （同理：本体一行未删，只是不再各自占一个预装位）。 */
-    assert.equal(CORE_APP_IDS.length, 17, 'CORE_APP_IDS 是「预装不可删」共 17 个');
+    /* [R30 · 第 20~23 组] 17 → 14：calendar / worldpulse / search 三只并进宿主页签，
+     *   不再单列入口（本体与数据仍在盘上，只是不再占预装核心位）。 */
+    /* [R30 · 第 25 / 27 组] 14 → 12：mofo 并进 games、notifications 并进 settings 的页签。
+     *   预装核心是「用户侧卸不掉」的名单，被并掉的 App 已经不占自己的卸载位。 */
+    assert.equal(CORE_APP_IDS.length, 12, 'CORE_APP_IDS 是「预装不可删」共 12 个');
     assert.equal(CORE_DESKTOP_IDS.length, 8, 'CORE_DESKTOP_IDS 是「桌面首屏平铺」共 8 个');
     assert.equal(APP_CLUSTERS.length, 7, '聚合壳 7 个（对齐 7 类目）');
     /* 三者**不是**同一件事：桌面 8 是预装 21 的真子集，且必须在预装集合里。 */
@@ -91,7 +95,20 @@ test('A2: 三层语义各就各位 —— 预装核心(17) ≠ 桌面首屏(8) �
 test('A3: system 聚合壳不得被内容/社交类 App 挤占（壳成员上限 + 真系统类点名）', () => {
     const tiles = buildDesktopTiles(APPS);
     const sys = tiles.find(t => t.isCluster && t.clusterOf === 'system');
-    assert.ok(sys, 'system 壳必须存在');
+    /* [R30 · 第 26~28 组] 「system 壳必须存在」换成「壳的有无必须与数据一致」。
+     *   原判据的前提是「system 类目下总有非桌面核心成员」；入口收敛后这条前提不再成立 ——
+     *   system 类目只剩 settings 一只，而它在桌面核心八格里（CORE_DESKTOP_IDS），壳的成员数
+     *   因此为 0，桌面不该凭空多出一个空文件夹。
+     *   两种情形都点名，防「壳悄悄消失」被读成「本来就没」：
+     *     有成员 ⇒ 壳必须在；无成员 ⇒ 必须真的没有非核心的 system 类 App。 */
+    if (!sys) {
+        const shouldBeInShell = APPS
+            .filter(a => !CORE_DESKTOP_IDS.includes(a.id))
+            .filter(a => (a.libraryCategory || appCategory(a.id)) === 'system');
+        assert.deepEqual(shouldBeInShell.map(a => a.id), [],
+            'system 壳缺席必须是「真没有非核心成员」，而不是「有成员却没成壳」：' + shouldBeInShell.map(a => a.id).join(','));
+        return;
+    }
     /* 上限 12：修前是 20（13 个内容/社交类 App 因缺类目被折进来）。 */
     assert.ok(sys.memberCount <= 12,
         'system 壳成员必须 ≤ 12，实际 ' + sys.memberCount + '：' + sys.members.map(m => m.id).join(','));
@@ -116,7 +133,8 @@ test('A3: system 聚合壳不得被内容/社交类 App 挤占（壳成员上限
 test('A4: 负控制 — 抹掉一个类目键，A1 同款判据必须在副本树上转红（真源码破坏）', () => {
     const rel = 'config/app-library.js';
     const src = read(rel);
-    const anchor = "    calendar: 'life',";
+    /* [R30 · 第 23 组] 锚点原为 calendar 键 —— 它已随「日历并进 daily」删掉，改用仍在的 album。 */
+    const anchor = "    album: 'content',";
     assert.equal(countOf(src, anchor), 1, '锚点必须恰出现 1 次');
     const broken = src.replace(anchor, '');
     /* 在**副本树**上重跑同款真判据（不是对原文件断言，也不是写死模拟常量）。 */
@@ -132,12 +150,12 @@ test('A4: 负控制 — 抹掉一个类目键，A1 同款判据必须在副本�
     };
     const before = keysOf(src);
     const after = keysOf(patched);
-    assert.ok(before.has('calendar'), '原版必须有 calendar 键（否则锚点选错了）');
-    assert.equal(after.has('calendar'), false, '破坏后副本必须丢掉 calendar 键');
+    assert.ok(before.has('album'), '原版必须有 album 键（否则锚点选错了）');
+    assert.equal(after.has('album'), false, '破坏后副本必须丢掉 album 键');
     const apkIds = APPS.map(a => a.id);
     const missAfter = apkIds.filter(id => !after.has(id));
     assert.ok(missAfter.length > 0, '★ 副本上同款判据必须点名缺失：' + missAfter.join(','));
-    assert.ok(missAfter.includes('calendar'), '被抹掉的键必须出现在缺失名单里');
+    assert.ok(missAfter.includes('album'), '被抹掉的键必须出现在缺失名单里');
     fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -214,7 +232,11 @@ test('C1: 覆盖率 ≥50/89 且缺项点名为空（覆盖率是可读读数，
     const cov = unifiedIconCoverage();
     assert.equal(cov.total, APPS.length, '分母必须是 APPS 全集，实际 ' + cov.total);
     assert.deepEqual(cov.missing, [], '缺图标的 App 必须为空：' + cov.missing.join(','));
-    assert.ok(cov.covered >= 50, '覆盖率必须 ≥50，实际 ' + cov.covered + '/' + cov.total);
+    /* [R30] 下限随入口收敛同步下调：分母是 APPS 全集（当前 38），覆盖率是全量覆盖，
+     *   写死 50 会在入口数降到 50 以下后变成「门自己把自己判红」。 */
+    /* [R30 · 第 26~28 组] 30 → 12：分母已降到 16（入口收敛到十余个），30 会让门把自己判红。
+     *   这条下限治的是「图标生成器挂了 ⇒ 覆盖率塌成 0」，与「入口变少」是两件事。 */
+    assert.ok(cov.covered >= 12, '覆盖率必须 ≥12，实际 ' + cov.covered + '/' + cov.total);
 });
 test('C2: 生成清单与磁盘 .svg 文件名集合双向对账（两种漂移都当场转红）', () => {
     const onDisk = fs.readdirSync(path.join(ROOT, 'phone', 'icons'))

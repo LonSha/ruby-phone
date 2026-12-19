@@ -244,6 +244,71 @@ test('D2 反向对照：台账多挂一条不在改判里的键也必须被 B1 �
     assert.equal(caught, 1, '假账键必须被同款判定抓住');
 });
 
+/* ══════════════ F. [R30 · 第 25 组] 退层不得落在「加载占位层」上 ══════════════
+ * 真机缺陷（真 Chromium，浏览器门 o1-core-flow 抓到，不是推断）：
+ *   点首页「游戏」图标 → 壳先垫一层 `games-loading` 占位 → 模块到位后渲染 `games-lobby`，
+ *   此时 viewHistory = [home, games-loading, games-lobby]。按返回键时没有任何 App 接住，
+ *   外壳的降级退层（`_forceLayerBack`）退到了 `games-loading` ——
+ *   用户被丢回**永远转不完的「游戏加载中…」转圈图**，返回键还一直亮在桌面上
+ *   （isAtHomeScreen 为假，因为栈里永远有 2 层以上）。蜜语的 `honey-loading` 同形。
+ *
+ * 修法（最小面：换选靶，不改退层语义）：
+ *   `setContent(html, viewId, { transient: true })` 在图层上写 data-transient="1"；
+ *   `_forceLayerBack` 选靶时跳过带该标记的层。占位层仍进历史栈（图层 GC 只认栈），
+ *   只是不再能当成「上一层」退进去。
+ *
+ * 本组钉三件事，缺一条就不算钉住：
+ *   ① 带标记的占位层被跳过（走真回桌面）；
+ *   ② 无标记时行为与原版一字不差（不得借此改变既有退层语义）；
+ *   ③ 标记的真源只有一处（setContent 的 opts.transient），两个占位点都必须带上它。
+ */
+function _mkShellForBack(Proto, historyIds, transientIds) {
+    const shell = Object.create(Proto);
+    shell.viewHistory = historyIds.map(id => ({ id }));
+    shell.currentApp = historyIds[historyIds.length - 1];
+    const stack = {
+        querySelector(sel) {
+            const m = /\[data-view-id="([^"]+)"\]/.exec(String(sel));
+            if (!m) return null;
+            const id = m[1];
+            const isTransient = transientIds.indexOf(id) !== -1;
+            return { getAttribute: k => (k === 'data-transient' ? (isTransient ? '1' : null) : null) };
+        },
+    };
+    shell.screen = { querySelector: () => stack };
+    const seen = [];
+    shell._applyViewLayerState = id => { seen.push(id); };
+    shell.setCurrentApp = () => {};
+    shell.goHome = () => { seen.push('@home'); };
+    return { shell, seen };
+}
+test('F1 占位层（data-transient）不得当成上一层退进去', async (t) => {
+    const { PhoneShell } = await import('../phone/phone-shell.js');
+    const priorWin = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: new EventTarget() });
+    t.after(() => {
+        if (priorWin) Object.defineProperty(globalThis, 'window', priorWin); else delete globalThis.window;
+    });
+    /* ① 真机形态：[home, games-loading(占位), games-lobby]，从 lobby 退一层必须直接回桌面 */
+    const a = _mkShellForBack(PhoneShell.prototype, ['home', 'games-loading', 'games-lobby'], ['games-loading']);
+    const r = a.shell._forceLayerBack({ getAttribute: () => 'games-lobby' });
+    assert.deepEqual(a.seen, ['@home'], '占位层必须被跳过，退层不得落在 games-loading 上，实得：' + JSON.stringify(a.seen));
+    assert.equal(r.reason, 'home', '跳过占位层后应走「回桌面」那一档');
+    /* ② 正控制：同样三层但中间是真页面 ⇒ 语义与原版一字不差 */
+    const b = _mkShellForBack(PhoneShell.prototype, ['home', 'library', 'wallet'], []);
+    b.shell._forceLayerBack({ getAttribute: () => 'wallet' });
+    assert.deepEqual(b.seen, ['library'], '无占位标记时仍退到上一层真页面，实得：' + JSON.stringify(b.seen));
+    /* ③ 标记真源只有一处：两个占位点都带 { transient: true }，且设标与跳标同源 */
+    const shellSrc = read('phone/phone-shell.js');
+    assert.equal(shellSrc.split("if (opts && opts.transient)").length - 1, 1, 'setContent 里设标处必须恰 1 处');
+    assert.equal(shellSrc.split('if (this._isTransientLayer(id)) continue;').length - 1, 1, '_forceLayerBack 里跳标处必须恰 1 处');
+    const idx = read('index.js');
+    /* 锚点写到模板字面量收尾那一截：`, 'games-loading', { transient: true });
+     *   首字符是反引号（模板串收尾），不是引号 —— 本组初版就写成引号，于是零命中假绿。 */
+    assert.equal(idx.split(", 'games-loading', { transient: true });").length - 1, 1, 'games 占位层必须带 transient');
+    assert.equal(idx.split(", 'honey-loading', { transient: true });").length - 1, 1, 'honey 占位层必须带 transient');
+});
+
 /* ══════════════ E. 版本锚（下限形） ══════════════ */
 test('E1 版本锚：读数 version 与 package.json 同源', () => {
     const pkg = JSON.parse(read('package.json'));

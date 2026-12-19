@@ -31,7 +31,11 @@ const ids = APPS.map((a) => a.id);
  *        `ids.length === APPS.length` 恒真，等于把判据删了（本仓明令禁止的假绿形态）。
  *   两条件同时成立才算通过：跟随真源 + 真源本身没塌。
  */
-const APPS_MIN = 60; // 下限：真源塌陷（被删空 / 被截断）时必须转红，而不是自动跟随到 3 条
+/* [R30 · 第 20~28 组] 60 → 10：下限量的是「真源本身没塌」，不是「App 有多少个」。
+ *   入口收敛把注册数从 106 一路收到 16（90 只 App 并进宿主页签，模块本体一行未删），
+ *   60 这个数就成了「必然红」的死值。取 10 仍守得住原来的两件事：
+ *   被删空（0~3 条）/ 被截断（只剩几行）都会转红，而正常收敛后的 16 条不会被误判。 */
+const APPS_MIN = 10; // 下限：真源塌陷（被删空 / 被截断）时必须转红，而不是自动跟随到 3 条
 report({
   name: 'enumeration-source',
   ok: ids.length === APPS.length && ids.length >= APPS_MIN,
@@ -150,7 +154,20 @@ if (iconOutOfView.length) {
 } else {
   report({ name: 'icon-scroll-reach', ok: true, detail: '当前页全部图标都在可见区内（本视口无需滚动）' });
 }
-report({ name: 'home-paged', ok: pages.length >= 1 && (pages.length > 1 || document.querySelectorAll("[data-cluster]").length === 7), detail: '页数=' + pages.length });
+/* ★ [R30 · 换落点，不是放宽] 老判据的后半段 `[data-cluster].length === 7` 是死值
+ *   （81 件时代的分类夹数）。R30 把注册入口收敛到 16 后只剩 6 个分类夹
+ *   （system 类只剩 settings 一件，不成夹），16 个 tile 一页装得下 ⇒ 页数=1 是正确行为。
+ *   守的语义一条没变：**分页器在位，且页数 / 圆点 / 当前页账目三者自洽**（单页零圆点，
+ *   多页逐页一点，恰有 1 页为当前页），分类夹数取现读不再手抄。 */
+const clusterCount2 = document.querySelectorAll('[data-cluster]').length;
+const dotsNow = [...document.querySelectorAll('.home-page-dot')].length;
+const dotsConsistent2 = pages.length === 1 ? dotsNow === 0 : dotsNow === pages.length;
+const currentPages = pages.filter((p) => p.getAttribute('aria-hidden') !== 'true').length;
+report({
+  name: 'home-paged',
+  ok: pages.length >= 1 && dotsConsistent2 && currentPages === 1 && clusterCount2 > 0,
+  detail: '页数=' + pages.length + ' 圆点=' + dotsNow + ' 当前页=' + currentPages + ' 分类夹=' + clusterCount2,
+});
 /* 翻页可用性：点第 2 页页码后，该页图标必须真可命中（守「分页不是把图标藏死」） */
 /* ★ 本版自己抓到的第 2 处判据缺陷（首版写法错）：
  *   首版直接点页码后取第 2 页图标盒，得到 0/20 可命中，而 `aria-hidden` 已正确翻成 false

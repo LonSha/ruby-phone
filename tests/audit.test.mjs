@@ -22,7 +22,9 @@ const ok = (name, cond, detail = '') => {
   const dupApps = apps.filter((a, i) => apps.indexOf(a) !== i);
   ok('APPS 无重复 id', dupApps.length === 0, dupApps.join(','));
   ok('每个 App 都有路由', apps.every(a => routes.includes(a)), `缺: ${apps.filter(a => !routes.includes(a))}`);
-  ok('APPS 顺序稳定', apps[0] === 'wechat' && apps.length >= 25, `len=${apps.length}`);
+  /* [R30 · 第 26~28 组] 下限 25 → 12：入口收敛到 16 个（用户在跑的正是这件事）。
+   *   本条治的是「apps.js 被重排 / 被清空」，不是「入口变少」——首项仍是 wechat 即为序稳。 */
+  ok('APPS 顺序稳定', apps[0] === 'wechat' && apps.length >= 12, `len=${apps.length}`);
 }
 
 // ========== 2. 每个 app 有 app.js + 导出默认类 ==========

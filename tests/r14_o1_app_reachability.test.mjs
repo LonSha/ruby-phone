@@ -15,7 +15,7 @@ test('R14-O1 · 登记 App 路由完整性与装配契约', () => {
    *   并进 music 的四档页签），第 11 组再收到 70（summdesk / annidate / mood / achievement
    *   并进 daily 的五档页签）。这个下限是
    *   「不得回退到 61 以下」的地板：被并的 App 仍然在（模块本体 + 别名真源），只是不再各占一个桌面入口。 */
-  assert.ok(APPS.length >= 50, 'APPS 总数不得少于 50（实测 ' + APPS.length + '）');
+  assert.ok(APPS.length >= 16, 'APPS 总数不得少于 16（实测 ' + APPS.length + '）');
   /* 内联特殊分支名单（[R30·第 3 组] weibo 已进表；[R30·第 5 组] lexiscore 已并进 memory 页签，
    *   它的内联分支随之撤掉 —— 旧 appId 在咽喉处就被改写成 memory + 页签）。 */
   const INLINE_BRANCH_APPS = new Set([

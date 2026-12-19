@@ -24,6 +24,7 @@ import * as DAT from '../apps/doujin/doujin-data.js';
 import * as APP from '../apps/doujin/doujin-app.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
 import { styleSplitFacts } from './_style_split.mjs';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const DJ_DATA = 'apps/doujin/doujin-data.js';
@@ -797,10 +798,18 @@ test('C1 四条会话键随会话隔离（换角色后不许读到别人的账�
     assert.equal(c.productRows().length, 2, '换回来还在');
 });
 
-test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反应）', () => {
-    const apps = read(APPS);
-    assert.ok(apps.indexOf('id: ' + Q + 'doujin' + Q) >= 0, 'App 登记缺');
-    assert.ok(apps.indexOf('同人商店') >= 0);
+test('C2 六处接线落点到位（R30 换规格：落点搬到别名表 + 宿主页签表）', () => {
+    /* doujin 已并入 weibo 的「同人商店」页签（R30 入口收敛）：
+     * config/apps.js 不再占位、index.js 的独立懒加载分支按设计撤掉。
+     * 判据语义一条没丢，只是落点换了地方 —— 换落点，不是放宽：
+     *   旧入口仍可达（别名链终止在已注册宿主） / 通道只有一条（咽喉改写） /
+     *   换会话要重绑（REBIND 表） / 用户还看得见名字（宿主页签 label）。 */
+    const w = mergedWiring('doujin', { rebindKey: 'doujinApp' });
+    assert.ok(w.ok, '接线落点不完整：' + w.problems.join(','));
+    assert.equal(w.host, 'weibo', '别名链应终止在 weibo（实测 ' + w.host + '）');
+    assert.equal(entryOf('doujin').registered, false, 'config/apps.js 仍占着 doujin（收敛后只该活在 weibo 页签里）');
+    /* 中文名跟页签走：宿主页签表里必须有「同人商店」这一栏（页签没名字＝用户找不到入口） */
+    assert.ok(read('apps/weibo/weibo-app.js').indexOf('同人商店') >= 0, '宿主页签缺「同人商店」标签');
     const storage = read(STORAGE);
     assert.ok(storage.indexOf('^doujin_') >= 0, 'CHAT_DATA_PATTERNS 缺宽前缀');
     const keys = read(KEYS);
@@ -808,10 +817,9 @@ test('C2 六处接线落点到位（少一处就静默错数据 / 点了没反�
         assert.ok(keys.indexOf(k) >= 0, 'keys-audit 缺登记：' + k);
     }
     const idx = read(INDEX);
-    assert.ok(idx.indexOf('appId === ' + Q + 'doujin' + Q) >= 0, 'index.js 接线分支缺');
-    assert.ok(idx.indexOf('apps/doujin/doujin-app.js') >= 0, '动态 import 路径缺');
-    assert.ok(idx.indexOf('DoujinApp') >= 0, '实例化缺');
-    assert.ok(idx.indexOf('doujinApp') >= 0, '表单字段登记表缺');
+    assert.ok(idx.indexOf('mergedChainOf(appId)') >= 0, 'index.js 咽喉处未做别名改写（旧入口会点空）');
+    assert.ok(idx.indexOf('appId === ' + Q + 'doujin' + Q) < 0, 'index.js 独立懒加载分支未撤（通道应只剩咽喉一处）');
+    assert.ok(idx.indexOf('doujinApp') >= 0, 'index.js 重绑表缺 doujinApp（换会话会漏重绑）');
     const pkg = JSON.parse(read('package.json'));
     assert.ok(pkg.scripts.check.indexOf('registry') >= 0);
 });

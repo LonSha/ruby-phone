@@ -80,7 +80,8 @@ export const TE_CARDS = Object.freeze([
         hint: '翻回某个时刻说过的话',
         targets: Object.freeze([
             Object.freeze({ appId: 'memory', tab: null, note: '记忆库总入口' }),
-            Object.freeze({ appId: 'search', tab: null, note: '按词跨 App 检索' }),
+            /* [R30 · 第 20 组·记忆六面] 全局搜索并进 memory 的页签，靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'memory', tab: 'search', note: '按词跨 App 检索' }),
             /* [R30 · 第 5 组·知识合并] 时光胶囊书架并进 memory 的页签，靶心改投宿主 + 页签。 */
             Object.freeze({ appId: 'memory', tab: 'sourcebook', note: '时光胶囊书架的素材条目' }),
             Object.freeze({ appId: 'archive', tab: 'pack', note: '存档台已收下的包' })
@@ -92,9 +93,12 @@ export const TE_CARDS = Object.freeze([
         hint: '把散在各处的东西归拢',
         targets: Object.freeze([
             Object.freeze({ appId: 'music', tab: 'musicdesk', note: '曲库案头（曲库书架）' }),
-            Object.freeze({ appId: 'widget', tab: 'stickerdesk', note: '表情包册总览' }),
-            Object.freeze({ appId: 'pvdesk', tab: 'shelf', note: 'PV 素材书架' }),
-            Object.freeze({ appId: 'doujin', tab: 'shelf', note: '同人商店藏品架' })
+            /* [R30 · 第 27 组·系统小件合并] 自定义组件的入口已并进 settings 的页签：靶心改投宿主 + 页签，
+             *   表情包册是它自己内部的第四档（设置页签 → 自定义组件页签 → 表情包册）。 */
+            Object.freeze({ appId: 'settings', tab: 'widget', note: '表情包册（自定义组件页签内）' }),
+            /* [R30 · 第 22 组·内容台] PV 案头 / 同人商店并进 weibo 的页签：靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'weibo', tab: 'pvdesk', note: 'PV 素材书架' }),
+            Object.freeze({ appId: 'weibo', tab: 'doujin', note: '同人商店藏品架' })
         ])
     }),
     Object.freeze({
@@ -106,10 +110,13 @@ export const TE_CARDS = Object.freeze([
              *   靶心改投宿主 + 页签（daily 的五档白名单见 config/tab-source.js 的 daily 行），
              *   不再指向不再单列的 appId —— 那会让卡片落进「没有这个 App」的空路。 */
             Object.freeze({ appId: 'daily', tab: 'annidate', note: '纪念日数学' }),
-            Object.freeze({ appId: 'calendar', tab: null, note: '日历' }),
-            Object.freeze({ appId: 'focus', tab: null, note: '番茄钟' }),
-            /* [R30 · 第 13 组·案头小件合并] 打卡入口已并进 focus 的四档页签：靶心改投宿主 + 页签。 */
-            Object.freeze({ appId: 'focus', tab: 'punchcard', note: '打卡' })
+            /* [R30 · 第 23 组·日历合并] 日历并进 daily 的页签：靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'daily', tab: 'calendar', note: '日历' }),
+            /* [R30 · 第 28 组·番茄钟合并] 番茄钟（自身六档宿主）已并进 daily 的页签：靶心改投宿主 + 页签。
+             *   两条靶心都落在 daily#focus 上：番茄钟本体是这一档的首页，打卡是它内部的 punchcard 档
+             *   （任务入口只表达「到哪个 App 的哪一档」，两级的第二级由那一档自己的页签条接住）。 */
+            Object.freeze({ appId: 'daily', tab: 'focus', note: '番茄钟' }),
+            Object.freeze({ appId: 'daily', tab: 'focus', note: '打卡（番茄钟页签内切档）' })
         ])
     }),
     Object.freeze({
@@ -126,7 +133,8 @@ export const TE_CARDS = Object.freeze([
             /* [R30 · 第 9 组·财务续篇] 存钱罐已并进 asset 的第六档页签：
              *   靶心改投宿主 + 页签（asset 的六档白名单见 config/tab-source.js 的 asset 行）。 */
             Object.freeze({ appId: 'asset', tab: 'piggy', note: '存钱罐' }),
-            Object.freeze({ appId: 'traveldesk', tab: null, note: '旅行分摊结算' })
+            /* [R30 · 第 21 组·两本案头账] 旅行记账并进 asset 的页签：靶心改投宿主 + 页签。 */
+            Object.freeze({ appId: 'asset', tab: 'traveldesk', note: '旅行分摊结算' })
         ])
     }),
     Object.freeze({
@@ -161,9 +169,10 @@ export const TE_CARDS = Object.freeze([
         label: '看诊与档案',
         hint: '读数、对账、排查',
         targets: Object.freeze([
-            Object.freeze({ appId: 'diagnose', tab: null, note: '诊断中心' }),
-            /* [R30 · 第 7 组·诊断合并] 诊断案头并进 diagnose 的页签，靶心改投宿主 + 页签。 */
-            Object.freeze({ appId: 'diagnose', tab: 'diagdesk', note: '诊断案头总览' }),
+            /* [R30 · 第 27 组·系统小件合并] 诊断已并进 settings 的页签：靶心改投宿主 + 页签。
+             *   诊断案头是它自己内部的第二档（设置页签 → 诊断页签 → 诊断案头）。 */
+            Object.freeze({ appId: 'settings', tab: 'diagnose', note: '诊断中心' }),
+            Object.freeze({ appId: 'settings', tab: 'diagnose', note: '诊断案头总览（诊断页签内切档）' }),
             Object.freeze({ appId: 'memory', tab: 'recall', note: '召回治理台' }),
             /* [R30 · 第 15 组] 思维链案头已并进 memory 的九档页签：靶心改投宿主 + 页签。 */
             Object.freeze({ appId: 'memory', tab: 'cotdesk', note: '思维链案头条目' }),

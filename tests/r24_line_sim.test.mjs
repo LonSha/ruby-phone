@@ -194,25 +194,33 @@ test('A10 注入块：关掉是空串，打开只出事实', () => {
   assert.equal(linePromptBlock(projectLine(emptyLineState(), defaultLineSettings(), 1), defaultLineSettings()), '', '没有会话就不注入');
 });
 
-test('A11 产品面接线六处齐', () => {
-  const apps = read('config/apps.js');
-  assert.ok(/id: 'line',/.test(apps), 'APPS 要有 line 图标');
-  const lazy = read('config/app-lazy-routes.js');
-  assert.ok(/id: "line", module: "\.\/apps\/line\/line-app\.js", key: "lineApp", cls: "LineApp"/.test(lazy), '懒加载路由要在表里');
+test('A11 产品面接线六处齐（R30 第 26 组后：line 已并进 wechat 的页签）', () => {
+  /* [R30 · 第 26 组·聊天同族合并] line 的**注册入口**与**懒加载路由**随合并撤掉，
+   *   产品面接线随之换口径 —— 不再是「自己注册」，而是「旧入口落到宿主的那一档」：
+   *     ① 别名真源 `line: 'wechat'`（config/app-merge-aliases.js）
+   *     ② 宿主白名单：wechat 的 setTab 收下 'line'
+   *     ③ 宿主真新建 LineApp（懒建槽位，页签体里画的就是它）
+   *   存储前缀 / 两键登记 / v3 皮肤 / phone.css 四件事与合并无关，照旧核。
+   *   ★ 「库类目 line: 'social'」这条**撤掉**：line 不再是注册 App，APP_CATEGORY 里
+   *     留着它就是「不在 APPS 里的残留键」（system-v4990 A1 会判红）；它跟宿主
+   *     wechat 的 social 类目走，库里的归属不变。
+   *   ★ 「功能最好不要少」靠的是模块本体与视图仍在盘上，不靠一个注册位。 */
+  const alias = read('config/app-merge-aliases.js');
+  assert.ok(/line: 'wechat'/.test(alias), 'line 必须并进 wechat（别名真源）');
+  const host = read('apps/wechat/wechat-app.js');
+  assert.ok(host.indexOf("'wechat', 'line', 'theater'") >= 0, 'wechat 的 setTab 必须收下 line 这一档');
+  assert.ok(/new LineApp\(/.test(host), '宿主要真的新建 LineApp（页签体里画的是它）');
   const stor = read('config/storage.js');
-  assert.ok(/\/\^line_\//.test(stor), '会话键前缀 /^line_/ 要在 CHAT_DATA_PATTERNS 里');
+  assert.ok(stor.indexOf('/^line_/') >= 0, '会话键前缀 /^line_/ 要在 CHAT_DATA_PATTERNS 里');
   const keys = read('scripts/keys-audit.mjs');
   assert.ok(/key: 'line_settings'/.test(keys) && /key: 'line_state'/.test(keys), '两个会话键都要登记');
   const idx = read('index.js');
   assert.ok(/'lineApp'/.test(idx), 'REBIND 表要有 lineApp（换会话必须重取）');
   const skin = read('config/style-skin-v3.js');
-  assert.ok(/appId: "line", css: "\.\/apps\/line\/line\.v3\.css"/.test(skin), 'v3 皮肤要登记');
+  assert.ok(skin.indexOf('appId: "line", css: "./apps/line/line.v3.css"') >= 0, 'v3 皮肤要登记');
   const phoneCss = read('phone.css');
-  assert.ok(/\.ln-root/.test(phoneCss), '默认皮肤要被打包进 phone.css（否则列表裸奔）');
-  const lib = read('config/app-library.js');
-  assert.ok(/line: 'social'/.test(lib), '库类目要登记（缺登记会静默 fallback system）');
+  assert.ok(phoneCss.indexOf('.ln-root') >= 0, '默认皮肤要被打包进 phone.css（否则列表裸奔）');
 });
-
 test('A12 纪律面：零网络 / 零定时器 / 零数据库 / 零宿主角色对象', () => {
   for (const f of ['apps/line/line-data.js', 'apps/line/line-app.js', 'apps/line/line-view.js']) {
     const src = read(f);

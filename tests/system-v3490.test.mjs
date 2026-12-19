@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as DAT from '../apps/memtable/memtable-data.js';
 import * as APP from '../apps/memtable/memtable-app.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { mergedChainOf, MERGED_APP_ALIASES } from '../config/app-merge-aliases.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const MD_DATA = 'apps/memtable/memtable-data.js';
@@ -532,20 +533,29 @@ function wiringProblems(root) {
     const keys = read(KEYS, r);
     const css = read(PHONE_CSS, r);
     const v255 = read(V255, r);
-    if (apps.indexOf('id: ' + Q + 'memtable' + Q) < 0) bad.push('wiring-apps-id');
-    if (apps.indexOf('结构化记忆案头') < 0) bad.push('wiring-apps-name');
-    if (apps.indexOf('不发请求不拼提示词') < 0) bad.push('wiring-apps-seam-note');
-    if (apps.indexOf('锁定字段落库前拦下') < 0) bad.push('wiring-apps-deviation-note');
-    if (apps.indexOf('[v3.49.0]') < 0) bad.push('wiring-apps-version');
+    /* [R30 · 第 19 组] memtable 入口已并进 memory 的「结构化记忆案头」页签：config/apps.js 不再占位、
+     *   index.js 不再有独立懒加载分支（含条目里的「不缝清单 / 偏离」注释 —— 那几行随注册块一起撤了）。
+     *   判据不删、只换落点，且仍然逐 root 取数（破坏类负控制只写副本，绝不写真仓）：
+     *     ① 不得再占桌面入口；② 别名表给出宿主与页签；③ 宿主自己已注册；
+     *     ④ 宿主真 import 了 MemtableApp、页签表真有这一档，且页签带可读名。 */
+    const chain = mergedChainOf('memtable');
+    const holder = String(MERGED_APP_ALIASES['memtable'] || '');
+    if (apps.indexOf('id: ' + Q + 'memtable' + Q) >= 0) bad.push('wiring-still-registered');
+    if (!chain.tab) bad.push('wiring-no-tab');
+    if (apps.indexOf('id: ' + Q + String(chain.host) + Q) < 0) bad.push('wiring-host-unregistered');
+    const hostSrc = read('apps/' + holder + '/' + holder + '-app.js', r);
+    if (hostSrc.indexOf("from '../memtable/memtable-app.js'") < 0) bad.push('wiring-host-import');
+    if (hostSrc.indexOf('{ id: ' + Q + 'memtable' + Q + ',') < 0) bad.push('wiring-host-tab');
+    if (hostSrc.indexOf('结构化记忆案头') < 0) bad.push('wiring-host-tab-name');
     if (stor.indexOf('/^memtable_/') < 0) bad.push('wiring-storage-prefix');
     for (const k of ['memtable_templates', 'memtable_data', 'memtable_xml', 'memtable_ledger']) {
         if (keys.indexOf(k) < 0) bad.push('wiring-keys-' + k);
         const kSeg = keys.slice(keys.indexOf(k), keys.indexOf(k) + 400);
         if (kSeg.indexOf('scope: ' + Q + 'chat' + Q) < 0) bad.push('wiring-keys-scope-' + k);
     }
-    if (idx.indexOf('appId === ' + Q + 'memtable' + Q) < 0) bad.push('wiring-index-branch');
-    if (idx.indexOf('new module.MemtableApp(') < 0) bad.push('wiring-index-mount');
-    if (idx.indexOf('window.VirtualPhone.memtableApp.render()') < 0) bad.push('wiring-index-render');
+    /* 通道唯一：独立分支已撤，只剩咽喉处 mergedChainOf 统一改写（旧入口仍可达）。 */
+    if (idx.indexOf("appId === 'memtable'") >= 0) bad.push('wiring-standalone-branch-left');
+    if (idx.indexOf('mergedChainOf(appId)') < 0) bad.push('wiring-throat-rewrite-lost');
     if (idx.indexOf("'memtableApp',") < 0) bad.push('wiring-index-field-table');
     const srcCss = read(MD_CSS, r);
     if (css.indexOf(srcCss) < 0) bad.push('wiring-phone-css-not-verbatim');

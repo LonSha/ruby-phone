@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { entryOf, hostHolds, MERGED_FALLBACK_MARK } from './_merged_entry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const _readRaw = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -168,10 +169,20 @@ const { GachaData } = await import('../apps/gacha/gacha-data.js');
 /* ========== E. 四处注册 ========= */
 {
     const apps = read('config/apps.js');
-    ok('E1 桌面条目（id=dirtytalk / 名称含撩语）', /id:\s*'dirtytalk'[\s\S]{0,200}?name:\s*'[^']*撩语[^']*'/.test(apps));
-    ok('E2 桌面主色品红 #e879f9', /id:\s*'dirtytalk'[\s\S]{0,220}?#e879f9/.test(apps));
+    /* [R30 · 第 24~25 组] 撩语并进 honey 宿主的「撩语」页签，桌面条目按设计撤走。
+     *   换规格（不放宽）：① 旧入口必须落到已注册宿主 honey 的 dirtytalk 档且不落空；
+     *   ② 「名称含撩语」搬到宿主页签档；③ 主色仍在自身样式源、不占桌面色位。 */
+    const dtEntryOf = entryOf('dirtytalk');
+    ok('E1 旧入口落到已注册宿主 honey 的 dirtytalk 档（名称仍是撩语）',
+        !dtEntryOf.registered && dtEntryOf.host === 'honey' && dtEntryOf.tab === 'dirtytalk'
+        && !dtEntryOf.dangling
+        && /\{ id: 'dirtytalk', label: '[^']*撩语[^']*' \}/.test(read('apps/honey/honey-app.js')),
+        JSON.stringify(dtEntryOf));
+    ok('E2 桌面主色品红 #e879f9 仍在自身样式源（桌面清单已不占色位）',
+        /#e879f9/i.test(read('apps/dirtytalk/dt.css')) && !/#e879f9/i.test(apps));
     const colors = [...apps.matchAll(/color:\s*'(#[0-9a-fA-F]{6})'/g)].map((m) => m[1].toLowerCase());
-    ok('E3 品红主色在桌面清单中唯一', colors.filter((x) => x === '#e879f9').length === 1, String(colors.length));
+    ok('E3 品红主色在桌面清单中不占色位（0 处）',
+        colors.filter((x) => x === '#e879f9').length === 0, String(colors.length));
     const stor = read('config/storage.js');
     ok('E4 storage.js 含 /^dt_/', /\/\^dt_\//.test(stor));
     const { PhoneStorage } = await import('../config/storage.js');
@@ -184,10 +195,17 @@ const { GachaData } = await import('../apps/gacha/gacha-data.js');
     ok('E9 源样式与运行时载体的规则数一致',
         (read('apps/dirtytalk/dt.css').match(/\.dt-/g) || []).length === (css.match(/\.dt-/g) || []).length);
     const idx = read('index.js');
-    ok('E10 index.js 有 dirtytalk 路由分支', /appId === 'dirtytalk'/.test(idx));
-    ok('E11 路由为懒加载 + 单例',
-        /appId === 'dirtytalk'[\s\S]{0,400}?import\('\.\/apps\/dirtytalk\/dirtytalk-app\.js'\)[\s\S]{0,220}?if \(!window\.VirtualPhone\.dtApp\)[\s\S]{0,120}?new module\.DtApp\(/.test(idx));
-    ok('E12 加载失败有兜底提示', /加载撩语App失败/.test(idx));
+    const honeySrc = read('apps/honey/honey-app.js');
+    ok('E10 旧入口在咽喉处被改写成 honey + tab（独立路由分支已撤，通道唯一）',
+        /mergedChainOf\(appId\)/.test(idx) && !/appId === 'dirtytalk'/.test(idx));
+    /* 槽位名是壳与 ST_PHONE_REBIND_APP_KEYS 之间的**契约键**：host 侧仍然是 dtApp
+     *   （2026-12-18 的 dirtytalkApp/dtApp 漂移就是这一处，重绑门报了「有 onChatChanged
+     *   但无接线路径」）。故这里连同契约键一起判，不许再漂回 dirtytalkApp。 */
+    ok('E11 单例在宿主装配器里懒建且仍挂契约键 dtApp',
+        /if \(!this\._dirtytalkApp\)[\s\S]{0,200}?window\.VirtualPhone\.dtApp = new DtApp\(sub, storage\)/.test(honeySrc));
+    ok('E12 装配失败有兜底提示（不静默白屏）—— 落点搬到合并渲染器',
+        read('config/app-merge-host.js').includes(MERGED_FALLBACK_MARK)
+        && /\bdirtytalk: this\._dirtytalkApp\b/.test(honeySrc));
 }
 
 /* ========== F. 三处接线 ========= */

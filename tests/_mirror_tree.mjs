@@ -114,10 +114,39 @@ export function copyMergedHostSiblings(root, dir, hostId) {
         copyTreeSafe(src, path.join(dir, 'apps', kid));
         copied.push(kid);
     }
+    /* [R30 · 第 20~28 组] 宿主的**检索面**会静态 import 轻量元数据索引
+     *   （`apps/memory/global-search-engine.js` → `../../data/cheat-index.js`）。
+     *   副本树若只拷 `apps/`，那一句 import 会直接 ERR_MODULE_NOT_FOUND：
+     *   判据没跑到，报出来却像「破坏没反应」（本仓同一支笔的第五次）。
+     *   故这里按**被拷文件里真出现的 import** 补拷 `data/` 下对应的那几个文件 ——
+     *   不搬整棵 data/（4.2MB，且大部分与会话数据无关）。 */
+    const dataDir = path.join(dir, 'data');
+    const wanted = [];
+    const scanRoots = [path.join(dir, 'apps', hostId)].concat(copied.map((k) => path.join(dir, 'apps', k)));
+    const walk = (d) => {
+        let ents = [];
+        try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (_e) { return; }
+        for (const e of ents) {
+            const p = path.join(d, e.name);
+            if (e.isDirectory()) { walk(p); continue; }
+            if (!/\.(js|mjs)$/.test(e.name)) continue;
+            let src = '';
+            try { src = fs.readFileSync(p, 'utf8'); } catch (_e) { continue; }
+            for (const m of src.matchAll(/from '(?:\.\.\/)+data\/([A-Za-z0-9_./-]+)'/g)) wanted.push(m[1]);
+        }
+    };
+    for (const r of scanRoots) walk(r);
+    for (const rel of Array.from(new Set(wanted))) {
+        const src = path.join(root, 'data', rel);
+        if (!fs.existsSync(src)) continue;
+        const dest = path.join(dataDir, rel);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        try { fs.copyFileSync(src, dest); } catch (_e) { /* 单文件补拷失败：next */ }
+    }
     const kit = path.join(root, 'phone', 'pass-face-kit.js');
     if (fs.existsSync(kit)) {
         const destKit = path.join(dir, 'phone', 'pass-face-kit.js');
-        fs.mkdirSync(path.dirname(destKit), { recursive: true });
+fs.mkdirSync(path.dirname(destKit), { recursive: true });
         fs.copyFileSync(kit, destKit);
     }
     return copied;

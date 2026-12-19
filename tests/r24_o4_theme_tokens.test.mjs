@@ -16,7 +16,9 @@ function ok(name, cond) { if (cond) { pass += 1; } else { fail += 1; console.log
 const appsSrc = fs.readFileSync(path.join(root, 'config/apps.js'), 'utf8');
 const colors = {};
 [...appsSrc.matchAll(/id:\s*'([a-z0-9_-]+)'[^}]*?color:\s*'(#[0-9a-fA-F]{6})'/g)].forEach((m) => { colors[m[1]] = m[2]; });
-ok('从 apps.js 取到真实主色', Object.keys(colors).length >= 20);
+/* [R30 · 第 26~28 组] 20 → 12：分母是 APPS 全集（入口收敛到 16 个），
+ *   20 会让这条「抽取器还活着」的自证在入口变少时自己判红。 */
+ok('从 apps.js 取到真实主色', Object.keys(colors).length >= 12);
 
 const dark = createTheme({ mode: 'dark', appColors: colors });
 const light = createTheme({ mode: 'light', appColors: colors });

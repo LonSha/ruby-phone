@@ -5,7 +5,7 @@
   "measured_at": "v4.218.0",
   "measured_by": "npm run check:file（全链一次）",
   "measured_log": "/sdcard/rpwork/cf_baseline.txt",
-  "total_ms": 321692,
+  "total_ms": 322512,
   "gates": {
     "syntax": {
       "ms": 1052,
@@ -56,6 +56,11 @@
       "ms": 3210,
       "limit_ms": 3531,
       "why": "注册门要对照 apps.js 与 lazy 分支，中等"
+    },
+    "app-entry-ratchet": {
+      "ms": 820,
+      "limit_ms": 902,
+      "why": "入口收敛门要复算 APPS 与合并表（16 个入口 / 90 只已并入），比注册门更轻"
     },
     "keys": {
       "ms": 803,

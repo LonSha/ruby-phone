@@ -1,17 +1,17 @@
 {
   "schema": "browser-readings@1",
   "why": "R13-O1 第 3 步交付物：浏览器层**真跑一次**的读数台账。本文件由 tools/browser-readings.mjs 从 gate.mjs 的真实输出逐行搬运，不重算任何判据。",
-  "measured_at": "2026-12-18T18:04:07.972Z",
+  "measured_at": "2026-12-19T01:13:28.393Z",
   "version": "4.218.0",
   "browser": "playwright-cache:chromium-1148",
   "mode": "replay",
   "source": {
-    "log": "../../../tmp/bgate14.final.log",
-    "bytes": 439367,
-    "sha256": "29b8541f6684f8b8a95cf0de8b7f576367d9f0dc730dfb523022dd9a39a5fae9"
+    "log": "../../../tmp/gate-final.log",
+    "bytes": 465139,
+    "sha256": "ede48cc57594ff5acfae8bfb254f4732d8ed0ea0b2a83003517cfd2561ead8c8"
   },
   "elapsed_ms": 0,
-  "scenes": 47,
+  "scenes": 48,
   "viewports": 4,
   "viewport_list": [
     "320x568",
@@ -19,12 +19,12 @@
     "768x1024",
     "1280x800"
   ],
-  "total_reads": 2464,
+  "total_reads": 2608,
   "fail_reads": 0,
   "min_reads_per_scene": 12,
   "scene_coverage": {
-    "on_disk": 47,
-    "measured": 47,
+    "on_disk": 48,
+    "measured": 48,
     "missing": [],
     "extra": [],
     "complete": true
@@ -51,7 +51,7 @@
       "fail": 0
     },
     "o1-app-enumeration.scen.js": {
-      "reads": 60,
+      "reads": 92,
       "fail": 0
     },
     "o1-chat-switch.scen.js": {
@@ -63,7 +63,7 @@
       "fail": 0
     },
     "o1-search-cancel.scen.js": {
-      "reads": 64,
+      "reads": 68,
       "fail": 0
     },
     "o1-settings-save.scen.js": {
@@ -171,27 +171,31 @@
       "fail": 0
     },
     "r30-asset-host.scen.js": {
-      "reads": 56,
+      "reads": 64,
       "fail": 0
     },
     "r30-daily-host.scen.js": {
-      "reads": 72,
+      "reads": 80,
       "fail": 0
     },
     "r30-diagnose-host.scen.js": {
-      "reads": 60,
+      "reads": 64,
       "fail": 0
     },
     "r30-focus-host.scen.js": {
-      "reads": 64,
+      "reads": 68,
       "fail": 0
     },
     "r30-health-host.scen.js": {
       "reads": 64,
       "fail": 0
     },
+    "r30-memory-extra.scen.js": {
+      "reads": 64,
+      "fail": 0
+    },
     "r30-memory-host.scen.js": {
-      "reads": 68,
+      "reads": 72,
       "fail": 0
     },
     "r30-music-host.scen.js": {
@@ -203,15 +207,15 @@
       "fail": 0
     },
     "r30-weibo-host.scen.js": {
-      "reads": 84,
+      "reads": 88,
       "fail": 0
     },
     "r30-widget-host.scen.js": {
-      "reads": 64,
+      "reads": 72,
       "fail": 0
     },
     "r30-workflow-host.scen.js": {
-      "reads": 64,
+      "reads": 68,
       "fail": 0
     },
     "wechat-v4.scen.js": {

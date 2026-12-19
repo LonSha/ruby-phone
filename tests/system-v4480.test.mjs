@@ -36,6 +36,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyTreeSafe } from './_mirror_tree.mjs';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -609,14 +610,23 @@ test('D1 ★★ 负控制三向自证：真仓必绿 / 破坏副本必红 / 锚�
 /* ============================================================
  * E 面：接线齐备（四处注册 + 键 + 前缀族 + 样式双侧 + 消费矩阵）
  * ========================================================== */
-test('E1 四处注册齐备：APPS / 懒加载路由表 / 页签真源表 / REBIND 表', () => {
-    const apps = read(APPS_REL);
-    assert.ok(/id: 'affairs'/.test(apps), 'config/apps.js 必须登记 id: affairs');
+test('E1 四处注册齐备（R30 换规格：入口收敛 → 宿主资产页签承接 affairs 面）', () => {
+    /* R30：affairs 已并入 asset 的「事务台」页签，config/apps.js 不再占位、
+     * 懒加载路由表也不再单列 affairs。判据要的四件事一条没丢，只是落点换了：
+     *   ① 宿主 asset 真在懒加载路由表里（首屏不加载，但入口仍然可达）；
+     *   ② 宿主 asset 真 import 了 AffairsApp、且页签表里有 'affairs' 这一档（投了必须到）；
+     *   ③ 页签真源表仍有 affairs 档、且指向真盘上的控制器（数据真源不许脱节）；
+     *   ④ REBIND 表仍有 affairsApp（换会话要把实例重取回来）。 */
+    const w = mergedWiring('affairs', { rebindKey: 'affairsApp' });
+    assert.ok(w.ok, '接线落点不完整：' + w.problems.join(','));
+    assert.equal(w.host, 'asset', '别名链应终止在 asset（实测 ' + w.host + '）');
+    assert.equal(entryOf('affairs').registered, false, 'config/apps.js 仍占着 affairs（收敛后只该活在 asset 页签里）');
     const routes = read(ROUTES_REL);
-    assert.ok(routes.indexOf('id: "affairs"') >= 0, '懒加载路由表必须登记 affairs');
-    assert.ok(routes.indexOf('key: "affairsApp"') >= 0 && routes.indexOf('cls: "AffairsApp"') >= 0,
-        '路由表必须给对 key/cls（表驱动装配器靠这两个字段挂槽位）');
-    assert.ok(read(TABSRC_REL).indexOf('affairs: Object.freeze(') >= 0, '页签真源表必须登记 affairs');
+    assert.ok(routes.indexOf('id: "asset"') >= 0, '懒加载路由表必须登记宿主 asset（否则整家都进不了首屏之外）');
+    assert.ok(routes.indexOf('id: "affairs"') < 0, '懒加载路由表仍单列 affairs（收敛后应随宿主走，通道只剩一条）');
+    const tabsrc = read(TABSRC_REL);
+    assert.ok(tabsrc.indexOf('affairs: Object.freeze(') >= 0, '页签真源表必须登记 affairs');
+    assert.ok(tabsrc.indexOf(APP_REL) >= 0, '页签真源表必须把 affairs 指到真盘控制器 ' + APP_REL);
     const idx = read(INDEX_REL);
     assert.ok(idx.indexOf("'affairsApp'") >= 0, 'index.js 的 REBIND 表必须登记 affairsApp');
 });
@@ -648,13 +658,17 @@ test('E3 样式双侧：源面 affairs.css 与运行时投递面 phone.css 类�
     assert.equal(/overflow-x\s*:\s*scroll/.test(css), false, '不得用横向滚动兜窄屏');
 });
 
-test('E4 消费矩阵：affairs 行在场，且声明与磁盘真源同源（F1/F6 命中）', () => {
+test('E4 消费矩阵：宿主 asset 行承接 affairs 面，且声明与磁盘真源同源（F1/F6 命中）', () => {
+    /* R30 起消费矩阵按**入口**重排（16 行 = 16 个入口），affairs 面记在宿主 asset 行上。
+     * 判据语义不变：矩阵自述必须与磁盘真源对得上，否则就是「台账说接了、代码没接」。 */
     const mx = read(MATRIX_REL);
-    assert.ok(mx.indexOf('appId: "affairs"') >= 0, '消费矩阵必须登记 affairs 行');
-    const row = mx.slice(mx.indexOf('appId: "affairs"'));
+    assert.equal([...mx.matchAll(/appId: "/g)].length, 16, '消费矩阵必须正好 16 行（= 16 个入口）');
+    assert.ok(mx.indexOf('appId: "affairs"') < 0, '消费矩阵又按被并 App 单列行了（R30 后按入口排，别再长出第 17 行）');
+    assert.ok(mx.indexOf('appId: "asset"') >= 0, '消费矩阵必须登记宿主 asset 行');
+    const row = mx.slice(mx.indexOf('appId: "asset"'));
     const seg = row.slice(0, row.indexOf('})'));
-    assert.ok(seg.indexOf('F1_inject: true') >= 0, '★ F1 必须为真（App 自己挂了生成前钩子）');
-    assert.ok(seg.indexOf('F6_lifecycle: true') >= 0, '★ F6 必须为真（已进 REBIND 表）');
+    assert.ok(seg.indexOf('F1_inject: true') >= 0, '★ asset 行 F1 必须为真（affairs 自己挂了生成前钩子）');
+    assert.ok(seg.indexOf('F6_lifecycle: true') >= 0, '★ asset 行 F6 必须为真（affairsApp 已进 REBIND 表）');
     /* 与磁盘真源对账（不信矩阵自述） */
     assert.ok(appSrc.indexOf('GENERATE_BEFORE_COMBINE_PROMPTS') >= 0, 'F1 真源：App 内必须出现主钩子常量');
     const rebind = read(INDEX_REL);

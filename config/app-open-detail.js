@@ -52,11 +52,17 @@ export function normalizeOpenDetail(detail) {
     }
     const appId = toStrOf(detail.appId);
     if (!appId) return { appId: '', tab: null, ok: false, why: OPEN_DETAIL_REASONS.BAD_APP_ID };
+    /* [R30 · 第 27 组] 二级页签：宿主被并进另一只宿主时（settings ← diagnose），
+     *   旧入口的靶心在**被并宿主内部**那一档（diagnose 的 diagdesk）。这里把深度接住：
+     *   外层仍是 tab（settings 的 'diagnose'），内层单列 innerTab，投递时交给子宿主的 setTab。
+     *   与 tab 同一个口径：只认非空字符串，其余归 null（不把坏值往下传）。 */
+    const rawInner = detail.innerTab;
+    const innerTab = (typeof rawInner === 'string' && rawInner) ? rawInner : null;
     const raw = detail.tab;
-    if (raw === undefined || raw === null) return { appId: appId, tab: null, ok: true, why: '' };
-    if (typeof raw !== 'string') return { appId: appId, tab: null, ok: true, why: OPEN_DETAIL_REASONS.BAD_TAB_SHAPE };
-    if (!raw) return { appId: appId, tab: null, ok: true, why: OPEN_DETAIL_REASONS.BAD_TAB_SHAPE };
-    return { appId: appId, tab: raw, ok: true, why: '' };
+    if (raw === undefined || raw === null) return { appId: appId, tab: null, innerTab: innerTab, ok: true, why: '' };
+    if (typeof raw !== 'string') return { appId: appId, tab: null, innerTab: innerTab, ok: true, why: OPEN_DETAIL_REASONS.BAD_TAB_SHAPE };
+    if (!raw) return { appId: appId, tab: null, innerTab: innerTab, ok: true, why: OPEN_DETAIL_REASONS.BAD_TAB_SHAPE };
+    return { appId: appId, tab: raw, innerTab: innerTab, ok: true, why: '' };
 }
 
 /**
@@ -100,6 +106,10 @@ export function applyOpenDetail(inst, detail) {
     if (typeof inst.setTab !== 'function') return { applied: false, why: 'no-set-tab' };
     try {
         inst.setTab(norm.tab);
+        /* [R30 · 第 27 组] 二级页签交给宿主：宿主壳（config/app-merge-host.js 的
+         *   renderMergedHost）在画被并那一档时会读它并投给子宿主自己的 setTab。
+         *   每次投递都**重写**（不给就写 null），避免上一条深靶心的内层页签串到下一次打开。 */
+        try { inst._pendingInnerTab = norm.innerTab || null; } catch (_e) { /* 只读实例：不给就不投 */ }
         return { applied: true, why: '' };
     } catch (_e) {
         return { applied: false, why: 'set-tab-threw' };

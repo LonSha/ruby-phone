@@ -62,7 +62,11 @@ test('A2: 判据必须同时守住「真源自身没塌」——APPS_MIN 下限�
   const m = code.match(/APPS_MIN\s*=\s*(\d+)/);
   assert.ok(m, '必须有 APPS_MIN 下限常量（只跟随真源不设下限，真源塌成 0 时判据会恒真）');
   const min = Number(m[1]);
-  assert.ok(min >= 40 && min <= 200, `APPS_MIN=${min} 不在合理区间（40..200）`);
+  /* [R30 · 第 20 组] **区间改成跟真源走**（老写法是死区间 40..200，那是「81 件各占一条入口」时代的数）。
+   * 入口已收敛到 16 条，40 这个下限本身就必然红。守的语义一条没变：下限既不能是 0（等于没有守卫），
+   * 也不能大到必然红（判据恒红与恒绿同样失效）。两端都用现读的真源条数夹住。 */
+  const ids = (rd('config/apps.js').match(/^\s*id:\s*'/gm) || []).length;
+  assert.ok(min > 0 && min < ids, `APPS_MIN=${min} 不在合理区间（0 < 下限 < 真源 ${ids} 条）`);
   assert.ok(
     /ids\.length\s*>=\s*APPS_MIN/.test(code),
     '判据必须把 APPS_MIN 真正用上（只定义不使用等于装饰）'

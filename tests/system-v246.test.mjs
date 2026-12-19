@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { entryOf, hostHolds } from './_merged_entry.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let pass = 0, fail = 0;
 const ok = (name, cond, detail = '') => {
@@ -49,15 +50,24 @@ void defaultPlaceSettings;
     ok('A2 apps/place/place-app.js 存在（控制器命名 <dir>-app.js）', fs.existsSync(path.join(root, 'apps/place/place-app.js')));
     ok('A3 apps/place/place-view.js 存在', fs.existsSync(path.join(root, 'apps/place/place-view.js')));
     ok('A4 apps/place/place.css 存在（源文件）', fs.existsSync(path.join(root, 'apps/place/place.css')));
-    // ① 桌面图标
+    // ① 入口（[R30 · 第 20~23 组] place 并进 memory 宿主的「地点图景」页签）
+    //    ★ 换规格不放宽：仍要求「旧入口必须落到一个已注册宿主上、页签里真有这一档」，
+    //    并且额外掐死 `dangling` —— 那是「点了没反应、控制台一声不响」的形态
+    //    （别名指向一个已经撤了注册的中间宿主），必须是红的。
     const appsJs = read('config/apps.js');
-    ok('A5 config/apps.js 注册了 place 桌面条目', /id:\s*'place'/.test(appsJs));
-    const entryAt = appsJs.indexOf("id: 'place'");
-    const placeEntry = entryAt < 0 ? '' : appsJs.slice(Math.max(0, entryAt - 100), entryAt + 220);
-    ok('A5b 桌面条目四字段齐备（name/icon/color/badge）',
-        /name:\s*'[^']+'/.test(placeEntry) && /icon:\s*'[^']+'/.test(placeEntry)
-        && /color:\s*'#[0-9a-fA-F]{6}'/.test(placeEntry) && /badge:/.test(placeEntry), placeEntry.slice(0, 80));
-    ok('A6 place 主色为地理青 #14b8a6（不与既有 App 撞色）', /id:\s*'place'[\s\S]{0,120}#14b8a6/.test(appsJs));
+    const placeEntryOf = entryOf('place');
+    ok('A5 place 旧入口落到已注册宿主 memory 的 place 档（不落空）',
+        !placeEntryOf.registered && placeEntryOf.host === 'memory'
+        && placeEntryOf.tab === 'place' && !placeEntryOf.dangling,
+        JSON.stringify(placeEntryOf));
+    const memAt = appsJs.indexOf("id: 'memory'");
+    const memEntry = memAt < 0 ? '' : appsJs.slice(Math.max(0, memAt - 100), memAt + 260);
+    ok('A5b 平台四字段由宿主条目承担（memory 条目 name/icon/color/badge 齐备）',
+        /name:\s*'[^']+'/.test(memEntry) && /icon:\s*'[^']+'/.test(memEntry)
+        && /color:\s*'#[0-9a-fA-F]{6}'/.test(memEntry) && /badge:/.test(memEntry), memEntry.slice(0, 80));
+    // 主色不再占桌面色位（不撞色），但**必须还在自己的样式源里** —— 合并只删入口，不删风格。
+    ok('A6 place 主色地理青 #14b8a6 仍在自身样式源（桌面清单已不占色位）',
+        /#14b8a6/i.test(read('apps/place/place.css')) && !/#14b8a6/i.test(appsJs));
     // ② 样式合并
     const css = read('phone.css');
     ok('A7 phone.css 已合并 .pl-* 样式（运行时载体）', /^\.pl-root \{/m.test(css));
@@ -65,11 +75,14 @@ void defaultPlaceSettings;
     const nPhone = (css.match(/^\.pl-[\w-]+/gm) || []).length;
     ok('A8 源文件不得多于运行时载体（无孤儿样式）', nCssSrc <= nPhone, `src=${nCssSrc} phone=${nPhone}`);
     ok('A8b phone.css 真的载入了 place 规则（不是只写了源文件）', nPhone >= 35, String(nPhone));
-    // ③ 路由分支
+    // ③ 路由（[R30] 独立分支撤了 ⇒ 通道只剩咽喉处这一次改写，不许两处各写一遍）
     const idx = read('index.js');
-    ok('A9 index.js 有 phone:openApp 的 place 路由分支', /appId === 'place'/.test(idx));
-    ok('A10 路由为懒加载单例（实例复用于跨会话）', /appId === 'place'[\s\S]{0,600}if \(!window\.VirtualPhone\.placeApp\)/.test(idx));
-    ok('A11 路由懒加载模块路径指向 place-app.js', /import\('\.\/apps\/place\/place-app\.js'\)/.test(idx));
+    ok('A9 旧入口在咽喉处被改写成宿主 + 页签（独立路由分支已撤）',
+        /mergedChainOf\(appId\)/.test(idx) && !/appId === 'place'/.test(idx));
+    ok('A10 单例在宿主装配器里懒建（实例复用于跨会话，不重复 new）',
+        /if \(!this\._placeApp\)[\s\S]{0,200}?new PlaceApp\(sub, storage\)/.test(read('apps/memory/memory-app.js')));
+    ok('A11 模块本体仍在原位且宿主真接上了（memory import 了 place-app.js、页签表有 place 档）',
+        hostHolds('memory', 'place'));
     // ④ 会话隔离
     const st = read('config/storage.js');
     ok('A12 config/storage.js 的 CHAT_DATA_PATTERNS 含 /^place_/', /\/\^place_\//.test(st));

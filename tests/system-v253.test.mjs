@@ -130,7 +130,10 @@ test('C3 ledger 旧入口仍可达（index.js 别名重定向 → asset 宿主�
    *   并挂 LedgerApp、页签表里真有 ledger 档 —— 「投了必须到」，不靠声明。 */
   const idx = read('index.js');
   assert.match(idx, /mergedHostOf\(appId\)/);
-  assert.match(idx, /e\.detail\.appId = _mergedHost/);
+  /* [R30 · 第 26~28 组] 咽喉处的写法从「单跳落点」升级为「整条链落点」
+   *   （宿主可以套宿主：diagdesk → diagnose → settings）。断言同步换成新表达式本身，
+   *   仍要求「真做了改写」，不放宽成「有注释提到就算」。 */
+  assert.match(idx, /e\.detail\.appId = _chain\.host \|\| _mergedHost/);
   const assetSrc = read('apps/asset/asset-app.js');
   assert.match(assetSrc, /import \{ LedgerApp \} from '\.\.\/ledger\/ledger-app\.js'/);
   assert.match(assetSrc, /\{ id: 'ledger', label:/);

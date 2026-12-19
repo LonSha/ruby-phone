@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { entryOf, hostHolds } from './_merged_entry.mjs';
 import { NotificationLog } from '../config/system-notifications.js';
 import { GlobalSearchEngine, scoreHit, makeSnippet, buildDefaultSources } from '../apps/memory/global-search-engine.js';
 import {
@@ -288,11 +289,21 @@ function mkStorage(seed = {}) {
     ok('sys_notifs 路由到 chatMetadata', pstore._isChatData('sys_notifs') === true);
     ok('sys_dnd 路由到 chatMetadata', pstore._isChatData('sys_dnd') === true);
     ok('phone-shell-scale 仍为全局配置（未被 sys_ 误伤）', pstore._isChatData('phone-shell-scale') === false);
-    // 两个新 App 已注册且有路由
-    ok('桌面注册 notifications App', /id: 'notifications'/.test(appsSrc));
-    ok('桌面注册 search App', /id: 'search'/.test(appsSrc));
-    ok('index 有 notifications 路由分支', /appId === 'notifications'/.test(idx));
-    ok('index 有 search 路由分支', /appId === 'search'/.test(idx));
+    /* [R30 · 第 20~28 组] 两件都并进了宿主页签（notifications → settings 的「通知中心」，
+     *   search → memory 的「全局搜索」）。桌面条目与独立路由分支按设计撤走，
+     *   但「点得开、到得了」这条语义没变 —— 判据换成「落点必须是真的」：
+     *   旧入口经别名链终止在已注册宿主、且宿主页签表里真有这一档（零手抄：_merged_entry）。 */
+    const notifLand = entryOf('notifications');
+    const searchLand = entryOf('search');
+    ok('notifications 旧入口落到已注册宿主 settings（不落空）',
+        !notifLand.registered && notifLand.host === 'settings' && !notifLand.dangling
+        && hostHolds('settings', 'notifications'), JSON.stringify(notifLand));
+    ok('search 旧入口落到已注册宿主 memory（不落空）',
+        !searchLand.registered && searchLand.host === 'memory' && !searchLand.dangling
+        && hostHolds('memory', 'search'), JSON.stringify(searchLand));
+    ok('两件的独立路由分支已撤（通道唯一：咽喉处整链改写）',
+        /mergedChainOf\(appId\)/.test(idx)
+        && !/appId === 'notifications'/.test(idx) && !/appId === 'search'/.test(idx));
     // 落账层装配
     ok('index 静态导入 NotificationLog', /import \{ NotificationLog \}/.test(idx));
     ok('createInPanel 后实例化 NotificationLog', /new NotificationLog\(storage/.test(idx));

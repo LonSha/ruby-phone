@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mergedWiring, mergedEntryCheck, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -271,12 +272,22 @@ test('C2 两个内核零存储 / 零 DOM / 零时间 / 零随机', () => {
 
 /* ══════════ E 组 · 接线 ══════════ */
 test('E1 两件的五处接线都在', () => {
+    /* [R30 · 入口收敛] pokereval（牌型评估）与 wwrules（狼人规则）已并进 games 的两档页签：
+     *   config/apps.js 条目与独立懒加载行按设计撤掉。判据不删、只换落点：
+     *   别名表给出链路 / 链终止在已注册宿主 games / 宿主真 import 且页签表有档 / 重绑槽位仍在。
+     *   会话前缀与键登记三处一字未放（键归属与入口是否并无关）。 */
     const apps = read('config/apps.js');
-    assert.ok(apps.indexOf("id: 'pokereval'") > 0, 'config/apps.js 缺 pokereval');
-    assert.ok(apps.indexOf("id: 'wwrules'") > 0, 'config/apps.js 缺 wwrules');
     const routes = read('config/app-lazy-routes.js');
+    const wir = mergedEntryCheck([['pokereval', 'pokerEvalApp'], ['wwrules', 'wwRulesApp']]);
+    assert.ok(wir.ok, 'R30：两条接线不完整 —— ' + wir.problems.join(','));
+    for (const r of wir.rows) {
+        assert.equal(r.host, 'games', r.id + ' 必须终止在已注册宿主 games（实测 ' + r.host + '）');
+        assert.equal(r.tab, r.id, r.id + ' 的页签名必须还等于旧 appId');
+        assert.equal(apps.indexOf('id: ' + String.fromCharCode(39) + r.id + String.fromCharCode(39)), -1,
+            r.id + ' 入口已并，不得再单列注册');
+    }
     for (const m of ['apps/games/poker/poker-eval-app.js', 'apps/games/werewolf/werewolf-rules-app.js']) {
-        assert.ok(routes.indexOf(m) > 0, '懒加载路由缺 ' + m);
+        assert.equal(routes.indexOf(m), -1, 'R30：' + m + ' 的独立懒加载行不得再占（改由宿主静态 import）');
     }
     const storage = read('config/storage.js');
     for (const p of ['/^games_poker_eval_/', '/^games_ww_rules_/']) {

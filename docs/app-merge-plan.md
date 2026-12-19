@@ -711,3 +711,102 @@ music · reading · weather · clock · profile ＋（可选）games、diagnose�
   `keys` / `named-import` 全绿；`system-v3650` + `r14_o1` + `v4190` 合计 **45/0**。
 - **与文档的分歧**：这几组都不在第四节的分组表里（第四节只给了大族），本轮按「先合并同类、宿主挑已有的页签壳」自选成组；
   同样的口径会继续用到收尾（目标 14~16 个入口）。
+
+### 第 20~23 组·四家大宿主续收（入口 50 → 38）【已完成】
+- **入口**：`config/apps.js` 删十二条注册（50 → **38**，ratchet 基线同步下调到 38，history 追加一条）；
+  `config/app-lazy-routes.js` 删 12 行；`config/app-consumption-matrix.js` 删 12 行。
+  分组：memory ← graph / search / plotline / chars / place / profile（九档 → 十五档）；
+  asset ← traveldesk / affairs（六档 → 八档）；weibo ← worldpulse / doujin / pvdesk；
+  daily ← calendar（七档 → 八档）。
+- **机制补丁**：给 `mergedAppShell`（代理 shell）补第三个读数口 `setContent` ——
+  `phone-shell.setContent(html, viewId)` 会 `_applyViewLayerState` 改历史栈并 `layerHost(viewId)` **另建图层**，
+  被并 App 在宿主页签体里调它等于「把宿主壳整个换掉」（页签条一起没）。代理把它改写成
+  「往本次挂载现场写这一段 html，不碰图层栈」，语义与 setContent 的被并用法一致。
+  这一条覆盖 calendar / notifications / search / gacha / worldpulse / tarot / honey-view / poker-view 一族。
+- **改过的判据**（不删只换规格）：`config/task-entry.js` 五条靶心改投宿主 + 页签
+  （`search` → `memory#search`、`pvdesk`/`doujin` → `weibo#pvdesk`/`weibo#doujin`、`calendar` → `daily#calendar`、
+  `traveldesk` → `asset#traveldesk`）；`system-v3650` A6 夹具两次换人（`pvdesk`/`search` → `music`/`album`，
+  判据治的是「按次数降序」，不是「某只 App 必须在位」）；`system-v4990` A2 17 → 14、
+  `CORE_APP_IDS` 撤 calendar/worldpulse/search、A4 负控制锚点 `calendar` → `album`、C1 覆盖率下限 50 → 30；
+  `config/app-clusters.js` 的 `CORE_DESKTOP_IDS` 里 `calendar` → `memory`（八格不变）。
+- **踩到的坑**：① 脚本向 ctor 插槽位时锚点被别处命中 ⇒ 重复声明（daily 的 `_calendarApp` 插了两回）；
+  ② `index.js` 的分支切割不能按固定尾串（calendar 的分支尾部多一个空行），改成「按行定位 + 前向扫描 keep_marker」；
+  ③ `graph` 分支后面紧跟的是 `} else {` 而不是下一个 `} else if`，keep_marker 要特别指定。
+
+### 第 24~25 组·两家大宿主（入口 38 → 25）【已完成】
+- **入口**：注册数 38 → **25**（ratchet 25 / 地板 25 / MIN_ROWS 16 / dead-export cls 下限 16）。
+  honey ← honeytext / dirtytalk / loverspace / date / tarot / peek（七档）；
+  games ← gamesprotocol / gacha / pokereval / wwrules / ucrules / cheat / mofo（八档）。
+- **机制**：honey-view 与 poker-view 都走 `phoneShell.setContent(html, '<宿主>-main')`，
+  render 本体不能直搬 ⇒ 两家宿主同款处理：原 `render()` 改名 `_renderSelf()`（正文一行不改），
+  新增 `setTab`（内联白名单）/ `render()`（调 `renderMergedHost`）/ `_hostContainer()`
+  （统一取 `.phone-view-current`）/ `_ensureSubApps()`（懒建被并实例）。
+- **配置七件之外的两处结构下限**：`scripts/registry-audit.mjs` 的 `MIN_APPS` 30 → 12 与
+  `MIN_BRANCHES` 30 → 12（治的是「枚举器挂了导致空对空全绿」；真基线由 app-entry-ratchet 看守）。
+  顺带修掉一处文案错用（懒加载分支那条报错原先引用了 `MIN_APPS`）。
+- **踩到的坑**：`lazy-routes 少删了: mofo` —— mofo 根本不在懒加载表里，它在 `index.js` 的内联分支上；
+  撤入口时要按「这只 App 的入口到底写在哪」分头删，不能只看一张表。
+
+### 第 26~28 组·收尾三组（入口 25 → 16）【已完成】
+- **入口**：注册数 25 → **16**（ratchet 16 / 地板 16 / MIN_ROWS 10）。
+  wechat ← line / theater（三档）；settings ← notifications / freehome / block 三只系统小件
+  **+ widget / workflow / diagnose 三只自带页签壳的宿主**（七档，嵌套）；daily ← focus（九档，focus 自身六档嵌套）。
+- **通用宿主壳三件套**（`config/app-merge-host.js`，本轮新增，前 19 组是逐只手写壳、一只 30~60 行）：
+  `hostBarInto`（幂等贴页签条 + sticky）、`ensureHostBarWatch`（MutationObserver 补贴观察器：
+  本体档重绘常把条整体换掉，条没了就再贴；同一容器只挂一次）、
+  `renderMergedHost(host, spec)`（一支笔：本体档 `selfRender()` 原样画再贴条；被并档画 hub +
+  `hostSubBodies` 常驻子容器 + `ensureMergedAppAssets` 补投样式 + `sub.render()`）。
+  **画完再取一次挂载点**：本体档走 `phoneShell.setContent` 时会按 viewId 建/换图层
+  （wechat 是 `wechat-main` / `wechat-chat-<id>`，settings 是按 html 推断的 `settings`），
+  往「画之前」抓到的节点贴条等于贴在已经不显示的那一层上 —— 画面正常、入口没了。
+- **宿主套宿主（嵌套合并）的两件配套机制**：
+  ① `config/app-merge-aliases.js` 的 `mergedChainOf(appId)` —— `mergedHostOf` 保持「单值、禁链式」
+  （id 改写面的真源，被多套件按字面断言），另开一支给出整条链：`tab` = 最后一跳（宿主自己那一档）、
+  `innerTab` = 第一跳（被并宿主内部那一档）。`index.js` 的别名改写从「单跳」改成「整条链的落点」——
+  否则 `diagdesk → diagnose`（而 diagnose 已并进 settings）会落在**没人注册的中间宿主**上：
+  点了没反应、控制台一声不响。
+  ② `config/app-open-detail.js` 的 `innerTab` 字段 + `renderMergedHost` 的消费点：
+  外层 tab 投宿主的 setTab，内层 innerTab 投**子宿主自己的** setTab —— 深度不再丢。
+- **settings 的内联分支补投递口**：`index.js` 的 `appId === 'settings'` 分支此前没有 `applyOpenDetail`
+  （投递只在表驱动分支上），「打开 settings#页签」的六条旧入口会悄悄降级成设置首屏。
+  按第 8 组 phone / 第 10 组 music 的同型修法补上：先归一载荷、再投页签、最后 render。
+- **改过的判据**（不删只换规格，逐条留痕）：
+  `system-v3650` 的 B 面改为「沿别名链跟到最后一跳」（表项 ≥ 一层宿主即可，但必须落到注册入口上）；
+  `system-v4990` A2 14 → 12（`CORE_APP_IDS` 撤 mofo / notifications）、
+  A3 由「system 壳必须存在」换成「壳的有无必须与数据一致」（system 只剩 settings 且在桌面核心八格里，
+  壳成员为 0 ⇒ 桌面不该凭空多一个空文件夹）、C1 覆盖率下限 30 → 12；
+  `style-v4-delivery` D8/D8b 由「宿主必须已注册（禁链式）」换成「链必须终止在已注册 App 上」；
+  `r24_line_sim` A11 由「line 自己注册六处」换成「line 并进 wechat 的三处接法」（库类目那条撤掉：
+  不在 APPS 里的类目键会被 v4990 A1 判红）；
+  `tests/_lazy_routes.mjs` MIN_ROWS 10 → 5（量的是**表行数**：16 个入口里 9 只走内联分支，表里只剩 7 行）；
+  `scripts/dead-export-check.mjs` 的 cls 种数下限 10 → 5（16 条入口共用 7 种 cls）；
+  `scripts/lifecycle-audit.mjs` 的槽位下限 20 → 10（内联分支新建实例只剩 19 个，其余由宿主懒建）；
+  `tests/audit.test.mjs` 的「APPS 顺序稳定」下限 25 → 12；`tests/r24_o4_theme_tokens` 主色抽取下限 20 → 12；
+  `tests/r23_o1_file_size_ceiling` 里 settings-app.js 天花板 11655 → 11714（真读数重压）。
+- **删掉的一处死口**：`apps/calendar/calendar-app.js` 的 `attachPhoneShell` —— 它唯一的调用点
+  （index.js 日历内联分支的「实例已存在 ⇒ 接上新 shell」）随第 23 组撤掉，method-consumption 判据实测
+  全仓零调用。删除处留了墓碑注释（为什么删、真要改 shell 该怎么做）。这不是「功能变少」：
+  日历实例现在只由 daily 的 `_ensureSubApps` 创建，构造期就拿到代理 shell。
+- **改过的一个真缺陷**：honey 的 `_ensureSubApps` 曾把两只子实例挂成 `dirtytalkApp` / `loverspaceApp`，
+  而换会话重绑表（`ST_PHONE_REBIND_APP_KEYS`）与懒加载表里的键一直是 `dtApp` / `loverApp` ⇒
+  lifecycle 门报「定义了 onChatChanged 但无任何接线路径」。改成与表一致的键后转绿。
+  这条说明：**被并 App 的 `VirtualPhone.<key>` 槽位名不是随便起的**，它是壳与重绑表之间的契约。
+
+### 第一阶段收口：入口 16 个 · 合并已完成，下一步才是「真融合」
+- **现状**：注册入口 **16**（wechat / weibo / honey / games / wangxiang / phone / diary / music / album /
+  settings / health / memory / reading / asset / archive / daily）；已并入宿主、模块本体与视图**一行未删**的
+  App **90** 只（见 `scripts/app-entry-ratchet.mjs` 的读数行）。
+- **这一阶段做成的是「入口收敛」**：注册位、懒加载路由、库条目、矩阵行撤掉，能力靠宿主页签 + 代理 shell 挂载。
+  **还没做成的是「真融合」**——被并的 App 仍然以「一个完整的、独立的 App」的形态活在页签体里：
+  自己持有 `phoneShell` 读数口（走代理）、自己的页签条、自己的 `onChatChanged`、自己的存储前缀、
+  自己的一套 `<id>.v3.css` / `<id>.v4.css`。用户在页签里点开的仍然是「另一个 App」，不是一个页面的一个区块。
+- **第二阶段要做的三件事**（按代价从低到高，下一轮从这里接着做）：
+  ① **槽位与生命周期统一**：被并实例不再各挂 `window.VirtualPhone.<key>`，改由宿主的一个注册表持有；
+  换会话只调宿主的 `rebind()`，宿主按表转发 —— 现在这张表在两个地方各写一遍（`ST_PHONE_REBIND_APP_KEYS`
+  与宿主的 `_ensureSubApps`），已经出过一次键名漂移（见上一节的 honey 缺陷）。
+  ② **样式合流**：合并后 `<id>.v4.css` 与 `<id>.v3.css` 仍按「一只 App 一份」投递，页签体里其实只用到
+  其中几块；第二阶段按「宿主一份 + 各档差量」重排，顺带把 `ensureMergedAppAssets` 的三次投递收成一次。
+  ③ **视图去壳**：真正「成为所属 App 的一部分」要求被并的视图不再自带整页骨架（标题栏 / 页签条 / 滚动容器），
+  而是接受宿主给的区块容器。这一刀要逐只改视图，代价最高，也最接近用户说的「不是独立的存在」。
+- **纪律不变**：任何一步都不许「为了让判据变绿」而删功能；判据只换规格、不删判据；
+  入口数只许降（`app-entry-ratchet` 的 ceiling 已到 16）。

@@ -45,7 +45,27 @@ const hubUp = await waitFor(() => {
 report({ name: 'memory-host-hub', ok: !!hubUp, detail: 'memory 首屏 .memory-hub / .memory-hub-body / .host-tab-bar 同在 = ' + !!hubUp });
 const tabs = hubUp ? [...cur().querySelectorAll('.memory-hub [data-host-tab]')] : [];
 const ids = tabs.map((t) => t.getAttribute('data-host-tab'));
-report({ name: 'memory-host-tab-count', ok: tabs.length === 6, detail: '页签数=' + tabs.length + ' [' + ids.join(',') + ']' });
+/* [R30 · 第 20 组] 页签数改成**活锚**：`1 + 别名表里落 memory 的子 App 数`。
+ *   死值（本轮实测 4 / 5 / 6 / 11）每推进一组合并就红一次，而它守的语义是「并进来的都必须有档」，
+ *   与具体条数无关 —— 判据值一律取自 config/app-merge-aliases.js 这张真源。 */
+let kidIds = [];
+try {
+  const am = await import('/config/app-merge-aliases.js');
+  kidIds = Object.keys(am.MERGED_APP_TABS).filter((k) => am.mergedHostOf(k) === 'memory');
+} catch (_e) { kidIds = []; }
+const seenTabIds = tabs.map((t) => t.getAttribute('data-host-tab'));
+const absentKids = kidIds.filter((k) => !seenTabIds.includes(k));
+report({
+  name: 'memory-host-tab-count',
+  ok: kidIds.length > 0 && tabs.length === kidIds.length + 1,
+  detail: '页签数=' + tabs.length + ' 应为 本体1+别名表子App' + kidIds.length + ' [' + seenTabIds.join(',') + ']',
+});
+report({
+  name: 'memory-host-tab-kids',
+  ok: kidIds.length > 0 && absentKids.length === 0,
+  detail: '别名表登记落 memory 的子 App ' + kidIds.length + ' 只，缺页签：[' + absentKids.join(',') + ']',
+});
+
 const labels = tabs.map((t) => String(t.textContent || '').trim());
 report({
   name: 'memory-host-tab-labels',
@@ -75,16 +95,18 @@ const SUB_ROOTS = [
 for (const [tab, sel, label] of SUB_ROOTS) {
   const clicked = clickTab(tab);
   const mounted = clicked ? await waitFor(() => {
-    const body = cur() && cur().querySelector('.memory-hub-body');
+/* [R30 · 第 20 组] memory 的页签体从「每次重建一个」改成「每档一个常驻 div」（ensureHostBodies），
+ *   于是 `.memory-hub-body` 不再唯一：quereySelector 拿到的是第一个（永远是「记忆」那一档），
+ *   判据以为「点了没切档」而恒红。改成**按属性选**（选中目标档自己那个），语义一条未变。 */
+    const body = cur() && cur().querySelector('.memory-hub-body[data-host-body="' + tab + '"]');
     if (!body) return false;
-    if (body.getAttribute('data-host-body') !== tab) return false;
     return !!body.querySelector(sel);
   }, { timeoutMs: 8000, stepMs: 50 }) : false;
   report({
     name: 'tab-mount-' + tab,
     ok: !!mounted,
     detail: label + '：点页签=' + clicked + ' / 根 ' + sel + ' 挂上=' + !!mounted
-      + ' / 子节点=' + (cur() && cur().querySelector('.memory-hub-body') ? cur().querySelector('.memory-hub-body').querySelectorAll('*').length : 0),
+      + ' / 子节点=' + (cur() && cur().querySelector('.memory-hub-body[data-host-body="' + tab + '"]') ? cur().querySelector('.memory-hub-body[data-host-body="' + tab + '"]').querySelectorAll('*').length : 0),
   });
 }
 /* 三、切回记忆档：整层换 innerHTML 后页签条必须还在，记忆本体重新画出来 */
@@ -104,9 +126,8 @@ report({
 await new Promise((res) => setTimeout(res, 500));
 openApp({ appId: 'sourcebook' });
 const redirected = await waitFor(() => {
-  const body = cur() && cur().querySelector('.memory-hub-body');
+  const body = cur() && cur().querySelector('.memory-hub-body[data-host-body="sourcebook"]');
   if (!body) return false;
-  if (body.getAttribute('data-host-body') !== 'sourcebook') return false;
   return !!body.querySelector('.sbr-root');
 }, { timeoutMs: 10000, stepMs: 50 });
 report({
@@ -130,9 +151,8 @@ report({
 await new Promise((res) => setTimeout(res, 500));
 openApp({ appId: 'magazine' });
 const redirected2 = await waitFor(() => {
-  const body = cur() && cur().querySelector('.memory-hub-body');
+  const body = cur() && cur().querySelector('.memory-hub-body[data-host-body="magazine"]');
   if (!body) return false;
-  if (body.getAttribute('data-host-body') !== 'magazine') return false;
   return !!body.querySelector('.mgz-root');
 }, { timeoutMs: 10000, stepMs: 50 });
 report({

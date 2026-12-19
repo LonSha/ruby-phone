@@ -469,9 +469,13 @@ test('D3 ★★ 矩阵声明侧与引擎源表双向对账：本切片六件 F2 
     const problems = matrixF2Judge(ROOT);
     assert.deepEqual(problems, [], problems.join(' | '));
     /* 反向自证：把六件里的某一格改回 false，同款判据必须能看见（防「判据读的是自己声明的表」）。 */
-    const dir = damage(MATRIX_REL, '{ appId: ' + DQ + 'traveldesk' + DQ + ', name:', '{ appId: ' + DQ + 'traveldesk_x' + DQ + ', name:');
+    /* [R30] 夹具从 traveldesk 换成 daily：本切片六件已全部并进宿主（traveldesk→asset、
+     *   summdesk/annidate→daily、musicdesk→music、pixiv/lofter→weibo），矩阵里不再有被并件自己的行。
+     *   拿 traveldesk 当锚点会 0 命中（破坏静默不生效、反向自证退化成恒绿），故改用**宿主行**
+     *   daily —— 判据读的正是这一行该不该是 true。判据口径一字未改。 */
+    const dir = damage(MATRIX_REL, '{ appId: ' + DQ + 'daily' + DQ + ', name:', '{ appId: ' + DQ + 'daily_x' + DQ + ', name:');
     const after = matrixF2Judge(dir);
-    assert.ok(after.some((p) => p.indexOf('traveldesk') >= 0), '★ 判据必须真读矩阵，改坏即红：' + after.join(' | '));
+    assert.ok(after.some((p) => p.indexOf('daily') >= 0), '★ 判据必须真读矩阵，改坏即红：' + after.join(' | '));
 });/* ══════════════════════════ E 面 负控制（真源码破坏，只落副本树） ══════════════════════════ */
 test('E1 ★★★ 破坏源侧靶心（把旅行费用那条源的 meta.ref 去掉）⇒ B0 文本面判据必须转红', async () => {
     const anchor = 'meta: { ref: buildOpenRef(' + Q + 'expense' + Q + ', id, ' + Q + 'traveldesk' + Q + ') }';

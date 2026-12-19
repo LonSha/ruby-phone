@@ -125,7 +125,66 @@ const CATBOX_PRELOAD_ASSETS = [
     new URL('./catbox/assets/tzxf.png', import.meta.url).href
 ];
 
+/* [R30 · 第 25 组] 游戏大厅当宿主：把七只玩法/工具件挂成页签（本体与视图一行未改，走代理 shell）。 */
+import { renderMergedHost, mergedAppShell } from '../../config/app-merge-host.js';
+import { GamesProtocolApp } from './games-protocol-app.js';
+import { GachaApp } from '../gacha/gacha-app.js';
+import { PokerEvalApp } from './poker/poker-eval-app.js';
+import { WerewolfRulesApp } from './werewolf/werewolf-rules-app.js';
+import { UndercoverRulesApp } from './undercover/undercover-rules-app.js';
+import { CheatApp } from '../cheat/cheat-app.js';
+import { MofoApp } from '../mofo/mofo-app.js';
+const GAMES_HOST_TABS = [
+    { id: 'games', label: '游戏大厅' },
+    { id: 'gamesprotocol', label: '游戏协议' },
+    { id: 'gacha', label: '幸运转盘' },
+    { id: 'pokereval', label: '牌型评估' },
+    { id: 'wwrules', label: '狼人杀规则' },
+    { id: 'ucrules', label: '卧底规则' },
+    { id: 'cheat', label: '金手指' },
+    { id: 'mofo', label: '魔坊' }
+];
 export class GamesApp extends PokerApp {
+    /* [R30 · 第 25 组] 旧入口的页签投递口（内联数组，v3650 B 组按 shape array 对账）。 */
+    setTab(tab) {
+        const t = String(tab || '');
+        const ok = ['games', 'gamesprotocol', 'gacha', 'pokereval', 'wwrules', 'ucrules', 'cheat', 'mofo'];
+        if (!ok.includes(t)) return;
+        this._hostTab = t;
+    }
+    /* 宿主壳：大厅那一档走父类的 render（原样），被并档画进页签体。 */
+    render() {
+        return renderMergedHost(this, {
+            self: 'games',
+            tabs: GAMES_HOST_TABS,
+            container: () => this._hostContainer(),
+            selfRender: () => super.render(),
+            subs: () => this._ensureSubApps(),
+            maxCols: 4
+        });
+    }
+    _hostContainer() {
+        if (typeof document === 'undefined') return null;
+        try { return document.querySelector('.phone-view-current'); } catch (_e) { return null; }
+    }
+    /* 七只被并进来的玩法/工具件懒建（挂 window.VirtualPhone.<key>：换会话重绑表按 key 找）。 */
+    _ensureSubApps() {
+        const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
+        if (!this._subShell) this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
+        const sub = this._subShell;
+        const storage = this.storage;
+        if (!this._gamesprotocolApp) this._gamesprotocolApp = hasVp ? (window.VirtualPhone.gamesProtocolApp = new GamesProtocolApp(sub, storage)) : new GamesProtocolApp(sub, storage);
+        if (!this._gachaApp) this._gachaApp = hasVp ? (window.VirtualPhone.gachaApp = new GachaApp(sub, storage)) : new GachaApp(sub, storage);
+        if (!this._pokerevalApp) this._pokerevalApp = hasVp ? (window.VirtualPhone.pokerEvalApp = new PokerEvalApp(sub, storage)) : new PokerEvalApp(sub, storage);
+        if (!this._wwrulesApp) this._wwrulesApp = hasVp ? (window.VirtualPhone.wwRulesApp = new WerewolfRulesApp(sub, storage)) : new WerewolfRulesApp(sub, storage);
+        if (!this._ucrulesApp) this._ucrulesApp = hasVp ? (window.VirtualPhone.ucRulesApp = new UndercoverRulesApp(sub, storage)) : new UndercoverRulesApp(sub, storage);
+        if (!this._cheatApp) this._cheatApp = hasVp ? (window.VirtualPhone.cheatApp = new CheatApp(sub, storage)) : new CheatApp(sub, storage);
+        if (!this._mofoApp) this._mofoApp = hasVp ? (window.VirtualPhone.mofoApp = new MofoApp(sub, storage)) : new MofoApp(sub, storage);
+        return {
+            gamesprotocol: this._gamesprotocolApp, gacha: this._gachaApp, pokereval: this._pokerevalApp,
+            wwrules: this._wwrulesApp, ucrules: this._ucrulesApp, cheat: this._cheatApp, mofo: this._mofoApp
+        };
+    }
     constructor(phoneShell, storage) {
         super(phoneShell, storage);
         this.game2048Data = new Game2048Data(storage);
@@ -877,6 +936,15 @@ export class GamesApp extends PokerApp {
     }
 
     onChatChanged(storage = this.storage) {
+        /* [R30 · 第 25 组] 七只被并子 App 各有 onChatChanged（重绑表按 key 直接调）；
+         *   这里连实例一起丢，下次点页签重建。 */
+        this._gamesprotocolApp = null;
+        this._gachaApp = null;
+        this._pokerevalApp = null;
+        this._wwrulesApp = null;
+        this._ucrulesApp = null;
+        this._cheatApp = null;
+        this._mofoApp = null;
         this.storage = storage || this.storage;
         this.catboxView?.destroy?.();
         this.catboxData = new CatboxData(this.storage);

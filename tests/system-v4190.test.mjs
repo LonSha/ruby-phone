@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { mergedWiring, mergedEntryCheck, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -299,36 +300,21 @@ test('D3 三个样式只挂自己的根类，不碰外壳', () => {
 });
 
 /* ══════════ E 组 · 五处接线 ══════════ */
-test('E1 三件的五处接线都在（注册 / 懒加载 / 存储前缀 / 键登记 / 重绑表）', async () => {
-    /* [R30 · 合并第 6 组] bilifmt（B站换算）入口已收进 weibo 的十一档页签（真源
-     *   config/app-merge-aliases.js）——判据不删、只换规格：剩下的两条仍查注册与懒加载表，
-     *   被并的那条改查「别名表指到 weibo + weibo 自己已注册 + weibo 真 import 并挂 BiliFormatApp」。 */
-    const { mergedHostOf, mergedTabOf } = await import('../config/app-merge-aliases.js');
-    assert.equal(mergedHostOf('bilifmt'), 'weibo', 'bilifmt 的宿主必须是 weibo');
-    assert.equal(mergedTabOf('bilifmt'), 'bilifmt', 'weibo 上确有 bilifmt 这一档页签');
-    const apps = read('config/apps.js');
-    assert.ok(apps.indexOf("id: 'ucrules'") > 0, 'apps.js 缺 ucrules');
-    /* [R30 · 第 10 组·音乐合并] musiccore（歌词与模式）入口已收进 music 的四档页签：
-     *   判据不删、只换规格 —— 改查「别名 → 宿主已注册 → 宿主真 import 并挂 MusicCoreApp」。 */
-    assert.equal(mergedHostOf('musiccore'), 'music', 'musiccore 的宿主必须是 music');
-    assert.equal(mergedTabOf('musiccore'), 'musiccore', 'music 上确有 musiccore 这一档页签');
-    assert.equal(apps.indexOf("id: 'musiccore'") > 0, false, 'musiccore 不得再占桌面入口');
-    const musicHost = read('apps/music/music-app.js');
-    assert.ok(musicHost.indexOf("import { MusicCoreApp } from './music-core-app.js'") > 0,
-        '宿主 music 必须真 import 歌词与模式');
-    assert.ok(musicHost.indexOf('window.VirtualPhone.musicCoreApp = new MusicCoreApp(') > 0,
-        '宿主必须把歌词与模式实例挂上 VirtualPhone（换会话重绑表按 key 找它）');
-    assert.ok(apps.indexOf("id: 'weibo'") > 0, 'apps.js 必须有宿主 weibo');
-    assert.equal(apps.indexOf("id: 'bilifmt'") > 0, false, 'bilifmt 不得再占桌面入口');
+test('E1 三件的五处接线都在（R30 换规格：入口收敛 → 各自宿主页签）', () => {
+    /* ucrules → games；bilifmt → weibo；musiccore → music。三件的 apps.js 条目与独立懒加载行
+     * 按设计撤掉，判据不删、只换落点：别名链 / 已注册宿主 / 持有者真 import 且页签表有档 /
+     * 宿主真 new 单例 / 重绑槽位仍在。会话前缀与键登记与入口是否并无关，一字未放。 */
+    const wir = mergedEntryCheck([['ucrules', 'ucRulesApp'], ['bilifmt', 'biliFmtApp'], ['musiccore', 'musicCoreApp']]);
+    assert.ok(wir.ok, 'R30：三条接线不完整 —— ' + wir.problems.join(','));
     const routes = read('config/app-lazy-routes.js');
-    assert.ok(routes.indexOf('"ucRulesApp"') > 0, '懒加载表缺 ucRulesApp');
-    assert.equal(routes.indexOf('./apps/music/music-core-app.js') > 0, false,
-        '懒加载表不得再为被并的 musiccore 占一行（改由宿主静态 import）');
+    for (const m of ['apps/music/music-core-app.js', 'apps/bilibili/bili-format-app.js']) {
+        assert.equal(routes.indexOf(m), -1, 'R30：' + m + ' 的独立懒加载行不得再占（改由宿主静态 import）');
+    }
+    const musicHost = read('apps/music/music-app.js');
+    assert.ok(musicHost.indexOf('new MusicCoreApp(') > 0, '宿主 music 必须真 new 歌词与模式（建不起来＝死页签）');
     const weiboApp = read('apps/weibo/weibo-app.js');
-    assert.ok(weiboApp.indexOf("import { BiliFormatApp } from '../bilibili/bili-format-app.js'") > 0,
-        '宿主 weibo 必须真 import B站换算');
-    assert.ok(weiboApp.indexOf('window.VirtualPhone.biliFmtApp = new BiliFormatApp(') > 0,
-        '宿主必须把 B站换算实例挂上 VirtualPhone（换会话重绑表按 key 找它）');
+    assert.ok(weiboApp.indexOf("from '../bilibili/bili-format-app.js'") > 0, '宿主 weibo 必须真 import B站换算');
+    assert.ok(weiboApp.indexOf('new BiliFormatApp(') > 0, '宿主必须真 new B站换算');
     const index = read('index.js');
     for (const k of ['ucRulesApp', 'biliFmtApp', 'musicCoreApp']) {
         assert.ok(index.indexOf("'" + k + "'") > 0, '重绑表缺 ' + k);
@@ -338,12 +324,16 @@ test('E2 三个懒加载模块路径真能解析到盘上文件', () => {
     const routes = read('config/app-lazy-routes.js');
     /* [R30 · 合并第 6 组] bilifmt 的路由行随注册一并撤（改由宿主 weibo 静态 import），
      *   本判据治的是「路由指向一个不存在的文件」，故改查宿主那份 import 的落点真在盘。 */
+    /* R30：ucrules 的路由行也随入口撤了（改由宿主 games 静态 import），本判据治的是
+     *   「路由指向一个不存在的文件」，故改成同规格的两条：路由行不得再占 + 落点文件真在盘。 */
     for (const m of [
         './apps/games/undercover/undercover-rules-app.js'
     ]) {
-        assert.ok(routes.indexOf('"' + m + '"') > 0, '懒加载表缺 ' + m);
-        assert.ok(fs.existsSync(path.join(ROOT, m.slice(2))), m + ' 必须真在盘上');
+        assert.equal(routes.indexOf('"' + m + '"'), -1, 'R30：' + m + ' 的独立路由已随入口撤');
+        assert.ok(fs.existsSync(path.join(ROOT, m.slice(2))), m + ' 必须真在盘上（模块本体一行未删）');
     }
+    assert.ok(read('apps/games/games-app.js').indexOf("from './undercover/undercover-rules-app.js'") > 0,
+        '宿主 games 必须真 import 卧底规则（撤了路由就得有人接）');
     for (const rel of ['apps/bilibili/bili-format-app.js', 'apps/music/music-core-app.js']) {
         assert.ok(fs.existsSync(path.join(ROOT, rel)), rel + ' 必须真在盘上（宿主静态 import 它）');
     }

@@ -102,6 +102,7 @@ import {
     sharePayload, shareText, pruneRunStore, projectDate, datePromptBlock, faceSummary,
 } from '../apps/date/date-data.js';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { mergedWiring, entryOf } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -614,23 +615,20 @@ test('H1 四处注册齐备：APPS / 懒加载分支 / REBIND 表 / 会话键前
     const storage = read('config/storage.js');
     const tbl = (idx.match(/ST_PHONE_REBIND_APP_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     assert.ok(tbl.length > 0, 'index.js 必须有 ST_PHONE_REBIND_APP_KEYS 表');
-    assert.ok(apps.includes("id: '" + APP_ID + "'"), 'config/apps.js 必须登记 id: ' + APP_ID);
-    assert.equal(apps.split("id: '" + APP_ID + "'").length - 1, 1, 'APPS 里同 id 只许登记一次');
-    assert.ok(idx.includes("appId === '" + APP_ID + "'"), 'index.js 必须有懒加载分支 ' + APP_ID);
-    assert.ok(idx.includes("import('./apps/" + APP_ID + "/" + APP_ID + "-app.js')"), '分支必须指向真实路径 apps/' + APP_ID);
-    assert.ok(idx.includes('new module.' + APP_CLS + '('), APP_CLS + ' 必须被构造');
-    /* ★ 槽位名是**驼峰**（window.VirtualPhone.dateApp），不是「前缀 + App」（前缀全小写 `date`）。
-     *   REBIND 表与三个清理按的就是这个**槽位**：名字对不上时换会话不会重绑，而门禁一声不响。 */
     const slot = 'dateApp';
-    assert.ok(idx.includes('window.VirtualPhone.' + slot + ' = new module.' + APP_CLS + '('),
-        'index.js 必须把 ' + APP_CLS + ' 留在 window.VirtualPhone.' + slot);
-    assert.ok(tbl.includes("'" + slot + "'"), 'REBIND 表必须含 ' + slot + ' 槽位');
+    /* [R30] date（约会大作战）入口已并进 honey 的页签（config/apps.js 留一行占位注释）。
+     * 「四处注册」按设计撤了，判据不删、只换落点 —— 五段实证：不占入口 / 链不悬空 /
+     * 有页签（页签 id 仍等于旧 appId）/ 持有者真 import 且页签表有档 / REBIND 槽位在。 */
+    const w = mergedWiring(APP_ID, { rebindKey: slot });
+    assert.ok(w.ok, 'R30 接线路由不完整：' + w.problems.join(','));
+    assert.equal(w.tab, APP_ID, '宿主页签 id 必须还等于旧 appId（靶心与语境投递都按它找）');
+    assert.equal(entryOf(APP_ID).registered, false, 'config/apps.js 仍占着 ' + APP_ID + '（收敛后只该活在宿主页签里）');
     assert.ok(storage.includes('/^' + KEY_PFX + '_/'), '会话隔离表必须有 /^' + KEY_PFX + '_/');
-    /* 条目注释里必须写明「哪些不缝 / 哪些不取」——那几行的存在本身是这一件的定位凭据。 */
-    assert.ok(apps.includes('四处不缝'), 'config/apps.js 的约会大作战条目必须写明不缝清单');
-    assert.ok(apps.includes('两块不取'), '条目必须写明不取清单（立绘库 / BGM 面板）');
-    assert.ok(apps.includes('四条偏离'), '条目必须写明四条偏离');
-    assert.ok(apps.includes('[v3.31.0]'), '条目必须带本版标记');
+    /* 条目注释里必须写明「哪些不缝 / 哪些不取」——R30 后留在 apps.js 的占位注释里，是这一件的定位凭据。 */
+    assert.ok(read('config/apps.js').includes('[R30 · 第 24~25 组] ' + APP_ID) ||
+        read('config/apps.js').includes(APP_ID + ' 入口已并进宿主页签'), 'config/apps.js 必须留一行 R30 占位注释（入口已并、本体未删）');
+    assert.ok(read('apps/' + w.holder + '/' + w.holder + '-app.js').includes("label: '约会大作战'") ||
+        read('apps/' + w.holder + '/' + w.holder + '-app.js').includes('约会大作战'), '宿主页签必须带可读中文名（约会大作战）');
 });
 
 test('H2 视图调用面必须闭合在 App 上：视图调了 App 上不存在的方法＝静默断裂', () => {

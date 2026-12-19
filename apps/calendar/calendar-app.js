@@ -401,11 +401,12 @@ export class CalendarApp {
         this.calendarView.render({ syncStoryDate: true });
     }
 
-    attachPhoneShell(phoneShell) {
-        if (!phoneShell) return;
-        this.phoneShell = phoneShell;
-        if (this.calendarView) this.calendarView.app = this;
-    }
+    /* [R30 · 第 23 组删除] 这里原本有个 `attachPhoneShell(phoneShell)` 改接适配口：
+     *   index.js 的日历内联分支「实例已存在 ⇒ 把新 shell 接上再渲染」用过它。
+     *   入口并进 daily 之后，日历实例**只**由 daily 的 _ensureSubApps 创建，构造时就拿到
+     *   代理 shell，那条「先有实例、后换 shell」的路径不再存在（method-consumption 判据实测
+     *   全仓零调用）。留着它等于把「已死但看着像入口」的方法摆在公开面上，故删。
+     *   真需要换 shell 时用构造期注入（本类构造签名就是 (phoneShell, storage)）。 */
 
     handleSwipeBack() {
         const domCurrentView = document.querySelector('.phone-view-current');

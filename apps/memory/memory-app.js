@@ -135,6 +135,14 @@ import { MagazineApp } from '../magazine/magazine-app.js';
 import { MemtableApp } from '../memtable/memtable-app.js';
 import { CotdeskApp } from '../cotdesk/cotdesk-app.js';
 import { KettleApp } from '../kettle/kettle-app.js';
+/* [R30 · 第 20 组] 上游记忆插件的六面：图谱 / 全局搜索 / 剧情线 / 群像 / 地点图景 / 档案。
+ *   六只本体与视图一行未改，走 mergedAppShell 代理挂载（挂载点由宿主当场指定）。 */
+import { GraphApp } from './graph-app.js';
+import { SearchApp } from '../search/search-app.js';
+import { PlotlineApp } from '../plotline/plotline-app.js';
+import { CharsApp } from '../chars/chars-app.js';
+import { PlaceApp } from '../place/place-app.js';
+import { ProfileApp } from '../profile/profile-app.js';
 import {
   ensureMergedAppAssets, hostTabBarHtml, bindHostTabBar, mergedAppShell,
   ensureHostBodies, refreshHostTabBar
@@ -151,7 +159,14 @@ const MEMORY_HOST_TABS = [
   /* [R30 · 第 15 组] 案头三件 */
   { id: 'memtable', label: '结构化记忆案头' },
   { id: 'cotdesk', label: '思维链案头' },
-  { id: 'kettle', label: '对话水壶' }
+  { id: 'kettle', label: '对话水壶' },
+  /* [R30 · 第 20 组] 上游记忆插件六面 */
+  { id: 'graph', label: '图谱' },
+  { id: 'search', label: '全局搜索' },
+  { id: 'plotline', label: '剧情线' },
+  { id: 'chars', label: '群像' },
+  { id: 'place', label: '地点图景' },
+  { id: 'profile', label: '档案' }
 ];
 export class MemoryApp {
   constructor(phoneShell, storage) {
@@ -177,6 +192,13 @@ export class MemoryApp {
     this._memtableApp = null;
     this._cotdeskApp = null;
     this._kettleApp = null;
+    /* [R30 · 第 20 组] 上游记忆插件六面的懒建槽位。 */
+    this._graphApp = null;
+    this._searchApp = null;
+    this._plotlineApp = null;
+    this._charsApp = null;
+    this._placeApp = null;
+    this._profileApp = null;
     this._proxyTarget = null;
     this._subShell = mergedAppShell(this.phoneShell, () => this._proxyTarget);
   }
@@ -187,14 +209,18 @@ export class MemoryApp {
   setTab(tab) {
     const t = String(tab || '');
     const ok = ['memory', 'sourcebook', 'playbook', 'recall', 'lexiscore', 'magazine',
-        'memtable', 'cotdesk', 'kettle'];
+        'memtable', 'cotdesk', 'kettle',
+        'graph', 'search', 'plotline', 'chars', 'place', 'profile'];
     if (!ok.includes(t)) return;
     this._hostTab = t;
   }
   /* 5 个被并进来的 App 懒建；仍挂在 window.VirtualPhone.<key> 上（换会话重绑表按 key 找它们
    *   调 onChatChanged，见 index.js 的 ST_PHONE_REBIND_APP_KEYS）。 */
   _ensureSubApps() {
-    const shell = this.phoneShell;
+    const shell = this._subShell;
+        /* [R30 · 第 20 组·统一挂载口] 子实例一律用**代理 shell**：前几组只把后加的几只接上代理，早期并进的那批拿的是真 shell，
+         *   渲染写回主屏布层（而不是本档页签体）⇒ 页签体空白、内容跑到外层。浏览器门 r30-*-host 实测：
+         *   tab-mount-xhs / -tieba / -punchcard 等 20 多条“子节点=0”。改成同一个代理后，子 App 模块本体与视图一行未改。 */
     const storage = this.storage;
     const hasVp = (typeof window !== 'undefined' && window.VirtualPhone);
     if (!this._sourcebookApp) this._sourcebookApp = hasVp ? (window.VirtualPhone.sourcebookApp = new SourcebookApp(shell, storage)) : new SourcebookApp(shell, storage);
@@ -207,10 +233,19 @@ export class MemoryApp {
     if (!this._memtableApp) this._memtableApp = hasVp ? (window.VirtualPhone.memtableApp = new MemtableApp(sub, storage)) : new MemtableApp(sub, storage);
     if (!this._cotdeskApp) this._cotdeskApp = hasVp ? (window.VirtualPhone.cotdeskApp = new CotdeskApp(sub, storage)) : new CotdeskApp(sub, storage);
     if (!this._kettleApp) this._kettleApp = hasVp ? (window.VirtualPhone.kettleApp = new KettleApp(sub, storage)) : new KettleApp(sub, storage);
+    /* [R30 · 第 20 组] 六面同样走代理 shell，挂在 window.VirtualPhone.<key> 上（换会话重绑表按 key 找）。 */
+    if (!this._graphApp) this._graphApp = hasVp ? (window.VirtualPhone.graphApp = new GraphApp(sub, storage)) : new GraphApp(sub, storage);
+    if (!this._searchApp) this._searchApp = hasVp ? (window.VirtualPhone.searchApp = new SearchApp(sub, storage)) : new SearchApp(sub, storage);
+    if (!this._plotlineApp) this._plotlineApp = hasVp ? (window.VirtualPhone.plotlineApp = new PlotlineApp(sub, storage)) : new PlotlineApp(sub, storage);
+    if (!this._charsApp) this._charsApp = hasVp ? (window.VirtualPhone.charsApp = new CharsApp(sub, storage)) : new CharsApp(sub, storage);
+    if (!this._placeApp) this._placeApp = hasVp ? (window.VirtualPhone.placeApp = new PlaceApp(sub, storage)) : new PlaceApp(sub, storage);
+    if (!this._profileApp) this._profileApp = hasVp ? (window.VirtualPhone.profileApp = new ProfileApp(sub, storage)) : new ProfileApp(sub, storage);
     return {
       sourcebook: this._sourcebookApp, playbook: this._playbookApp, recall: this._recallApp,
       lexiscore: this._lexiscoreApp, magazine: this._magazineApp,
-      memtable: this._memtableApp, cotdesk: this._cotdeskApp, kettle: this._kettleApp
+      memtable: this._memtableApp, cotdesk: this._cotdeskApp, kettle: this._kettleApp,
+      graph: this._graphApp, search: this._searchApp, plotline: this._plotlineApp,
+      chars: this._charsApp, place: this._placeApp, profile: this._profileApp
     };
   }
   /* 记忆本体（页签壳的第 0 档）：原 render() 那三行原样搬进这里 —— 换的是挂载点，不是行为。 */

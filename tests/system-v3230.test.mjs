@@ -158,7 +158,17 @@ test('v3230 F3. ★★★★ 真源码破坏：摘掉瞬态容忍（直接 cpSyn
     const anchor = "    let lastErr = null;";
     assert.equal(orig.split(anchor).length - 1, 1, '破坏锚点应恰中 1 次');
     const broken = orig.replace(anchor, "    return fs.cpSync(src, dest, cpOpts);" + NL + "    let lastErr = null;");
-    const brokenFile = path.join(mkTmp(), 'mirror_broken.mjs');
+    const tmpRoot = mkTmp();
+    /* [R30 · 第 20~28 组] 破坏副本必须能**解析它自己的 import**：`_mirror_tree.mjs`
+     *   现在静态 import `../config/app-merge-aliases.js`（被并兄弟清单的真源）。
+     *   原先直接把破坏副本丢进任意临时目录，那句相对 import 落到 `/tmp/config/...`
+     *   ⇒ ERR_MODULE_NOT_FOUND，判据根本没跑到，报出来却像「破坏没反应」。
+     *   故在临时目录里搭出同构两级：`<tmp>/tests/` 放破坏副本、`<tmp>/config/` 放真源。 */
+    fs.mkdirSync(path.join(tmpRoot, 'tests'), { recursive: true });
+    fs.mkdirSync(path.join(tmpRoot, 'config'), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, 'config', 'app-merge-aliases.js'),
+        path.join(tmpRoot, 'config', 'app-merge-aliases.js'));
+    const brokenFile = path.join(tmpRoot, 'tests', 'mirror_broken.mjs');
     fs.writeFileSync(brokenFile, broken);
     assert.notEqual(fs.readFileSync(brokenFile, 'utf8'), orig, '破坏必须真改变源码');
     const mod = await import(pathToFileURL(brokenFile).href + '?brk=' + Date.now());

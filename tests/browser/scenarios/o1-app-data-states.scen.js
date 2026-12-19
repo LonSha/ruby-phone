@@ -21,6 +21,11 @@
  *   故读数里逐条带 `fixture=data-injected` 标记，与真宿主读数分报。
  * ============================================================ */
 import { installBrowserHost, waitFor } from '/tests/browser/host-stub.mjs';
+/* [R30] 入口落点一律从**真源**反解，不再在夹具里手抄 host/tab ——
+ *   手抄正是这次 8 条假红的根因：clock 第 11 组并入 focus，而 focus 自己又是 daily 的一档
+ *   （两跳链 clock → focus → daily），手抄的 host:'focus' 连注册表 config/apps.js 都查不到。
+ *   mergedChainOf 与 tests/_merged_entry.mjs 的 entryOf 同源（config/app-merge-aliases.js）。 */
+import { mergedChainOf } from '/config/app-merge-aliases.js';
 
 /* ---------- 数据夹具：按模块分组，每组都是**该 App 真会读到的那几个键** ----------
  * 键名取自产品源码（`apps/**` 里 `storage.get(...)` 的字面量），不是编的。
@@ -174,18 +179,20 @@ const byId = new Map(mod.APPS.map((a) => [a.id, a]));
 const TARGETS = [
   { id: 'diary', group: 'diary' },
   { id: 'music', group: 'music' },
-  { id: 'clock', group: 'clock' },
-  /* 第 2 组 · 财务合并：ledger 的入口已收进 asset（四档页签 资产/钱袋/账本/记账）。 */
-  { id: 'ledger', group: 'ledger', host: 'asset', tab: 'ledger' },
+  { id: 'clock', group: 'clock' },      /* 第 11 组 → focus；focus 又是 daily 一档（两跳） */
+  { id: 'ledger', group: 'ledger' },    /* 第 2 组  → asset#ledger */
   { id: 'games', group: 'gamehall' },
 ];
 let opened = 0;
 let failures = 0;
 for (const t of TARGETS) {
-  /* 被并 App 没有自己的图标：要点的那个入口是**宿主**的（t.host）；没有宿主就是自己。 */
-  const wantId = t.host || t.id;
+  /* 被并 App 没有自己的图标：要点的那个入口是**最外层宿主**的。
+   *   ★ [R30] 由 mergedChainOf 现读反解（hops=0 ⇒ 自己有图标；hops≥1 ⇒ 点 chain.host），
+   *   两跳链也不会漏：chain.tab 是**中间宿主那一档**，chain.innerTab 是本件自己的页签名。 */
+  const chain = mergedChainOf(t.id);
+  const wantId = chain.hops > 0 ? chain.host : t.id;
   if (!byId.has(wantId)) {
-    report({ name: 'data-open:' + t.id, ok: false, detail: 'config/apps.js 里没有这个 id（夹具与入口表脱节）：' + wantId });
+    report({ name: 'data-open:' + t.id, ok: false, detail: '入口链反解后落到的宿主不在注册表（夹具与入口表脱节）：' + wantId + ' hops=' + chain.hops });
     failures += 1;
     continue;
   }
@@ -252,20 +259,33 @@ for (const t of TARGETS) {
   /* 被并 App：落到宿主页签壳后点开属于它的那一档（宿主页签条是宿主画的真按钮，
    *   data-host-tab=页签 id —— 与 config/app-merge-aliases.js 的 MERGED_APP_TABS 同源）。
    *   按钮不在场 = 旧入口投不进页签（「投了但没到」），照样算红。 */
+  /* 被并 App：落到宿主页签壳后逐跳点开属于它的那些档。
+   *   ★ [R30] 不再假设「一跳就到位」：hops 可能 >1（clock → focus → daily），
+   *   故按 mergedChainOf 的逆序逐跳点：先点中间宿主那一档（chain.tab），
+   *   再点本件自己那一档（chain.innerTab）。每一步都要求页签真在场 ——
+   *   「投了但没到」照样算红，判据没少一条。 */
   let tabNote = '';
-  if (t.tab) {
-    const sel = '[data-host-tab="' + t.tab + '"]';
-    await waitFor(() => !!document.querySelector(sel), { timeoutMs: 6000 });
-    const btn = document.querySelector(sel);
-    if (!btn) {
-      report({ name: 'data-open:' + t.id, ok: false, detail: '宿主 ' + t.host + ' 的页签条里没有 ' + t.tab + ' 这一档（旧入口投不进页签）' });
-      failures += 1;
-      continue;
-    }
+  const hopTabs = [];
+  if (chain.hops > 0 && chain.tab) hopTabs.push(chain.tab);
+  if (chain.hops > 1 && chain.innerTab) hopTabs.push(chain.innerTab);
+  let tabMiss = null;
+  for (const tabId of hopTabs) {
+    const sel = '.view-stack-container .phone-view-current [data-host-tab="' + tabId + '"]';
+    await waitFor(() => !!document.querySelector(sel), { timeoutMs: 8000 });
+    /* 多层宿主会同时存在多条页签条：取**文档序最后一个**（最深一层的宿主条）。 */
+    const all = [...document.querySelectorAll(sel)];
+    const btn = all.length ? all[all.length - 1] : null;
+    if (!btn) { tabMiss = tabId; break; }
     realClick(btn);
-    await window.__sleep(260);
-    tabNote = ' host=' + t.host + ' tab=' + t.tab + ' tabClicked=true';
+    await window.__sleep(320);
+    tabNote += ' hop=' + tabId + '(clicked)';
   }
+  if (tabMiss) {
+    report({ name: 'data-open:' + t.id, ok: false, detail: '入口链 ' + t.id + ' → ' + chain.host + ' 的页签条里没有 ' + tabMiss + ' 这一档（旧入口投不进页签） hops=' + chain.hops });
+    failures += 1;
+    continue;
+  }
+  if (hopTabs.length) tabNote = ' host=' + chain.host + tabNote;
   const vid = viewIdNow();
   const layer = vid ? document.querySelector('.view-stack-container [data-view-id="' + vid + '"]') : null;
   const box = boxOf(layer);
@@ -273,7 +293,16 @@ for (const t of TARGETS) {
   const texts = visibleText(layer);
   const shellIntact = !!document.querySelector('.phone-screen .view-stack-container')
     && document.querySelector('.phone-screen')?.classList.contains('screen-off') === false;
-  const ok = !!arrived && !!box && box.w > 0 && box.h > 0 && hit.ok && texts > 0 && shellIntact;
+  /* ★ [R30] 被并 App 的「首屏真渲染出夹具数据」不能拿宿主图层的 textNodes 冒充：
+   *   宿主图层里本来就装着页签条与其他档的 body，texts>0 恒真 —— 那是假绿，
+   *   正好和本仓「读声明不读行为」的禁忌同形。这里对被并目标另加一条**自己的靶心**：
+   *   宿主页签体 [data-host-body=<该档>] 必须真在场且自己有内容。合起来仍要求
+   *   图层可见可点 + 自己的 body 有字。 */
+  const selfTab = chain.hops > 0 ? (chain.innerTab || chain.tab) : null;
+  const tabBody = selfTab ? document.querySelector('.view-stack-container .phone-view-current [data-host-body="' + selfTab + '"]') : null;
+  const tabBodyTexts = tabBody ? visibleText(tabBody) : 0;
+  const tabBodyOk = !selfTab || (!!tabBody && tabBodyTexts > 0);
+  const ok = !!arrived && !!box && box.w > 0 && box.h > 0 && hit.ok && texts > 0 && shellIntact && tabBodyOk;
   if (!ok) failures += 1;
   report({
     name: 'data-open:' + t.id,
@@ -283,6 +312,7 @@ for (const t of TARGETS) {
       + ' box=' + (box ? box.w + 'x' + box.h : 'none')
       + ' hit=' + hit.why
       + ' textNodes=' + texts
+      + (selfTab ? (' hostBody[' + selfTab + ']=' + (tabBody ? 'in-place' : 'missing') + ' hostBodyText=' + tabBodyTexts) : '')
       + ' shellIntact=' + shellIntact,
   });
   opened += 1;

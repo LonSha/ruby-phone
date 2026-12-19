@@ -33,6 +33,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { copyTreeSafe } from './_mirror_tree.mjs';
 import { execFileSync } from 'node:child_process';
 import { withRouteSurface, routeSurface, readRepoTable, LAZY_ROUTE_TABLE_REL } from './_lazy_routes.mjs';
+import { mergedWiring, entryOf, holderOf, hostHolds } from './_merged_entry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -78,13 +79,21 @@ test('v299 A1. 三个模块落地，且导出面收敛到「真有消费点」�
     assert.equal(typeof SK_MOD.sourceKeyRulebook, 'function');
 });
 
-test('v299 A2. 四处接线：APPS / 懒加载分支 / 重绑表 / 外壳注册浮层', () => {
-    const apps = read('config/apps.js');
-    assert.ok(apps.includes("id: 'diagnose'"), 'APPS 未登记 diagnose');
+test('v299 A2. 四处接线（R30 换规格）：落点从 apps.js 搬到别名表 + 宿主页签表', () => {
+    /* R30 入口收敛：diagnose 已并入 settings 的「诊断」页签，config/apps.js 不再占位，
+     * 独立懒加载分支按设计撤掉。判据要的语义一条没丢，只是落点换了地方：
+     *   ① 别名链必须终止在**已注册**宿主上且带 tab（dangling = 点了没反应、控制台一声不响）；
+     *   ② 宿主 settings 真 import 了 diagnose 控制器、页签表真有这一档（投了必须到）；
+     *   ③ 独立懒加载分支撤掉后，唯一通道是 index.js 咽喉处的 mergedChainOf 改写；
+     *   ④ REBIND 表仍有 diagnoseApp（换会话要把实例重取回来，否则串味/失效）。
+     * 换的是落点，不是放宽：①②③④ 任何一条缺了都仍然是真缺陷。 */
+    const w = mergedWiring('diagnose', { rebindKey: 'diagnoseApp' });
+    assert.ok(w.ok, '接线落点不完整：' + w.problems.join(','));
+    assert.equal(entryOf('diagnose').registered, false, 'APPS 仍占着 diagnose（收敛后只该活在 settings 页签里）');
+    assert.equal(w.tab, 'diagnose', '别名表未把 diagnose 投到宿主页签');
     const idx = read('index.js');
-    assert.ok(idx.includes("appId === 'diagnose'"), 'index.js 缺懒加载分支');
-    assert.ok(idx.includes("import('./apps/diagnose/diagnose-app.js')"), '懒加载分支未指向真文件');
-    assert.ok(idx.includes("'diagnoseApp'"), '重绑表未登记 diagnoseApp（换会话会漏重绑）');
+    assert.ok(idx.includes('mergedChainOf(appId)'), 'index.js 咽喉处未做别名改写（旧入口会点空）');
+    assert.ok(!idx.includes("appId === 'diagnose'"), '独立懒加载分支未撤（通道应只剩咽喉一处）');
     const shell = read(SHELL);
     assert.ok(shell.includes('installBackGuard'), '外壳未压哨兵');
     assert.ok(shell.includes('registerBackCloser'), '外壳未把浮层注册进返回栈');

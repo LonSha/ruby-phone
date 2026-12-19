@@ -469,7 +469,7 @@ import { APP_LAZY_ROUTES, APP_LAZY_ROUTE_INDEX } from './config/app-lazy-routes.
 /* [R30 · 合并第 1 组] 入口收敛后的**旧入口别名重定向**真源：被并进宿主的 App
  *   （comms / callscene）仍有旧派发点（全局搜索、通知中心、跨 App 靶心）。
  *   在咽喉处改写为「宿主 App + 宿主页签」，而不是让它落进「没有这个 App」的空路。 */
-import { mergedHostOf, mergedTabOf } from './config/app-merge-aliases.js';
+import { mergedHostOf, mergedChainOf, mergedTabOf } from './config/app-merge-aliases.js';
 /* [R25-X1]崩溃边界：一个 App抛错只挂它自己。内核零依赖，宿主只提供重启动作。 */
 import { createCrashBoundary, crashLine } from './config/app-crash-boundary.js';
 /* [R25-O9]错误可读化：用户侧只看得懂人话，看不到控制台原文。 */
@@ -1123,13 +1123,17 @@ console.log(`🚀 虚拟手机 v${ST_PHONE_VERSION} 启动`);
         }
     }
 
+    /* [R30 · 第 25 组] `{ transient: true }` 见 phone-shell.js 的 `_isTransientLayer`：
+     *   加载占位层**不是用户导航出来的一页**，返回选靶时必须跳过它 ——
+     *   否则「点了图标 → 按返回」会把用户丢回「蜜语加载中…/游戏加载中…」的转圈图上，
+     *   返回键还一直亮在桌面上（真 Chromium 实测，浏览器门 o1-core-flow 抓到）。 */
     function showHoneyLoadingView() {
         phoneShell?.setContent?.(`
             <div class="honey-app honey-loading" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#140f13;color:#fff;font-size:13px;">
                 <i class="fa-solid fa-spinner fa-spin" style="font-size:22px;color:#ff5aa5;"></i>
                 <div style="font-weight:700;letter-spacing:0;">蜜语加载中...</div>
             </div>
-        `, 'honey-loading');
+        `, 'honey-loading', { transient: true });
     }
 
     function ensureGamesCSSPreloaded() {
@@ -12675,10 +12679,17 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                  *   没有登记页签时只改 appId（只到宿主首屏，不假装投过页签）。 */
                 const _mergedHost = mergedHostOf(appId);
                 if (_mergedHost) {
-                    const _mergedTab = mergedTabOf(appId);
-                    e.detail.appId = _mergedHost;
+                    /* [R30 · 第 26~28 组] 宿主可以套（diagdesk → diagnose → settings）：
+                     *   单跳改写会落在**已不注册的中间宿主**上（appId=diagnose 无人认领 ⇒
+                     *   点了没反应，且不报错）。故改写成整条链的落点：
+                     *   tab 取最后一跳（宿主自己那一档），innerTab 取第一跳（被并宿主内部那一档），
+                     *   两者都由 config/app-merge-aliases.js 的 mergedChainOf 给出。 */
+                    const _chain = mergedChainOf(appId);
+                    const _mergedTab = _chain.tab || mergedTabOf(appId);
+                    e.detail.appId = _chain.host || _mergedHost;
                     if (_mergedTab) e.detail.tab = _mergedTab;
-                    appId = _mergedHost;
+                    if (_chain.innerTab) e.detail.innerTab = _chain.innerTab;
+                    appId = e.detail.appId;
                 }
                 const homeGuardUntil = Number.parseInt(String(window.VirtualPhone?._homeReturnGuardUntil || '0'), 10) || 0;
                 if (Date.now() < homeGuardUntil) {
@@ -12893,6 +12904,13 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                                 return await app.flushPendingEffects(items);
                             };
                         }
+                        /* [R30 · 第 27 组·系统小件合并] 这条内联分支此前**没有投递口**（applyOpenDetail
+                         *   只在表驱动分支那一条路上），所以「打开 settings#页签」的旧入口
+                         *   （notifications / freehome / block / widget / workflow / diagnose）
+                         *   会悄悄降级成设置首屏 —— 页签在，靶心却投不进去。这里补上同一支笔：
+                         *   先归一载荷、再投页签、最后 render（投递必须在 render 之前，
+                         *   否则宿主已按旧页签画完一屏）。与第 8 组 phone / 第 10 组 music 同型。 */
+                        applyOpenDetail(window.VirtualPhone.settingsApp, normalizeOpenDetail(e.detail));
                         window.VirtualPhone.settingsApp.render();
 
                     });
@@ -13059,29 +13077,8 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                             phoneShell?.showNotification('错误', '蜜语模块加载失败', '❌');
 
                         });
-                } else if (appId === 'mofo') {
-                    bootTiming.instrumentImport(import('./apps/mofo/mofo-app.js'), './apps/mofo/mofo-app.js')
-                        .then(module => {
-                            try {
-                                if (!window.VirtualPhone.mofoApp) {
-                                    window.VirtualPhone.mofoApp = new module.MofoApp(phoneShell, storage);
-                                }
-                                if (window.VirtualPhone.cachedMofoData) {
-                                    window.VirtualPhone.mofoApp.mofoData = window.VirtualPhone.cachedMofoData;
-                                } else if (window.VirtualPhone.mofoApp?.mofoData) {
-                                    window.VirtualPhone.cachedMofoData = window.VirtualPhone.mofoApp.mofoData;
-                                }
-                                window.VirtualPhone.mofoApp.render();
-                            } catch (initError) {
-                                console.error('❌ 魔坊APP初始化失败:', initError);
-                                phoneShell?.showNotification('错误', '魔坊加载失败', '❌');
-                            }
-                        })
-                        .catch(importError => {
-                            console.error('❌ 导入 mofo-app.js 失败:', importError);
-                            phoneShell?.showNotification('错误', '魔坊模块加载失败', '❌');
-
-                        });
+                /* [R30 · 第 25 组·玩法件合并] 魔坊的内联分支已撤：它的入口并进 games 的页签，
+                 *   旧 appId 在咽喉处就被重写成 { appId: 'games', tab: 'mofo' }（走表驱动装配器）。 */
                 } else if (appId === 'wangxiang') {
                     bootTiming.instrumentImport(import('./apps/wangxiang/wangxiang-app.js'), './apps/wangxiang/wangxiang-app.js')
                         .then(async module => {
@@ -13110,7 +13107,7 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                                 <i class="fa-solid fa-spinner fa-spin" style="font-size:22px;"></i>
                                 <div>游戏加载中...</div>
                             </div>
-                        `, 'games-loading');
+                        `, 'games-loading', { transient: true });
                     }
                     Promise.all([gamesCssReady, loadGamesModule()])
                         .then(([, module]) => {
@@ -13147,53 +13144,14 @@ function showUnifiedPhoneNotification(title, message, icon = '📱', options = {
                             phoneShell?.showNotification('错误', '相册模块加载失败', '❌');
 
                         });
-                } else if (appId === 'calendar') {
-                    bootTiming.instrumentImport(import('./apps/calendar/calendar-app.js?v=20260527-calendar-polish'), './apps/calendar/calendar-app.js?v=20260527-calendar-polish')
-                        .then(module => {
-                            try {
-                                if (!window.VirtualPhone.calendarApp || !window.VirtualPhone.calendarApp.phoneShell?.setContent) {
-                                    // [v2.63.0] 走本分支即是**覆盖**既有实例：不先 destroy 则旧实例的
-                                    //   构造期 SWIPE_BACK 监听器永久残留，每次重建累积一个（v2.25 同型）。
-                                    try { window.VirtualPhone.calendarApp?.destroy?.(); } catch (_e) { /* 忽略 */ }
-                                    window.VirtualPhone.calendarApp = new module.CalendarApp(phoneShell, storage);
-                                } else {
-                                    window.VirtualPhone.calendarApp.attachPhoneShell?.(phoneShell);
-                                }
-                                applyOpenDetail(window.VirtualPhone.calendarApp, normalizeOpenDetail(e.detail));
-                                const refRaw = e.detail && e.detail.ref;
-                                if (refRaw) {
-                                    /* [v4.119.0 · R14-O3] 同上：日历侧投靶心也必须把回报念出来。 */
-                                    const refRes = applyOpenRef(window.VirtualPhone.calendarApp, refRaw);
-                                    if (refRes && refRes.applied === false && refRes.why) {
-                                        console.warn('⚠️ 日历未定位到靶心（' + refRes.why + '）');
-                                    }
-                                }
-                                window.VirtualPhone.calendarApp.render();
-                            } catch (initError) {
-                                console.error('❌ 日历APP初始化失败:', initError);
-                                phoneShell?.showNotification('错误', '日历加载失败', '❌');
-                            }
-                        })
-                        .catch(importError => {
-                            console.error('❌ 导入 calendar-app.js 失败:', importError);
-                            phoneShell?.showNotification('错误', '日历模块加载失败', '❌');
-
-                        });
+                /* [R30 · 第 23 组·日历合并] 日历的内联分支已撤：它的入口并进 daily 的页签，
+                 *   旧 appId 在咽喉处就被重写成 { appId: 'daily', tab: 'calendar' }（走表驱动装配器）。
+                 *   留着这段就是只有判据看得见的死代码（R1 门会当场点名 calendar）。 */
                 /* [R30 · 第 5 组·知识合并] lexiscore 的内联分支已撤：它的入口并进 memory 的页签，
                  *   旧 appId 在咽喉处就被重写成 { appId: 'memory', tab: 'lexiscore' }（走表驱动装配器）。
                  *   留着这段就是只有判据看得见的死代码。 */
-                } else if (appId === 'graph') {
-                    bootTiming.instrumentImport(import('./apps/memory/graph-app.js'), './apps/memory/graph-app.js')
-                        .then(module => {
-                            if (!window.VirtualPhone.graphApp) {
-                                window.VirtualPhone.graphApp = new module.GraphApp(phoneShell, storage);
-                            }
-                            window.VirtualPhone.graphApp.render();
-                        })
-                        .catch(err => {
-                            console.error('❌ 加载图谱App失败:', err);
-                            phoneShell?.showNotification('错误', '图谱App加载失败', '❌');
-                        });
+                /* [R30 · 第 20 组·记忆六面合并] 图谱的内联分支已撤：它的入口并进 memory 的页签，
+                 *   旧 appId 在咽喉处就被重写成 { appId: 'memory', tab: 'graph' }（走表驱动装配器）。 */
                 } else {
                     phoneShell?.showNotification('APP', `${appId} 功能开发中...`, '🚧');
                 }

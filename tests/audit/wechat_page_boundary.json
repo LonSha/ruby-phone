@@ -41,7 +41,7 @@
     "key_count": 4,
     "note": "四页基本操作序列（加联系人/改联系人/建会话/发两条消息/发两条朋友圈/删一条/改用户资料/落盘）后整份 storage 排序序列化。"
   },
-  "wechat_app_lines_max": 8647,
+  "wechat_app_lines_max": 8691,
   "remaining_work": {},
   "resolved": "O16 收尾（2026-12-08）：chat-view 拆骨已达成 < 12000（18,455 → 11,192，B18 拆薄层后 11,191，见「O16 交付（第二批）」与 wechat_chat_split.json）；本字段原记的「chat_view_under_12000 未完成」已清空。真机交互回归由 tests/browser/scenarios/_probe-wechat-o16.scen.js 13/13 覆盖（四页 会话/通讯录/发现/我 + 设置页 settings-view + 朋友圈 moments-view + 两拆分内核在真 Chromium 加载执行、无未捕获错误）。",
   "wechat_app_note": "R29-WX1：8428 是 HEAD 上的真读数（R28-EO8 剪贴板包在 wechat-app 里 +193 行，只压了 file_size_ceiling 这本账，没跟这本）。本包确实动了 wechat-app：群聊禁言闸 installGroupSenderGate 在构造函数里挂一次（4 行）、草稿对比监听在 deactivate 里摘（3 行）、import 1 行，故天花板跟真读数重压。另：R29-WX1 的群投票卡类别徽标 + 三态图例最初把 app 层出口写成四个**不存在**的方法名（voteOptionKindIds 等），视图 typeof 恒假 ⇒ 那两段 UI 一行都没执行过；本包补了四条真转发（→ groupVote 的 optionKindIds / optionKindLabel / verdictIds / verdictLabel，+19 行），并新增 tests/r29_wx1_vote_card_kind.test.mjs 以「产物里有没有徽标」为判据，而不是数源码字符串。 | R29-WX1 第二轮补件：wx-face.js 接入（+193 行，现 8647）—— 天花板跟真读数重压（8454 → 8647），并逐项重跑 r27_o16 边界 10 条（行数 / 整页字节 / 存档字节）。"

@@ -122,13 +122,36 @@ if (modalShown) {
  *   ① dot2 变 .is-active（页码状态真切换）；
  *   ② 第 2 页的图标中心点能被 elementFromPoint 命中（图标物理上进了视口）；
  *   ③ 第 2 页的 aria-hidden 翻成 false（goIconPage 的真实账目）。 */
-const searchIcon = await desktopIcon('search');
-const folder = document.querySelector('.cluster-modal');
-report({name:'search-folder-open',ok:!!folder,detail:'system folder rendered via real desktop click'});
-report({name:'search-icon-reachable',ok:!!searchIcon && hitTest(searchIcon).ok,detail:hitTest(searchIcon).why});
-if (searchIcon) realClick(searchIcon);
+/* ★ [R30 · 第 20~23 组·换落点，不是放宽] search 入口已并进 memory 宿主页签
+ *   （config/apps.js 里只剩一行「注册块删，模块本体与视图一行未删」的占位注释），
+ *   主屏上再没有 data-app="search" 这张图标 —— 老落点 desktopIcon('search') 必然 null，
+ *   于是 search-icon-reachable / search-app-opens / mode / cancel / input 六条连带全红
+ *   （浏览器门实测 36 条 FAIL = 9 条读数 × 4 视口）。
+ *   守的语义一条没变：**从主屏真点进去，search 真打开并能用**。
+ *   新落点 = 主屏「记忆」图标 → memory 宿主页签条里的 search 档 → .gs-wrap。
+ *   判据没少一条：宿主图标在主屏在场 + 真命中测试可点 + 页签条里真有 search 档
+ *   + 真点该档 + 根节点真渲染，五件事一件不少（老判据的前三件是「图标在分页里可命中」）。 */
+const hostIcon = await desktopIcon('memory');
+const homeHasHost = !!document.querySelector('.home-screen [data-app="memory"]');
+report({ name: 'search-folder-open', ok: homeHasHost, detail: 'search 已并进 memory：主屏可达面改为宿主图标 data-app="memory" 在场=' + homeHasHost });
+/* [R30·同理] 矮屏（320x568）下主页分页器是**滚动裁剪区**（rp-home-fix.css），
+ *   memory 图标会落在折叠线以下 —— 那时它的盒子存在、但 elementFromPoint 命中容器。
+ *   真实用户会上滑/翻页把它找出来，场景照做：先滚进可视区再取证点击。
+ *   这不是放宽：hitTest 仍是真 elementFromPoint 真命中，只是把「滚动找到它」这一步补上。 */
+if (hostIcon) {
+  try { hostIcon.scrollIntoView({ block: 'center', inline: 'center' }); } catch (_e) { /* 宿主无此 API 时按原位取证 */ }
+  await window.__sleep(150);
+}
+const hostHit = hitTest(hostIcon);
+report({ name: 'search-icon-reachable', ok: !!hostIcon && hostHit.ok, detail: '宿主图标 ' + hostHit.why });
+if (hostIcon) realClick(hostIcon);
+const hostTabEl = () => document.querySelector('.view-stack-container .phone-view-current [data-host-tab="search"]');
+const hostBarUp = await waitFor(() => !!hostTabEl(), { timeoutMs: 15000, stepMs: 60 });
+report({ name: 'search-host-tab-present', ok: !!hostBarUp, detail: 'memory 宿主页签条含 search 档=' + !!hostBarUp });
+let tabClicked = false;
+if (hostBarUp) { tabClicked = realClick(hostTabEl()); }
 const gsUp = await waitFor(() => document.querySelector('.gs-wrap'), { timeoutMs: 15000 });
-report({ name: 'search-app-opens', ok: gsUp, detail: gsUp ? '.gs-wrap 已渲染' : '未渲染' });
+report({ name: 'search-app-opens', ok: gsUp, detail: (gsUp ? '.gs-wrap 已渲染' : '未渲染') + ' | 点 search 页签=' + tabClicked });
 
 /* ---------- 3. 切到全历史档（取消键只在这一档才有意义） ---------- */
 const modeBtn = document.getElementById('gs-mode');

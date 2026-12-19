@@ -119,7 +119,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 1210,
+      "lines": 1248,
       "exports": 16
     },
     "kernel": {
@@ -213,7 +213,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 2936,
+      "lines": 2937,
       "exports": 13
     },
     "kernel": {
@@ -355,7 +355,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 328,
+      "lines": 355,
       "exports": 4
     },
     "kernel": {
@@ -422,7 +422,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 6,
       "viewFiles": 5,
-      "lines": 3293,
+      "lines": 3296,
       "exports": 27
     },
     "kernel": {
@@ -485,7 +485,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 2,
       "viewFiles": 1,
-      "lines": 795,
+      "lines": 805,
       "exports": 2
     },
     "kernel": {
@@ -530,7 +530,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 18,
       "viewFiles": 17,
-      "lines": 11612,
+      "lines": 11680,
       "exports": 33
     },
     "kernel": {
@@ -542,13 +542,9 @@ export const ENGINE_LEDGER = {
         "board/gomoku-engine.js",
         "board/jungle-engine.js",
         "board/xiangqi-engine.js",
-        "common/games-ai-context.js",
-        "games-protocol-app.js",
-        "poker/poker-eval-app.js",
-        "undercover/undercover-rules-app.js",
-        "werewolf/werewolf-rules-app.js"
+        "common/games-ai-context.js"
       ],
-      "unconsumedTotal": 9
+      "unconsumedTotal": 5
     }
   },
   "hardware": {
@@ -610,7 +606,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 9719,
+      "lines": 9782,
       "exports": 5
     },
     "kernel": {
@@ -618,10 +614,9 @@ export const ENGINE_LEDGER = {
       "lines": 5497,
       "exports": 14,
       "unconsumed": [
-        "honey-text-app.js",
         "honey-text-core.js"
       ],
-      "unconsumedTotal": 2
+      "unconsumedTotal": 1
     }
   },
   "investigation": {
@@ -788,7 +783,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 5,
       "viewFiles": 4,
-      "lines": 5284,
+      "lines": 5319,
       "exports": 23
     },
     "kernel": {
@@ -799,7 +794,6 @@ export const ENGINE_LEDGER = {
         "awakening-engine.js",
         "cross-repo-clock-alignment.js",
         "global-search-engine.js",
-        "graph-app.js",
         "graph-bridge.js",
         "hud-bridge-parser.js",
         "keyword-overlap.js",
@@ -809,7 +803,7 @@ export const ENGINE_LEDGER = {
         "memory-pool.js",
         "ruby-phone-lonsha-bidirectional-feedback-hub.js"
       ],
-      "unconsumedTotal": 12
+      "unconsumedTotal": 11
     }
   },
   "memtable": {
@@ -1231,7 +1225,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 14,
       "viewFiles": 13,
-      "lines": 15171,
+      "lines": 15230,
       "exports": 66
     },
     "kernel": {
@@ -1560,7 +1554,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 7,
       "viewFiles": 6,
-      "lines": 25706,
+      "lines": 25750,
       "exports": 23
     },
     "kernel": {
@@ -1584,7 +1578,7 @@ export const ENGINE_LEDGER = {
     "face": {
       "files": 3,
       "viewFiles": 2,
-      "lines": 5364,
+      "lines": 5384,
       "exports": 5
     },
     "kernel": {
